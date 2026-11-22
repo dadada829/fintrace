@@ -1,0 +1,80 @@
+{
+  "schema_version": "p3-hybrid-lexical-run-summary-v1",
+  "completed_at": "2026-10-20T11:17:03+08:00",
+  "run_label": "lexical-v4-engineering",
+  "windows_identity": "WYH\\fintrace-engineering",
+  "exit_code": 0,
+  "status": "lexical_only_completed",
+  "model_calls": 0,
+  "formal_promotion": false,
+  "baseline_default_unchanged": true,
+  "private_holdout_read": false,
+  "query_files": 42,
+  "algorithms": {
+    "narrative": "lexical_ts_rank",
+    "table": "lexical_bm25"
+  },
+  "channels": {
+    "narrative": {
+      "status": "measured",
+      "population": "same_mixed_ranking_questions_not_space_specific_pass_rate",
+      "baseline": {
+        "cases": 42,
+        "complete_cases": 24,
+        "complete": 0.5714285714285714,
+        "macro_recall": 0.5714285714285714,
+        "macro_mrr": 0.39370748299319724,
+        "macro_ndcg": 0.43504453099040674,
+        "zero_idcg_cases": 0,
+        "gate_eligible": true
+      },
+      "candidate": {
+        "cases": 42,
+        "complete_cases": 24,
+        "complete": 0.5714285714285714,
+        "macro_recall": 0.5714285714285714,
+        "macro_mrr": 0.39370748299319724,
+        "macro_ndcg": 0.43504453099040674,
+        "zero_idcg_cases": 0,
+        "gate_eligible": true
+      }
+    },
+    "table": {
+      "status": "measured",
+      "population": "same_mixed_ranking_questions_not_space_specific_pass_rate",
+      "baseline": {
+        "cases": 42,
+        "complete_cases": 18,
+        "complete": 0.42857142857142855,
+        "macro_recall": 0.42857142857142855,
+        "macro_mrr": 0.3023809523809524,
+        "macro_ndcg": 0.334321466073615,
+        "zero_idcg_cases": 0,
+        "gate_eligible": true
+      },
+      "candidate": {
+        "cases": 42,
+        "complete_cases": 18,
+        "complete": 0.42857142857142855,
+        "macro_recall": 0.42857142857142855,
+        "macro_mrr": 0.42857142857142855,
+        "macro_ndcg": 0.42857142857142855,
+        "zero_idcg_cases": 0,
+        "gate_eligible": true
+      }
+    }
+  },
+  "guard": {
+    "schema_version": "p3-live-corpus-guard-receipt-v1",
+    "corpus_sha256": "4d28a23b3f1bb0182c4ced5b6d3809aa4e3b9e1e204a55df0f97f993330983d8",
+    "candidate_code_sha256": "3923e4d01b4f9da6b60f520675c0f6e1a3edadd80ae9071540ffeb8355ef3a41",
+    "evaluator_code_sha256": "91aebd5d97260fe71b165e0a38d946626a1ccedd9f6fa92ca35b8c415472cb0d",
+    "model_config_sha256": "53d9874f59b9f41379ad935568096694106c85751913ca05ad0859ea6762f24e",
+    "public_metadata_role": "fintrace-engineer",
+    "public_metadata_helper_sha256": "8c5b557c3a56b5414d2b6e06049066899c084a75d80eaaf22389ff454f3bd975",
+    "before_after_equal": true,
+    "database_snapshot_shared": true,
+    "private_holdout_read": false,
+    "formal_acceptance": false
+  }
+}

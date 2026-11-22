@@ -1,0 +1,2341 @@
+{
+  "schema_version": "p3-hybrid-chain-preflight-v1",
+  "status": "prepared_pending_model_budget",
+  "candidate_sha256": "049170c64d870b7c14612fe3e20997c6e76be76138d16e33c7319ab1cfd73395",
+  "corpus_sha256": "4d28a23b3f1bb0182c4ced5b6d3809aa4e3b9e1e204a55df0f97f993330983d8",
+  "tool_sha256": "0a27c98da98e7625bd31c2a63208899cee308615004790d62c8784cfb70842b3",
+  "dev_cases": 60,
+  "ranked_dev_cases": 42,
+  "requests": [
+    {
+      "gold_id": "public160-delta-ashare-600036-2024",
+      "evidence_spaces": [
+        "calc"
+      ],
+      "request": {
+        "query": "招商银行合并总资产从2023-12-31到2024-12-31的变化额是多少？给出两期原格证据并按原单位作答。",
+        "allowed_doc_ids": [
+          "63b0d975-3cd7-4a73-813a-9cd7b1f538cd"
+        ],
+        "entity_id": "3f9935ec-d243-46f8-8f68-2c813e82b1ec",
+        "entity_name": null,
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "1a5943943b06bba56502a494eb37ba006d8ea0355073dc18237a2565af364441",
+      "embedding_request_sha256": "621eda348063b631cc7275f57bee8d37ebaaf637cbbb548677943affb297b0ba"
+    },
+    {
+      "gold_id": "public160-delta-ashare-600519-2024",
+      "evidence_spaces": [
+        "calc"
+      ],
+      "request": {
+        "query": "贵州茅台合并总资产从2023-12-31到2024-12-31的变化额是多少？给出两期原格证据并按原单位作答。",
+        "allowed_doc_ids": [
+          "a7132fb0-9cc0-43be-a175-1bf4557c9a71"
+        ],
+        "entity_id": "e12b2422-ae09-43b8-a501-3f39e7e14c4d",
+        "entity_name": null,
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "311b10d9bf3432c5b4e856b737a923d20a4d7a1184853882f24d22787e21e11d",
+      "embedding_request_sha256": "74e970315b3c8beb334bebffeb87b69939a35094f0169f137787c6541e41c35a"
+    },
+    {
+      "gold_id": "public160-delta-jpm-2025",
+      "evidence_spaces": [
+        "calc"
+      ],
+      "request": {
+        "query": "What is the change in JPMorgan Chase's consolidated total assets from 2024-12-31 to 2025-12-31? Provide both source cells in original units.",
+        "allowed_doc_ids": [
+          "40770705-e19e-4d80-9c0a-697d6206421d"
+        ],
+        "entity_id": "3f45ea11-da89-4e59-b249-e19ad9b862d7",
+        "entity_name": null,
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_end": "2025-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "b50073f5c2c741eef12c4c3ba7758d9d6bab9c6a14f2931a8a7cb68d7018f70f",
+      "embedding_request_sha256": "3fc309a31554f845827561a265c7fa91005f89032a2f76bb7836707f56913fbb"
+    },
+    {
+      "gold_id": "public160-delta-msft-2025",
+      "evidence_spaces": [
+        "calc"
+      ],
+      "request": {
+        "query": "What is the change in Microsoft's consolidated total assets from 2024-06-30 to 2025-06-30? Provide both source cells in original units.",
+        "allowed_doc_ids": [
+          "1280f0a4-137a-4ea6-aef1-f86e3fc1bd94"
+        ],
+        "entity_id": "dedb1372-a05c-4aa6-9f11-f55ef237b12c",
+        "entity_name": null,
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "8dd07002d9df68a1a9b1352f2a73f773d5ccb2674c5d7358ca3ae35cb36de3b1",
+      "embedding_request_sha256": "b7a874ef0ecb51d1122c08201905cf265b22a4bf3a21ab801d7636b0b103ef9f"
+    },
+    {
+      "gold_id": "public160-diagnostic-adbe-2024-accounts_receivable_net-2024-11-29",
+      "evidence_spaces": [
+        "fact",
+        "narrative"
+      ],
+      "request": {
+        "query": "What is Adobe's consolidated Trade receivables, net of allowances for doubtful accounts of $14 and of $16, respectively as of 2024-11-29, in original report units? Also provide source evidence for: What creative-content and document-productivity capabilities and product families make up Adobe Digital Media?",
+        "allowed_doc_ids": [
+          "3a560b2f-a73d-454f-8571-c05ee04cb823"
+        ],
+        "entity_id": "663d5c99-0128-43de-860e-410a8d411762",
+        "entity_name": null,
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_end": "2024-11-29",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "96b4a7fac43ebe0f6ba4d54583bb69bbbcbf744bc78f6cffc3add92d30a1f314",
+      "embedding_request_sha256": "b26d302ed82c6e3ce13f41d00817c7fd73c6789f37eeaec13dbb68655e6b358c"
+    },
+    {
+      "gold_id": "public160-diagnostic-ashare-002594-2024-deferred_tax_assets-2024",
+      "evidence_spaces": [
+        "fact",
+        "narrative"
+      ],
+      "request": {
+        "query": "比亚迪截至2024-12-31的合并口径递延所得税资产是多少？按报告原单位作答。 同时提供原文证据回答：比亚迪报告如何描述CTB电池车身融合技术对车身结构、空间利用及安全性能的作用？",
+        "allowed_doc_ids": [
+          "21ea8bb1-e7f8-4846-8279-33125a04ea1f"
+        ],
+        "entity_id": "02e53889-5a5b-486c-aec8-d299d8dece71",
+        "entity_name": null,
+        "metric_code": "deferred_tax_assets",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "797cf9028b93ea3398293e48d5768aba03f76f77fce89f32693a2d3865c24ac9",
+      "embedding_request_sha256": "2f9bd0a65c23b41cc7b776fe68c92c800cd096c3162c49263e02f98122b8bb16"
+    },
+    {
+      "gold_id": "public160-diagnostic-ashare-600036-2024-deferred_tax_assets-2024",
+      "evidence_spaces": [
+        "fact",
+        "narrative"
+      ],
+      "request": {
+        "query": "招商银行截至2024-12-31的合并口径递延所得税资产是多少？按报告原单位作答。 同时提供原文证据回答：招商银行如何以严格管理和守正创新双轮驱动高质量发展？",
+        "allowed_doc_ids": [
+          "63b0d975-3cd7-4a73-813a-9cd7b1f538cd"
+        ],
+        "entity_id": "3f9935ec-d243-46f8-8f68-2c813e82b1ec",
+        "entity_name": null,
+        "metric_code": "deferred_tax_assets",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "10571ffc72548bf9ae1597e76cf05a4d35a4414039de3fdfc38c9fdd57b13883",
+      "embedding_request_sha256": "3c910ba98e7cc771db070b79d8883ed8beebfbcd54eb621dd92a1ac199ef0634"
+    },
+    {
+      "gold_id": "public160-diagnostic-ashare-600036-2024-deposits-2024",
+      "evidence_spaces": [
+        "fact",
+        "narrative"
+      ],
+      "request": {
+        "query": "招商银行截至2024-12-31的合并口径客户存款是多少？按报告原单位作答。 同时提供原文证据回答：招商银行如何建设堡垒式风险合规体系，并加强重点领域、防线及数智化风控？",
+        "allowed_doc_ids": [
+          "63b0d975-3cd7-4a73-813a-9cd7b1f538cd"
+        ],
+        "entity_id": "3f9935ec-d243-46f8-8f68-2c813e82b1ec",
+        "entity_name": null,
+        "metric_code": "deposits",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "e6dc84d09c3598b35cb0b2207d056b09d1343d860704097b7503235aa1ec3147",
+      "embedding_request_sha256": "50cfe440d494a85d47cec5a43dfe1deec8da3e3721a8a630ee1e8daa41d80533"
+    },
+    {
+      "gold_id": "public160-diagnostic-ashare-600519-legacy-079",
+      "evidence_spaces": [
+        "fact",
+        "narrative"
+      ],
+      "request": {
+        "query": "贵州茅台截至2024-12-31的合并口径存货是多少？按报告原单位作答。 同时提供原文证据回答：贵州茅台如何通过质量管控、传统工艺、基酒资源及勾兑技艺形成产品品质优势？",
+        "allowed_doc_ids": [
+          "a7132fb0-9cc0-43be-a175-1bf4557c9a71"
+        ],
+        "entity_id": "e12b2422-ae09-43b8-a501-3f39e7e14c4d",
+        "entity_name": null,
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "a926a9f731511aa6f328991167def30583d001a269cd48a8f5b18b5f6999d59f",
+      "embedding_request_sha256": "33bead67be646430c207a1cd66fea45567c0447a254ef17d9c7bc20fa8bfcfcb"
+    },
+    {
+      "gold_id": "public160-diagnostic-ashare-600519-legacy-093",
+      "evidence_spaces": [
+        "fact",
+        "narrative"
+      ],
+      "request": {
+        "query": "贵州茅台截至2024-12-31的合并口径负债合计是多少？按报告原单位作答。 同时提供原文证据回答：贵州茅台主要生产和销售什么产品，其营销网络覆盖怎样的市场范围？",
+        "allowed_doc_ids": [
+          "a7132fb0-9cc0-43be-a175-1bf4557c9a71"
+        ],
+        "entity_id": "e12b2422-ae09-43b8-a501-3f39e7e14c4d",
+        "entity_name": null,
+        "metric_code": "total_liabilities",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "eef135593f27d1f1f5b52cf694c41dabca03ac3fb52ac6a8da9aa3c1084c54f8",
+      "embedding_request_sha256": "6d768b54acf7e8552562f645d55f3290942f902b17e860c501a3e77d79e524ad"
+    },
+    {
+      "gold_id": "public160-diagnostic-ashare-600660-2024-inventories-2024-12-31",
+      "evidence_spaces": [
+        "fact",
+        "narrative"
+      ],
+      "request": {
+        "query": "福耀玻璃截至2024-12-31的合并口径存货七(10)是多少？按报告原单位作答。 同时提供原文证据回答：福耀玻璃的主要产品、全球化经营模式及与客户同步设计制造服务的方式是什么？",
+        "allowed_doc_ids": [
+          "5073d65e-9980-4ca2-b47b-877639b2b6ad"
+        ],
+        "entity_id": "39dc26fb-f624-47e5-9f4a-3b8fe2ce6b78",
+        "entity_name": null,
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "8fbad2f667a7b07caf60697dbe4e322a989356636094ad4d074c32d19fb132ac",
+      "embedding_request_sha256": "eca014203c63199d15c10367d7c1d8995dd4be819f4840e89315a1b961ca5895"
+    },
+    {
+      "gold_id": "public160-diagnostic-jpm-2025-cfi_investing-2025-12-31",
+      "evidence_spaces": [
+        "fact",
+        "narrative"
+      ],
+      "request": {
+        "query": "What is JPMorgan Chase's consolidated Net cash (used in)/provided by investing activities for the period ending 2025-12-31, in original report units? Also provide source evidence for: How does JPMorgan Chase describe its regulatory jurisdictions and the possible effects of legal challenges to regulations?",
+        "allowed_doc_ids": [
+          "40770705-e19e-4d80-9c0a-697d6206421d"
+        ],
+        "entity_id": "3f45ea11-da89-4e59-b249-e19ad9b862d7",
+        "entity_name": null,
+        "metric_code": "cfi_investing",
+        "scope": "consolidated",
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01",
+        "period_type": "duration",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "c950853649aec5a0c8b5fbe0fce27c550fae73ddd2f3f5d49a14222e4b979c39",
+      "embedding_request_sha256": "d157f2d084a6046436367a7ed7d557c9df68f95e896dc22b68e1ed375d5d9da1"
+    },
+    {
+      "gold_id": "public160-diagnostic-jpm-2025-cfo_operating-2025-12-31",
+      "evidence_spaces": [
+        "fact",
+        "narrative"
+      ],
+      "request": {
+        "query": "What is JPMorgan Chase's consolidated Net cash (used in)/provided by operating activities for the period ending 2025-12-31, in original report units? Also provide source evidence for: Which regulators supervise JPMorgan Chase US broker-dealers, derivatives activities and UK J.P. Morgan Securities?",
+        "allowed_doc_ids": [
+          "40770705-e19e-4d80-9c0a-697d6206421d"
+        ],
+        "entity_id": "3f45ea11-da89-4e59-b249-e19ad9b862d7",
+        "entity_name": null,
+        "metric_code": "cfo_operating",
+        "scope": "consolidated",
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01",
+        "period_type": "duration",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "1147f27d9ef837450372cdfa52033364b61336fa2e8bb196ebf5655199e6b225",
+      "embedding_request_sha256": "118850192010e1dec312f6377ea5600c1d23c3206e390e17f2defeabfc10da77"
+    },
+    {
+      "gold_id": "public160-diagnostic-meta-2024-additional_paid_in_capital-2024-12-31",
+      "evidence_spaces": [
+        "fact",
+        "narrative"
+      ],
+      "request": {
+        "query": "What is Meta's consolidated Additional paid-in capital as of 2024-12-31, in original report units? Also provide source evidence for: What judgment, technical-error and historical-adjustment limitations does Meta disclose for measuring Family metrics?",
+        "allowed_doc_ids": [
+          "b8ea1519-2b56-4130-a55c-9a8deaf86d89"
+        ],
+        "entity_id": "90180547-4040-458f-a224-605ff4af2874",
+        "entity_name": null,
+        "metric_code": "additional_paid_in_capital",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "9eda8f72cf4e2468cec70b9325adcf501a35f12a96d566509d6e252f38955000",
+      "embedding_request_sha256": "2e7154bd399eb1ebc39a8b01c6988cae71c7b8915747f6a17c7943383da4fe88"
+    },
+    {
+      "gold_id": "public160-diagnostic-msft-2025-accounts_payable-2025-06-30",
+      "evidence_spaces": [
+        "fact",
+        "narrative"
+      ],
+      "request": {
+        "query": "What is Microsoft's consolidated Accounts payable as of 2025-06-30, in original report units? Also provide source evidence for: Which cloud-based, support, consulting and advertising services does Microsoft describe in its business overview?",
+        "allowed_doc_ids": [
+          "1280f0a4-137a-4ea6-aef1-f86e3fc1bd94"
+        ],
+        "entity_id": "dedb1372-a05c-4aa6-9f11-f55ef237b12c",
+        "entity_name": null,
+        "metric_code": "accounts_payable",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "dbaf3ce2ed199d67fdfb9841b2a76e4e5ce9e71d644fcfad445fd26178074532",
+      "embedding_request_sha256": "195884b12ba20cd279db890631975528966bfa44589a3d0534bbc37e0a7fdeba"
+    },
+    {
+      "gold_id": "public160-diagnostic-msft-2025-accounts_receivable_net-2025-06-30",
+      "evidence_spaces": [
+        "fact",
+        "narrative"
+      ],
+      "request": {
+        "query": "What is Microsoft's consolidated Accounts receivable, net of allowance for doubtful accounts of $944 and $830 as of 2025-06-30, in original report units? Also provide source evidence for: Which security, compliance, identity, management and privacy needs do Microsoft integrated AI-driven products address?",
+        "allowed_doc_ids": [
+          "1280f0a4-137a-4ea6-aef1-f86e3fc1bd94"
+        ],
+        "entity_id": "dedb1372-a05c-4aa6-9f11-f55ef237b12c",
+        "entity_name": null,
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "4c84334d73b0580af5843f45b99836ab330cead290dec1783c762c60ec8edea6",
+      "embedding_request_sha256": "77ec80f754911153d9e48ba252b54a55c3503db7cb88026e6355c508cc410de3"
+    },
+    {
+      "gold_id": "public160-narrative-adbe-2024-1",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "What creative-content and document-productivity capabilities and product families make up Adobe Digital Media?",
+        "allowed_doc_ids": [
+          "3a560b2f-a73d-454f-8571-c05ee04cb823"
+        ],
+        "entity_id": "663d5c99-0128-43de-860e-410a8d411762",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "2e51f23a934ea5c4a149c6acfe7e105d6e5599bcf60851d7a16a8a8ec21d83e0",
+      "embedding_request_sha256": "b26d302ed82c6e3ce13f41d00817c7fd73c6789f37eeaec13dbb68655e6b358c"
+    },
+    {
+      "gold_id": "public160-narrative-adbe-2024-2",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "How does Adobe Experience Platform underpin Digital Experience through customer profiles and personalized experiences?",
+        "allowed_doc_ids": [
+          "3a560b2f-a73d-454f-8571-c05ee04cb823"
+        ],
+        "entity_id": "663d5c99-0128-43de-860e-410a8d411762",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "003d00271e1e5f09c1f42b22fb1445541cc72184444494c69eb56414428fb386",
+      "embedding_request_sha256": "16927d15ff1ff4963a4d9e983bd472150c9a4154505a086e5f5b506af6bd412e"
+    },
+    {
+      "gold_id": "public160-narrative-ashare-002594-2024-1",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "比亚迪报告如何描述CTB电池车身融合技术对车身结构、空间利用及安全性能的作用？",
+        "allowed_doc_ids": [
+          "21ea8bb1-e7f8-4846-8279-33125a04ea1f"
+        ],
+        "entity_id": "02e53889-5a5b-486c-aec8-d299d8dece71",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "5c17d0930bb5ddfc7bc902e57951f4f3c2e54d538e73ec8f5a4626ea9ec36425",
+      "embedding_request_sha256": "2f9bd0a65c23b41cc7b776fe68c92c800cd096c3162c49263e02f98122b8bb16"
+    },
+    {
+      "gold_id": "public160-narrative-ashare-002594-2024-2",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "比亚迪如何利用极端工况模拟研究电池破坏机制，并控制底部失效及热失控扩散风险？",
+        "allowed_doc_ids": [
+          "21ea8bb1-e7f8-4846-8279-33125a04ea1f"
+        ],
+        "entity_id": "02e53889-5a5b-486c-aec8-d299d8dece71",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "ffbd1a07e2709b9ce3ad8c36659aaebec456599902fb3b54dfdff49287f744b2",
+      "embedding_request_sha256": "da475cf97891911626bf8070cb4c2511df2cb275f12f9625062b23ca618b6de9"
+    },
+    {
+      "gold_id": "public160-narrative-ashare-600036-2024-1",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "招商银行如何以严格管理和守正创新双轮驱动高质量发展？",
+        "allowed_doc_ids": [
+          "63b0d975-3cd7-4a73-813a-9cd7b1f538cd"
+        ],
+        "entity_id": "3f9935ec-d243-46f8-8f68-2c813e82b1ec",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "ed6efcbcb660a51fef92f3b95fec2445771dc4383e4d46edf3c4e9caa9c3027c",
+      "embedding_request_sha256": "3c910ba98e7cc771db070b79d8883ed8beebfbcd54eb621dd92a1ac199ef0634"
+    },
+    {
+      "gold_id": "public160-narrative-ashare-600036-2024-2",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "招商银行如何建设堡垒式风险合规体系，并加强重点领域、防线及数智化风控？",
+        "allowed_doc_ids": [
+          "63b0d975-3cd7-4a73-813a-9cd7b1f538cd"
+        ],
+        "entity_id": "3f9935ec-d243-46f8-8f68-2c813e82b1ec",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "820774140a85ba3becfd58129d4e5536b0bdcab7eed06131a207def184ab6d0c",
+      "embedding_request_sha256": "50cfe440d494a85d47cec5a43dfe1deec8da3e3721a8a630ee1e8daa41d80533"
+    },
+    {
+      "gold_id": "public160-narrative-ashare-600519-2024-1",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "贵州茅台主要生产和销售什么产品，其营销网络覆盖怎样的市场范围？",
+        "allowed_doc_ids": [
+          "a7132fb0-9cc0-43be-a175-1bf4557c9a71"
+        ],
+        "entity_id": "e12b2422-ae09-43b8-a501-3f39e7e14c4d",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "3159c503f4fd0fa229446810d97821fcd366d3951f35d4b46108879f1a3348d5",
+      "embedding_request_sha256": "6d768b54acf7e8552562f645d55f3290942f902b17e860c501a3e77d79e524ad"
+    },
+    {
+      "gold_id": "public160-narrative-ashare-600519-2024-2",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "贵州茅台如何通过质量管控、传统工艺、基酒资源及勾兑技艺形成产品品质优势？",
+        "allowed_doc_ids": [
+          "a7132fb0-9cc0-43be-a175-1bf4557c9a71"
+        ],
+        "entity_id": "e12b2422-ae09-43b8-a501-3f39e7e14c4d",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "0b59b07fe96a8263e34b43968ce2e53b836e732b998b96f2f5c7f32d8cc158b4",
+      "embedding_request_sha256": "33bead67be646430c207a1cd66fea45567c0447a254ef17d9c7bc20fa8bfcfcb"
+    },
+    {
+      "gold_id": "public160-narrative-ashare-600660-2024-1",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "福耀玻璃的主要产品、全球化经营模式及与客户同步设计制造服务的方式是什么？",
+        "allowed_doc_ids": [
+          "5073d65e-9980-4ca2-b47b-877639b2b6ad"
+        ],
+        "entity_id": "39dc26fb-f624-47e5-9f4a-3b8fe2ce6b78",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "6bd9eee4c28420c0732c6bd4e4b2a71f172be1c9f101bbf84bd38a1d50e9a922",
+      "embedding_request_sha256": "eca014203c63199d15c10367d7c1d8995dd4be819f4840e89315a1b961ca5895"
+    },
+    {
+      "gold_id": "public160-narrative-jpm-2025-1",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "How does JPMorgan Chase describe its regulatory jurisdictions and the possible effects of legal challenges to regulations?",
+        "allowed_doc_ids": [
+          "40770705-e19e-4d80-9c0a-697d6206421d"
+        ],
+        "entity_id": "3f45ea11-da89-4e59-b249-e19ad9b862d7",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "01f1b537b9a4d26eea5e7f6566d1516b0f6623b749cbb6315373922cf5177f78",
+      "embedding_request_sha256": "d157f2d084a6046436367a7ed7d557c9df68f95e896dc22b68e1ed375d5d9da1"
+    },
+    {
+      "gold_id": "public160-narrative-jpm-2025-2",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "Which regulators supervise JPMorgan Chase US broker-dealers, derivatives activities and UK J.P. Morgan Securities?",
+        "allowed_doc_ids": [
+          "40770705-e19e-4d80-9c0a-697d6206421d"
+        ],
+        "entity_id": "3f45ea11-da89-4e59-b249-e19ad9b862d7",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "d308928f25b36cc7997b9d22936c960e8fcb9a9b03316c2f933bf8a62635831f",
+      "embedding_request_sha256": "118850192010e1dec312f6377ea5600c1d23c3206e390e17f2defeabfc10da77"
+    },
+    {
+      "gold_id": "public160-narrative-meta-2024-1",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "What judgment, technical-error and historical-adjustment limitations does Meta disclose for measuring Family metrics?",
+        "allowed_doc_ids": [
+          "b8ea1519-2b56-4130-a55c-9a8deaf86d89"
+        ],
+        "entity_id": "90180547-4040-458f-a224-605ff4af2874",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "e542399b2e06817610e8b021ad35e6333b9752cbc2b866b77a0f627715d9023c",
+      "embedding_request_sha256": "2e7154bd399eb1ebc39a8b01c6988cae71c7b8915747f6a17c7943383da4fe88"
+    },
+    {
+      "gold_id": "public160-narrative-meta-2024-2",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "How do Meta AI investments support content ranking, discovery, advertisers, generative experiences and product development?",
+        "allowed_doc_ids": [
+          "b8ea1519-2b56-4130-a55c-9a8deaf86d89"
+        ],
+        "entity_id": "90180547-4040-458f-a224-605ff4af2874",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "a121bb661832bcc47b4289e11a47e59597647aa8f2e1b65d4ddcfa384fbeb010",
+      "embedding_request_sha256": "3f8d5c4bbd3fce40d452641b4359c5e034af27039dc63f5d6b5c81ebf07e4bf2"
+    },
+    {
+      "gold_id": "public160-narrative-msft-2025-1",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "Which cloud-based, support, consulting and advertising services does Microsoft describe in its business overview?",
+        "allowed_doc_ids": [
+          "1280f0a4-137a-4ea6-aef1-f86e3fc1bd94"
+        ],
+        "entity_id": "dedb1372-a05c-4aa6-9f11-f55ef237b12c",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "523527919909b50e7a9f25973301ab9b186cd02bf2177a1a597b759d958badd4",
+      "embedding_request_sha256": "195884b12ba20cd279db890631975528966bfa44589a3d0534bbc37e0a7fdeba"
+    },
+    {
+      "gold_id": "public160-narrative-msft-2025-2",
+      "evidence_spaces": [
+        "narrative"
+      ],
+      "request": {
+        "query": "Which security, compliance, identity, management and privacy needs do Microsoft integrated AI-driven products address?",
+        "allowed_doc_ids": [
+          "1280f0a4-137a-4ea6-aef1-f86e3fc1bd94"
+        ],
+        "entity_id": "dedb1372-a05c-4aa6-9f11-f55ef237b12c",
+        "entity_name": null,
+        "metric_code": null,
+        "scope": null,
+        "period_end": null,
+        "period_start": null,
+        "period_type": null,
+        "currency": null,
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "b3d7ba81d694d412a29c8b915a5c4ec6f0744ade69f56b12de576d5e6eadc619",
+      "embedding_request_sha256": "77ec80f754911153d9e48ba252b54a55c3503db7cb88026e6355c508cc410de3"
+    },
+    {
+      "gold_id": "public160-structured-adbe-2024-cash_and_equivalents-2024-11-29",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "What is Adobe's consolidated Cash and cash equivalents as of 2024-11-29, in original report units?",
+        "allowed_doc_ids": [
+          "3a560b2f-a73d-454f-8571-c05ee04cb823"
+        ],
+        "entity_id": "663d5c99-0128-43de-860e-410a8d411762",
+        "entity_name": null,
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_end": "2024-11-29",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "efc5557b1d1e1231a51bc83ab8298cadef37468d91e42f8d2269abaf94d8ba72",
+      "embedding_request_sha256": "334cfc469cf420a4cbf8219491dbcac44f15c0138b6c8ca0fcb883f2dca7a06d"
+    },
+    {
+      "gold_id": "public160-structured-adbe-2024-total_assets-2024-11-29",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "What is Adobe's consolidated Total assets as of 2024-11-29, in original report units?",
+        "allowed_doc_ids": [
+          "3a560b2f-a73d-454f-8571-c05ee04cb823"
+        ],
+        "entity_id": "663d5c99-0128-43de-860e-410a8d411762",
+        "entity_name": null,
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_end": "2024-11-29",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "68fdc510cbc971f0ef0df3a9c49ac849fac47eec5ed367f7d5380654fdec6665",
+      "embedding_request_sha256": "3991c38e8e1a7fcca8c74e62b9851f2d5cdb19ecdfb4a2d3b0f0b9a1423c77c6"
+    },
+    {
+      "gold_id": "public160-structured-ashare-002594-2024-cash_and_equivalents-2024",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "比亚迪截至2024-12-31的合并口径货币资金是多少？按报告原单位作答。",
+        "allowed_doc_ids": [
+          "21ea8bb1-e7f8-4846-8279-33125a04ea1f"
+        ],
+        "entity_id": "02e53889-5a5b-486c-aec8-d299d8dece71",
+        "entity_name": null,
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "8c0bce372c11a3a9d57cb1782bd288edbc04102bfa1c4aa4d913b77ed6e8b687",
+      "embedding_request_sha256": "13d1154d9507fa05d5527ea92df64ccb58d5d7d8672caf9815c6fb48b76c99e3"
+    },
+    {
+      "gold_id": "public160-structured-ashare-002594-2024-inventories-2024",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "比亚迪截至2024-12-31的合并口径存货是多少？按报告原单位作答。",
+        "allowed_doc_ids": [
+          "21ea8bb1-e7f8-4846-8279-33125a04ea1f"
+        ],
+        "entity_id": "02e53889-5a5b-486c-aec8-d299d8dece71",
+        "entity_name": null,
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "da772c9ba7c9df9a3a6595b9b454b6eb683a35a88e9e2a02817e2345317facf9",
+      "embedding_request_sha256": "9a9f810e7cee71736dc26924586c9987538289aaecd4b602a53473ab8d5fe9a2"
+    },
+    {
+      "gold_id": "public160-structured-ashare-600036-2024-total_revenue-2024",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "招商银行年度结束于2024-12-31的合并口径营业收入合计是多少？按报告原单位作答。",
+        "allowed_doc_ids": [
+          "63b0d975-3cd7-4a73-813a-9cd7b1f538cd"
+        ],
+        "entity_id": "3f9935ec-d243-46f8-8f68-2c813e82b1ec",
+        "entity_name": null,
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": "2024-01-01",
+        "period_type": "duration",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "3d4f7933ee82c0e50e64783cafbc96f02cbd1cc0cf7878cf40e486d81c070371",
+      "embedding_request_sha256": "f4dc9fd3f7fa0cf44a6b74fedface01d183fcc5f1cbd6f7a42ee173dfb8df459"
+    },
+    {
+      "gold_id": "public160-structured-ashare-600519-legacy-100",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "贵州茅台年度结束于2024-12-31的合并口径其中：营业收入是多少？按报告原单位作答。",
+        "allowed_doc_ids": [
+          "a7132fb0-9cc0-43be-a175-1bf4557c9a71"
+        ],
+        "entity_id": "e12b2422-ae09-43b8-a501-3f39e7e14c4d",
+        "entity_name": null,
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": "2024-01-01",
+        "period_type": "duration",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "cb3c8fecb99d15007a8bab86c333dbb428f8128ad0ad6ec3fdd87fccd460723d",
+      "embedding_request_sha256": "aabb22e56b111b2bc7aa414683da8a992d2f17fda476ff22d254225c92fbd5a7"
+    },
+    {
+      "gold_id": "public160-structured-ashare-600660-2024-cash_and_equivalents-2024-12-31",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "福耀玻璃截至2024-12-31的合并口径货币资金七(1)是多少？按报告原单位作答。",
+        "allowed_doc_ids": [
+          "5073d65e-9980-4ca2-b47b-877639b2b6ad"
+        ],
+        "entity_id": "39dc26fb-f624-47e5-9f4a-3b8fe2ce6b78",
+        "entity_name": null,
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "8a63a6ee722531f75730f27e4b2049af7dc630b14c84496952495939169c9906",
+      "embedding_request_sha256": "e7749007bb0e2fe013667bd9e8825e51fede731d98ae379afda9e2f21f5b8d86"
+    },
+    {
+      "gold_id": "public160-structured-ashare-600660-2024-total_assets-2024-12-31",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "福耀玻璃截至2024-12-31的合并口径资产总计是多少？按报告原单位作答。",
+        "allowed_doc_ids": [
+          "5073d65e-9980-4ca2-b47b-877639b2b6ad"
+        ],
+        "entity_id": "39dc26fb-f624-47e5-9f4a-3b8fe2ce6b78",
+        "entity_name": null,
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "cefc5b6e4abbd47bd43dd65e4cacf7a0143f61e3ff262d04c3978dd9e82c1ab0",
+      "embedding_request_sha256": "dcc7b5b4facb9af100b358ef724578190630aeed4a1ae2451a720fa437fc016d"
+    },
+    {
+      "gold_id": "public160-structured-jpm-2025-total_assets-2025-12-31",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "What is JPMorgan Chase's consolidated Total assets(a) as of 2025-12-31, in original report units?",
+        "allowed_doc_ids": [
+          "40770705-e19e-4d80-9c0a-697d6206421d"
+        ],
+        "entity_id": "3f45ea11-da89-4e59-b249-e19ad9b862d7",
+        "entity_name": null,
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_end": "2025-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "3e55c5b884121b540a94a338d4a656276160fd55c76dc5c94f5efd5eeee764f0",
+      "embedding_request_sha256": "75a7c56e2b14fee42a9d013c898fb7afd542952d79d166bfe3c16ec85d1643df"
+    },
+    {
+      "gold_id": "public160-structured-jpm-2025-total_liabilities-2025-12-31",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "What is JPMorgan Chase's consolidated Total liabilities(a) as of 2025-12-31, in original report units?",
+        "allowed_doc_ids": [
+          "40770705-e19e-4d80-9c0a-697d6206421d"
+        ],
+        "entity_id": "3f45ea11-da89-4e59-b249-e19ad9b862d7",
+        "entity_name": null,
+        "metric_code": "total_liabilities",
+        "scope": "consolidated",
+        "period_end": "2025-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "2d1f4e38e5abac17da0c34955aaff656bcc761838196765a14361b850a4344d2",
+      "embedding_request_sha256": "466f4501fe1bc152cce73bd35e9edab4802b313d18f76f59f14c26646bab1ef0"
+    },
+    {
+      "gold_id": "public160-structured-meta-2024-cash_and_equivalents-2024-12-31",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "What is Meta's consolidated Cash and cash equivalents as of 2024-12-31, in original report units?",
+        "allowed_doc_ids": [
+          "b8ea1519-2b56-4130-a55c-9a8deaf86d89"
+        ],
+        "entity_id": "90180547-4040-458f-a224-605ff4af2874",
+        "entity_name": null,
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "901ee974493f7af3f56629d2ec35e7e52278285dacbddb241dbc5e6a06862a10",
+      "embedding_request_sha256": "db93fe3896b953c4ef093f38229ac319cb39a04a9c82704d2844343b168c21e1"
+    },
+    {
+      "gold_id": "public160-structured-meta-2024-total_assets-2024-12-31",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "What is Meta's consolidated Total assets as of 2024-12-31, in original report units?",
+        "allowed_doc_ids": [
+          "b8ea1519-2b56-4130-a55c-9a8deaf86d89"
+        ],
+        "entity_id": "90180547-4040-458f-a224-605ff4af2874",
+        "entity_name": null,
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "53426e69c17154fc8ba599e3d462f33a3cfad0084aaa558639e9b4597fa67193",
+      "embedding_request_sha256": "ba29fc373fd0baad4fac1581f38e12169c1282e043780f26fa511833f634a6a8"
+    },
+    {
+      "gold_id": "public160-structured-msft-2025-cash_and_equivalents-2025-06-30",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "What is Microsoft's consolidated Cash and cash equivalents as of 2025-06-30, in original report units?",
+        "allowed_doc_ids": [
+          "1280f0a4-137a-4ea6-aef1-f86e3fc1bd94"
+        ],
+        "entity_id": "dedb1372-a05c-4aa6-9f11-f55ef237b12c",
+        "entity_name": null,
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "5c2f1ea7b5c7e7fd84e5f4b5d61d4d109378e428db50540bac65baee3b13fd21",
+      "embedding_request_sha256": "125a6450fdbcf970f0252c42c18abb44018488e693b6dde1f5bc84dac1759c38"
+    },
+    {
+      "gold_id": "public160-structured-msft-2025-total_assets-2025-06-30",
+      "evidence_spaces": [
+        "fact"
+      ],
+      "request": {
+        "query": "What is Microsoft's consolidated Total assets as of 2025-06-30, in original report units?",
+        "allowed_doc_ids": [
+          "1280f0a4-137a-4ea6-aef1-f86e3fc1bd94"
+        ],
+        "entity_id": "dedb1372-a05c-4aa6-9f11-f55ef237b12c",
+        "entity_name": null,
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "a0a48dcd3f4aa65e222ee04893335ce6f62db986f24c47c9062cc92d791cf382",
+      "embedding_request_sha256": "25936ebbf7ff4e7a2e7005db02e0c9b0c1d63ad31600f7c45b20d1d8257fd4c4"
+    },
+    {
+      "gold_id": "public160-table_single_hop-adbe-2024-accounts_payable-2024-11-29",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "Locate the consolidated Trade payables source cell as of 2024-11-29, its row label and period header in Adobe.",
+        "allowed_doc_ids": [
+          "3a560b2f-a73d-454f-8571-c05ee04cb823"
+        ],
+        "entity_id": "663d5c99-0128-43de-860e-410a8d411762",
+        "entity_name": null,
+        "metric_code": "accounts_payable",
+        "scope": "consolidated",
+        "period_end": "2024-11-29",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "edbf9074f69853067098eee03afba7f8b93a45ec53619903368cd685d6fc62b5",
+      "embedding_request_sha256": "fb420a4f290f7692afc9a05addeb41426b681407d968155c22cf939bc7890313"
+    },
+    {
+      "gold_id": "public160-table_single_hop-adbe-2024-total_liabilities-2024-11-29",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "Locate the consolidated Total liabilities source cell as of 2024-11-29, its row label and period header in Adobe.",
+        "allowed_doc_ids": [
+          "3a560b2f-a73d-454f-8571-c05ee04cb823"
+        ],
+        "entity_id": "663d5c99-0128-43de-860e-410a8d411762",
+        "entity_name": null,
+        "metric_code": "total_liabilities",
+        "scope": "consolidated",
+        "period_end": "2024-11-29",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "3c0f95b06ca8446676efe337f30ad6f3ea66a1c905c19d8fee325be31d3e45ac",
+      "embedding_request_sha256": "7664ad474c8830906d4c0f7612f89586b8b56c0cc2b8eb7d69ac26c6204e5841"
+    },
+    {
+      "gold_id": "public160-table_single_hop-ashare-002594-2024-accounts_receivable_net-2024",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "定位比亚迪截至2024-12-31合并报表的应收账款原格及行标签、期间表头。",
+        "allowed_doc_ids": [
+          "21ea8bb1-e7f8-4846-8279-33125a04ea1f"
+        ],
+        "entity_id": "02e53889-5a5b-486c-aec8-d299d8dece71",
+        "entity_name": null,
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "62e8a504cb05e07dd2c733f3bc6baceef29d36c33b2832e61182acd47f826388",
+      "embedding_request_sha256": "fb85e64e26d0cf3108104ffe213135b6de14201c3afef910a0843cb2b8be9132"
+    },
+    {
+      "gold_id": "public160-table_single_hop-ashare-002594-2024-contract_assets-2024",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "定位比亚迪截至2024-12-31合并报表的合同资产原格及行标签、期间表头。",
+        "allowed_doc_ids": [
+          "21ea8bb1-e7f8-4846-8279-33125a04ea1f"
+        ],
+        "entity_id": "02e53889-5a5b-486c-aec8-d299d8dece71",
+        "entity_name": null,
+        "metric_code": "contract_assets",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "95ec4c161f392c31d41c34641d15ea60d5b3a2ebf5c7183f640cdf5cb76f8071",
+      "embedding_request_sha256": "d06094c9290764399579852366f8c667151a2847d47658e2638ad584e9d164b8"
+    },
+    {
+      "gold_id": "public160-table_single_hop-ashare-600036-2024-net_interest_income-2024",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "定位招商银行年度结束于2024-12-31合并报表的净利息收入原格及行标签、期间表头。",
+        "allowed_doc_ids": [
+          "63b0d975-3cd7-4a73-813a-9cd7b1f538cd"
+        ],
+        "entity_id": "3f9935ec-d243-46f8-8f68-2c813e82b1ec",
+        "entity_name": null,
+        "metric_code": "net_interest_income",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": "2024-01-01",
+        "period_type": "duration",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "bc36bd49d3e8451a0afe5ee07422e490eba2059a43373423aa8664cfc0fcf3ff",
+      "embedding_request_sha256": "fcc1edcd94f2987394e6440935604bae04e3c9b16f7ccd569ec050a6071c9bd8"
+    },
+    {
+      "gold_id": "public160-table_single_hop-ashare-600036-2024-total_liabilities-2024",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "定位招商银行截至2024-12-31合并报表的负债合计原格及行标签、期间表头。",
+        "allowed_doc_ids": [
+          "63b0d975-3cd7-4a73-813a-9cd7b1f538cd"
+        ],
+        "entity_id": "3f9935ec-d243-46f8-8f68-2c813e82b1ec",
+        "entity_name": null,
+        "metric_code": "total_liabilities",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "ac786cbbd67088e8bf465cb89e51f238bd1fbf1a0b2629c4ff21264361a6472e",
+      "embedding_request_sha256": "13f871ea3a46ed353c2d05aabde6f144b50237c7e521b12f8838625ed060229d"
+    },
+    {
+      "gold_id": "public160-table_single_hop-ashare-600519-legacy-077",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "定位贵州茅台截至2024-12-31合并报表的货币资金原格及行标签、期间表头。",
+        "allowed_doc_ids": [
+          "a7132fb0-9cc0-43be-a175-1bf4557c9a71"
+        ],
+        "entity_id": "e12b2422-ae09-43b8-a501-3f39e7e14c4d",
+        "entity_name": null,
+        "metric_code": "cash_and_equivalents",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "a1f1a0aee7a0ee20e7332be35abd240d9854ae2e636bed45bc52a6ebc1ff9254",
+      "embedding_request_sha256": "8256b7ee09930baf1735a37c85bdc4671868d9a18e8f32be64a72887d94f3aa6"
+    },
+    {
+      "gold_id": "public160-table_single_hop-ashare-600519-legacy-107",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "定位贵州茅台年度结束于2024-12-31合并报表的五、净利润（净亏损以“－”号填列）原格及行标签、期间表头。",
+        "allowed_doc_ids": [
+          "a7132fb0-9cc0-43be-a175-1bf4557c9a71"
+        ],
+        "entity_id": "e12b2422-ae09-43b8-a501-3f39e7e14c4d",
+        "entity_name": null,
+        "metric_code": "net_income",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": "2024-01-01",
+        "period_type": "duration",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "3e0d3f70ad7e43ee285115d36421a9189b7a488df6901aa6f2bebf898d7c0fdb",
+      "embedding_request_sha256": "d51d4d2386f220f686bb92eeb57b6964f99c52cbbc1d1a42c608e3d23d843ece"
+    },
+    {
+      "gold_id": "public160-table_single_hop-ashare-600660-2024-total_liabilities-2024-12-31",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "定位福耀玻璃截至2024-12-31合并报表的负债合计原格及行标签、期间表头。",
+        "allowed_doc_ids": [
+          "5073d65e-9980-4ca2-b47b-877639b2b6ad"
+        ],
+        "entity_id": "39dc26fb-f624-47e5-9f4a-3b8fe2ce6b78",
+        "entity_name": null,
+        "metric_code": "total_liabilities",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "CNY",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "341761f3f34e95fc228e7ca36a68548638ff17219063c3999c36c0f43826ad00",
+      "embedding_request_sha256": "13f871ea3a46ed353c2d05aabde6f144b50237c7e521b12f8838625ed060229d"
+    },
+    {
+      "gold_id": "public160-table_single_hop-jpm-2025-basic_eps-2025-12-31",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "Locate the consolidated Basic earnings per share source cell for the period ending 2025-12-31, its row label and period header in JPMorgan Chase.",
+        "allowed_doc_ids": [
+          "40770705-e19e-4d80-9c0a-697d6206421d"
+        ],
+        "entity_id": "3f45ea11-da89-4e59-b249-e19ad9b862d7",
+        "entity_name": null,
+        "metric_code": "basic_eps",
+        "scope": "consolidated",
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01",
+        "period_type": "duration",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "9e87d9e66d9e8ceed9c5da2b9d709936dbb5abecd65fd261aee79c7542c243bc",
+      "embedding_request_sha256": "9d78bf537142763b7f10dc9be66caffd4e2a7a08f90677348dd12bf18f35d340"
+    },
+    {
+      "gold_id": "public160-table_single_hop-jpm-2025-cff_financing-2025-12-31",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "Locate the consolidated Net cash provided by/(used in) financing activities source cell for the period ending 2025-12-31, its row label and period header in JPMorgan Chase.",
+        "allowed_doc_ids": [
+          "40770705-e19e-4d80-9c0a-697d6206421d"
+        ],
+        "entity_id": "3f45ea11-da89-4e59-b249-e19ad9b862d7",
+        "entity_name": null,
+        "metric_code": "cff_financing",
+        "scope": "consolidated",
+        "period_end": "2025-12-31",
+        "period_start": "2025-01-01",
+        "period_type": "duration",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "9ea481daa0c9078fc160921bf565f91f6921934d53a8c9c6c8ba94c16d221f78",
+      "embedding_request_sha256": "5c5b06987f04359929cbab95cf61950c96194e688d874e17a6e2d6139fdf51cc"
+    },
+    {
+      "gold_id": "public160-table_single_hop-meta-2024-accounts_receivable_net-2024-12-31",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "Locate the consolidated Accounts receivable, net source cell as of 2024-12-31, its row label and period header in Meta.",
+        "allowed_doc_ids": [
+          "b8ea1519-2b56-4130-a55c-9a8deaf86d89"
+        ],
+        "entity_id": "90180547-4040-458f-a224-605ff4af2874",
+        "entity_name": null,
+        "metric_code": "accounts_receivable_net",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "1d34d430557c66f139d9bc3c37944dc371e75bc4fa1d0a0d1153d796c22e38c7",
+      "embedding_request_sha256": "e19972e77ad1c1a81359fa7d7278be51847f4e76aaeb553a9be0f6d0b6b76e2f"
+    },
+    {
+      "gold_id": "public160-table_single_hop-meta-2024-total_liabilities-2024-12-31",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "Locate the consolidated Total liabilities source cell as of 2024-12-31, its row label and period header in Meta.",
+        "allowed_doc_ids": [
+          "b8ea1519-2b56-4130-a55c-9a8deaf86d89"
+        ],
+        "entity_id": "90180547-4040-458f-a224-605ff4af2874",
+        "entity_name": null,
+        "metric_code": "total_liabilities",
+        "scope": "consolidated",
+        "period_end": "2024-12-31",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "f11dba0a0c8ddb0d25f9661a9b0e26ec536b56e14cbb64551ed82b9fa4870059",
+      "embedding_request_sha256": "7664ad474c8830906d4c0f7612f89586b8b56c0cc2b8eb7d69ac26c6204e5841"
+    },
+    {
+      "gold_id": "public160-table_single_hop-msft-2025-inventories-2025-06-30",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "Locate the consolidated Inventories source cell as of 2025-06-30, its row label and period header in Microsoft.",
+        "allowed_doc_ids": [
+          "1280f0a4-137a-4ea6-aef1-f86e3fc1bd94"
+        ],
+        "entity_id": "dedb1372-a05c-4aa6-9f11-f55ef237b12c",
+        "entity_name": null,
+        "metric_code": "inventories",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "aa222eb3903e3f52328fc5e310dda985ecd68963f64fd33c932874b3e3a2d963",
+      "embedding_request_sha256": "0c69b724d453a6de991c7fe339980cba4344476f306e21c1c0d86058f1bd45f5"
+    },
+    {
+      "gold_id": "public160-table_single_hop-msft-2025-total_liabilities-2025-06-30",
+      "evidence_spaces": [
+        "table"
+      ],
+      "request": {
+        "query": "Locate the consolidated Total liabilities source cell as of 2025-06-30, its row label and period header in Microsoft.",
+        "allowed_doc_ids": [
+          "1280f0a4-137a-4ea6-aef1-f86e3fc1bd94"
+        ],
+        "entity_id": "dedb1372-a05c-4aa6-9f11-f55ef237b12c",
+        "entity_name": null,
+        "metric_code": "total_liabilities",
+        "scope": "consolidated",
+        "period_end": "2025-06-30",
+        "period_start": null,
+        "period_type": "point_in_time",
+        "currency": "USD",
+        "manifest": {
+          "parser_version": "p3-public-production-23c38e9caf2dd19a",
+          "evaluation_schema_id": null,
+          "evaluation_schema_frozen": false
+        }
+      },
+      "request_sha256": "5c428df34864f176d7debd4ca24a0074d23dfb0bb3781c0660453b7ca91f109c",
+      "embedding_request_sha256": "7664ad474c8830906d4c0f7612f89586b8b56c0cc2b8eb7d69ac26c6204e5841"
+    }
+  ],
+  "embedding_requests": [
+    {
+      "request_sha256": "0c69b724d453a6de991c7fe339980cba4344476f306e21c1c0d86058f1bd45f5",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "Inventories consolidated"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 24,
+      "case_ids": [
+        "public160-table_single_hop-msft-2025-inventories-2025-06-30"
+      ]
+    },
+    {
+      "request_sha256": "118850192010e1dec312f6377ea5600c1d23c3206e390e17f2defeabfc10da77",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "Which regulators supervise JPMorgan Chase US broker-dealers, derivatives activities and UK J.P. Morgan Securities?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 114,
+      "case_ids": [
+        "public160-diagnostic-jpm-2025-cfo_operating-2025-12-31",
+        "public160-narrative-jpm-2025-2"
+      ]
+    },
+    {
+      "request_sha256": "125a6450fdbcf970f0252c42c18abb44018488e693b6dde1f5bc84dac1759c38",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "What is Microsoft's consolidated Cash and cash equivalents as of 2025-06-30, in original report units?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 102,
+      "case_ids": [
+        "public160-structured-msft-2025-cash_and_equivalents-2025-06-30"
+      ]
+    },
+    {
+      "request_sha256": "13d1154d9507fa05d5527ea92df64ccb58d5d7d8672caf9815c6fb48b76c99e3",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "比亚迪截至2024-12-31的合并口径货币资金是多少？按报告原单位作答。"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 91,
+      "case_ids": [
+        "public160-structured-ashare-002594-2024-cash_and_equivalents-2024"
+      ]
+    },
+    {
+      "request_sha256": "13f871ea3a46ed353c2d05aabde6f144b50237c7e521b12f8838625ed060229d",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "负债合计 合并"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 19,
+      "case_ids": [
+        "public160-table_single_hop-ashare-600036-2024-total_liabilities-2024",
+        "public160-table_single_hop-ashare-600660-2024-total_liabilities-2024-12-31"
+      ]
+    },
+    {
+      "request_sha256": "16927d15ff1ff4963a4d9e983bd472150c9a4154505a086e5f5b506af6bd412e",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "How does Adobe Experience Platform underpin Digital Experience through customer profiles and personalized experiences?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 118,
+      "case_ids": [
+        "public160-narrative-adbe-2024-2"
+      ]
+    },
+    {
+      "request_sha256": "195884b12ba20cd279db890631975528966bfa44589a3d0534bbc37e0a7fdeba",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "Which cloud-based, support, consulting and advertising services does Microsoft describe in its business overview?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 113,
+      "case_ids": [
+        "public160-diagnostic-msft-2025-accounts_payable-2025-06-30",
+        "public160-narrative-msft-2025-1"
+      ]
+    },
+    {
+      "request_sha256": "25936ebbf7ff4e7a2e7005db02e0c9b0c1d63ad31600f7c45b20d1d8257fd4c4",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "What is Microsoft's consolidated Total assets as of 2025-06-30, in original report units?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 89,
+      "case_ids": [
+        "public160-structured-msft-2025-total_assets-2025-06-30"
+      ]
+    },
+    {
+      "request_sha256": "2e7154bd399eb1ebc39a8b01c6988cae71c7b8915747f6a17c7943383da4fe88",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "What judgment, technical-error and historical-adjustment limitations does Meta disclose for measuring Family metrics?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 117,
+      "case_ids": [
+        "public160-diagnostic-meta-2024-additional_paid_in_capital-2024-12-31",
+        "public160-narrative-meta-2024-1"
+      ]
+    },
+    {
+      "request_sha256": "2f9bd0a65c23b41cc7b776fe68c92c800cd096c3162c49263e02f98122b8bb16",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "比亚迪报告如何描述CTB电池车身融合技术对车身结构、空间利用及安全性能的作用？"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 111,
+      "case_ids": [
+        "public160-diagnostic-ashare-002594-2024-deferred_tax_assets-2024",
+        "public160-narrative-ashare-002594-2024-1"
+      ]
+    },
+    {
+      "request_sha256": "334cfc469cf420a4cbf8219491dbcac44f15c0138b6c8ca0fcb883f2dca7a06d",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "What is Adobe's consolidated Cash and cash equivalents as of 2024-11-29, in original report units?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 98,
+      "case_ids": [
+        "public160-structured-adbe-2024-cash_and_equivalents-2024-11-29"
+      ]
+    },
+    {
+      "request_sha256": "33bead67be646430c207a1cd66fea45567c0447a254ef17d9c7bc20fa8bfcfcb",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "贵州茅台如何通过质量管控、传统工艺、基酒资源及勾兑技艺形成产品品质优势？"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 108,
+      "case_ids": [
+        "public160-diagnostic-ashare-600519-legacy-079",
+        "public160-narrative-ashare-600519-2024-2"
+      ]
+    },
+    {
+      "request_sha256": "3991c38e8e1a7fcca8c74e62b9851f2d5cdb19ecdfb4a2d3b0f0b9a1423c77c6",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "What is Adobe's consolidated Total assets as of 2024-11-29, in original report units?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 85,
+      "case_ids": [
+        "public160-structured-adbe-2024-total_assets-2024-11-29"
+      ]
+    },
+    {
+      "request_sha256": "3c910ba98e7cc771db070b79d8883ed8beebfbcd54eb621dd92a1ac199ef0634",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "招商银行如何以严格管理和守正创新双轮驱动高质量发展？"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 78,
+      "case_ids": [
+        "public160-diagnostic-ashare-600036-2024-deferred_tax_assets-2024",
+        "public160-narrative-ashare-600036-2024-1"
+      ]
+    },
+    {
+      "request_sha256": "3f8d5c4bbd3fce40d452641b4359c5e034af27039dc63f5d6b5c81ebf07e4bf2",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "How do Meta AI investments support content ranking, discovery, advertisers, generative experiences and product development?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 123,
+      "case_ids": [
+        "public160-narrative-meta-2024-2"
+      ]
+    },
+    {
+      "request_sha256": "3fc309a31554f845827561a265c7fa91005f89032a2f76bb7836707f56913fbb",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "What is the change in JPMorgan Chase's consolidated total assets from 2024-12-31 to 2025-12-31? Provide both source cells in original units."
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 140,
+      "case_ids": [
+        "public160-delta-jpm-2025"
+      ]
+    },
+    {
+      "request_sha256": "466f4501fe1bc152cce73bd35e9edab4802b313d18f76f59f14c26646bab1ef0",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "What is JPMorgan Chase's consolidated Total liabilities(a) as of 2025-12-31, in original report units?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 102,
+      "case_ids": [
+        "public160-structured-jpm-2025-total_liabilities-2025-12-31"
+      ]
+    },
+    {
+      "request_sha256": "50cfe440d494a85d47cec5a43dfe1deec8da3e3721a8a630ee1e8daa41d80533",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "招商银行如何建设堡垒式风险合规体系，并加强重点领域、防线及数智化风控？"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 105,
+      "case_ids": [
+        "public160-diagnostic-ashare-600036-2024-deposits-2024",
+        "public160-narrative-ashare-600036-2024-2"
+      ]
+    },
+    {
+      "request_sha256": "5c5b06987f04359929cbab95cf61950c96194e688d874e17a6e2d6139fdf51cc",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "Net cash provided by/(used in) financing activities consolidated"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 64,
+      "case_ids": [
+        "public160-table_single_hop-jpm-2025-cff_financing-2025-12-31"
+      ]
+    },
+    {
+      "request_sha256": "621eda348063b631cc7275f57bee8d37ebaaf637cbbb548677943affb297b0ba",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "招商银行合并总资产从2023-12-31到2024-12-31的变化额是多少？给出两期原格证据并按原单位作答。"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 125,
+      "case_ids": [
+        "public160-delta-ashare-600036-2024"
+      ]
+    },
+    {
+      "request_sha256": "6d768b54acf7e8552562f645d55f3290942f902b17e860c501a3e77d79e524ad",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "贵州茅台主要生产和销售什么产品，其营销网络覆盖怎样的市场范围？"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 93,
+      "case_ids": [
+        "public160-diagnostic-ashare-600519-legacy-093",
+        "public160-narrative-ashare-600519-2024-1"
+      ]
+    },
+    {
+      "request_sha256": "74e970315b3c8beb334bebffeb87b69939a35094f0169f137787c6541e41c35a",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "贵州茅台合并总资产从2023-12-31到2024-12-31的变化额是多少？给出两期原格证据并按原单位作答。"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 125,
+      "case_ids": [
+        "public160-delta-ashare-600519-2024"
+      ]
+    },
+    {
+      "request_sha256": "75a7c56e2b14fee42a9d013c898fb7afd542952d79d166bfe3c16ec85d1643df",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "What is JPMorgan Chase's consolidated Total assets(a) as of 2025-12-31, in original report units?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 97,
+      "case_ids": [
+        "public160-structured-jpm-2025-total_assets-2025-12-31"
+      ]
+    },
+    {
+      "request_sha256": "7664ad474c8830906d4c0f7612f89586b8b56c0cc2b8eb7d69ac26c6204e5841",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "Total liabilities consolidated"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 30,
+      "case_ids": [
+        "public160-table_single_hop-adbe-2024-total_liabilities-2024-11-29",
+        "public160-table_single_hop-meta-2024-total_liabilities-2024-12-31",
+        "public160-table_single_hop-msft-2025-total_liabilities-2025-06-30"
+      ]
+    },
+    {
+      "request_sha256": "77ec80f754911153d9e48ba252b54a55c3503db7cb88026e6355c508cc410de3",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "Which security, compliance, identity, management and privacy needs do Microsoft integrated AI-driven products address?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 118,
+      "case_ids": [
+        "public160-diagnostic-msft-2025-accounts_receivable_net-2025-06-30",
+        "public160-narrative-msft-2025-2"
+      ]
+    },
+    {
+      "request_sha256": "8256b7ee09930baf1735a37c85bdc4671868d9a18e8f32be64a72887d94f3aa6",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "货币资金 合并"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 19,
+      "case_ids": [
+        "public160-table_single_hop-ashare-600519-legacy-077"
+      ]
+    },
+    {
+      "request_sha256": "9a9f810e7cee71736dc26924586c9987538289aaecd4b602a53473ab8d5fe9a2",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "比亚迪截至2024-12-31的合并口径存货是多少？按报告原单位作答。"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 85,
+      "case_ids": [
+        "public160-structured-ashare-002594-2024-inventories-2024"
+      ]
+    },
+    {
+      "request_sha256": "9d78bf537142763b7f10dc9be66caffd4e2a7a08f90677348dd12bf18f35d340",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "Basic earnings per share consolidated"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 37,
+      "case_ids": [
+        "public160-table_single_hop-jpm-2025-basic_eps-2025-12-31"
+      ]
+    },
+    {
+      "request_sha256": "aabb22e56b111b2bc7aa414683da8a992d2f17fda476ff22d254225c92fbd5a7",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "贵州茅台年度结束于2024-12-31的合并口径其中：营业收入是多少？按报告原单位作答。"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 112,
+      "case_ids": [
+        "public160-structured-ashare-600519-legacy-100"
+      ]
+    },
+    {
+      "request_sha256": "b26d302ed82c6e3ce13f41d00817c7fd73c6789f37eeaec13dbb68655e6b358c",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "What creative-content and document-productivity capabilities and product families make up Adobe Digital Media?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 110,
+      "case_ids": [
+        "public160-diagnostic-adbe-2024-accounts_receivable_net-2024-11-29",
+        "public160-narrative-adbe-2024-1"
+      ]
+    },
+    {
+      "request_sha256": "b7a874ef0ecb51d1122c08201905cf265b22a4bf3a21ab801d7636b0b103ef9f",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "What is the change in Microsoft's consolidated total assets from 2024-06-30 to 2025-06-30? Provide both source cells in original units."
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 135,
+      "case_ids": [
+        "public160-delta-msft-2025"
+      ]
+    },
+    {
+      "request_sha256": "ba29fc373fd0baad4fac1581f38e12169c1282e043780f26fa511833f634a6a8",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "What is Meta's consolidated Total assets as of 2024-12-31, in original report units?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 84,
+      "case_ids": [
+        "public160-structured-meta-2024-total_assets-2024-12-31"
+      ]
+    },
+    {
+      "request_sha256": "d06094c9290764399579852366f8c667151a2847d47658e2638ad584e9d164b8",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "合同资产 合并"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 19,
+      "case_ids": [
+        "public160-table_single_hop-ashare-002594-2024-contract_assets-2024"
+      ]
+    },
+    {
+      "request_sha256": "d157f2d084a6046436367a7ed7d557c9df68f95e896dc22b68e1ed375d5d9da1",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "How does JPMorgan Chase describe its regulatory jurisdictions and the possible effects of legal challenges to regulations?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 122,
+      "case_ids": [
+        "public160-diagnostic-jpm-2025-cfi_investing-2025-12-31",
+        "public160-narrative-jpm-2025-1"
+      ]
+    },
+    {
+      "request_sha256": "d51d4d2386f220f686bb92eeb57b6964f99c52cbbc1d1a42c608e3d23d843ece",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "净利润 合并"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 16,
+      "case_ids": [
+        "public160-table_single_hop-ashare-600519-legacy-107"
+      ]
+    },
+    {
+      "request_sha256": "da475cf97891911626bf8070cb4c2511df2cb275f12f9625062b23ca618b6de9",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "比亚迪如何利用极端工况模拟研究电池破坏机制，并控制底部失效及热失控扩散风险？"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 114,
+      "case_ids": [
+        "public160-narrative-ashare-002594-2024-2"
+      ]
+    },
+    {
+      "request_sha256": "db93fe3896b953c4ef093f38229ac319cb39a04a9c82704d2844343b168c21e1",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "What is Meta's consolidated Cash and cash equivalents as of 2024-12-31, in original report units?"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 97,
+      "case_ids": [
+        "public160-structured-meta-2024-cash_and_equivalents-2024-12-31"
+      ]
+    },
+    {
+      "request_sha256": "dcc7b5b4facb9af100b358ef724578190630aeed4a1ae2451a720fa437fc016d",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "福耀玻璃截至2024-12-31的合并口径资产总计是多少？按报告原单位作答。"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 94,
+      "case_ids": [
+        "public160-structured-ashare-600660-2024-total_assets-2024-12-31"
+      ]
+    },
+    {
+      "request_sha256": "e19972e77ad1c1a81359fa7d7278be51847f4e76aaeb553a9be0f6d0b6b76e2f",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "Accounts receivable, net consolidated"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 37,
+      "case_ids": [
+        "public160-table_single_hop-meta-2024-accounts_receivable_net-2024-12-31"
+      ]
+    },
+    {
+      "request_sha256": "e7749007bb0e2fe013667bd9e8825e51fede731d98ae379afda9e2f21f5b8d86",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "福耀玻璃截至2024-12-31的合并口径货币资金七(1)是多少？按报告原单位作答。"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 100,
+      "case_ids": [
+        "public160-structured-ashare-600660-2024-cash_and_equivalents-2024-12-31"
+      ]
+    },
+    {
+      "request_sha256": "eca014203c63199d15c10367d7c1d8995dd4be819f4840e89315a1b961ca5895",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "福耀玻璃的主要产品、全球化经营模式及与客户同步设计制造服务的方式是什么？"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 108,
+      "case_ids": [
+        "public160-diagnostic-ashare-600660-2024-inventories-2024-12-31",
+        "public160-narrative-ashare-600660-2024-1"
+      ]
+    },
+    {
+      "request_sha256": "f4dc9fd3f7fa0cf44a6b74fedface01d183fcc5f1cbd6f7a42ee173dfb8df459",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "招商银行年度结束于2024-12-31的合并口径营业收入合计是多少？按报告原单位作答。"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 109,
+      "case_ids": [
+        "public160-structured-ashare-600036-2024-total_revenue-2024"
+      ]
+    },
+    {
+      "request_sha256": "fb420a4f290f7692afc9a05addeb41426b681407d968155c22cf939bc7890313",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "Trade payables consolidated"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 27,
+      "case_ids": [
+        "public160-table_single_hop-adbe-2024-accounts_payable-2024-11-29"
+      ]
+    },
+    {
+      "request_sha256": "fb85e64e26d0cf3108104ffe213135b6de14201c3afef910a0843cb2b8be9132",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "应收账款 合并"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 19,
+      "case_ids": [
+        "public160-table_single_hop-ashare-002594-2024-accounts_receivable_net-2024"
+      ]
+    },
+    {
+      "request_sha256": "fcc1edcd94f2987394e6440935604bae04e3c9b16f7ccd569ec050a6071c9bd8",
+      "body": {
+        "model": "BAAI/bge-m3",
+        "input": [
+          "净利息收入 合并"
+        ],
+        "encoding_format": "float"
+      },
+      "input_utf8_bytes": 22,
+      "case_ids": [
+        "public160-table_single_hop-ashare-600036-2024-net_interest_income-2024"
+      ]
+    }
+  ],
+  "model_calls_executed": 0,
+  "private_holdout_read": false,
+  "budget": {
+    "authorized_to_execute": false,
+    "execute_automatically": false,
+    "max_retries": 0,
+    "embedding": {
+      "model": "BAAI/bge-m3",
+      "dim": 1024,
+      "endpoint_sha256": "dcfb966d818ddf8f4d10f7397ce546e86d3fcb8afe26371506405f6978c6f661",
+      "max_logical_calls": 45,
+      "input_utf8_bytes_total": 3855,
+      "input_token_count": null,
+      "unit_price": null,
+      "fee_cap": null
+    },
+    "normal_rerank": {
+      "model": "Qwen/Qwen3-Reranker-8B",
+      "endpoint_sha256": "dcfb966d818ddf8f4d10f7397ce546e86d3fcb8afe26371506405f6978c6f661",
+      "max_logical_calls": 120,
+      "max_documents_per_call": 100,
+      "top_n": 10,
+      "exact_inputs": "pending_frozen_vectors_and_four_channel_candidates",
+      "unit_price": null,
+      "fee_cap": null
+    },
+    "rerank_failed": {
+      "injected_immediate_unavailable": true,
+      "rerank_calls": 0
+    },
+    "total_fee_cap": null,
+    "missing": [
+      "embedding_platform_price_token_count_and_fee_cap",
+      "frozen_query_vectors_and_complete_four_channel_candidates",
+      "exact_normal_rerank_requests_and_fee_cap"
+    ]
+  },
+  "quality_replay_latency_is_not_live_model_latency": true,
+  "guard": {
+    "schema_version": "p3-live-corpus-guard-receipt-v1",
+    "corpus_sha256": "4d28a23b3f1bb0182c4ced5b6d3809aa4e3b9e1e204a55df0f97f993330983d8",
+    "candidate_code_sha256": "3923e4d01b4f9da6b60f520675c0f6e1a3edadd80ae9071540ffeb8355ef3a41",
+    "evaluator_code_sha256": "3777be77554340598bec354ca33b40901e771b7570b1363b92038da2f86d0063",
+    "model_config_sha256": "02ff978c027cd8402c93492aeae365069aafd1074983e28c01b29783e6744df9",
+    "public_metadata_role": "fintrace-engineer",
+    "public_metadata_helper_sha256": "8c5b557c3a56b5414d2b6e06049066899c084a75d80eaaf22389ff454f3bd975",
+    "before_after_equal": true,
+    "database_snapshot_shared": true,
+    "private_holdout_read": false,
+    "formal_acceptance": false
+  }
+}

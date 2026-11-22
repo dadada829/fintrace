@@ -1,0 +1,630 @@
+{
+  "gold_id": "public160-structured-ashare-600519-legacy-100",
+  "status": "executed",
+  "elapsed_ms": 1531.9999999992433,
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "c752122c-1b2f-4db7-a4fa-e4d167168043",
+    "query": "贵州茅台年度结束于2024-12-31的合并口径其中：营业收入是多少？按报告原单位作答。",
+    "intent": "fact_query",
+    "route": "facts",
+    "probe_reason": "unique_fact",
+    "constraints": {
+      "allowed_doc_ids": [
+        "a7132fb0-9cc0-43be-a175-1bf4557c9a71"
+      ],
+      "entity_id": "e12b2422-ae09-43b8-a501-3f39e7e14c4d",
+      "entity_name": null,
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": null,
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "numeric_value",
+        "detail": "committed_fact 唯一且在允许范围内",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "6a0af397-934c-4aae-ae5c-5c75b320be10",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "170,899,152,276.34",
+            "quote_normalized": "170,899,152,276.34",
+            "quote_hash": "e5ed36711a6f8bac6ad7c9a9aa732d91db0bb37bde864326581ecafda78438a2",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  316.75001525878906,
+                  314.33001708984375,
+                  425.9499969482422,
+                  328.489990234375
+                ],
+                "table_ordinal": 134,
+                "row_idx": 2,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "其中：营业收入",
+            "quote_normalized": "其中：营业收入",
+            "quote_hash": "403ca4d3080ec901112b7d562c7e9e40052fc407a3518763edb6d586dff53146",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  90.15066740247939,
+                  314.33001708984375,
+                  281.3299865722656,
+                  328.489990234375
+                ],
+                "table_ordinal": 134,
+                "row_idx": 2,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "40",
+            "quote_normalized": "40",
+            "quote_hash": "d59eced1ded07f84c145592f65bdf854358e009c5cd705f5215bf18697fed103",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  281.3299865722656,
+                  314.33001708984375,
+                  316.75001525878906,
+                  328.489990234375
+                ],
+                "table_ordinal": 134,
+                "row_idx": 2,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "147,693,604,994.14",
+            "quote_normalized": "147,693,604,994.14",
+            "quote_hash": "ab0525650207d4c6df0afea7f2d0fa7a8b02200d85482b1374f1e1816e17f730",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  425.9499969482422,
+                  314.33001708984375,
+                  531.239976671007,
+                  328.489990234375
+                ],
+                "table_ordinal": 134,
+                "row_idx": 2,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "项目",
+            "quote_normalized": "项目",
+            "quote_hash": "79f326be4409d51fe60f4edc03b20c4b94de952d626e1616790e7b2384f08f00",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  90.15066740247939,
+                  286.0820068359375,
+                  281.3299865722656,
+                  300.28997802734375
+                ],
+                "table_ordinal": 134,
+                "row_idx": 0,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "附注",
+            "quote_normalized": "附注",
+            "quote_hash": "be08aaa035050950e1d8e49847d2d1abdbe8ceeb4cd63e3a983ae45de75b48bd",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  281.3299865722656,
+                  286.0820068359375,
+                  316.75001525878906,
+                  300.28997802734375
+                ],
+                "table_ordinal": 134,
+                "row_idx": 0,
+                "col_idx": 1,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024 年度",
+            "quote_normalized": "2024 年度",
+            "quote_hash": "396e3f54215207277230b8f9915d54b9643078d3d4e6465af6ec8fd7e29a61de",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  316.75001525878906,
+                  286.0820068359375,
+                  425.9499969482422,
+                  300.28997802734375
+                ],
+                "table_ordinal": 134,
+                "row_idx": 0,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2023 年度",
+            "quote_normalized": "2023 年度",
+            "quote_hash": "38bd39132039d6e9a0c8a7e5acf7da3dac6da40f8c7ca901250e3748f8ef92ac",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  425.9499969482422,
+                  286.0820068359375,
+                  531.239976671007,
+                  300.28997802734375
+                ],
+                "table_ordinal": 134,
+                "row_idx": 0,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "贵州茅台酒股份有限公司2024 年年度报告 \n63 / 143 \n \n其他综合收益 \n \n \n \n专项储备 \n \n \n \n盈余公积 \n \n46,635,793,479.39 \n38,998,763,095.13 \n未分配利润 \n \n115,219,987,975.81 \n115,273,593,649.88 \n所有者权益（或股东权\n益）合计 \n \n164,486,282,337.92 \n156,902,857,627.73 \n负债和所有者权益（或\n股东权益）总计 \n \n180,236,524,477.01 \n171,584,366,864.08 \n公司负责人：张德芹 主管会计工作负责人：蒋焰 会计机构负责人：蔡聪应 \n \n \n合并利润表 \n2024 年1—12 月 \n单位：元  币种：人民币 \n项目 \n附注 \n2024 年度 \n2023 年度 \n一、营业总收入 \n \n174,144,069,958.25 150,560,330,316.45 \n其中：营业收入 \n40 \n170,899,152,276.34 147,693,604,994.14 \n利息收入 \n41 \n3,244,917,681.91 \n2,866,725,322.31 \n已赚保费 \n \n \n \n手续费及佣金收入 \n \n \n \n二、营业总成本 \n \n54,523,971,452.57 \n46,960,889,468.54 \n其中：营业成本 \n40 \n13,789,482,367.98 \n11,867,273,851.78 \n利息支出 \n41 \n105,127,802.03 \n113,500,129.93 \n手续费及佣金支出 \n41 \n94,078.17 \n68,578.57 \n退保金 \n \n \n \n赔付支出净额 \n \n \n \n提取保险责任准备金净额 \n \n \n \n保单红利支出 \n \n \n \n分保费用 \n \n \n \n税金及附加 \n42 \n26,926,161,474.99 \n22,234,175,898.60 \n销售费用 \n43 \n5,639,300,059.49 \n4,648,613,585.82 \n管理费用 \n44 \n9,315,650,060.38 \n9,729,389,252.31 \n研发费用 \n45 \n218,375,472.87 \n157,371,873.01 \n财务费用 \n46 \n-1,470,219,863.34 \n-1,789,503,701.48 \n其中：利息费用 \n \n14,474,584.09 \n12,624,628.35 \n利息收入 \n \n1,476,991,223.18 \n1,942,301,920.98 \n加：其他收益 \n47 \n21,229,466.81 \n34,644,873.86 \n投资收益（损失以“－”号填\n列） \n48 \n9,130,340.37 \n34,025,967.82 \n其中：对联营企业和合营企业的\n投资收益 \n \n \n \n以摊余成本计量的金融资\n产终止确认收益 \n \n \n \n汇兑收益（损失以“－”号填\n列） \n \n \n \n净敞口套期收益（损失以“-”\n号填列）",
+            "quote_normalized": "贵州茅台酒股份有限公司2024 年年度报告 63 / 143 其他综合收益 专项储备 盈余公积 46,635,793,479.39 38,998,763,095.13 未分配利润 115,219,987,975.81 115,273,593,649.88 所有者权益（或股东权 益）合计 164,486,282,337.92 156,902,857,627.73 负债和所有者权益（或 股东权益）总计 180,236,524,477.01 171,584,366,864.08 公司负责人：张德芹 主管会计工作负责人：蒋焰 会计机构负责人：蔡聪应 合并利润表 2024 年1-12 月 单位：元 币种：人民币 项目 附注 2024 年度 2023 年度 一、营业总收入 174,144,069,958.25 150,560,330,316.45 其中：营业收入 40 170,899,152,276.34 147,693,604,994.14 利息收入 41 3,244,917,681.91 2,866,725,322.31 已赚保费 手续费及佣金收入 二、营业总成本 54,523,971,452.57 46,960,889,468.54 其中：营业成本 40 13,789,482,367.98 11,867,273,851.78 利息支出 41 105,127,802.03 113,500,129.93 手续费及佣金支出 41 94,078.17 68,578.57 退保金 赔付支出净额 提取保险责任准备金净额 保单红利支出 分保费用 税金及附加 42 26,926,161,474.99 22,234,175,898.60 销售费用 43 5,639,300,059.49 4,648,613,585.82 管理费用 44 9,315,650,060.38 9,729,389,252.31 研发费用 45 218,375,472.87 157,371,873.01 财务费用 46 -1,470,219,863.34 -1,789,503,701.48 其中：利息费用 14,474,584.09 12,624,628.35 利息收入 1,476,991,223.18 1,942,301,920.98 加：其他收益 47 21,229,466.81 34,644,873.86 投资收益（损失以\"－\"号填 列） 48 9,130,340.37 34,025,967.82 其中：对联营企业和合营企业的 投资收益 以摊余成本计量的金融资 产终止确认收益 汇兑收益（损失以\"－\"号填 列） 净敞口套期收益（损失以\"-\" 号填列）",
+            "quote_hash": "68bb1263f0a6e8a1e5b7be145808d9a8a1590d2c3e903b62777628a3cd05b829",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  0.0,
+                  0.0,
+                  595.3200073242188,
+                  841.9199829101562
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "贵州茅台酒股份有限公司2024 年年度报告",
+            "quote_normalized": "贵州茅台酒股份有限公司2024 年年度报告",
+            "quote_hash": "e2500dc6eeec54bc3f2ffc869c8021dff263282a7024da728efb94b445f449a6",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  226.72999572753906,
+                  44.10896682739258,
+                  395.583984375,
+                  54.0899658203125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024 年1—12 月",
+            "quote_normalized": "2024 年1-12 月",
+            "quote_hash": "a2d330262e3cffddd4503591a03f76e12573442cb1bafb3e10f26e7eed8121d0",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  272.69000244140625,
+                  260.138916015625,
+                  354.07000732421875,
+                  270.69891357421875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "项目",
+            "quote_normalized": "项目",
+            "quote_hash": "79f326be4409d51fe60f4edc03b20c4b94de952d626e1616790e7b2384f08f00",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  174.02000427246094,
+                  287.85894775390625,
+                  200.4499969482422,
+                  298.4189453125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "附注",
+            "quote_normalized": "附注",
+            "quote_hash": "be08aaa035050950e1d8e49847d2d1abdbe8ceeb4cd63e3a983ae45de75b48bd",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  288.2900085449219,
+                  287.85894775390625,
+                  314.69000244140625,
+                  298.4189453125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024 年度",
+            "quote_normalized": "2024 年度",
+            "quote_hash": "396e3f54215207277230b8f9915d54b9643078d3d4e6465af6ec8fd7e29a61de",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  348.7900085449219,
+                  287.85894775390625,
+                  398.95001220703125,
+                  298.4189453125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2023 年度",
+            "quote_normalized": "2023 年度",
+            "quote_hash": "38bd39132039d6e9a0c8a7e5acf7da3dac6da40f8c7ca901250e3748f8ef92ac",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  456.2200012207031,
+                  287.85894775390625,
+                  506.3800048828125,
+                  298.4189453125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "其中：营业收入",
+            "quote_normalized": "其中：营业收入",
+            "quote_hash": "403ca4d3080ec901112b7d562c7e9e40052fc407a3518763edb6d586dff53146",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  95.54399871826172,
+                  316.0589599609375,
+                  174.3800048828125,
+                  326.61895751953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "40",
+            "quote_normalized": "40",
+            "quote_hash": "d59eced1ded07f84c145592f65bdf854358e009c5cd705f5215bf18697fed103",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  293.57000732421875,
+                  316.0589599609375,
+                  309.4100036621094,
+                  326.61895751953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "a7132fb0-9cc0-43be-a175-1bf4557c9a71",
+            "document_hash": "5299f4940e2ce4e91084b73dc457d558b9d335fa76fbfee6227e4254eb7f4a30",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "170,899,152,276.34 147,693,604,994.14",
+            "quote_normalized": "170,899,152,276.34 147,693,604,994.14",
+            "quote_hash": "34eb602e2136cfb3cf3e0cfeab4e2231dd980b3ad246010bd489f0a306d1090b",
+            "locators": [
+              {
+                "page_no": 63,
+                "bbox": [
+                  325.989990234375,
+                  316.0589599609375,
+                  531.2200317382812,
+                  326.61895751953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "170899152276.34",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "d3fbf5a5-91e9-4bc1-9c62-8059382de42d",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "e12b2422-ae09-43b8-a501-3f39e7e14c4d",
+        "metric_code": "total_revenue",
+        "scope": "consolidated",
+        "period_type": "duration",
+        "period_start": "2024-01-01",
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "其中：营业收入"
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "6a0af397-934c-4aae-ae5c-5c75b320be10",
+        "source_type": "fact",
+        "value_source_tier": "committed_fact",
+        "value": "170899152276.34",
+        "unit": "元",
+        "scale": 1,
+        "currency": "CNY"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-23c38e9caf2dd19a",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "health": "normal",
+  "durations_ms": {
+    "document_scope": 11.847000001580454,
+    "structured_probe": 19.139799998811213,
+    "original_context": 0.03099999958067201,
+    "hydrate_structured_wall": 1490.9050999995088
+  },
+  "spans": [
+    {
+      "stage": "document_scope",
+      "elapsed_ms": 11.847000001580454,
+      "error_type": null,
+      "result_status": null
+    },
+    {
+      "stage": "structured_probe",
+      "elapsed_ms": 19.139799998811213,
+      "error_type": null,
+      "result_status": null
+    },
+    {
+      "stage": "original_context",
+      "elapsed_ms": 0.03099999958067201,
+      "error_type": null,
+      "result_status": null
+    },
+    {
+      "stage": "hydrate_structured_wall",
+      "elapsed_ms": 1490.9050999995088,
+      "error_type": null,
+      "result_status": null
+    }
+  ],
+  "ranking": {
+    "applicable": false,
+    "reason": "pure_structured_separate_denominator"
+  },
+  "frozen_channels": null,
+  "normal_rerank_inputs": []
+}

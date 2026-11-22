@@ -1,0 +1,45 @@
+{
+  "schema_version": "p3-table-bm25-narrative-ts-rank-v1",
+  "status": "blocked",
+  "baseline_default_unchanged": true,
+  "formal_promotion": false,
+  "private_holdout_read": false,
+  "model_calls": 0,
+  "algorithms": {
+    "narrative": "lexical_ts_rank",
+    "table": "lexical_bm25"
+  },
+  "channels": {
+    "narrative": {
+      "status": "not_run"
+    },
+    "table": {
+      "status": "not_run"
+    }
+  },
+  "chains": {
+    "normal": {
+      "status": "not_run",
+      "reason": "requires_frozen_four_channel_inputs_and_rerank"
+    },
+    "rerank_failed": {
+      "status": "not_run",
+      "reason": "requires_frozen_four_channel_inputs_and_actual_hydration",
+      "delivery": "original_rrf_top10_hydrate_then_valid_top8"
+    }
+  },
+  "calibration": {
+    "status": "not_registered",
+    "raw_scores_cross_algorithm_comparable": false,
+    "probabilistic_sufficiency_without_calibration": "insufficient"
+  },
+  "scale_experiments": {
+    "more_questions_fixed_corpus": "not_run",
+    "larger_corpus_fixed_questions": "not_run"
+  },
+  "candidate_sha256": "ef8402a7114c21049c77a733d4889e74455451cabb53a321fa335cb1e4718737",
+  "eligibility": {
+    "status": "requires_live_guard"
+  },
+  "error_type": "CalledProcessError"
+}

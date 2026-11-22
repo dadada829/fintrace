@@ -1,0 +1,1406 @@
+{
+  "gold_id": "public160-delta-ashare-600036-2024",
+  "status": "executed",
+  "elapsed_ms": 1782.0000000028813,
+  "bundle": {
+    "schema_version": "evidence-bundle-v1",
+    "bundle_id": "088178ac-9961-490e-ab1f-a6a379aecef4",
+    "query": "招商银行合并总资产从2023-12-31到2024-12-31的变化额是多少？给出两期原格证据并按原单位作答。",
+    "intent": "compute",
+    "route": "calculation",
+    "probe_reason": "calculated",
+    "constraints": {
+      "allowed_doc_ids": [
+        "63b0d975-3cd7-4a73-813a-9cd7b1f538cd"
+      ],
+      "entity_id": "3f9935ec-d243-46f8-8f68-2c813e82b1ec",
+      "entity_name": null,
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "currency": "CNY",
+      "requested_output_unit": null,
+      "unsupported_expression": false,
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "period_precision": "exact",
+      "comparison": {
+        "kind": "absolute_delta",
+        "base_period_end": "2023-12-31"
+      },
+      "resolution_sources": {
+        "metric_code": "explicit",
+        "scope": "explicit",
+        "period": "explicit",
+        "entity_id": "explicit"
+      }
+    },
+    "requirements": [
+      {
+        "kind": "calc_inputs",
+        "detail": "calc 全部输入身份完整、可水合",
+        "satisfied": true,
+        "gap": null
+      },
+      {
+        "kind": "numeric_value",
+        "detail": "deterministic_calc 输出",
+        "satisfied": true,
+        "gap": null
+      }
+    ],
+    "items": [
+      {
+        "evidence_id": "cc7719f1-95c7-4547-b40c-33e410e9dbd5",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "12,152,036",
+            "quote_normalized": "12,152,036",
+            "quote_hash": "01c8ad4386480f6bb970797a35dde78672ebc7c11f7dfccd24a29e91c6ca1240",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  414.75799560546875,
+                  487.4239501953125,
+                  485.6239929199219,
+                  497.48809814453125
+                ],
+                "table_ordinal": 81,
+                "row_idx": 58,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "资产合计",
+            "quote_normalized": "资产合计",
+            "quote_hash": "add5cc780cc5cd99ea19e8e5d49e7d965e777d2ef6177cb6248a10037f1a8b29",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  56.64801025390625,
+                  487.4239501953125,
+                  364.4299011230469,
+                  497.48809814453125
+                ],
+                "table_ordinal": 81,
+                "row_idx": 58,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "11,028,483",
+            "quote_normalized": "11,028,483",
+            "quote_hash": "ba5249059c39480d4fe93c28ac424397ad4018d531e0846b0cb89f803214debf",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  485.6239929199219,
+                  487.4239501953125,
+                  532.9730834960938,
+                  497.48809814453125
+                ],
+                "table_ordinal": 81,
+                "row_idx": 58,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "招商银行股份有限公司\n2024年度报告（A股）\n133\n第八章 财务报告\n合并资产负债表\n2024年12月31日\n单位：人民币百万元\n项目\n附注\n2024年\n12月31日\n2023年\n12月31日\n \n \n \n \n资产\n现金\n16,622\n14,931\n贵金属\n9,415\n2,321\n存放中央银行款项\n5\n557,443\n667,871\n存放同业和其他金融机构款项\n6\n220,231\n100,769\n拆出资金\n7\n408,955\n287,694\n买入返售金融资产\n8\n271,329\n172,246\n贷款和垫款\n9\n6,632,548\n6,252,755\n衍生金融资产\n58(f)\n32,533\n18,733\n金融投资：\n3,673,040\n3,193,920\n以公允价值计量且其变动计入当期损益的金融投资\n10\n617,018\n526,145\n以摊余成本计量的债务工具投资\n11\n1,941,580\n1,749,024\n以公允价值计量且其变动计入其他综合收益的债务工具投资\n12\n1,092,127\n899,102\n指定为以公允价值计量且其变动计入其他综合收益的权益工具投资\n13\n22,315\n19,649\n长期股权投资\n14\n31,015\n26,590\n投资性房地产\n15\n1,117\n1,160\n固定资产\n16\n123,991\n110,277\n在建工程\n17\n3,825\n3,980\n使用权资产\n18(a)\n12,680\n12,655\n无形资产\n19\n6,406\n7,095\n商誉\n20\n9,954\n9,954\n递延所得税资产\n21\n83,674\n90,557\n其他资产\n22\n57,258\n54,975\n \n \n \n \n资产合计\n12,152,036\n11,028,483\n \n \n \n \n负债\n向中央银行借款\n189,934\n378,621\n同业和其他金融机构存放款项\n24\n699,975\n508,378\n拆入资金\n25\n235,376\n247,299\n以公允价值计量且其变动计入当期损益的金融负债\n26\n67,461\n43,958\n衍生金融负债\n58(f)\n31,583\n17,443\n卖出回购金融资产款\n27\n84,042\n135,078\n客户存款\n28\n9,195,329\n8,240,498\n应付职工薪酬\n29(a)\n34,512\n28,679\n应交税费\n30\n11,713\n13,597\n合同负债\n31\n4,193\n5,486\n租赁负债\n18(b)\n12,778\n12,675\n预计负债\n32\n16,762\n19,662\n应付债券\n33\n222,921\n176,578\n递延所得税负债\n21\n1,592\n1,607\n其他负债\n34\n110,390\n113,195\n \n \n \n \n负债合计\n10,918,561\n9,942,754\n \n \n \n \n附注为财务报表的组成部分",
+            "quote_normalized": "招商银行股份有限公司 2024年度报告（A股） 133 第八章 财务报告 合并资产负债表 2024年12月31日 单位：人民币百万元 项目 附注 2024年 12月31日 2023年 12月31日 资产 现金 16,622 14,931 贵金属 9,415 2,321 存放中央银行款项 5 557,443 667,871 存放同业和其他金融机构款项 6 220,231 100,769 拆出资金 7 408,955 287,694 买入返售金融资产 8 271,329 172,246 贷款和垫款 9 6,632,548 6,252,755 衍生金融资产 58(f) 32,533 18,733 金融投资： 3,673,040 3,193,920 以公允价值计量且其变动计入当期损益的金融投资 10 617,018 526,145 以摊余成本计量的债务工具投资 11 1,941,580 1,749,024 以公允价值计量且其变动计入其他综合收益的债务工具投资 12 1,092,127 899,102 指定为以公允价值计量且其变动计入其他综合收益的权益工具投资 13 22,315 19,649 长期股权投资 14 31,015 26,590 投资性房地产 15 1,117 1,160 固定资产 16 123,991 110,277 在建工程 17 3,825 3,980 使用权资产 18(a) 12,680 12,655 无形资产 19 6,406 7,095 商誉 20 9,954 9,954 递延所得税资产 21 83,674 90,557 其他资产 22 57,258 54,975 资产合计 12,152,036 11,028,483 负债 向中央银行借款 189,934 378,621 同业和其他金融机构存放款项 24 699,975 508,378 拆入资金 25 235,376 247,299 以公允价值计量且其变动计入当期损益的金融负债 26 67,461 43,958 衍生金融负债 58(f) 31,583 17,443 卖出回购金融资产款 27 84,042 135,078 客户存款 28 9,195,329 8,240,498 应付职工薪酬 29(a) 34,512 28,679 应交税费 30 11,713 13,597 合同负债 31 4,193 5,486 租赁负债 18(b) 12,778 12,675 预计负债 32 16,762 19,662 应付债券 33 222,921 176,578 递延所得税负债 21 1,592 1,607 其他负债 34 110,390 113,195 负债合计 10,918,561 9,942,754 附注为财务报表的组成部分",
+            "quote_hash": "9272bd2480406364691e2271fd0801fa9590e8c3668a2be122b879aaa9704783",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  0.0,
+                  0.0,
+                  595.2760009765625,
+                  807.8740234375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年度报告（A股）",
+            "quote_normalized": "2024年度报告（A股）",
+            "quote_hash": "65593adcb19fbd3a8b13b04da383bf362eabed32c997d56cee79998742b45f06",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  56.692901611328125,
+                  43.26255416870117,
+                  133.90090942382812,
+                  52.7425537109375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年12月31日",
+            "quote_normalized": "2024年12月31日",
+            "quote_hash": "119665da651fc6d06f32984f84a3fa46f04d88df7b1fce62da2a4bac09c1098e",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  58.110198974609375,
+                  95.8736343383789,
+                  129.54318237304688,
+                  106.53863525390625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年",
+            "quote_normalized": "2024年",
+            "quote_hash": "71e69a814d46f3fc35e7fd25c8de610b1c105fa21205d23b1e03b7b88850c2f6",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  431.57891845703125,
+                  131.0790252685547,
+                  462.0439147949219,
+                  141.7440185546875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2023年",
+            "quote_normalized": "2023年",
+            "quote_hash": "3a424303c0c8badbf4892502af2aa26bf3ad620795a0f3dc8f96bedab5d9aaeb",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  502.45391845703125,
+                  131.34902954101562,
+                  532.9189453125,
+                  141.79803466796875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "资产合计",
+            "quote_normalized": "资产合计",
+            "quote_hash": "add5cc780cc5cd99ea19e8e5d49e7d965e777d2ef6177cb6248a10037f1a8b29",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  56.69300079345703,
+                  487.4239501953125,
+                  93.4489974975586,
+                  496.4239501953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "12,152,036",
+            "quote_normalized": "12,152,036",
+            "quote_hash": "01c8ad4386480f6bb970797a35dde78672ebc7c11f7dfccd24a29e91c6ca1240",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  414.75799560546875,
+                  487.08111572265625,
+                  462.06207275390625,
+                  497.7461242675781
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "11,028,483",
+            "quote_normalized": "11,028,483",
+            "quote_hash": "ba5249059c39480d4fe93c28ac424397ad4018d531e0846b0cb89f803214debf",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  485.6239929199219,
+                  487.3511047363281,
+                  532.9280395507812,
+                  497.80010986328125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "12152036",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "cebf74f4-ab2b-4330-8679-efdd9ccc05f6",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "3f9935ec-d243-46f8-8f68-2c813e82b1ec",
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2024-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "资产合计"
+      },
+      {
+        "evidence_id": "7b9b6dbd-5afb-44f2-aa41-067e8b0e4596",
+        "source_type": "fact",
+        "source_fragments": [
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "11,028,483",
+            "quote_normalized": "11,028,483",
+            "quote_hash": "ba5249059c39480d4fe93c28ac424397ad4018d531e0846b0cb89f803214debf",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  485.6239929199219,
+                  487.4239501953125,
+                  532.9730834960938,
+                  497.48809814453125
+                ],
+                "table_ordinal": 81,
+                "row_idx": 58,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "资产合计",
+            "quote_normalized": "资产合计",
+            "quote_hash": "add5cc780cc5cd99ea19e8e5d49e7d965e777d2ef6177cb6248a10037f1a8b29",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  56.64801025390625,
+                  487.4239501953125,
+                  364.4299011230469,
+                  497.48809814453125
+                ],
+                "table_ordinal": 81,
+                "row_idx": 58,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "12,152,036",
+            "quote_normalized": "12,152,036",
+            "quote_hash": "01c8ad4386480f6bb970797a35dde78672ebc7c11f7dfccd24a29e91c6ca1240",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  414.75799560546875,
+                  487.4239501953125,
+                  485.6239929199219,
+                  497.48809814453125
+                ],
+                "table_ordinal": 81,
+                "row_idx": 58,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "招商银行股份有限公司\n2024年度报告（A股）\n133\n第八章 财务报告\n合并资产负债表\n2024年12月31日\n单位：人民币百万元\n项目\n附注\n2024年\n12月31日\n2023年\n12月31日\n \n \n \n \n资产\n现金\n16,622\n14,931\n贵金属\n9,415\n2,321\n存放中央银行款项\n5\n557,443\n667,871\n存放同业和其他金融机构款项\n6\n220,231\n100,769\n拆出资金\n7\n408,955\n287,694\n买入返售金融资产\n8\n271,329\n172,246\n贷款和垫款\n9\n6,632,548\n6,252,755\n衍生金融资产\n58(f)\n32,533\n18,733\n金融投资：\n3,673,040\n3,193,920\n以公允价值计量且其变动计入当期损益的金融投资\n10\n617,018\n526,145\n以摊余成本计量的债务工具投资\n11\n1,941,580\n1,749,024\n以公允价值计量且其变动计入其他综合收益的债务工具投资\n12\n1,092,127\n899,102\n指定为以公允价值计量且其变动计入其他综合收益的权益工具投资\n13\n22,315\n19,649\n长期股权投资\n14\n31,015\n26,590\n投资性房地产\n15\n1,117\n1,160\n固定资产\n16\n123,991\n110,277\n在建工程\n17\n3,825\n3,980\n使用权资产\n18(a)\n12,680\n12,655\n无形资产\n19\n6,406\n7,095\n商誉\n20\n9,954\n9,954\n递延所得税资产\n21\n83,674\n90,557\n其他资产\n22\n57,258\n54,975\n \n \n \n \n资产合计\n12,152,036\n11,028,483\n \n \n \n \n负债\n向中央银行借款\n189,934\n378,621\n同业和其他金融机构存放款项\n24\n699,975\n508,378\n拆入资金\n25\n235,376\n247,299\n以公允价值计量且其变动计入当期损益的金融负债\n26\n67,461\n43,958\n衍生金融负债\n58(f)\n31,583\n17,443\n卖出回购金融资产款\n27\n84,042\n135,078\n客户存款\n28\n9,195,329\n8,240,498\n应付职工薪酬\n29(a)\n34,512\n28,679\n应交税费\n30\n11,713\n13,597\n合同负债\n31\n4,193\n5,486\n租赁负债\n18(b)\n12,778\n12,675\n预计负债\n32\n16,762\n19,662\n应付债券\n33\n222,921\n176,578\n递延所得税负债\n21\n1,592\n1,607\n其他负债\n34\n110,390\n113,195\n \n \n \n \n负债合计\n10,918,561\n9,942,754\n \n \n \n \n附注为财务报表的组成部分",
+            "quote_normalized": "招商银行股份有限公司 2024年度报告（A股） 133 第八章 财务报告 合并资产负债表 2024年12月31日 单位：人民币百万元 项目 附注 2024年 12月31日 2023年 12月31日 资产 现金 16,622 14,931 贵金属 9,415 2,321 存放中央银行款项 5 557,443 667,871 存放同业和其他金融机构款项 6 220,231 100,769 拆出资金 7 408,955 287,694 买入返售金融资产 8 271,329 172,246 贷款和垫款 9 6,632,548 6,252,755 衍生金融资产 58(f) 32,533 18,733 金融投资： 3,673,040 3,193,920 以公允价值计量且其变动计入当期损益的金融投资 10 617,018 526,145 以摊余成本计量的债务工具投资 11 1,941,580 1,749,024 以公允价值计量且其变动计入其他综合收益的债务工具投资 12 1,092,127 899,102 指定为以公允价值计量且其变动计入其他综合收益的权益工具投资 13 22,315 19,649 长期股权投资 14 31,015 26,590 投资性房地产 15 1,117 1,160 固定资产 16 123,991 110,277 在建工程 17 3,825 3,980 使用权资产 18(a) 12,680 12,655 无形资产 19 6,406 7,095 商誉 20 9,954 9,954 递延所得税资产 21 83,674 90,557 其他资产 22 57,258 54,975 资产合计 12,152,036 11,028,483 负债 向中央银行借款 189,934 378,621 同业和其他金融机构存放款项 24 699,975 508,378 拆入资金 25 235,376 247,299 以公允价值计量且其变动计入当期损益的金融负债 26 67,461 43,958 衍生金融负债 58(f) 31,583 17,443 卖出回购金融资产款 27 84,042 135,078 客户存款 28 9,195,329 8,240,498 应付职工薪酬 29(a) 34,512 28,679 应交税费 30 11,713 13,597 合同负债 31 4,193 5,486 租赁负债 18(b) 12,778 12,675 预计负债 32 16,762 19,662 应付债券 33 222,921 176,578 递延所得税负债 21 1,592 1,607 其他负债 34 110,390 113,195 负债合计 10,918,561 9,942,754 附注为财务报表的组成部分",
+            "quote_hash": "9272bd2480406364691e2271fd0801fa9590e8c3668a2be122b879aaa9704783",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  0.0,
+                  0.0,
+                  595.2760009765625,
+                  807.8740234375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年度报告（A股）",
+            "quote_normalized": "2024年度报告（A股）",
+            "quote_hash": "65593adcb19fbd3a8b13b04da383bf362eabed32c997d56cee79998742b45f06",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  56.692901611328125,
+                  43.26255416870117,
+                  133.90090942382812,
+                  52.7425537109375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年12月31日",
+            "quote_normalized": "2024年12月31日",
+            "quote_hash": "119665da651fc6d06f32984f84a3fa46f04d88df7b1fce62da2a4bac09c1098e",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  58.110198974609375,
+                  95.8736343383789,
+                  129.54318237304688,
+                  106.53863525390625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年",
+            "quote_normalized": "2024年",
+            "quote_hash": "71e69a814d46f3fc35e7fd25c8de610b1c105fa21205d23b1e03b7b88850c2f6",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  431.57891845703125,
+                  131.0790252685547,
+                  462.0439147949219,
+                  141.7440185546875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2023年",
+            "quote_normalized": "2023年",
+            "quote_hash": "3a424303c0c8badbf4892502af2aa26bf3ad620795a0f3dc8f96bedab5d9aaeb",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  502.45391845703125,
+                  131.34902954101562,
+                  532.9189453125,
+                  141.79803466796875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "资产合计",
+            "quote_normalized": "资产合计",
+            "quote_hash": "add5cc780cc5cd99ea19e8e5d49e7d965e777d2ef6177cb6248a10037f1a8b29",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  56.69300079345703,
+                  487.4239501953125,
+                  93.4489974975586,
+                  496.4239501953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "12,152,036",
+            "quote_normalized": "12,152,036",
+            "quote_hash": "01c8ad4386480f6bb970797a35dde78672ebc7c11f7dfccd24a29e91c6ca1240",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  414.75799560546875,
+                  487.08111572265625,
+                  462.06207275390625,
+                  497.7461242675781
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "11,028,483",
+            "quote_normalized": "11,028,483",
+            "quote_hash": "ba5249059c39480d4fe93c28ac424397ad4018d531e0846b0cb89f803214debf",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  485.6239929199219,
+                  487.3511047363281,
+                  532.9280395507812,
+                  497.80010986328125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "11028483",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "committed_fact",
+        "fact_id": "42651dc0-8aa0-43ad-9853-b0658fd940a8",
+        "calc_formula": null,
+        "input_fact_ids": [],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": "3f9935ec-d243-46f8-8f68-2c813e82b1ec",
+        "metric_code": "total_assets",
+        "scope": "consolidated",
+        "period_type": "point_in_time",
+        "period_start": null,
+        "period_end": "2023-12-31",
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": "no_data",
+        "label": "资产合计"
+      },
+      {
+        "evidence_id": "1a6e2b07-8942-4aff-a2a4-13ea92da0093",
+        "source_type": "calc",
+        "source_fragments": [
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "12,152,036",
+            "quote_normalized": "12,152,036",
+            "quote_hash": "01c8ad4386480f6bb970797a35dde78672ebc7c11f7dfccd24a29e91c6ca1240",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  414.75799560546875,
+                  487.4239501953125,
+                  485.6239929199219,
+                  497.48809814453125
+                ],
+                "table_ordinal": 81,
+                "row_idx": 58,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "资产合计",
+            "quote_normalized": "资产合计",
+            "quote_hash": "add5cc780cc5cd99ea19e8e5d49e7d965e777d2ef6177cb6248a10037f1a8b29",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  56.64801025390625,
+                  487.4239501953125,
+                  364.4299011230469,
+                  497.48809814453125
+                ],
+                "table_ordinal": 81,
+                "row_idx": 58,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "11,028,483",
+            "quote_normalized": "11,028,483",
+            "quote_hash": "ba5249059c39480d4fe93c28ac424397ad4018d531e0846b0cb89f803214debf",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  485.6239929199219,
+                  487.4239501953125,
+                  532.9730834960938,
+                  497.48809814453125
+                ],
+                "table_ordinal": 81,
+                "row_idx": 58,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "招商银行股份有限公司\n2024年度报告（A股）\n133\n第八章 财务报告\n合并资产负债表\n2024年12月31日\n单位：人民币百万元\n项目\n附注\n2024年\n12月31日\n2023年\n12月31日\n \n \n \n \n资产\n现金\n16,622\n14,931\n贵金属\n9,415\n2,321\n存放中央银行款项\n5\n557,443\n667,871\n存放同业和其他金融机构款项\n6\n220,231\n100,769\n拆出资金\n7\n408,955\n287,694\n买入返售金融资产\n8\n271,329\n172,246\n贷款和垫款\n9\n6,632,548\n6,252,755\n衍生金融资产\n58(f)\n32,533\n18,733\n金融投资：\n3,673,040\n3,193,920\n以公允价值计量且其变动计入当期损益的金融投资\n10\n617,018\n526,145\n以摊余成本计量的债务工具投资\n11\n1,941,580\n1,749,024\n以公允价值计量且其变动计入其他综合收益的债务工具投资\n12\n1,092,127\n899,102\n指定为以公允价值计量且其变动计入其他综合收益的权益工具投资\n13\n22,315\n19,649\n长期股权投资\n14\n31,015\n26,590\n投资性房地产\n15\n1,117\n1,160\n固定资产\n16\n123,991\n110,277\n在建工程\n17\n3,825\n3,980\n使用权资产\n18(a)\n12,680\n12,655\n无形资产\n19\n6,406\n7,095\n商誉\n20\n9,954\n9,954\n递延所得税资产\n21\n83,674\n90,557\n其他资产\n22\n57,258\n54,975\n \n \n \n \n资产合计\n12,152,036\n11,028,483\n \n \n \n \n负债\n向中央银行借款\n189,934\n378,621\n同业和其他金融机构存放款项\n24\n699,975\n508,378\n拆入资金\n25\n235,376\n247,299\n以公允价值计量且其变动计入当期损益的金融负债\n26\n67,461\n43,958\n衍生金融负债\n58(f)\n31,583\n17,443\n卖出回购金融资产款\n27\n84,042\n135,078\n客户存款\n28\n9,195,329\n8,240,498\n应付职工薪酬\n29(a)\n34,512\n28,679\n应交税费\n30\n11,713\n13,597\n合同负债\n31\n4,193\n5,486\n租赁负债\n18(b)\n12,778\n12,675\n预计负债\n32\n16,762\n19,662\n应付债券\n33\n222,921\n176,578\n递延所得税负债\n21\n1,592\n1,607\n其他负债\n34\n110,390\n113,195\n \n \n \n \n负债合计\n10,918,561\n9,942,754\n \n \n \n \n附注为财务报表的组成部分",
+            "quote_normalized": "招商银行股份有限公司 2024年度报告（A股） 133 第八章 财务报告 合并资产负债表 2024年12月31日 单位：人民币百万元 项目 附注 2024年 12月31日 2023年 12月31日 资产 现金 16,622 14,931 贵金属 9,415 2,321 存放中央银行款项 5 557,443 667,871 存放同业和其他金融机构款项 6 220,231 100,769 拆出资金 7 408,955 287,694 买入返售金融资产 8 271,329 172,246 贷款和垫款 9 6,632,548 6,252,755 衍生金融资产 58(f) 32,533 18,733 金融投资： 3,673,040 3,193,920 以公允价值计量且其变动计入当期损益的金融投资 10 617,018 526,145 以摊余成本计量的债务工具投资 11 1,941,580 1,749,024 以公允价值计量且其变动计入其他综合收益的债务工具投资 12 1,092,127 899,102 指定为以公允价值计量且其变动计入其他综合收益的权益工具投资 13 22,315 19,649 长期股权投资 14 31,015 26,590 投资性房地产 15 1,117 1,160 固定资产 16 123,991 110,277 在建工程 17 3,825 3,980 使用权资产 18(a) 12,680 12,655 无形资产 19 6,406 7,095 商誉 20 9,954 9,954 递延所得税资产 21 83,674 90,557 其他资产 22 57,258 54,975 资产合计 12,152,036 11,028,483 负债 向中央银行借款 189,934 378,621 同业和其他金融机构存放款项 24 699,975 508,378 拆入资金 25 235,376 247,299 以公允价值计量且其变动计入当期损益的金融负债 26 67,461 43,958 衍生金融负债 58(f) 31,583 17,443 卖出回购金融资产款 27 84,042 135,078 客户存款 28 9,195,329 8,240,498 应付职工薪酬 29(a) 34,512 28,679 应交税费 30 11,713 13,597 合同负债 31 4,193 5,486 租赁负债 18(b) 12,778 12,675 预计负债 32 16,762 19,662 应付债券 33 222,921 176,578 递延所得税负债 21 1,592 1,607 其他负债 34 110,390 113,195 负债合计 10,918,561 9,942,754 附注为财务报表的组成部分",
+            "quote_hash": "9272bd2480406364691e2271fd0801fa9590e8c3668a2be122b879aaa9704783",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  0.0,
+                  0.0,
+                  595.2760009765625,
+                  807.8740234375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年度报告（A股）",
+            "quote_normalized": "2024年度报告（A股）",
+            "quote_hash": "65593adcb19fbd3a8b13b04da383bf362eabed32c997d56cee79998742b45f06",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  56.692901611328125,
+                  43.26255416870117,
+                  133.90090942382812,
+                  52.7425537109375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年12月31日",
+            "quote_normalized": "2024年12月31日",
+            "quote_hash": "119665da651fc6d06f32984f84a3fa46f04d88df7b1fce62da2a4bac09c1098e",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  58.110198974609375,
+                  95.8736343383789,
+                  129.54318237304688,
+                  106.53863525390625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年",
+            "quote_normalized": "2024年",
+            "quote_hash": "71e69a814d46f3fc35e7fd25c8de610b1c105fa21205d23b1e03b7b88850c2f6",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  431.57891845703125,
+                  131.0790252685547,
+                  462.0439147949219,
+                  141.7440185546875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2023年",
+            "quote_normalized": "2023年",
+            "quote_hash": "3a424303c0c8badbf4892502af2aa26bf3ad620795a0f3dc8f96bedab5d9aaeb",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  502.45391845703125,
+                  131.34902954101562,
+                  532.9189453125,
+                  141.79803466796875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "资产合计",
+            "quote_normalized": "资产合计",
+            "quote_hash": "add5cc780cc5cd99ea19e8e5d49e7d965e777d2ef6177cb6248a10037f1a8b29",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  56.69300079345703,
+                  487.4239501953125,
+                  93.4489974975586,
+                  496.4239501953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "12,152,036",
+            "quote_normalized": "12,152,036",
+            "quote_hash": "01c8ad4386480f6bb970797a35dde78672ebc7c11f7dfccd24a29e91c6ca1240",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  414.75799560546875,
+                  487.08111572265625,
+                  462.06207275390625,
+                  497.7461242675781
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "11,028,483",
+            "quote_normalized": "11,028,483",
+            "quote_hash": "ba5249059c39480d4fe93c28ac424397ad4018d531e0846b0cb89f803214debf",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  485.6239929199219,
+                  487.3511047363281,
+                  532.9280395507812,
+                  497.80010986328125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "11,028,483",
+            "quote_normalized": "11,028,483",
+            "quote_hash": "ba5249059c39480d4fe93c28ac424397ad4018d531e0846b0cb89f803214debf",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  485.6239929199219,
+                  487.4239501953125,
+                  532.9730834960938,
+                  497.48809814453125
+                ],
+                "table_ordinal": 81,
+                "row_idx": 58,
+                "col_idx": 3,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "资产合计",
+            "quote_normalized": "资产合计",
+            "quote_hash": "add5cc780cc5cd99ea19e8e5d49e7d965e777d2ef6177cb6248a10037f1a8b29",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  56.64801025390625,
+                  487.4239501953125,
+                  364.4299011230469,
+                  497.48809814453125
+                ],
+                "table_ordinal": 81,
+                "row_idx": 58,
+                "col_idx": 0,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "12,152,036",
+            "quote_normalized": "12,152,036",
+            "quote_hash": "01c8ad4386480f6bb970797a35dde78672ebc7c11f7dfccd24a29e91c6ca1240",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  414.75799560546875,
+                  487.4239501953125,
+                  485.6239929199219,
+                  497.48809814453125
+                ],
+                "table_ordinal": 81,
+                "row_idx": 58,
+                "col_idx": 2,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "招商银行股份有限公司\n2024年度报告（A股）\n133\n第八章 财务报告\n合并资产负债表\n2024年12月31日\n单位：人民币百万元\n项目\n附注\n2024年\n12月31日\n2023年\n12月31日\n \n \n \n \n资产\n现金\n16,622\n14,931\n贵金属\n9,415\n2,321\n存放中央银行款项\n5\n557,443\n667,871\n存放同业和其他金融机构款项\n6\n220,231\n100,769\n拆出资金\n7\n408,955\n287,694\n买入返售金融资产\n8\n271,329\n172,246\n贷款和垫款\n9\n6,632,548\n6,252,755\n衍生金融资产\n58(f)\n32,533\n18,733\n金融投资：\n3,673,040\n3,193,920\n以公允价值计量且其变动计入当期损益的金融投资\n10\n617,018\n526,145\n以摊余成本计量的债务工具投资\n11\n1,941,580\n1,749,024\n以公允价值计量且其变动计入其他综合收益的债务工具投资\n12\n1,092,127\n899,102\n指定为以公允价值计量且其变动计入其他综合收益的权益工具投资\n13\n22,315\n19,649\n长期股权投资\n14\n31,015\n26,590\n投资性房地产\n15\n1,117\n1,160\n固定资产\n16\n123,991\n110,277\n在建工程\n17\n3,825\n3,980\n使用权资产\n18(a)\n12,680\n12,655\n无形资产\n19\n6,406\n7,095\n商誉\n20\n9,954\n9,954\n递延所得税资产\n21\n83,674\n90,557\n其他资产\n22\n57,258\n54,975\n \n \n \n \n资产合计\n12,152,036\n11,028,483\n \n \n \n \n负债\n向中央银行借款\n189,934\n378,621\n同业和其他金融机构存放款项\n24\n699,975\n508,378\n拆入资金\n25\n235,376\n247,299\n以公允价值计量且其变动计入当期损益的金融负债\n26\n67,461\n43,958\n衍生金融负债\n58(f)\n31,583\n17,443\n卖出回购金融资产款\n27\n84,042\n135,078\n客户存款\n28\n9,195,329\n8,240,498\n应付职工薪酬\n29(a)\n34,512\n28,679\n应交税费\n30\n11,713\n13,597\n合同负债\n31\n4,193\n5,486\n租赁负债\n18(b)\n12,778\n12,675\n预计负债\n32\n16,762\n19,662\n应付债券\n33\n222,921\n176,578\n递延所得税负债\n21\n1,592\n1,607\n其他负债\n34\n110,390\n113,195\n \n \n \n \n负债合计\n10,918,561\n9,942,754\n \n \n \n \n附注为财务报表的组成部分",
+            "quote_normalized": "招商银行股份有限公司 2024年度报告（A股） 133 第八章 财务报告 合并资产负债表 2024年12月31日 单位：人民币百万元 项目 附注 2024年 12月31日 2023年 12月31日 资产 现金 16,622 14,931 贵金属 9,415 2,321 存放中央银行款项 5 557,443 667,871 存放同业和其他金融机构款项 6 220,231 100,769 拆出资金 7 408,955 287,694 买入返售金融资产 8 271,329 172,246 贷款和垫款 9 6,632,548 6,252,755 衍生金融资产 58(f) 32,533 18,733 金融投资： 3,673,040 3,193,920 以公允价值计量且其变动计入当期损益的金融投资 10 617,018 526,145 以摊余成本计量的债务工具投资 11 1,941,580 1,749,024 以公允价值计量且其变动计入其他综合收益的债务工具投资 12 1,092,127 899,102 指定为以公允价值计量且其变动计入其他综合收益的权益工具投资 13 22,315 19,649 长期股权投资 14 31,015 26,590 投资性房地产 15 1,117 1,160 固定资产 16 123,991 110,277 在建工程 17 3,825 3,980 使用权资产 18(a) 12,680 12,655 无形资产 19 6,406 7,095 商誉 20 9,954 9,954 递延所得税资产 21 83,674 90,557 其他资产 22 57,258 54,975 资产合计 12,152,036 11,028,483 负债 向中央银行借款 189,934 378,621 同业和其他金融机构存放款项 24 699,975 508,378 拆入资金 25 235,376 247,299 以公允价值计量且其变动计入当期损益的金融负债 26 67,461 43,958 衍生金融负债 58(f) 31,583 17,443 卖出回购金融资产款 27 84,042 135,078 客户存款 28 9,195,329 8,240,498 应付职工薪酬 29(a) 34,512 28,679 应交税费 30 11,713 13,597 合同负债 31 4,193 5,486 租赁负债 18(b) 12,778 12,675 预计负债 32 16,762 19,662 应付债券 33 222,921 176,578 递延所得税负债 21 1,592 1,607 其他负债 34 110,390 113,195 负债合计 10,918,561 9,942,754 附注为财务报表的组成部分",
+            "quote_hash": "9272bd2480406364691e2271fd0801fa9590e8c3668a2be122b879aaa9704783",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  0.0,
+                  0.0,
+                  595.2760009765625,
+                  807.8740234375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年度报告（A股）",
+            "quote_normalized": "2024年度报告（A股）",
+            "quote_hash": "65593adcb19fbd3a8b13b04da383bf362eabed32c997d56cee79998742b45f06",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  56.692901611328125,
+                  43.26255416870117,
+                  133.90090942382812,
+                  52.7425537109375
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年12月31日",
+            "quote_normalized": "2024年12月31日",
+            "quote_hash": "119665da651fc6d06f32984f84a3fa46f04d88df7b1fce62da2a4bac09c1098e",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  58.110198974609375,
+                  95.8736343383789,
+                  129.54318237304688,
+                  106.53863525390625
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2024年",
+            "quote_normalized": "2024年",
+            "quote_hash": "71e69a814d46f3fc35e7fd25c8de610b1c105fa21205d23b1e03b7b88850c2f6",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  431.57891845703125,
+                  131.0790252685547,
+                  462.0439147949219,
+                  141.7440185546875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "2023年",
+            "quote_normalized": "2023年",
+            "quote_hash": "3a424303c0c8badbf4892502af2aa26bf3ad620795a0f3dc8f96bedab5d9aaeb",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  502.45391845703125,
+                  131.34902954101562,
+                  532.9189453125,
+                  141.79803466796875
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "资产合计",
+            "quote_normalized": "资产合计",
+            "quote_hash": "add5cc780cc5cd99ea19e8e5d49e7d965e777d2ef6177cb6248a10037f1a8b29",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  56.69300079345703,
+                  487.4239501953125,
+                  93.4489974975586,
+                  496.4239501953125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "12,152,036",
+            "quote_normalized": "12,152,036",
+            "quote_hash": "01c8ad4386480f6bb970797a35dde78672ebc7c11f7dfccd24a29e91c6ca1240",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  414.75799560546875,
+                  487.08111572265625,
+                  462.06207275390625,
+                  497.7461242675781
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          },
+          {
+            "doc_id": "63b0d975-3cd7-4a73-813a-9cd7b1f538cd",
+            "document_hash": "44a8759c94e1ba92f1d96897ca3778592d9a7eb33b53420c19268f0b140d81c3",
+            "source_version": 1,
+            "parser_version": "p3-public-production-23c38e9caf2dd19a",
+            "locator_version": "locator-v1",
+            "quote_normalization_version": "quote-norm-v1",
+            "quote": "11,028,483",
+            "quote_normalized": "11,028,483",
+            "quote_hash": "ba5249059c39480d4fe93c28ac424397ad4018d531e0846b0cb89f803214debf",
+            "locators": [
+              {
+                "page_no": 134,
+                "bbox": [
+                  485.6239929199219,
+                  487.3511047363281,
+                  532.9280395507812,
+                  497.80010986328125
+                ],
+                "table_ordinal": null,
+                "row_idx": null,
+                "col_idx": null,
+                "block_order": null,
+                "source_anchor": null
+              }
+            ]
+          }
+        ],
+        "value": "1123553",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY",
+        "value_source_tier": "deterministic_calc",
+        "fact_id": null,
+        "calc_formula": "current - base",
+        "input_fact_ids": [
+          "cebf74f4-ab2b-4330-8679-efdd9ccc05f6",
+          "42651dc0-8aa0-43ad-9853-b0658fd940a8"
+        ],
+        "numeric_cell_locator": null,
+        "table_kind": null,
+        "entity_id": null,
+        "metric_code": null,
+        "scope": null,
+        "period_type": null,
+        "period_start": null,
+        "period_end": null,
+        "pre_rerank_rank": null,
+        "final_rank": null,
+        "rrf_score": null,
+        "rerank_score": null,
+        "scoring_source": null,
+        "channel_ranks": {},
+        "channel_scores": {},
+        "xbrl_agreement": null,
+        "label": null
+      }
+    ],
+    "answer_slots": [
+      {
+        "evidence_id": "1a6e2b07-8942-4aff-a2a4-13ea92da0093",
+        "source_type": "calc",
+        "value_source_tier": "deterministic_calc",
+        "value": "1123553",
+        "unit": "百万",
+        "scale": 1000000,
+        "currency": "CNY"
+      }
+    ],
+    "sufficiency": "sufficient",
+    "retrieval_health": "normal",
+    "reason_codes": [],
+    "gaps": [],
+    "warnings": [],
+    "channel_diagnostics": [],
+    "ranking": null,
+    "manifest_ref": {
+      "parser_version": "p3-public-production-23c38e9caf2dd19a",
+      "parser_version_binding": "explicit",
+      "app_version": "0.1.0"
+    },
+    "evaluation_schema_ref": {
+      "schema_id": "p3-evaluation-schema",
+      "frozen": false,
+      "note": "覆盖函数/阈值/切片由独立 evaluation schema 冻结（ADR-0029 §7）"
+    }
+  },
+  "health": "normal",
+  "durations_ms": {
+    "document_scope": 5.798500002129003,
+    "structured_probe": 29.622699999890756,
+    "original_context": 0.030700000934302807,
+    "hydrate_structured_wall": 1734.9758999989717
+  },
+  "spans": [
+    {
+      "stage": "document_scope",
+      "elapsed_ms": 5.798500002129003,
+      "error_type": null,
+      "result_status": null
+    },
+    {
+      "stage": "structured_probe",
+      "elapsed_ms": 29.622699999890756,
+      "error_type": null,
+      "result_status": null
+    },
+    {
+      "stage": "original_context",
+      "elapsed_ms": 0.030700000934302807,
+      "error_type": null,
+      "result_status": null
+    },
+    {
+      "stage": "hydrate_structured_wall",
+      "elapsed_ms": 1734.9758999989717,
+      "error_type": null,
+      "result_status": null
+    }
+  ],
+  "ranking": {
+    "applicable": false,
+    "reason": "pure_structured_separate_denominator"
+  },
+  "frozen_channels": null,
+  "normal_rerank_inputs": []
+}

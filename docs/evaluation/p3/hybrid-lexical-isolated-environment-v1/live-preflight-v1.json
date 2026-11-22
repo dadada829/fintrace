@@ -1,0 +1,39 @@
+{
+  "schema_version": "p3-hybrid-isolated-environment-preflight-v1",
+  "observed_date": "2026-10-20",
+  "status": "blocked_before_full_corpus_guard",
+  "candidate_sha256": "ef8402a7114c21049c77a733d4889e74455451cabb53a321fa335cb1e4718737",
+  "database_probe": {
+    "status": "connected_read_only",
+    "database": "fintrace_eval_20261011_v4",
+    "role": "fintrace_eval_v4_readonly",
+    "transaction_read_only": "on",
+    "scope": "registered_public_database_identity_probe_only"
+  },
+  "metadata_probe": {
+    "status": "blocked",
+    "required_identity": "fintrace-engineer",
+    "failure_class": "ssh_identity_denied",
+    "invoking_windows_user": "WYH\\wyh30",
+    "metadata_key_environment_configured": false,
+    "invoking_user_default_key_present": false,
+    "raw_ssh_output_recorded": false
+  },
+  "full_corpus_guard": {
+    "status": "not_verified",
+    "before_snapshot_captured": false,
+    "after_snapshot_captured": false,
+    "receipt_issued": false
+  },
+  "evaluation": {
+    "narrative": "not_run",
+    "table": "not_run",
+    "normal_delivery": "not_run",
+    "rerank_failed_delivery": "not_run",
+    "model_calls": 0,
+    "private_holdout_read": false,
+    "production_default_changed": false,
+    "formal_promotion": false
+  },
+  "required_next_step": "Run the existing guarded command from an approved visible PowerShell session for WYH\\fintrace-engineering with its registered SSH identity; do not substitute another identity or relax the guard."
+}

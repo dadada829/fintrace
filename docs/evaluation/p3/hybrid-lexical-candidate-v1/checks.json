@@ -1,0 +1,1086 @@
+{
+  "scope": "targeted_no_models_no_database",
+  "unique_tests": 97,
+  "passed": 97,
+  "failed_or_skipped": 0,
+  "runs": [
+    {
+      "name": "unit.xml",
+      "junit_sha256": "2cb221c51a0ad7d0f28aa757d898d2ca77235717eaa6164556541b7ae7d4253e",
+      "junit_xml_utf8": "<?xml version=\"1.0\" encoding=\"utf-8\"?><testsuites name=\"pytest tests\"><testsuite name=\"pytest\" errors=\"0\" failures=\"0\" skipped=\"0\" tests=\"92\" time=\"1.365\" timestamp=\"2026-10-20T10:29:06.629108+08:00\" hostname=\"wyh\"><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_hybrid_dispatch_preserves_scope_limit_and_result[narrative]\" time=\"0.003\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_hybrid_dispatch_preserves_scope_limit_and_result[table]\" time=\"0.002\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_expired_context_rejects_even_narrative\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_changed_reference_even_if_rehashed[corpus_sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_changed_reference_even_if_rehashed[rule_version-other]\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_changed_reference_even_if_rehashed[formula_version-other]\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_changed_reference_even_if_rehashed[private_holdout_read-True]\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update0]\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update1]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update2]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update3]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update4]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_tampered_parameter_file_is_rejected\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_historical_train_parameters_remain_usable_as_a_frozen_input\" time=\"0.017\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_after_guard_failure_cannot_publish_intermediate_metrics\" time=\"0.026\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_preparation_never_opens_guard_or_models\" time=\"0.021\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_pg16_decoder_preserves_whitespace_and_numeric_tokens\" time=\"0.008\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_decoder_refuses_unregistered_or_invalid_tree[]\" time=\"0.001\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x01]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x01\\x02\\x01]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x01\\x01\\x00\\x01x\\x00]\" time=\"0.001\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x00trailing]\" time=\"0.003\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x02\\x01\\x00\\x00x\\x00\\x01\\x00\\x00y\\x00]\" time=\"0.001\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_failures_and_duplicate_sources_keep_original_rank\" time=\"0.067\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_idcg_not_derived_from_returned_topk_and_zero_keeps_denominator\" time=\"0.014\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_registered_grid_sizes_tie_break_and_nearest_rank\" time=\"0.057\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_actual_delivery_distractors_are_zero_at_original_rank\" time=\"0.107\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_observer_returns_unchanged_and_restores_on_exception\" time=\"0.003\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_observer_contexts_isolate_concurrent_calls_and_record_cancellation\" time=\"0.019\" /><testcase classname=\"tests.test_rag_rerank_stage.TestHappyPath\" name=\"test_same_run_top10_deliver_top8\" time=\"0.003\" /><testcase classname=\"tests.test_rag_rerank_stage.TestHappyPath\" name=\"test_fewer_candidates_than_top_n\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMissingItemsDegrade\" name=\"test_missing_items_is_contract_error\" time=\"0.025\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMissingItemsDegrade\" name=\"test_empty_candidates_never_calls_client\" time=\"0.016\" /><testcase classname=\"tests.test_rag_rerank_stage.TestFailureTaxonomy\" name=\"test_rate_limited\" time=\"0.002\" /><testcase classname=\"tests.test_rag_rerank_stage.TestFailureTaxonomy\" name=\"test_unavailable_maps_to_timeout_code\" time=\"0.002\" /><testcase classname=\"tests.test_rag_rerank_stage.TestFailureTaxonomy\" name=\"test_rerank_error\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestFailureTaxonomy\" name=\"test_value_error_is_contract_error\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestBudget\" name=\"test_deadline_exhausted_skips_call\" time=\"0.023\" /><testcase classname=\"tests.test_rag_rerank_stage.TestBudget\" name=\"test_inflight_call_cancelled_at_subdeadline\" time=\"0.030\" /><testcase classname=\"tests.test_rag_rerank_stage.TestEffectiveTop\" name=\"test_degraded_chain_falls_back_to_rrf_top_n\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestEffectiveTop\" name=\"test_normal_chain_effective_top_is_reranked\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestContractGuards\" name=\"test_over_max_documents_is_structural_error\" time=\"0.002\" /><testcase classname=\"tests.test_rag_rerank_stage.TestContractGuards\" name=\"test_tie_break_follows_rrf_order\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestContractGuards\" name=\"test_config_ref_records_versions\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_out_of_range_index_is_dropped_not_raised\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_negative_index_does_not_wrap_around\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_non_int_index_is_dropped\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_rerank_rank_matches_reranked_ids_order\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_bool_index_is_not_a_valid_position\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_all_invalid_indices_degrade_instead_of_silent_short_delivery\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_partial_invalid_indices_degrade_and_keep_mappable_part\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_stage_reports_error_when_indices_were_filtered\" time=\"0.002\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_all_valid_indices_still_report_clean_success\" time=\"0.002\" /><testcase classname=\"tests.test_rag_hydration.TestQuoteNormalization\" name=\"test_whitespace_and_punctuation_equivalence\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestQuoteNormalization\" name=\"test_financial_symbols_are_never_dropped\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestQuoteNormalization\" name=\"test_hash_is_stable_and_sensitive\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestContext\" name=\"test_empty_scope_rejected\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestContext\" name=\"test_empty_parser_version_rejected\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_multi_block_pdf_locators\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_html_blocks_keep_page_null_with_anchor\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_single_block_no_prefix\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_chunk_block_drift_fails_quote_mismatch\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_missing_block_span_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_blocks_deleted_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_scope_violation\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_duplicate_quote_with_anchors_is_fine\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_duplicate_quote_without_anchor_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_full_hydration\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_label_not_in_chunk_text_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_row_cells_deleted_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_missing_row_idx_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_missing_table_id_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_table_deleted_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_table_doc_mismatch_is_scope_violation\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestTableIntro\" name=\"test_intro_quote_from_header_cells\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestTableIntro\" name=\"test_intro_without_header_cells_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_full_hydration\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_context_quotes_have_their_own_cell_coordinates\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_missing_headers_do_not_become_metadata_quotes\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_hash_mismatch_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_legacy_fact_without_cell_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_source_cell_deleted_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_coordinate_mismatch_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_table_ordinal_mismatch_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_doc_scope_violation\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_document_deleted_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestRankingChain\" name=\"test_all_ok_delivers_first_n\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestRankingChain\" name=\"test_failure_refills_along_ranking\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestRankingChain\" name=\"test_no_padding_when_all_fail\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestRankingChain\" name=\"test_deliver_n_cap\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestRankingChain\" name=\"test_degraded_chain_hydrates_rrf_fallback\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestStructuredFacts\" name=\"test_partial_failure_recorded\" time=\"0.000\" /></testsuite></testsuites>",
+      "stdout_utf8": null,
+      "cases": [
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_hybrid_dispatch_preserves_scope_limit_and_result[narrative]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_hybrid_dispatch_preserves_scope_limit_and_result[table]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_expired_context_rejects_even_narrative",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_changed_reference_even_if_rehashed[corpus_sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_changed_reference_even_if_rehashed[rule_version-other]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_changed_reference_even_if_rehashed[formula_version-other]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_changed_reference_even_if_rehashed[private_holdout_read-True]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update0]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update1]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update2]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update3]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update4]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_tampered_parameter_file_is_rejected",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_historical_train_parameters_remain_usable_as_a_frozen_input",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_after_guard_failure_cannot_publish_intermediate_metrics",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_preparation_never_opens_guard_or_models",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_pg16_decoder_preserves_whitespace_and_numeric_tokens",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_decoder_refuses_unregistered_or_invalid_tree[]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x01]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x01\\x02\\x01]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x01\\x01\\x00\\x01x\\x00]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x00trailing]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x02\\x01\\x00\\x00x\\x00\\x01\\x00\\x00y\\x00]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_failures_and_duplicate_sources_keep_original_rank",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_idcg_not_derived_from_returned_topk_and_zero_keeps_denominator",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_registered_grid_sizes_tie_break_and_nearest_rank",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_actual_delivery_distractors_are_zero_at_original_rank",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_observer_returns_unchanged_and_restores_on_exception",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_observer_contexts_isolate_concurrent_calls_and_record_cancellation",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestHappyPath",
+          "name": "test_same_run_top10_deliver_top8",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestHappyPath",
+          "name": "test_fewer_candidates_than_top_n",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMissingItemsDegrade",
+          "name": "test_missing_items_is_contract_error",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMissingItemsDegrade",
+          "name": "test_empty_candidates_never_calls_client",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestFailureTaxonomy",
+          "name": "test_rate_limited",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestFailureTaxonomy",
+          "name": "test_unavailable_maps_to_timeout_code",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestFailureTaxonomy",
+          "name": "test_rerank_error",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestFailureTaxonomy",
+          "name": "test_value_error_is_contract_error",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestBudget",
+          "name": "test_deadline_exhausted_skips_call",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestBudget",
+          "name": "test_inflight_call_cancelled_at_subdeadline",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestEffectiveTop",
+          "name": "test_degraded_chain_falls_back_to_rrf_top_n",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestEffectiveTop",
+          "name": "test_normal_chain_effective_top_is_reranked",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestContractGuards",
+          "name": "test_over_max_documents_is_structural_error",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestContractGuards",
+          "name": "test_tie_break_follows_rrf_order",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestContractGuards",
+          "name": "test_config_ref_records_versions",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_out_of_range_index_is_dropped_not_raised",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_negative_index_does_not_wrap_around",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_non_int_index_is_dropped",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_rerank_rank_matches_reranked_ids_order",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_bool_index_is_not_a_valid_position",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_all_invalid_indices_degrade_instead_of_silent_short_delivery",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_partial_invalid_indices_degrade_and_keep_mappable_part",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_stage_reports_error_when_indices_were_filtered",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_all_valid_indices_still_report_clean_success",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestQuoteNormalization",
+          "name": "test_whitespace_and_punctuation_equivalence",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestQuoteNormalization",
+          "name": "test_financial_symbols_are_never_dropped",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestQuoteNormalization",
+          "name": "test_hash_is_stable_and_sensitive",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestContext",
+          "name": "test_empty_scope_rejected",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestContext",
+          "name": "test_empty_parser_version_rejected",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_multi_block_pdf_locators",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_html_blocks_keep_page_null_with_anchor",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_single_block_no_prefix",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_chunk_block_drift_fails_quote_mismatch",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_missing_block_span_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_blocks_deleted_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_scope_violation",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_duplicate_quote_with_anchors_is_fine",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_duplicate_quote_without_anchor_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_full_hydration",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_label_not_in_chunk_text_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_row_cells_deleted_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_missing_row_idx_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_missing_table_id_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_table_deleted_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_table_doc_mismatch_is_scope_violation",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableIntro",
+          "name": "test_intro_quote_from_header_cells",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableIntro",
+          "name": "test_intro_without_header_cells_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_full_hydration",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_context_quotes_have_their_own_cell_coordinates",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_missing_headers_do_not_become_metadata_quotes",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_hash_mismatch_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_legacy_fact_without_cell_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_source_cell_deleted_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_coordinate_mismatch_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_table_ordinal_mismatch_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_doc_scope_violation",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_document_deleted_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestRankingChain",
+          "name": "test_all_ok_delivers_first_n",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestRankingChain",
+          "name": "test_failure_refills_along_ranking",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestRankingChain",
+          "name": "test_no_padding_when_all_fail",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestRankingChain",
+          "name": "test_deliver_n_cap",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestRankingChain",
+          "name": "test_degraded_chain_hydrates_rrf_fallback",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestStructuredFacts",
+          "name": "test_partial_failure_recorded",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "unit-final.xml",
+      "junit_sha256": "8a4814396cc43c913e35b8de3408e9bd0bab5a214dadc86c83718264eef8d686",
+      "junit_xml_utf8": "<?xml version=\"1.0\" encoding=\"utf-8\"?><testsuites name=\"pytest tests\"><testsuite name=\"pytest\" errors=\"0\" failures=\"1\" skipped=\"0\" tests=\"97\" time=\"0.932\" timestamp=\"2026-10-20T10:31:58.250334+08:00\" hostname=\"wyh\"><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_hybrid_dispatch_preserves_scope_limit_and_result[narrative]\" time=\"0.002\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_hybrid_dispatch_preserves_scope_limit_and_result[table]\" time=\"0.002\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_expired_context_rejects_even_narrative\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_changed_reference_even_if_rehashed[corpus_sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_changed_reference_even_if_rehashed[rule_version-other]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_changed_reference_even_if_rehashed[formula_version-other]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_changed_reference_even_if_rehashed[private_holdout_read-True]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update0]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update1]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update2]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update3]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update4]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_tampered_parameter_file_is_rejected\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_historical_train_parameters_remain_usable_as_a_frozen_input\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_after_guard_failure_cannot_publish_intermediate_metrics\" time=\"0.019\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_preparation_never_opens_guard_or_models\" time=\"0.010\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_failure_scenario_uses_real_rrf_fallback_without_calling_original_client\" time=\"0.002\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_observer_restores_functions_on_error[normal]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_observer_restores_functions_on_error[rerank_failed]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_old_calibrations_without_modifying_registry\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_chain_reports_keep_failure_denominator_and_separate_scenarios\" time=\"0.006\"><failure message=\"KeyError: 'gold_id'\">tmp_path = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/tmp/p3-hybrid-candidate-20261020/pytest-final/test_chain_reports_keep_failur0')\r\nmonkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000021729870F30&gt;\r\n\r\n    async def test_chain_reports_keep_failure_denominator_and_separate_scenarios(tmp_path, monkeypatch):\r\n        cases = [\r\n            SimpleNamespace(gold_id=\"ranked\", split=\"dev\"),\r\n            SimpleNamespace(gold_id=\"structured\", split=\"dev\"),\r\n        ]\r\n        env = SimpleNamespace(\r\n            gold=SimpleNamespace(cases=cases),\r\n            config=SimpleNamespace(file=SimpleNamespace(http=SimpleNamespace(request_timeout_s=1))),\r\n        )\r\n    \r\n        async def failed(*args):\r\n            return {\"status\": \"execution_error\", \"elapsed_ms\": 1.0, \"durations_ms\": {}}, None\r\n    \r\n        async def scored(env, case, row, outcome):\r\n            if case.gold_id == \"structured\":\r\n                return {\"applicable\": False}\r\n            metric = {\r\n                \"complete\": False,\r\n                \"recall\": 0.0,\r\n                \"mrr\": 0.0,\r\n                \"ndcg\": 0.0,\r\n                \"annotation_or_coverage_failure\": False,\r\n            }\r\n            return {\r\n                \"applicable\": True,\r\n                **dict.fromkeys(\r\n                    (\"L1_narrative40\", \"L1_table30\", \"L2_rrf100\", \"L3_rerank10\", \"L4_delivered8\"),\r\n                    metric,\r\n                ),\r\n            }\r\n    \r\n        monkeypatch.setattr(hybrid, \"execute\", failed)\r\n        monkeypatch.setattr(hybrid, \"score_layers\", scored)\r\n&gt;       report = await hybrid.compare_chains(env, object(), object(), tmp_path)\r\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n\r\nbackend\\tests\\test_p3_hybrid_rank_candidate.py:298: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\nscripts\\p3_hybrid_rank_candidate.py:147: in compare_chains\r\n    \"timing\": timing_summary(rows),\r\n              ^^^^^^^^^^^^^^^^^^^^\r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nrows = [{'status': 'execution_error', 'elapsed_ms': 1.0, 'durations_ms': {}, 'ranking': {'applicable': True, 'L1_narrative40'...0, ...}, ...}}, {'status': 'execution_error', 'elapsed_ms': 1.0, 'durations_ms': {}, 'ranking': {'applicable': False}}]\r\n\r\n    def timing_summary(rows: list[dict[str, Any]]) -&gt; dict[str, Any]:\r\n        stages = sorted({k for r in rows for k in r[\"durations_ms\"]})\r\n        return {\r\n            \"requests\": len(rows),\r\n            \"failed\": sum(r[\"status\"] != \"executed\" for r in rows),\r\n            \"degraded\": sum(r.get(\"health\") == \"degraded\" for r in rows),\r\n            \"p50_ms\": percentile([r[\"elapsed_ms\"] for r in rows], 0.5),\r\n            \"p95_ms\": percentile([r[\"elapsed_ms\"] for r in rows], 0.95),\r\n            \"max_ms\": max((r[\"elapsed_ms\"] for r in rows), default=None),\r\n            \"stages\": {\r\n                k: {\r\n                    \"observed_requests\": sum(k in r[\"durations_ms\"] for r in rows),\r\n                    \"p50_ms\": percentile(\r\n                        [r[\"durations_ms\"][k] for r in rows if k in r[\"durations_ms\"]], 0.5\r\n                    ),\r\n                    \"p95_ms\": percentile(\r\n                        [r[\"durations_ms\"][k] for r in rows if k in r[\"durations_ms\"]], 0.95\r\n                    ),\r\n                    \"max_ms\": max(r[\"durations_ms\"][k] for r in rows if k in r[\"durations_ms\"]),\r\n                }\r\n                for k in stages\r\n            },\r\n            \"slowest\": [\r\n&gt;               {k: r[k] for k in (\"gold_id\", \"elapsed_ms\", \"status\", \"durations_ms\")}\r\n                    ^^^^\r\n                for r in sorted(rows, key=lambda r: r[\"elapsed_ms\"], reverse=True)[:5]\r\n            ],\r\n            \"percentile_algorithm\": \"nearest_rank_ceil\",\r\n            \"nested_and_parallel_spans_are_not_additive\": True,\r\n        }\r\nE       KeyError: 'gold_id'\r\n\r\nscripts\\p3_public_rank_experiment.py:66: KeyError</failure></testcase><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_pg16_decoder_preserves_whitespace_and_numeric_tokens\" time=\"0.001\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_decoder_refuses_unregistered_or_invalid_tree[]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x01]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x01\\x02\\x01]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x01\\x01\\x00\\x01x\\x00]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x00trailing]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x02\\x01\\x00\\x00x\\x00\\x01\\x00\\x00y\\x00]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_failures_and_duplicate_sources_keep_original_rank\" time=\"0.013\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_idcg_not_derived_from_returned_topk_and_zero_keeps_denominator\" time=\"0.016\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_registered_grid_sizes_tie_break_and_nearest_rank\" time=\"0.003\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_actual_delivery_distractors_are_zero_at_original_rank\" time=\"0.077\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_observer_returns_unchanged_and_restores_on_exception\" time=\"0.002\" /><testcase classname=\"tests.test_p3_public_rank_experiment\" name=\"test_observer_contexts_isolate_concurrent_calls_and_record_cancellation\" time=\"0.002\" /><testcase classname=\"tests.test_rag_rerank_stage.TestHappyPath\" name=\"test_same_run_top10_deliver_top8\" time=\"0.002\" /><testcase classname=\"tests.test_rag_rerank_stage.TestHappyPath\" name=\"test_fewer_candidates_than_top_n\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMissingItemsDegrade\" name=\"test_missing_items_is_contract_error\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMissingItemsDegrade\" name=\"test_empty_candidates_never_calls_client\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestFailureTaxonomy\" name=\"test_rate_limited\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestFailureTaxonomy\" name=\"test_unavailable_maps_to_timeout_code\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestFailureTaxonomy\" name=\"test_rerank_error\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestFailureTaxonomy\" name=\"test_value_error_is_contract_error\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestBudget\" name=\"test_deadline_exhausted_skips_call\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestBudget\" name=\"test_inflight_call_cancelled_at_subdeadline\" time=\"0.029\" /><testcase classname=\"tests.test_rag_rerank_stage.TestEffectiveTop\" name=\"test_degraded_chain_falls_back_to_rrf_top_n\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestEffectiveTop\" name=\"test_normal_chain_effective_top_is_reranked\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestContractGuards\" name=\"test_over_max_documents_is_structural_error\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestContractGuards\" name=\"test_tie_break_follows_rrf_order\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestContractGuards\" name=\"test_config_ref_records_versions\" time=\"0.001\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_out_of_range_index_is_dropped_not_raised\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_negative_index_does_not_wrap_around\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_non_int_index_is_dropped\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_rerank_rank_matches_reranked_ids_order\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_bool_index_is_not_a_valid_position\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_all_invalid_indices_degrade_instead_of_silent_short_delivery\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_partial_invalid_indices_degrade_and_keep_mappable_part\" time=\"0.000\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_stage_reports_error_when_indices_were_filtered\" time=\"0.002\" /><testcase classname=\"tests.test_rag_rerank_stage.TestMalformedClientIndices\" name=\"test_all_valid_indices_still_report_clean_success\" time=\"0.002\" /><testcase classname=\"tests.test_rag_hydration.TestQuoteNormalization\" name=\"test_whitespace_and_punctuation_equivalence\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestQuoteNormalization\" name=\"test_financial_symbols_are_never_dropped\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestQuoteNormalization\" name=\"test_hash_is_stable_and_sensitive\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestContext\" name=\"test_empty_scope_rejected\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestContext\" name=\"test_empty_parser_version_rejected\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_multi_block_pdf_locators\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_html_blocks_keep_page_null_with_anchor\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_single_block_no_prefix\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_chunk_block_drift_fails_quote_mismatch\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_missing_block_span_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_blocks_deleted_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_scope_violation\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_duplicate_quote_with_anchors_is_fine\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestNarrative\" name=\"test_duplicate_quote_without_anchor_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_full_hydration\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_label_not_in_chunk_text_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_row_cells_deleted_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_missing_row_idx_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_missing_table_id_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_table_deleted_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableRow\" name=\"test_table_doc_mismatch_is_scope_violation\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableIntro\" name=\"test_intro_quote_from_header_cells\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestTableIntro\" name=\"test_intro_without_header_cells_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_full_hydration\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_context_quotes_have_their_own_cell_coordinates\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_missing_headers_do_not_become_metadata_quotes\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_hash_mismatch_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_legacy_fact_without_cell_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_source_cell_deleted_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_coordinate_mismatch_fails\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_table_ordinal_mismatch_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_doc_scope_violation\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestFact\" name=\"test_document_deleted_fails\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestRankingChain\" name=\"test_all_ok_delivers_first_n\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestRankingChain\" name=\"test_failure_refills_along_ranking\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestRankingChain\" name=\"test_no_padding_when_all_fail\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestRankingChain\" name=\"test_deliver_n_cap\" time=\"0.001\" /><testcase classname=\"tests.test_rag_hydration.TestRankingChain\" name=\"test_degraded_chain_hydrates_rrf_fallback\" time=\"0.000\" /><testcase classname=\"tests.test_rag_hydration.TestStructuredFacts\" name=\"test_partial_failure_recorded\" time=\"0.000\" /></testsuite></testsuites>",
+      "stdout_utf8": "....................F................................................... [ 74%]\r\n.........................                                                [100%]\r\n================================== FAILURES ===================================\r\n_____ test_chain_reports_keep_failure_denominator_and_separate_scenarios ______\r\n\r\ntmp_path = WindowsPath('C:/Users/wyh30/.zcode/workspace/default/fintrace/tmp/p3-hybrid-candidate-20261020/pytest-final/test_chain_reports_keep_failur0')\r\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021729870F30>\r\n\r\n    async def test_chain_reports_keep_failure_denominator_and_separate_scenarios(tmp_path, monkeypatch):\r\n        cases = [\r\n            SimpleNamespace(gold_id=\"ranked\", split=\"dev\"),\r\n            SimpleNamespace(gold_id=\"structured\", split=\"dev\"),\r\n        ]\r\n        env = SimpleNamespace(\r\n            gold=SimpleNamespace(cases=cases),\r\n            config=SimpleNamespace(file=SimpleNamespace(http=SimpleNamespace(request_timeout_s=1))),\r\n        )\r\n    \r\n        async def failed(*args):\r\n            return {\"status\": \"execution_error\", \"elapsed_ms\": 1.0, \"durations_ms\": {}}, None\r\n    \r\n        async def scored(env, case, row, outcome):\r\n            if case.gold_id == \"structured\":\r\n                return {\"applicable\": False}\r\n            metric = {\r\n                \"complete\": False,\r\n                \"recall\": 0.0,\r\n                \"mrr\": 0.0,\r\n                \"ndcg\": 0.0,\r\n                \"annotation_or_coverage_failure\": False,\r\n            }\r\n            return {\r\n                \"applicable\": True,\r\n                **dict.fromkeys(\r\n                    (\"L1_narrative40\", \"L1_table30\", \"L2_rrf100\", \"L3_rerank10\", \"L4_delivered8\"),\r\n                    metric,\r\n                ),\r\n            }\r\n    \r\n        monkeypatch.setattr(hybrid, \"execute\", failed)\r\n        monkeypatch.setattr(hybrid, \"score_layers\", scored)\r\n>       report = await hybrid.compare_chains(env, object(), object(), tmp_path)\r\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n\r\nbackend\\tests\\test_p3_hybrid_rank_candidate.py:298: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\nscripts\\p3_hybrid_rank_candidate.py:147: in compare_chains\r\n    \"timing\": timing_summary(rows),\r\n              ^^^^^^^^^^^^^^^^^^^^\r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nrows = [{'status': 'execution_error', 'elapsed_ms': 1.0, 'durations_ms': {}, 'ranking': {'applicable': True, 'L1_narrative40'...0, ...}, ...}}, {'status': 'execution_error', 'elapsed_ms': 1.0, 'durations_ms': {}, 'ranking': {'applicable': False}}]\r\n\r\n    def timing_summary(rows: list[dict[str, Any]]) -> dict[str, Any]:\r\n        stages = sorted({k for r in rows for k in r[\"durations_ms\"]})\r\n        return {\r\n            \"requests\": len(rows),\r\n            \"failed\": sum(r[\"status\"] != \"executed\" for r in rows),\r\n            \"degraded\": sum(r.get(\"health\") == \"degraded\" for r in rows),\r\n            \"p50_ms\": percentile([r[\"elapsed_ms\"] for r in rows], 0.5),\r\n            \"p95_ms\": percentile([r[\"elapsed_ms\"] for r in rows], 0.95),\r\n            \"max_ms\": max((r[\"elapsed_ms\"] for r in rows), default=None),\r\n            \"stages\": {\r\n                k: {\r\n                    \"observed_requests\": sum(k in r[\"durations_ms\"] for r in rows),\r\n                    \"p50_ms\": percentile(\r\n                        [r[\"durations_ms\"][k] for r in rows if k in r[\"durations_ms\"]], 0.5\r\n                    ),\r\n                    \"p95_ms\": percentile(\r\n                        [r[\"durations_ms\"][k] for r in rows if k in r[\"durations_ms\"]], 0.95\r\n                    ),\r\n                    \"max_ms\": max(r[\"durations_ms\"][k] for r in rows if k in r[\"durations_ms\"]),\r\n                }\r\n                for k in stages\r\n            },\r\n            \"slowest\": [\r\n>               {k: r[k] for k in (\"gold_id\", \"elapsed_ms\", \"status\", \"durations_ms\")}\r\n                    ^^^^\r\n                for r in sorted(rows, key=lambda r: r[\"elapsed_ms\"], reverse=True)[:5]\r\n            ],\r\n            \"percentile_algorithm\": \"nearest_rank_ceil\",\r\n            \"nested_and_parallel_spans_are_not_additive\": True,\r\n        }\r\nE       KeyError: 'gold_id'\r\n\r\nscripts\\p3_public_rank_experiment.py:66: KeyError\r\n============================== warnings summary ===============================\r\nbackend\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1\r\n  C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\r\n    from starlette.testclient import TestClient as TestClient  # noqa\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n=========================== short test summary info ===========================\r\nFAILED backend\\tests\\test_p3_hybrid_rank_candidate.py::test_chain_reports_keep_failure_denominator_and_separate_scenarios\r\n",
+      "cases": [
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_hybrid_dispatch_preserves_scope_limit_and_result[narrative]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_hybrid_dispatch_preserves_scope_limit_and_result[table]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_expired_context_rejects_even_narrative",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_changed_reference_even_if_rehashed[corpus_sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_changed_reference_even_if_rehashed[rule_version-other]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_changed_reference_even_if_rehashed[formula_version-other]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_changed_reference_even_if_rehashed[private_holdout_read-True]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update0]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update1]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update2]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update3]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update4]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_tampered_parameter_file_is_rejected",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_historical_train_parameters_remain_usable_as_a_frozen_input",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_after_guard_failure_cannot_publish_intermediate_metrics",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_preparation_never_opens_guard_or_models",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_failure_scenario_uses_real_rrf_fallback_without_calling_original_client",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_observer_restores_functions_on_error[normal]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_observer_restores_functions_on_error[rerank_failed]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_old_calibrations_without_modifying_registry",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_chain_reports_keep_failure_denominator_and_separate_scenarios",
+          "status": "failure"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_pg16_decoder_preserves_whitespace_and_numeric_tokens",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_decoder_refuses_unregistered_or_invalid_tree[]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x01]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x01\\x02\\x01]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x01\\x01\\x00\\x01x\\x00]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x00trailing]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_native_decoder_refuses_unregistered_or_invalid_tree[\\x00\\x00\\x00\\x02\\x01\\x00\\x00x\\x00\\x01\\x00\\x00y\\x00]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_failures_and_duplicate_sources_keep_original_rank",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_idcg_not_derived_from_returned_topk_and_zero_keeps_denominator",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_registered_grid_sizes_tie_break_and_nearest_rank",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_actual_delivery_distractors_are_zero_at_original_rank",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_observer_returns_unchanged_and_restores_on_exception",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_public_rank_experiment",
+          "name": "test_observer_contexts_isolate_concurrent_calls_and_record_cancellation",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestHappyPath",
+          "name": "test_same_run_top10_deliver_top8",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestHappyPath",
+          "name": "test_fewer_candidates_than_top_n",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMissingItemsDegrade",
+          "name": "test_missing_items_is_contract_error",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMissingItemsDegrade",
+          "name": "test_empty_candidates_never_calls_client",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestFailureTaxonomy",
+          "name": "test_rate_limited",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestFailureTaxonomy",
+          "name": "test_unavailable_maps_to_timeout_code",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestFailureTaxonomy",
+          "name": "test_rerank_error",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestFailureTaxonomy",
+          "name": "test_value_error_is_contract_error",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestBudget",
+          "name": "test_deadline_exhausted_skips_call",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestBudget",
+          "name": "test_inflight_call_cancelled_at_subdeadline",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestEffectiveTop",
+          "name": "test_degraded_chain_falls_back_to_rrf_top_n",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestEffectiveTop",
+          "name": "test_normal_chain_effective_top_is_reranked",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestContractGuards",
+          "name": "test_over_max_documents_is_structural_error",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestContractGuards",
+          "name": "test_tie_break_follows_rrf_order",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestContractGuards",
+          "name": "test_config_ref_records_versions",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_out_of_range_index_is_dropped_not_raised",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_negative_index_does_not_wrap_around",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_non_int_index_is_dropped",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_rerank_rank_matches_reranked_ids_order",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_bool_index_is_not_a_valid_position",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_all_invalid_indices_degrade_instead_of_silent_short_delivery",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_partial_invalid_indices_degrade_and_keep_mappable_part",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_stage_reports_error_when_indices_were_filtered",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_rerank_stage.TestMalformedClientIndices",
+          "name": "test_all_valid_indices_still_report_clean_success",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestQuoteNormalization",
+          "name": "test_whitespace_and_punctuation_equivalence",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestQuoteNormalization",
+          "name": "test_financial_symbols_are_never_dropped",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestQuoteNormalization",
+          "name": "test_hash_is_stable_and_sensitive",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestContext",
+          "name": "test_empty_scope_rejected",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestContext",
+          "name": "test_empty_parser_version_rejected",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_multi_block_pdf_locators",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_html_blocks_keep_page_null_with_anchor",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_single_block_no_prefix",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_chunk_block_drift_fails_quote_mismatch",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_missing_block_span_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_blocks_deleted_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_scope_violation",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_duplicate_quote_with_anchors_is_fine",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestNarrative",
+          "name": "test_duplicate_quote_without_anchor_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_full_hydration",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_label_not_in_chunk_text_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_row_cells_deleted_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_missing_row_idx_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_missing_table_id_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_table_deleted_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableRow",
+          "name": "test_table_doc_mismatch_is_scope_violation",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableIntro",
+          "name": "test_intro_quote_from_header_cells",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestTableIntro",
+          "name": "test_intro_without_header_cells_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_full_hydration",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_context_quotes_have_their_own_cell_coordinates",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_missing_headers_do_not_become_metadata_quotes",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_hash_mismatch_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_legacy_fact_without_cell_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_source_cell_deleted_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_coordinate_mismatch_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_table_ordinal_mismatch_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_doc_scope_violation",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestFact",
+          "name": "test_document_deleted_fails",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestRankingChain",
+          "name": "test_all_ok_delivers_first_n",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestRankingChain",
+          "name": "test_failure_refills_along_ranking",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestRankingChain",
+          "name": "test_no_padding_when_all_fail",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestRankingChain",
+          "name": "test_deliver_n_cap",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestRankingChain",
+          "name": "test_degraded_chain_hydrates_rrf_fallback",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_rag_hydration.TestStructuredFacts",
+          "name": "test_partial_failure_recorded",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "candidate-final.xml",
+      "junit_sha256": "22214a6877b70d3b9dfdd57066430ce111adbaa8ddec00fed10998398b25527d",
+      "junit_xml_utf8": "<?xml version=\"1.0\" encoding=\"utf-8\"?><testsuites name=\"pytest tests\"><testsuite name=\"pytest\" errors=\"0\" failures=\"0\" skipped=\"0\" tests=\"21\" time=\"0.397\" timestamp=\"2026-10-20T10:32:22.733079+08:00\" hostname=\"wyh\"><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_hybrid_dispatch_preserves_scope_limit_and_result[narrative]\" time=\"0.002\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_hybrid_dispatch_preserves_scope_limit_and_result[table]\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_expired_context_rejects_even_narrative\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_changed_reference_even_if_rehashed[corpus_sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_changed_reference_even_if_rehashed[rule_version-other]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_changed_reference_even_if_rehashed[formula_version-other]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_changed_reference_even_if_rehashed[private_holdout_read-True]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update0]\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update1]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update2]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update3]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_invalid_or_dev_parameters[update4]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_tampered_parameter_file_is_rejected\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_historical_train_parameters_remain_usable_as_a_frozen_input\" time=\"0.001\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_after_guard_failure_cannot_publish_intermediate_metrics\" time=\"0.010\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_preparation_never_opens_guard_or_models\" time=\"0.005\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_failure_scenario_uses_real_rrf_fallback_without_calling_original_client\" time=\"0.002\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_observer_restores_functions_on_error[normal]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_observer_restores_functions_on_error[rerank_failed]\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_candidate_rejects_old_calibrations_without_modifying_registry\" time=\"0.000\" /><testcase classname=\"tests.test_p3_hybrid_rank_candidate\" name=\"test_chain_reports_keep_failure_denominator_and_separate_scenarios\" time=\"0.011\" /></testsuite></testsuites>",
+      "stdout_utf8": ".....................                                                    [100%]\r\n============================== warnings summary ===============================\r\n.venv\\Lib\\site-packages\\fastapi\\testclient.py:1\r\n  C:\\Users\\wyh30\\.zcode\\workspace\\default\\fintrace\\backend\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\r\n    from starlette.testclient import TestClient as TestClient  # noqa\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n",
+      "cases": [
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_hybrid_dispatch_preserves_scope_limit_and_result[narrative]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_hybrid_dispatch_preserves_scope_limit_and_result[table]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_expired_context_rejects_even_narrative",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_changed_reference_even_if_rehashed[corpus_sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_changed_reference_even_if_rehashed[rule_version-other]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_changed_reference_even_if_rehashed[formula_version-other]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_changed_reference_even_if_rehashed[private_holdout_read-True]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update0]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update1]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update2]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update3]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_invalid_or_dev_parameters[update4]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_tampered_parameter_file_is_rejected",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_historical_train_parameters_remain_usable_as_a_frozen_input",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_after_guard_failure_cannot_publish_intermediate_metrics",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_preparation_never_opens_guard_or_models",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_failure_scenario_uses_real_rrf_fallback_without_calling_original_client",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_observer_restores_functions_on_error[normal]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_observer_restores_functions_on_error[rerank_failed]",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_candidate_rejects_old_calibrations_without_modifying_registry",
+          "status": "passed"
+        },
+        {
+          "classname": "tests.test_p3_hybrid_rank_candidate",
+          "name": "test_chain_reports_keep_failure_denominator_and_separate_scenarios",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "scripts/p3_hybrid_rank_candidate.py": "c1f6945cf3f6190e207e4541013bf8a80cf955dec1aea692e6252bbf6d166457",
+    "backend/tests/test_p3_hybrid_rank_candidate.py": "d85c2d075678860138fc33dc2ace869524504386ff4ce8d17ed9ece1f28c64c2"
+  }
+}

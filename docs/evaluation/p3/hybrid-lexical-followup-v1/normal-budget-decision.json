@@ -1,0 +1,22 @@
+{
+  "schema_version": "p3-hybrid-normal-budget-decision-v1",
+  "date": "2026-10-20",
+  "timezone": "Asia/Shanghai",
+  "authorization": "approved-budget.json",
+  "currency": "CNY",
+  "approved_total_fee_cap": "1",
+  "normal_paid_calls_authorized_only_with_proven_bound": true,
+  "normal_paid_calls_sent": 0,
+  "retries": 0,
+  "model": "Qwen/Qwen3-Reranker-8B",
+  "public_price_cny_per_million_tokens": "0.28",
+  "price_reference": "pricing-reference.json",
+  "api_documentation_url": "https://docs.siliconflow.cn/docs/api/rerank-post",
+  "known": ["Exact model has a public token price", "Frozen request bodies are captured by the injected-failure run", "The API exposes post-response usage examples"],
+  "missing": ["A provider-bound pre-request upper bound covering all billed input/output units for this model and payload", "Accounting for query repetition, default templates, chunking and overlap", "A hard bound covering timeout or lost-response billing, or a provider-enforced total cost cap"],
+  "decision": "do_not_send_paid_requests_until_total_fee_bound_is_proven",
+  "next_action": "Bind the existing supplier inquiry response or an official enforceable cost-cap contract, calculate exact request reserves, then execute within the already approved CNY 1 budget without asking for the same budget again",
+  "existing_supplier_inquiry": "docs/implementation/2026-10-17-p4-supplier-inquiry-draft.md",
+  "tokenizer_or_utf8_estimate_is_not_provider_billing_bound": true,
+  "private_holdout_read": false
+}

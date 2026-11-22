@@ -1,0 +1,35 @@
+{
+  "schema_version": "p3-hybrid-followup-checks-v1",
+  "test_population": "test_p3_hybrid_followup.py + test_p3_hybrid_rank_candidate.py",
+  "passed": 32,
+  "failed": 0,
+  "skipped": 0,
+  "new_followup_tests": 11,
+  "existing_candidate_tests": 21,
+  "warnings": [
+    "third-party StarletteDeprecationWarning"
+  ],
+  "commands": [
+    {
+      "cwd": "backend",
+      "command": "PYTHONPATH=<repo-root> .venv/Scripts/python.exe -m pytest tests/test_p3_hybrid_followup.py tests/test_p3_hybrid_rank_candidate.py --junitxml=var/p3-hybrid-followup-20261020/targeted-v2.xml",
+      "exit_code": 0,
+      "stdout": "32 passed, 1 warning in 1.46s"
+    },
+    {
+      "cwd": "backend",
+      "command": ".venv/Scripts/python.exe -m ruff check ../scripts/p3_hybrid_followup.py tests/test_p3_hybrid_followup.py",
+      "exit_code": 0,
+      "stdout": "All checks passed!"
+    },
+    {
+      "cwd": "backend",
+      "command": ".venv/Scripts/python.exe -m mypy ../scripts/p3_hybrid_followup.py tests/test_p3_hybrid_followup.py",
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files"
+    }
+  ],
+  "resolved_initial_error": "Initial pytest collection omitted repository PYTHONPATH: 2 ModuleNotFoundError errors; final run uses the repository root import path. Initial JUnit preserved.",
+  "formal_acceptance": false,
+  "model_calls": 0
+}

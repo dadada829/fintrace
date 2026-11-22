@@ -1,0 +1,57 @@
+{
+  "schema_version": "p3-hybrid-engineering-runtime-v1",
+  "observed_date": "2026-10-20",
+  "windows_identity": "WYH\\fintrace-engineering",
+  "engineering_python": "3.11.16",
+  "frozen_lock_sha256": "209e66358b21d73bc1b4ea41285a0db71c3100b49cf0bdd1ddb6d8b04143c03a",
+  "candidate_sha256": "ef8402a7114c21049c77a733d4889e74455451cabb53a321fa335cb1e4718737",
+  "sandbox_copy": {
+    "file_count": 467,
+    "total_bytes": 187308506,
+    "byte_for_byte_match": true,
+    "reparse_points": 0,
+    "runtime_credentials": [
+      "FINTRACE_P3_READ_DATABASE_URL"
+    ]
+  },
+  "database_probe": {
+    "status": "connected_read_only",
+    "database": "fintrace_eval_20261011_v4",
+    "role": "fintrace_eval_v4_readonly",
+    "transaction_read_only": "on",
+    "scope": "identity_probe_and_guard_connection_before_metadata_call"
+  },
+  "ssh_probe": {
+    "registered_identity": "fintrace-engineer",
+    "no_op_command": "true",
+    "no_op_status": "succeeded",
+    "helper_sha256_status": "succeeded",
+    "expected_helper_sha256": "8c5b557c3a56b5414d2b6e06049066899c084a75d80eaaf22389ff454f3bd975",
+    "remote_helper_sha256_matched": true
+  },
+  "guarded_metadata_snapshot": {
+    "status": "blocked",
+    "error_type": "TimeoutExpired",
+    "timeout_seconds": 30,
+    "raw_process_output_recorded": false,
+    "interpretation": "The SSH no-op and helper hash succeeded; the exact guarded metadata command still timed out. This does not identify whether sudo or the remote Docker inspect stalled."
+  },
+  "full_corpus_guard": {
+    "status": "not_verified",
+    "before_snapshot_captured": false,
+    "after_snapshot_captured": false,
+    "receipt_issued": false
+  },
+  "lexical_evaluation": {
+    "status": "blocked",
+    "narrative": "not_run",
+    "table": "not_run",
+    "normal_delivery": "not_run",
+    "rerank_failed_delivery": "not_run",
+    "error_type": "TimeoutExpired",
+    "model_calls": 0,
+    "private_holdout_read": false,
+    "baseline_default_changed": false,
+    "formal_promotion": false
+  }
+}

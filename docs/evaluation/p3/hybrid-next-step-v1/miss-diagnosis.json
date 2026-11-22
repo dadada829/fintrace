@@ -1,0 +1,152 @@
+{
+  "schema_version": "p3-hybrid-miss-diagnosis-v1",
+  "status": "offline_production_replay_completed",
+  "source_index_sha256": "6caa8d4008c1e47b0a88cf5ab1dc7acdfca9850b98aa1e908809e6c87cf8efa4",
+  "source_report_sha256": "baab065ee4a5637031e77e9317f0b24cf8a4b420e83cca7f5dba05f13e39a1e9",
+  "candidate_sha256": "f8e6b808fe915287f6a38d3a016da350f517393746dac8f89f460e6cb876ab78",
+  "policy_source_sha256": {
+    "backend/app/rag/rrf.py": "80804cdccc78f30b0f29cdf8124e295f05c31b1ca21ed29456251ebb4f720c01",
+    "backend/app/rag/rerank_stage.py": "ff4a672f8654fa07e7289547459324111d534021ccbf21c6736251a8d94dfdaa",
+    "backend/app/rag/hydration.py": "ab5acbb94777e49643fee83405d5f74514c7b18edae3b390e42dcfb9843da80a",
+    "backend/app/rag/evaluation.py": "a1d042db2fd3718f27f250e78acd830276661957a2b91b0b15bf537bc201246f"
+  },
+  "fallback_hydration_limit": 10,
+  "arms": {
+    "baseline": {
+      "executed_cases": 60,
+      "replayed_ranking_cases": 42,
+      "misses": [
+        {
+          "gold_id": "public160-diagnostic-jpm-2025-cfi_investing-2025-12-31",
+          "replay_equal": true,
+          "normal_input_sha256": "ea5045dc79af332137800f1b8c5a2049cfe652dd62645d3f59c2747d0395dce4",
+          "fallback_hydration_prefix": 10,
+          "miss": {
+            "chunk_id": "e30b5109-abad-4ed7-864f-ead43ede4849",
+            "L1_narrative_rank": 6,
+            "L1_table_rank": null,
+            "L2_rank": 33,
+            "channel_ranks": {
+              "narrative_lexical": 6
+            },
+            "rrf_score": 0.015151515151515152,
+            "target_in_fallback_hydration_input": false,
+            "target_in_captured_normal_rerank_input": true,
+            "reason": "outside_fallback_hydration_prefix",
+            "successful_hydration_in_source_scorer": true,
+            "normal_model_ranking": "not_measured"
+          }
+        },
+        {
+          "gold_id": "public160-narrative-jpm-2025-1",
+          "replay_equal": true,
+          "normal_input_sha256": "ea5045dc79af332137800f1b8c5a2049cfe652dd62645d3f59c2747d0395dce4",
+          "fallback_hydration_prefix": 10,
+          "miss": {
+            "chunk_id": "e30b5109-abad-4ed7-864f-ead43ede4849",
+            "L1_narrative_rank": 6,
+            "L1_table_rank": null,
+            "L2_rank": 33,
+            "channel_ranks": {
+              "narrative_lexical": 6
+            },
+            "rrf_score": 0.015151515151515152,
+            "target_in_fallback_hydration_input": false,
+            "target_in_captured_normal_rerank_input": true,
+            "reason": "outside_fallback_hydration_prefix",
+            "successful_hydration_in_source_scorer": true,
+            "normal_model_ranking": "not_measured"
+          }
+        }
+      ],
+      "ranked_sufficiency": {
+        "insufficient": 42
+      },
+      "ranked_reason_codes": {
+        "score_uncalibrated": 42
+      },
+      "rrf_prefix_complete_before_hydration": {
+        "8": 40,
+        "10": 40,
+        "20": 40,
+        "40": 42,
+        "100": 42
+      }
+    },
+    "candidate": {
+      "executed_cases": 60,
+      "replayed_ranking_cases": 42,
+      "misses": [
+        {
+          "gold_id": "public160-diagnostic-jpm-2025-cfi_investing-2025-12-31",
+          "replay_equal": true,
+          "normal_input_sha256": "08ae4fd1557ba41984ff5661e27e149ba7c005faecb238f3f570ad62833e04af",
+          "fallback_hydration_prefix": 10,
+          "miss": {
+            "chunk_id": "e30b5109-abad-4ed7-864f-ead43ede4849",
+            "L1_narrative_rank": 6,
+            "L1_table_rank": null,
+            "L2_rank": 36,
+            "channel_ranks": {
+              "narrative_lexical": 6
+            },
+            "rrf_score": 0.015151515151515152,
+            "target_in_fallback_hydration_input": false,
+            "target_in_captured_normal_rerank_input": true,
+            "reason": "outside_fallback_hydration_prefix",
+            "successful_hydration_in_source_scorer": true,
+            "normal_model_ranking": "not_measured"
+          }
+        },
+        {
+          "gold_id": "public160-narrative-jpm-2025-1",
+          "replay_equal": true,
+          "normal_input_sha256": "08ae4fd1557ba41984ff5661e27e149ba7c005faecb238f3f570ad62833e04af",
+          "fallback_hydration_prefix": 10,
+          "miss": {
+            "chunk_id": "e30b5109-abad-4ed7-864f-ead43ede4849",
+            "L1_narrative_rank": 6,
+            "L1_table_rank": null,
+            "L2_rank": 36,
+            "channel_ranks": {
+              "narrative_lexical": 6
+            },
+            "rrf_score": 0.015151515151515152,
+            "target_in_fallback_hydration_input": false,
+            "target_in_captured_normal_rerank_input": true,
+            "reason": "outside_fallback_hydration_prefix",
+            "successful_hydration_in_source_scorer": true,
+            "normal_model_ranking": "not_measured"
+          }
+        }
+      ],
+      "ranked_sufficiency": {
+        "insufficient": 42
+      },
+      "ranked_reason_codes": {
+        "score_uncalibrated": 42
+      },
+      "rrf_prefix_complete_before_hydration": {
+        "8": 40,
+        "10": 40,
+        "20": 40,
+        "40": 42,
+        "100": 42
+      }
+    }
+  },
+  "distinct_miss_retrieval_source_families": 1,
+  "miss_families": {
+    "d157f2d084a6046436367a7ed7d557c9df68f95e896dc22b68e1ed375d5d9da1:e30b5109-abad-4ed7-864f-ead43ede4849": [
+      "public160-diagnostic-jpm-2025-cfi_investing-2025-12-31",
+      "public160-narrative-jpm-2025-1"
+    ]
+  },
+  "prefix_coverage_is_not_final_delivery_or_counterfactual_measurement": true,
+  "new_live_measurement": false,
+  "model_calls": 0,
+  "database_calls": 0,
+  "private_holdout_read": false,
+  "production_policy_changed": false,
+  "formal_promotion": false
+}

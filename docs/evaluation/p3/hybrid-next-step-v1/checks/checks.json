@@ -1,0 +1,37 @@
+{
+  "schema_version": "p3-hybrid-miss-targeted-checks-v1",
+  "tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "warning": "third-party StarletteDeprecationWarning",
+  "ruff": "passed",
+  "ruff_format": "passed",
+  "mypy": "passed",
+  "mypy_source_files": 2,
+  "full_suite_run": false,
+  "previous_50_tests_rerun": false,
+  "external_model_calls": 0,
+  "commands": [
+    {
+      "cwd": "backend",
+      "command": "PYTHONPATH=<repo-root> .venv/Scripts/python.exe -m pytest tests/test_p3_hybrid_miss_diagnosis.py --junitxml=var/p3-hybrid-next-step-20261020/targeted.xml",
+      "exit_code": 0
+    },
+    {
+      "cwd": "backend",
+      "command": ".venv/Scripts/python.exe -m ruff check ../scripts/p3_hybrid_miss_diagnosis.py tests/test_p3_hybrid_miss_diagnosis.py",
+      "exit_code": 0
+    },
+    {
+      "cwd": "backend",
+      "command": ".venv/Scripts/python.exe -m ruff format --check ../scripts/p3_hybrid_miss_diagnosis.py tests/test_p3_hybrid_miss_diagnosis.py",
+      "exit_code": 0
+    },
+    {
+      "cwd": "backend",
+      "command": ".venv/Scripts/python.exe -m mypy ../scripts/p3_hybrid_miss_diagnosis.py tests/test_p3_hybrid_miss_diagnosis.py",
+      "exit_code": 0
+    }
+  ]
+}
