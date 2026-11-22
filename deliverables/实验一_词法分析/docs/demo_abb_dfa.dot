@@ -1,0 +1,21 @@
+digraph "DFA" {
+  rankdir=LR;
+  node [shape=circle, fontsize=12];
+  "A" [shape=circle];
+  "B" [shape=circle];
+  "C" [shape=circle];
+  "D" [shape=circle];
+  "E" [shape=doublecircle];
+  "__start" [shape=point];
+  "__start" -> "A";
+  "A" -> "B" [label="a"];
+  "A" -> "C" [label="b"];
+  "B" -> "B" [label="a"];
+  "B" -> "D" [label="b"];
+  "C" -> "B" [label="a"];
+  "C" -> "C" [label="b"];
+  "D" -> "B" [label="a"];
+  "D" -> "E" [label="b"];
+  "E" -> "B" [label="a"];
+  "E" -> "C" [label="b"];
+}

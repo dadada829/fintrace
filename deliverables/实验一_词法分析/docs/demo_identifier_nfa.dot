@@ -1,0 +1,28 @@
+digraph "NFA" {
+  rankdir=LR;
+  node [shape=circle, fontsize=12];
+  "q0" [shape=circle];
+  "q1" [shape=circle];
+  "q2" [shape=circle];
+  "q3" [shape=circle];
+  "q4" [shape=circle];
+  "q5" [shape=circle];
+  "q6" [shape=circle];
+  "q7" [shape=circle];
+  "q8" [shape=circle];
+  "q9" [shape=doublecircle];
+  "__start" [shape=point];
+  "__start" -> "q0";
+  "q0" -> "q1" [label="letter"];
+  "q1" -> "q8" [label="ε"];
+  "q2" -> "q3" [label="letter"];
+  "q3" -> "q7" [label="ε"];
+  "q4" -> "q5" [label="digit"];
+  "q5" -> "q7" [label="ε"];
+  "q6" -> "q2" [label="ε"];
+  "q6" -> "q4" [label="ε"];
+  "q7" -> "q6" [label="ε"];
+  "q7" -> "q9" [label="ε"];
+  "q8" -> "q6" [label="ε"];
+  "q8" -> "q9" [label="ε"];
+}
