@@ -18,7 +18,7 @@ from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
 
 SHA256 = r"^[0-9a-f]{64}$"
 COVERAGE_POLICY = "selected-quote-coverage-v1"
-COMPOSITE_COVERAGE_POLICY = "composite-disclosure-coverage-v7"
+COMPOSITE_COVERAGE_POLICY = "composite-disclosure-coverage-v12"
 
 
 class CalibrationBinding(BaseModel):
@@ -42,6 +42,11 @@ class CalibrationBinding(BaseModel):
         "composite-disclosure-coverage-v5",
         "composite-disclosure-coverage-v6",
         "composite-disclosure-coverage-v7",
+        "composite-disclosure-coverage-v8",
+        "composite-disclosure-coverage-v9",
+        "composite-disclosure-coverage-v10",
+        "composite-disclosure-coverage-v11",
+        "composite-disclosure-coverage-v12",
     ]
     coverage_model: str = Field(min_length=1)
     coverage_provider: str = Field(min_length=1)
@@ -159,6 +164,7 @@ def pipeline_digest() -> str:
         app / "api/routers/retrieve.py",
         app / "api/routers/upload_product.py",
         *sorted((app / "answer").glob("*.py")),
+        app / "conversations/materials.py",
         app / "api/product_budget.py",
         app / "api/product_quotes.py",
         app / "api/schemas/retrieve.py",
@@ -189,7 +195,7 @@ async def corpus_digest(session: AsyncSession) -> str:
     """绑定当前持久检索快照；不把历史解析器追认为当前源码的产物。
 
     切片包括实际正文、定位、词项；向量版本使用正常 upsert 会更新的生成时间。
-    新文档、重切片、重新索引均使旧校准失效，不需要另建公司白名单。
+    披露方向核验依赖同报告的主体绑定和有效事实，事实变化也使旧校准失效。
     """
     digest = hashlib.sha256()
     queries = (
@@ -198,6 +204,12 @@ async def corpus_digest(session: AsyncSession) -> str:
         "max_block_order, has_header_path, text, content_tsv::text FROM chunks ORDER BY chunk_id",
         "SELECT chunk_id, model, created_at FROM chunk_embeddings ORDER BY chunk_id",
         "SELECT doc_id, identity, manifest, status FROM index_jobs ORDER BY doc_id, identity",
+        "SELECT job_id, doc_id, entity_id, source_file_sha256 FROM fact_production_jobs "
+        "WHERE status = 'succeeded' ORDER BY job_id",
+        "SELECT fact_id, source_cell_id, entity_id, metric_code, scope, period_type, "
+        "period_start, period_end, period_precision, value_num, unit, scale, currency, "
+        "xbrl_agreement FROM facts WHERE superseded_by IS NULL "
+        "AND metric_code IN ('total_revenue', 'cfo_operating') ORDER BY fact_id",
     )
     for query in queries:
         rows = (await session.execute(text(query))).all()

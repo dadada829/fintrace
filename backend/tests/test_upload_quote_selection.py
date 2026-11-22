@@ -13,6 +13,7 @@ from app.api.product_budget import LLM_MAX_MESSAGE_BYTES
 from app.api.product_quotes import (
     apply_text_coverage,
     coverage_quote_options,
+    focus_disclosure_options,
     local_quote_selection,
     parse_quote_decision,
     quote_options,
@@ -123,6 +124,126 @@ def test_disclosure_coverage_includes_only_located_same_page_narrative_context()
     assert [x.option_id for x in coverage_quote_options(source, disclosure_only=True)] == [
         "quote-0-0"
     ]
+
+
+@pytest.mark.parametrize("distinct", [None, "source_version", "page_no", "table_ordinal"])
+def test_disclosure_focus_prefers_intact_cause_and_respects_source_boundaries(distinct):
+    source = multiple_fragments()
+    item = source.items[0]
+    truncated, intact = item.source_fragments
+    truncated.quote = "经营活动产生的现金流量净额同比下降，主要是为交"
+    intact.quote = "经营活动产生的现金流量净额同比下降，主要是为交\n易目的投资增加。"
+    intact.locators[0].page_no = truncated.locators[0].page_no
+    if distinct == "table_ordinal":
+        truncated.locators[0].table_ordinal = 1
+    elif distinct == "source_version":
+        truncated.source_version += 1
+    elif distinct == "page_no":
+        truncated.locators[0].page_no += 1
+    options = quote_options(source)
+
+    focused = focus_disclosure_options(options, "cfo_operating")
+
+    assert focused == ([options[1]] if distinct is None else [options[1], options[0]])
+    assert focused[0].fragment is intact
+
+
+def test_disclosure_focus_keeps_fallback_if_no_target_metric_matches():
+    options = quote_options(multiple_fragments())
+    assert focus_disclosure_options(options, "total_revenue") == options
+
+
+def test_disclosure_focus_keeps_the_cause_of_cash_used_by_operating_activities():
+    source = multiple_fragments()
+    directional, explanation = source.items[0].source_fragments
+    directional.quote = "经营活动现金流量净额同比减少。"
+    explanation.quote = (
+        "经营活动使用的现金流量净额为657.95亿元，净流入同比减少1,028.54亿元，"
+        "主要原因是向其他金融机构拆入资金净减少额增加；"
+    )
+    options = quote_options(source)
+
+    assert focus_disclosure_options(options, "cfo_operating") == [options[1], options[0]]
+
+
+@pytest.mark.parametrize("flow", ["流入", "流出"])
+def test_disclosure_focus_keeps_signed_net_cash_flow_explanations(flow):
+    source = multiple_fragments()
+    directional, explanation = source.items[0].source_fragments
+    directional.quote = "经营活动产生的现金流量净额同比变化。"
+    explanation.quote = f"经营活动产生的现金净{flow}，主要原因是客户存款变化。"
+    options = quote_options(source)
+
+    assert focus_disclosure_options(options, "cfo_operating") == [options[1], options[0]]
+
+
+@pytest.mark.parametrize(
+    ("direction", "value", "rejected"),
+    [("下降", "30", True), ("增长", "30", False), ("增长", "0", True), ("下降", None, False)],
+)
+async def test_disclosure_direction_uses_signed_delta_from_the_scoped_report(
+    monkeypatch, direction, value, rejected
+):
+    from decimal import Decimal
+
+    from app.answer import disclosure_direction
+
+    source = multiple_fragments()
+    doc = UUID(source.items[0].source_fragments[0].doc_id)
+    source.query = f"公司为什么在2025-01-01 至 2025-12-31出现合并经营活动现金流量净额{direction}？"
+    source.constraints = {
+        "allowed_doc_ids": [str(doc)],
+        "period_start": "2025-01-01",
+        "period_end": "2025-12-31",
+        "period_type": "duration",
+        "scope": "consolidated",
+        "metric_code": "cfo_operating",
+    }
+    sources = frozenset()
+    entity = UUID(int=7)
+    current = AsyncMock(return_value=sources)
+    selected = AsyncMock(return_value=(SimpleNamespace(entity_id=entity),))
+    structured = AsyncMock(
+        return_value=SimpleNamespace(
+            numeric=SimpleNamespace(value=Decimal(value)) if value is not None else None
+        )
+    )
+    monkeypatch.setattr(disclosure_direction, "current_sources", current)
+    monkeypatch.setattr(disclosure_direction, "load_selected", selected)
+    monkeypatch.setattr(disclosure_direction, "run_structured", structured)
+
+    @asynccontextmanager
+    async def factory():
+        yield object()
+
+    assert (
+        await disclosure_direction.contradicts_annual_direction(source, factory, deadline=None)
+        is rejected
+    )
+    parsed = structured.call_args.args[1]
+    assert parsed.constraints.allowed_doc_ids == {doc}
+    assert parsed.constraints.entity_id == entity
+    assert parsed.comparison.output == "delta"
+    assert str(parsed.comparison.base_period.period_start) == "2024-01-01"
+
+
+@pytest.mark.parametrize(
+    ("witness", "direction", "rejected"),
+    [
+        ("经营活动产生的现金净流入6,536.56亿元，上年同期净流出2,372.58亿元", "下降", True),
+        ("经营活动产生的现金净流入6,536.56亿元，上年同期净流出2,372.58亿元", "增长", False),
+        ("经营活动产生的现金净流出6亿元，上年同期为净流入2亿元", "增长", True),
+        ("经营活动产生的现金净流出6亿元，筹资活动上年同期为净流入2亿元", "增长", False),
+        ("经营活动产生的现金净流入0亿元，上年同期净流出2亿元", "下降", False),
+    ],
+)
+def test_disclosure_direction_rejects_an_opposite_reversal_in_the_selected_witness(
+    witness, direction, rejected
+):
+    from app.answer.disclosure_direction import contradicts_selected_cash_direction
+
+    question = f"公司为什么在2025-01-01 至 2025-12-31出现合并经营活动现金流量净额{direction}？"
+    assert contradicts_selected_cash_direction(question, (("quote-0-0", witness),)) is rejected
 
 
 def test_disclosure_coverage_includes_table_original_page_context():
@@ -475,6 +596,47 @@ def test_han_line_wrap_preserves_non_layout_content(source, witness, valid):
     else:
         with pytest.raises(ValueError, match="支撑片段无法回查"):
             parse_quote_decision(payload, quotes)
+
+
+def _table_payload(span):
+    return {
+        "ids": ["quote-0-0"],
+        "complete": True,
+        "missing": [],
+        "support": [{"id": "quote-0-0", "quote": span}],
+    }
+
+
+def test_table_separators_recover_original_source_lines():
+    original = "经营活动净额 \r\n 29,369.66 \r\n 56,398.17 \r\n -47.93%"
+    quotes = {"quote-0-0": f"现金流\r\n{original} \r\n下一行"}
+    payload = _table_payload("经营活动净额 | 29,369.66 | 56,398.17 | -47.93%")
+    with pytest.raises(ValueError, match="支撑片段无法回查"):
+        parse_quote_decision(payload, quotes)
+    result = parse_quote_decision(payload, quotes, allow_table_separators=True)
+    assert result.coverage == "complete"
+    assert result.witnesses == (("quote-0-0", original),)
+
+
+@pytest.mark.parametrize(
+    ("source", "span"),
+    [
+        ("经营活动净额\n29,369.66\n-47.93%", "投资活动净额 | 29,369.66 | -47.93%"),
+        ("经营活动净额\n29,369.66\n-47.93%", "经营活动净额 | 29,369.67 | -47.93%"),
+        ("经营活动净额\n29369", "经营活动净额 | 2936"),
+        ("129369\n-47.93%", "29369 | -47.93%"),
+        ("经营活动净额 29,369.66", "经营活动净额 | 29,369.66"),
+        ("经营活动净额\n\n29,369.66", "经营活动净额 | 29,369.66"),
+        ("经营活动净额\n另一个项目\n29,369.66", "经营活动净额 | 29,369.66"),
+        ("经营活动净额\n29,369.66\n经营活动净额\n29,369.66", "经营活动净额 | 29,369.66"),
+        ("100\n100\n100", "100 | 100"),
+        ("经营活动净额", "经营活动净额 | 29,369.66"),
+    ],
+)
+def test_table_separators_reject_unanchored_or_ambiguous_witnesses(source, span):
+    quotes = {"quote-0-0": source, "quote-0-1": "29,369.66"}
+    with pytest.raises(ValueError, match="支撑片段无法回查"):
+        parse_quote_decision(_table_payload(span), quotes, allow_table_separators=True)
 
 
 @pytest.mark.parametrize("invalid", [None, "unknown_id", "duplicate", "witness", "missing"])

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from app.api.schemas.retrieve import EvidenceBundleModel, SourceFragmentModel
+from app.rag.disclosure_recall import selector_cues
 
 CoverageStatus = Literal["complete", "incomplete", "unavailable"]
 _HAN = r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]"
@@ -43,8 +44,29 @@ def _matches_witness(span: str, quote: str) -> bool:
     )
 
 
+def _recover_table_witness(span: str, quote: str) -> str | None:
+    """Resolve model-added pipes to one contiguous span of original PDF text."""
+    cells = [cell.split() for cell in span.split("|")]
+    if len(cells) < 2 or any(not cell for cell in cells):
+        return None
+
+    horizontal = r"[^\S\r\n]*"
+    line_break = horizontal + r"\r?\n" + horizontal
+    body = line_break.join(r"\s+".join(map(re.escape, cell)) for cell in cells)
+    # Full outer lines prevent an amount or label at either end from being truncated.
+    pattern = re.compile(rf"^{horizontal}({body})(?={horizontal}\r?$)", re.MULTILINE)
+    match = pattern.search(quote)
+    if match is None or pattern.search(quote, match.start() + 1) is not None:
+        return None
+    return match[1]
+
+
 def parse_quote_decision(
-    payload: dict, quotes: dict[str, str], *, sent_options: tuple[QuoteOption, ...] = ()
+    payload: dict,
+    quotes: dict[str, str],
+    *,
+    sent_options: tuple[QuoteOption, ...] = (),
+    allow_table_separators: bool = False,
 ) -> QuoteDecision:
     """Verify each witness against the original text of its selected fragment."""
     ids, complete, missing, support = (
@@ -60,19 +82,21 @@ def parse_quote_decision(
         or not isinstance(support, list)
     ):
         raise ValueError("原文覆盖结果不符合协议")
-    witnesses = set()
+    witnesses = []
     for witness in support:
         key, span = witness["id"], witness["quote"]
-        if (
-            key not in ids
-            or not isinstance(span, str)
-            or not span.strip()
-            or not _matches_witness(span, quotes[key])
-        ):
+        if key not in ids or not isinstance(span, str) or not span.strip():
             raise ValueError("支撑片段无法回查到所选原文")
-        witnesses.add(key)
+        if not _matches_witness(span, quotes[key]):
+            recovered = (
+                _recover_table_witness(span, quotes[key]) if allow_table_separators else None
+            )
+            if recovered is None:
+                raise ValueError("支撑片段无法回查到所选原文")
+            span = recovered
+        witnesses.append((key, span))
     if complete:
-        if missing or not ids or witnesses != set(ids):
+        if missing or not ids or {key for key, _ in witnesses} != set(ids):
             raise ValueError("完整覆盖缺少逐条原文支撑或仍有缺口")
         return QuoteDecision(
             ids,
@@ -81,15 +105,13 @@ def parse_quote_decision(
                 QuoteOption(o.option_id, o.evidence_id, o.fragment.model_copy(deep=True))
                 for o in sent_options
             ),
-            tuple((w["id"], w["quote"]) for w in support),
+            tuple(witnesses),
         )
     if not missing:
         raise ValueError("证据不足时需要明确缺失内容")
     # An explicit gap remains valid when the provider over-selects context.
     # Validate every ID and witness first; only limit the displayed references.
-    return QuoteDecision(
-        ids[:3], "incomplete", sent_options, tuple((w["id"], w["quote"]) for w in support)
-    )
+    return QuoteDecision(ids[:3], "incomplete", sent_options, tuple(witnesses))
 
 
 def apply_text_coverage(bundle: EvidenceBundleModel, status: CoverageStatus) -> None:
@@ -172,6 +194,53 @@ def coverage_quote_options(
             seen.add(identity)
             options.append(option)
     return options
+
+
+def focus_disclosure_options(options: list[QuoteOption], metric_code: str) -> list[QuoteOption]:
+    """Prefer intact causal context and remove contained text on the same source page."""
+    groups: dict[tuple, list[tuple[int, str]]] = {}
+    for index, option in enumerate(options):
+        fragment = option.fragment
+        pages = {loc.page_no for loc in fragment.locators}
+        if (
+            len(pages) != 1
+            or None in pages
+            or any(loc.table_ordinal is not None for loc in fragment.locators)
+        ):
+            continue
+        key = (
+            fragment.doc_id,
+            fragment.document_hash,
+            fragment.source_version,
+            fragment.parser_version,
+            fragment.locator_version,
+            next(iter(pages)),
+        )
+        normalized = " ".join(_HAN_LINE_WRAP.sub("", fragment.quote).split())
+        groups.setdefault(key, []).append((index, normalized))
+
+    redundant = set()
+    for group in groups.values():
+        longer_first = sorted(group, key=lambda value: (-len(value[1]), value[0]))
+        originals: list[str] = []
+        for index, text in longer_first:
+            if any(text in original for original in originals):
+                redundant.add(index)
+            else:
+                originals.append(text)
+
+    causal, related, fallback = [], [], []
+    for index, option in enumerate(options):
+        if index in redundant:
+            continue
+        matches, complete_clause = selector_cues(option.fragment.quote, metric_code)
+        if complete_clause:
+            causal.append(option)
+        elif matches:
+            related.append(option)
+        else:
+            fallback.append(option)
+    return causal + related if causal or related else fallback
 
 
 def local_quote_selection(bundle: EvidenceBundleModel) -> list[str]:
