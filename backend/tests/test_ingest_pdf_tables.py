@@ -14,7 +14,7 @@ from typing import ClassVar, Literal
 
 import pytest
 
-from app.ingest.models import BBox, Extractor, TableData
+from app.ingest.models import BBox, BlockKind, Extractor, TableData
 from app.ingest.pdf_tables import _table_from_pymupdf, extract_pages
 
 
@@ -96,6 +96,66 @@ class _FakePymupdf:
     @staticmethod
     def open(stream: bytes | None = None, filetype: str | None = None) -> _FakeDoc:
         return _FakeDoc()
+
+
+def test_extract_pages_keeps_paragraph_sharing_a_pdf_block_with_table_rows(monkeypatch):
+    bbox = BBox(90, 200, 420, 300)
+
+    def table_on_page(page, page_no, *, start_ordinal):
+        table = TableData(
+            grid=[["Operating cash flow", "120", "100"]],
+            page_no=page_no,
+            ordinal=start_ordinal,
+            extractor=Extractor.PDF_LINES,
+            table_bbox=bbox,
+        )
+        return [table], [bbox]
+
+    def get_text(page, kind="text"):
+        if kind == "words":
+            return []
+        if kind == "dict":
+            return {
+                "blocks": [
+                    {
+                        "type": 0,
+                        "bbox": [100, 215, 400, 330],
+                        "lines": [
+                            {
+                                "spans": [
+                                    {
+                                        "text": "Operating cash flow 120 100",
+                                        "size": 9,
+                                        "bbox": [100, 215, 400, 235],
+                                    }
+                                ]
+                            },
+                            {
+                                "spans": [
+                                    {
+                                        "text": "Collections improved during the year.",
+                                        "size": 9,
+                                        "bbox": [100, 315, 400, 330],
+                                    }
+                                ]
+                            },
+                        ],
+                    },
+                ],
+            }
+        return "Operating cash flow 120 100\nCollections improved during the year."
+
+    monkeypatch.setattr("app.ingest.pdf_tables._import_pymupdf", lambda: _FakePymupdf)
+    monkeypatch.setattr("app.ingest.pdf_tables._extract_page_tables", table_on_page)
+    monkeypatch.setattr(_FakePage, "get_text", get_text)
+
+    result = extract_pages(b"%PDF-1.7", filename="stub.pdf", page_numbers={1})
+
+    assert [(block.block_type, block.text) for block in result.blocks] == [
+        (BlockKind.TABLE, ""),
+        (BlockKind.PARA, "Collections improved during the year."),
+    ]
+    assert result.blocks[1].bbox == BBox(100, 315, 400, 330)
 
 
 class TestOrdinalIsDocumentScoped:

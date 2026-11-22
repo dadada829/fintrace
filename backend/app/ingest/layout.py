@@ -20,7 +20,7 @@ JD 20-F 只有 h5），文本分布：AAPL 85% 直含在 `div`、MSFT 81% 在 `p
 `page.get_text("dict")` 的版式块 + `find_tables` 的表格区域，按 (y0, x0)
 排序得阅读顺序：
 
-- 图片块 → figure；文字块中心落在表格区域 → 抑制（表格块按区域另发）
+- 图片块 → figure；原生 PDF 按文字 span 中心剔除表内文字（表格块按区域另发）
 - **页眉/页脚**：整块落在页高前/后 8% 区域内（`y1 ≤ 0.08h` / `y0 ≥ 0.92h`）
 - **标题**：最大字号 ≥ 1.25×全页字号中位数，或整块加粗且 ≤100 字符——
   实测 Apple PDF 的正文标题（`Supply of Components`）与正文字号相同
@@ -251,14 +251,14 @@ def pdf_page_blocks(
 ) -> list[BlockData]:
     """一页的版式 dict（`page.get_text("dict")`）+ 表格区域 → 版面块。
 
-    文本块中心落在任一表格区域内 → 抑制（内容已在 `table_cells`）；
-    表格区域本身各发一个 table 块。最终按 (y0, x0) 排序 = 阅读顺序。
+    有表格的页可按 span 剔除表内文字并保留跨表格边界的段落。
+    其他调用按文本块中心剔除。表格各发一个 table 块，按 (y0, x0) 排序。
     """
     text_entries: list[tuple[float, float, str, float, bool, BBox]] = []
     figures: list[tuple[float, float, BBox]] = []
     body_sizes: list[float] = []
     blocks = page_dict.get("blocks", [])
-    if precise_table_text:
+    if precise_table_text and table_bboxes:
         blocks = _outside_table_spans(blocks, table_bboxes)
     for block in blocks:
         bbox = BBox(*[float(v) for v in block["bbox"]])
@@ -331,11 +331,15 @@ def _outside_table_spans(blocks: list[dict], regions: list[BBox]) -> list[dict]:
     """混合块逐 span 排除真实表格，只恢复表外连续文本，避免丢字和重复。
 
     原生 PDF 的一个 block 可能同时包含财务表与其后的正文。仅测 block 中心
-    会把两者一起抑制或一起释放；表转正文时按原 span 坐标拆分连续片段。
+    会把两者一起抑制或一起释放；按原 span 坐标拆分连续片段。
     """
     output = []
     for block in blocks:
         if block.get("type") == 1:
+            output.append(block)
+            continue
+        x0, y0, x1, y1 = block["bbox"]
+        if not any(x0 <= t.x1 and t.x0 <= x1 and y0 <= t.y1 and t.y0 <= y1 for t in regions):
             output.append(block)
             continue
         spans: list[dict] = []

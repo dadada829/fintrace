@@ -30,6 +30,7 @@ from app.config.settings import EnvSettings
 from app.db.models.chunks import Chunk
 from app.facts.production import producer_digest
 from app.main import create_app
+from app.rag.evaluation import BUNDLE_SCHEMA_VERSION
 from app.rag.hydration import HydrationContext, hydrate_narrative_chunk, load_hydration_snapshot
 from app.rag.rerank_stage import RankedItem
 
@@ -328,6 +329,7 @@ async def verify_sources(resources: dict, code_digest: str) -> None:
                 item = hydrated.item
                 body = EvidenceBundleModel.model_validate(
                     {
+                        "schema_version": BUNDLE_SCHEMA_VERSION,
                         "bundle_id": "pdf-development-source-probe",
                         "query": needle,
                         "intent": "text_evidence",

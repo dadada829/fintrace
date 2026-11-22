@@ -275,6 +275,7 @@ def extract_pages(
                 page_no=page_no,
                 page_height=float(page.rect.height),
                 table_ordinals=[table.ordinal for table in tables if table.table_bbox is not None],
+                precise_table_text=True,
             )
             for block in page_blocks:
                 block.order_index = len(result.blocks)
