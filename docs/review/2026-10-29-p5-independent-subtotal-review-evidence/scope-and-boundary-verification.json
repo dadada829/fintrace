@@ -1,0 +1,114 @@
+{
+  "scope_witnesses": [
+    {
+      "source_key": "nokia-2025",
+      "source_sha256": "9d5af005adac0e082e3408929ca07bca3b2a6907c998886df62787c8b4c65e92",
+      "table_ordinal": 393,
+      "consolidated_heading": "Consolidated statement of financial position",
+      "heading_source_anchor": "html[1]>body[1]>div[135]>div[4]>div[3]#1",
+      "heading_sha256": "5f48d383c72aabe52aacbfabdf0ee2f65a2de3274fdb02a0a81c19861a9483ac",
+      "table_source_anchor": "html[1]>body[1]>div[135]>div[4]>div[5]>div[1]>div[1]>table[1]#1",
+      "actual_statement_kind": "balance_sheet",
+      "native_source_cell_candidates": 6
+    },
+    {
+      "source_key": "nokia-2025",
+      "source_sha256": "9d5af005adac0e082e3408929ca07bca3b2a6907c998886df62787c8b4c65e92",
+      "table_ordinal": 394,
+      "consolidated_heading": "Consolidated statement of financial position",
+      "heading_source_anchor": "html[1]>body[1]>div[135]>div[4]>div[3]#1",
+      "heading_sha256": "5f48d383c72aabe52aacbfabdf0ee2f65a2de3274fdb02a0a81c19861a9483ac",
+      "table_source_anchor": "html[1]>body[1]>div[135]>div[4]>div[6]>div[1]>div[1]>table[1]#1",
+      "actual_statement_kind": "other",
+      "native_source_cell_candidates": 0
+    },
+    {
+      "source_key": "ericsson-2025",
+      "source_sha256": "976593bb63a9cbe0b7360b845a9618dcfdb4d83b2d9a1738414deeea57cfbb11",
+      "table_ordinal": 120,
+      "consolidated_heading": "Consolidated balance sheet",
+      "heading_source_anchor": "html[1]>body[1]>div[25]>div[1]>div[1]>div[1]>div[1]>div[2]#1",
+      "heading_sha256": "9c0bdfaa06595d9b1cf25a400247933724d06c08dd8ae938d0a84d049f89cdba",
+      "table_source_anchor": "html[1]>body[1]>div[25]>div[1]>div[1]>div[1]>div[1]>table[2]#1",
+      "actual_statement_kind": "balance_sheet",
+      "native_source_cell_candidates": 2
+    }
+  ],
+  "negative_probes": [
+    {
+      "probe": "wrong_original_sha",
+      "rejected": true,
+      "reason": "完整原件已变化"
+    },
+    {
+      "probe": "cross_issuer_resource",
+      "rejected": true,
+      "reason": "不得跨申报或发行人拼接资源"
+    },
+    {
+      "probe": "cross_period",
+      "rejected": true,
+      "reason": "源格概念、期间、范围、币种或倍率不合格"
+    },
+    {
+      "probe": "wrong_context_issuer",
+      "rejected": true,
+      "reason": "源格概念、期间、范围、币种或倍率不合格"
+    },
+    {
+      "probe": "changed_ixbrl_scale",
+      "rejected": true,
+      "reason": "源格概念、期间、范围、币种或倍率不合格"
+    },
+    {
+      "probe": "missing_liabilities_total_not_derived",
+      "rejected": true,
+      "reason": "Ericsson R03两期间均不生成补造总计或clear标签"
+    }
+  ],
+  "negative_probes_passed": 6,
+  "candidate_views": 6,
+  "unsupported_period_views": 2,
+  "total_source_rule_period_slots": 8,
+  "native_qualified_views": 2,
+  "native_readiness": [
+    {
+      "case_id": "candidate:nokia-2025:R02:2024-12-31",
+      "qualified_native_cells": 3,
+      "required_cells": 3,
+      "complete_native_qualified": true
+    },
+    {
+      "case_id": "candidate:nokia-2025:R02:2025-12-31",
+      "qualified_native_cells": 3,
+      "required_cells": 3,
+      "complete_native_qualified": true
+    },
+    {
+      "case_id": "candidate:nokia-2025:R03:2024-12-31",
+      "qualified_native_cells": 0,
+      "required_cells": 3,
+      "complete_native_qualified": false
+    },
+    {
+      "case_id": "candidate:nokia-2025:R03:2025-12-31",
+      "qualified_native_cells": 0,
+      "required_cells": 3,
+      "complete_native_qualified": false
+    },
+    {
+      "case_id": "candidate:ericsson-2025:R02:2024-12-31",
+      "qualified_native_cells": 0,
+      "required_cells": 3,
+      "complete_native_qualified": false
+    },
+    {
+      "case_id": "candidate:ericsson-2025:R02:2025-12-31",
+      "qualified_native_cells": 0,
+      "required_cells": 3,
+      "complete_native_qualified": false
+    }
+  ],
+  "database_writes": 0,
+  "model_calls": 0
+}

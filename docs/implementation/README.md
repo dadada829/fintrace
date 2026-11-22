@@ -267,3 +267,5 @@ P3 设计：[ADR-0029](../adr/0029-p3-evidence-bundle-contract.md)（EvidenceBun
 - [ADR-0066成本展示契约基础及六命题准备](2026-10-29-p5-r04-cost-contract-foundation.md)：契约基础完整快速门通过；18原值／6命题准备，未授技术登记资格。
 
 - [ADR-0066负展示成本开发验收](2026-10-29-p5-qualified-cost-acceptance.md)：29定向及完整门通过，12边界拒绝，双发布及43／43结果；保留独立质量门及原生抽取缺口。
+
+- [Nokia／Ericsson小计来源及六视图签收](2026-10-29-p5-independent-subtotal-sources.md)：108文件／53家族，3成功作业／18格回读；6项clear已签收，2来源缺口保留，自动接后继运行。
