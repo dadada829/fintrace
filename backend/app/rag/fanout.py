@@ -37,6 +37,7 @@ from app.facts.metric_dict import MetricDef
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
 from app.rag.disclosure_recall import retrieve_disclosure_narrative
+from app.rag.hydration import OriginalSourceLoader
 from app.rag.lexical import (
     NARRATIVE_LEXICAL,
     TABLE_LEXICAL,
@@ -159,11 +160,12 @@ async def _run_disclosure_narrative(
     doc_id: uuid.UUID,
     metric_code: str,
     deadline_monotonic: float | None,
+    original_source: OriginalSourceLoader | None,
 ) -> ChannelRun:
     try:
         async with asyncio.timeout_at(deadline_monotonic), session_factory() as session:
             candidate = await retrieve_disclosure_narrative(
-                session, doc_id=doc_id, metric_code=metric_code
+                session, doc_id=doc_id, metric_code=metric_code, original_source=original_source
             )
     except (SQLAlchemyError, TimeoutError) as exc:
         reason = "disclosure_narrative_unavailable"
@@ -367,6 +369,7 @@ async def run_four_channels(
     lexical_query: str | None = None,
     table_statement_metric: MetricDef | None = None,
     disclosure_metric_code: str | None = None,
+    original_source: OriginalSourceLoader | None = None,
 ) -> FanoutResult:
     """并发跑四路（每路独立会话，同一汇合点收集）。embedding 失败只拖倒 vector。
 
@@ -416,7 +419,11 @@ async def run_four_channels(
     if disclosure_metric_code is not None and len(docs) == 1:
         tasks.append(
             _run_disclosure_narrative(
-                session_factory, next(iter(docs)), disclosure_metric_code, deadline_monotonic
+                session_factory,
+                next(iter(docs)),
+                disclosure_metric_code,
+                deadline_monotonic,
+                original_source,
             )
         )
     if not model_ready:

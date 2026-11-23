@@ -17,7 +17,7 @@ import httpx
 from app.answer.composite import bind_composite_number, compose_analysis, disclosure_eligible
 from app.answer.disclosure_direction import (
     contradicts_annual_direction,
-    contradicts_selected_cash_direction,
+    contradicts_selected_direction,
 )
 from app.answer.generation import registered_synthesis_model
 from app.answer.service import present_answer, synthesize_answer
@@ -56,9 +56,12 @@ _FOCUSED_DISCLOSURE_PROMPT = (
     "表格先核对本期与比较期。所问整体方向相反或无法确认时输出 complete=false、"
     "具体 missing、空 ids 和 support。"
     "组成项的方向不能证明整体方向。必须有报告明确披露的原因，事实并列不能推断因果。保留条件和限定。"
+    "查找表格的变动原因列并对齐指标所在行。净额的构成及其变化原因可由同一张表的流入、流出和净额行共同支撑。"
+    "看到‘详见’仅视为转引；同批候选若含被引用表格的具体原因，应核验该表。"
     '只输出 JSON，例如 {"ids":["quote-0-0"],"complete":true,"missing":[],'
     '"support":[{"id":"quote-0-0","quote":"逐字原文"}]}。'
     "完整时逐项给出所需支撑。每条见证从对应 ID 原样复制；需要省略时以空格加 … 加空格标示。"
+    "同一原因出现多次时只选一段完整见证；不要把不连续的表格数值和叙述拼成一段。"
     "缺失时 complete=false，missing 逐项列出实质缺口。"
 )
 _UNREADABLE_QUOTE = re.compile(r"[\x00-\x08\x0b\x0e-\x1f\x7f-\x9f]")
@@ -188,9 +191,9 @@ async def select_quotes(
     if (
         focused
         and decision.coverage == "complete"
-        and contradicts_selected_cash_direction(bundle.query, decision.witnesses)
+        and contradicts_selected_direction(bundle.query, decision.witnesses)
     ):
-        bundle.warnings.append("选段原文明确显示相反的经营现金流变动方向")
+        bundle.warnings.append("选段原文明确显示所问指标的同比方向相反")
         return QuoteDecision([], "incomplete", sent_options=decision.sent_options)
     return decision
 

@@ -425,7 +425,7 @@ class ConversationsSection(_Section):
     retention_days: int | None = Field(default=None, ge=1, le=3650)
     max_sessions: int = Field(default=100, ge=1, le=10000)
     max_turns_per_session: int = Field(default=100, ge=1, le=10000)
-    max_snapshot_bytes: int = Field(default=262144, ge=1024, le=2097152)
+    max_snapshot_bytes: int = Field(default=512 * 1024, ge=1024, le=2097152)
 
 
 class AnswerPresentationSection(_Section):

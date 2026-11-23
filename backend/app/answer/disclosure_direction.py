@@ -1,4 +1,4 @@
-"""Check explicit annual disclosure premises against the report's committed facts."""
+"""Check annual disclosure premises against committed facts and quoted disclosures."""
 
 import asyncio
 import re
@@ -29,27 +29,75 @@ _ANNUAL_PREMISE = re.compile(
     r"(合并|母公司)([^？?]+?)(增长|下降)[？?]?"
 )
 _SCOPES = {"合并": Scope.CONSOLIDATED, "母公司": Scope.PARENT}
-_CASH_AMOUNT = r"([0-9][0-9,]*(?:\.[0-9]+)?)(?:亿元|万元|千元|元)"
+_AMOUNT = r"[0-9][0-9,]*(?:\.[0-9]+)?"
+_UNIT = r"(?:亿元|百万元|万元|千元|元)"
 _CASH_REVERSAL = re.compile(
     r"经营活动(?:(?:产生|使用)的)?现金净流([入出])"
-    rf"{_CASH_AMOUNT},上年同期(?:为)?(?:现金)?净流([入出]){_CASH_AMOUNT}"
+    rf"({_AMOUNT}){_UNIT},上年同期(?:为)?(?:现金)?净流([入出])({_AMOUNT}){_UNIT}"
 )
+_STATEMENT_BOUNDARY = re.compile(r"[。；;！？!?]")
+_YOY_METRICS = {
+    "经营活动现金流量净额": r"经营活动(?:(?:产生|使用)的)?现金流(?:量)?净额",
+    "营业收入": "营业收入",
+}
+_REPORT_PERIOD = r"(?:(?P<year>[0-9]{4})年(?:度)?|(?:本)?报告期(?:内)?|本期|本年度)"
+_SCOPE = r"(?P<scope>本集团|集团|合并|母公司|本公司|公司)"
+_YOY_CHANGE = (
+    r"(?P<direction>上升|增长|增加|下降|减少|下滑)"
+    r"(?=$|[0-9,]|[了至][+-]?[0-9]|的(?:主要)?原因)"
+)
+_YOY_DIRECTION = {
+    topic: re.compile(
+        rf"(?:{metric}(?:变动|变化)原因说明:)?"
+        rf"(?:{_REPORT_PERIOD},?)?{_SCOPE}?{metric}"
+        rf"(?:(?:为|达)?[+-]?{_AMOUNT}{_UNIT})?,?同比{_YOY_CHANGE}"
+    )
+    for topic, metric in _YOY_METRICS.items()
+}
+_CASH_TOPIC = "经营活动现金流量净额"
+_OPERATING_INFLOW = r"经营活动(?:产生的)?现金净流入"
+_HEADED_CASH_YOY = re.compile(
+    rf"(?:\([0-9]+\))?{_YOY_METRICS[_CASH_TOPIC]}:{_REPORT_PERIOD}"
+    rf"(?:{_SCOPE}?{_OPERATING_INFLOW}|(?:现金)?净流入)(?:为|:)?{_AMOUNT}{_UNIT}"
+    rf"(?:\((?P<prior>[0-9]{{4}})年(?:度)?(?:现金)?净流入(?:为|:)?{_AMOUNT}{_UNIT}\)"
+    rf"|,较上年(?:同期)?(?:增加|减少)净流入{_AMOUNT}{_UNIT})?,"
+    rf"同比{_YOY_CHANGE}"
+)
+_INCREASE = {"上升", "增长", "增加"}
 
 
-def contradicts_selected_cash_direction(query: str, witnesses: tuple[tuple[str, str], ...]) -> bool:
-    """A witnessed reversal in the opposite direction cannot support the premise."""
+def contradicts_selected_direction(query: str, witnesses: tuple[tuple[str, str], ...]) -> bool:
+    """Reject a premise when the quoted overall metric moves in the opposite direction."""
     question = _ANNUAL_PREMISE.fullmatch(query.strip())
-    if question is None or question[3] != "经营活动现金流量净额":
+    if question is None or (yoy := _YOY_DIRECTION.get(question[3])) is None:
         return False
-    directions = set()
+    year, scope, topic, requested = question.groups()
+    patterns = (yoy, _HEADED_CASH_YOY) if topic == _CASH_TOPIC else (yoy,)
+    directions: set[str] = set()
     for _, witness in witnesses:
         compact = "".join(unicodedata.normalize("NFKC", witness).split())
-        for current, current_amount, prior, prior_amount in _CASH_REVERSAL.findall(compact):
-            if current != prior and all(
-                Decimal(value.replace(",", "")) > 0 for value in (current_amount, prior_amount)
-            ):
-                directions.add("增长" if current == "入" else "下降")
-    opposite = "下降" if question[4] == "增长" else "增长"
+        for statement in _STATEMENT_BOUNDARY.split(compact):
+            for pattern in patterns:
+                change = pattern.match(statement)
+                if change is None:
+                    continue
+                fields = change.groupdict()
+                if (
+                    fields["year"] in (None, year)
+                    and fields.get("prior") in (None, str(int(year) - 1))
+                    and (
+                        fields["scope"] == scope
+                        or (scope == "合并" and fields["scope"] != "母公司")
+                    )
+                ):
+                    directions.add("增长" if fields["direction"] in _INCREASE else "下降")
+        if topic == _CASH_TOPIC:
+            for current, current_amount, prior, prior_amount in _CASH_REVERSAL.findall(compact):
+                if current != prior and all(
+                    Decimal(value.replace(",", "")) > 0 for value in (current_amount, prior_amount)
+                ):
+                    directions.add("增长" if current == "入" else "下降")
+    opposite = "下降" if requested == "增长" else "增长"
     return directions == {opposite}
 
 

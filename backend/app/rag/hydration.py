@@ -1173,7 +1173,7 @@ def hydrate_ranking_chain(
         raise ValueError("deliver_n 必须为正整数")
     items: list[HydratedNarrative | HydratedTable] = []
     dropped: list[HydrationDrop] = []
-    disclosure_context: HydratedNarrative | None = None
+    disclosure_context: HydratedNarrative | HydratedTable | None = None
     delivered_set = set(chain.delivered_ids)
     effective = chain.effective_top
     for ranked in effective:
@@ -1200,8 +1200,7 @@ def hydrate_ranking_chain(
             dropped.append(_drop_for(chunk.chunk_id, source_type, result))
             continue
         if item.chunk_id == chain.disclosure_context_id:
-            if isinstance(item, HydratedNarrative):
-                disclosure_context = item
+            disclosure_context = item
             continue
         if len(items) < deliver_n:
             items.append(item)

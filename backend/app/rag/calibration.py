@@ -18,7 +18,7 @@ from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
 
 SHA256 = r"^[0-9a-f]{64}$"
 COVERAGE_POLICY = "selected-quote-coverage-v1"
-COMPOSITE_COVERAGE_POLICY = "composite-disclosure-coverage-v12"
+COMPOSITE_COVERAGE_POLICY = "composite-disclosure-coverage-v16"
 
 
 class CalibrationBinding(BaseModel):
@@ -47,6 +47,10 @@ class CalibrationBinding(BaseModel):
         "composite-disclosure-coverage-v10",
         "composite-disclosure-coverage-v11",
         "composite-disclosure-coverage-v12",
+        "composite-disclosure-coverage-v13",
+        "composite-disclosure-coverage-v14",
+        "composite-disclosure-coverage-v15",
+        "composite-disclosure-coverage-v16",
     ]
     coverage_model: str = Field(min_length=1)
     coverage_provider: str = Field(min_length=1)

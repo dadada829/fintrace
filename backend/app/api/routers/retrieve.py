@@ -64,7 +64,7 @@ from app.errors import (
 from app.facts.metric_dict import by_code
 from app.observability.logging import get_logger
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY, corpus_digest, runtime_config
-from app.rag.disclosure_recall import disclosure_metric
+from app.rag.disclosure_recall import DISCLOSURE_RRF_TOP_N, disclosure_metric
 from app.rag.evaluation import (
     CalibrationRegistry,
     CombinationOutcome,
@@ -282,6 +282,11 @@ async def _run_retrieval_chain(
     now = time.monotonic()
     embed_deadline = now + max(deadline - now, 0.0) * EMBEDDING_BUDGET_FRACTION
 
+    attribution_metric = (
+        disclosure_metric(parsed)
+        if deps.calibration_config.get("coverage_policy") == COMPOSITE_COVERAGE_POLICY
+        else None
+    )
     fanout = await run_four_channels(
         deps.session_factory,
         query=query,
@@ -293,18 +298,20 @@ async def _run_retrieval_chain(
         embed=embed_fn,
         deadline_monotonic=embed_deadline,
         table_statement_metric=statement_metric,
-        disclosure_metric_code=(
-            disclosure_metric(parsed)
-            if deps.calibration_config.get("coverage_policy") == COMPOSITE_COVERAGE_POLICY
-            else None
-        ),
+        disclosure_metric_code=attribution_metric,
+        original_source=deps.original_source,
     )
     _guard_channel_failures(fanout)
 
     async with deps.session_factory() as session:
         fanout = await filter_uncitable_intros(session, fanout, allowed)
 
-    rrf = fuse_channels(fanout.ok_channels())
+    channels = fanout.ok_channels()
+    rrf = (
+        fuse_channels(channels, top_n=DISCLOSURE_RRF_TOP_N)
+        if attribution_metric is not None
+        else fuse_channels(channels)
+    )
     rerank = await _run_rerank(deps, rrf, query, deadline=deadline)
     chain: RankingChain = rerank.chain
 

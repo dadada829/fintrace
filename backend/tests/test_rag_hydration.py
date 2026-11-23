@@ -1015,6 +1015,28 @@ class TestRankingChain:
         assert [item.final_rank for item in hydration.items] == [1, 3 if context_in_scope else 2]
         assert hydration.refilled is not context_in_scope
 
+    def test_disclosure_table_anchor_keeps_its_original_rank(self):
+        first, context, second = (uuid.UUID(int=i) for i in (0xC1, 0xC3, 0xC2))
+        items = [
+            _ranked(chunk_id, pre=rank, rerank=rank)
+            for rank, chunk_id in enumerate((first, second, context), 1)
+        ]
+        chain = replace(
+            _chain(items, delivered=2),
+            delivered_ids=(first, context),
+            disclosure_context_id=context,
+        )
+        hydration = hydrate_ranking_chain(
+            self._chain_snapshot(),
+            chain,
+            _ctx(allowed_doc_ids=frozenset({DOC, HTML_DOC})),
+            deliver_n=2,
+        )
+        assert [(item.chunk_id, item.final_rank) for item in hydration.items] == [
+            (first, 1),
+            (context, 3),
+        ]
+
     def test_failure_refills_along_ranking(self) -> None:
         """rank2 失败（行格已删）→ 剔除并向原排名后补足，记录原因。"""
         items = [

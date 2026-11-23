@@ -12,6 +12,15 @@ from app.rag.disclosure_recall import selector_cues
 CoverageStatus = Literal["complete", "incomplete", "unavailable"]
 _HAN = r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]"
 _HAN_LINE_WRAP = re.compile(rf"(?<={_HAN})[ \t]*\r?\n[ \t]*(?={_HAN})")
+_EXPLICIT_OMISSION = re.compile(r" *…{1,2} *| \.{3} ")
+_TRAILING_OMISSION = re.compile(r"(?<!…)…{1,2}$| \.{3}$")
+_PDF_GLYPH = r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff，。：；！？、（）%％]"
+_PDF_INLINE_SPACE = r"[^\S\r\n]*"
+_PDF_LAYOUT_SPACE = _PDF_INLINE_SPACE + rf"(?:\r?\n{_PDF_INLINE_SPACE})?"
+_PDF_SPACE = re.compile(
+    rf"(?:(?<={_PDF_GLYPH}){_PDF_LAYOUT_SPACE}(?=\S)|"
+    rf"(?<=\S){_PDF_LAYOUT_SPACE}(?={_PDF_GLYPH}))"
+)
 
 
 @dataclass(frozen=True)
@@ -26,7 +35,9 @@ def _ordered_excerpt_match(span: str, remaining: str) -> bool:
     if span in remaining:
         return True
     # An explicit omission may separate ordered excerpts of the same fragment.
-    for excerpt in re.split(r" (?:\.{3}|…) ", span):
+    for excerpt in _EXPLICIT_OMISSION.split(span):
+        if not excerpt:
+            return False
         _, match, remaining = remaining.partition(excerpt)
         if not match:
             return False
@@ -61,6 +72,21 @@ def _recover_table_witness(span: str, quote: str) -> str | None:
     return match[1]
 
 
+def _recover_disclosure_witness(span: str, quote: str) -> str | None:
+    """Resolve PDF layout spaces to a unique, contiguous original excerpt."""
+    trimmed = _TRAILING_OMISSION.sub("", span.strip()).rstrip()
+    if not trimmed or _EXPLICIT_OMISSION.search(trimmed):
+        return None
+    compact = _PDF_SPACE.sub("", trimmed)
+    pattern = re.compile(
+        _PDF_LAYOUT_SPACE.join(re.escape(part) for part in _PDF_SPACE.split(compact))
+    )
+    match = pattern.search(quote)
+    if match is None or pattern.search(quote, match.start() + 1) is not None:
+        return None
+    return match[0]
+
+
 def parse_quote_decision(
     payload: dict,
     quotes: dict[str, str],
@@ -89,7 +115,10 @@ def parse_quote_decision(
             raise ValueError("支撑片段无法回查到所选原文")
         if not _matches_witness(span, quotes[key]):
             recovered = (
-                _recover_table_witness(span, quotes[key]) if allow_table_separators else None
+                _recover_table_witness(span, quotes[key])
+                or _recover_disclosure_witness(span, quotes[key])
+                if allow_table_separators
+                else None
             )
             if recovered is None:
                 raise ValueError("支撑片段无法回查到所选原文")

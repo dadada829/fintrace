@@ -240,10 +240,117 @@ async def test_disclosure_direction_uses_signed_delta_from_the_scoped_report(
 def test_disclosure_direction_rejects_an_opposite_reversal_in_the_selected_witness(
     witness, direction, rejected
 ):
-    from app.answer.disclosure_direction import contradicts_selected_cash_direction
+    from app.answer.disclosure_direction import contradicts_selected_direction
 
     question = f"公司为什么在2025-01-01 至 2025-12-31出现合并经营活动现金流量净额{direction}？"
-    assert contradicts_selected_cash_direction(question, (("quote-0-0", witness),)) is rejected
+    assert contradicts_selected_direction(question, (("quote-0-0", witness),)) is rejected
+
+
+@pytest.mark.parametrize(
+    ("scope", "topic", "direction", "witness", "rejected"),
+    [
+        (
+            "合并",
+            "经营活动现金流量净额",
+            "下降",
+            "报告期内，本集团经营活动产生的现金流量净额为 201.06 亿元，同比上升 104.56 亿元。",
+            True,
+        ),
+        ("合并", "营业收入", "增长", "2025年公司营业收入同比下降4.8%。", True),
+        ("合并", "营业收入", "增长", "营业收入变动原因说明：2025年营业收入同比下降。", True),
+        ("合并", "营业收入", "增长", "营业收入同比下降的主要原因是销量减少。", True),
+        ("合并", "营业收入", "下降", "2025年公司营业收入同比下降4.8%。", False),
+        ("母公司", "营业收入", "增长", "本期母公司营业收入同比减少5%。", True),
+        ("合并", "营业收入", "增长", "母公司营业收入同比下降4.8%。", False),
+        ("母公司", "营业收入", "增长", "本集团营业收入同比下降4.8%。", False),
+        ("合并", "营业收入", "增长", "2024年公司营业收入同比下降4.8%。", False),
+        ("合并", "营业收入", "增长", "报告期内，预计营业收入同比下降。", False),
+        ("合并", "营业收入", "增长", "营业收入同比未下降。", False),
+        ("合并", "营业收入", "增长", "海外分部营业收入同比下降。", False),
+        ("合并", "营业收入", "增长", "营业收入占比同比下降。", False),
+        ("合并", "营业收入", "增长", "营业收入同比增长率下降。", False),
+        (
+            "合并",
+            "经营活动现金流量净额",
+            "增长",
+            "（1）经营活动产生的现金流量净额：2025年净流入89,687百万元"
+            "（2024年净流入：109,734百万元），同比下降18.3%。",
+            True,
+        ),
+        (
+            "合并",
+            "经营活动现金流量净额",
+            "增长",
+            "经营活动产生的现金流量净额：报告期公司经营活动产生的现金净流入为"
+            "664,181.12万元，较上年减少净流入103,618.56万元，同比下降13.50%。",
+            True,
+        ),
+        (
+            "合并",
+            "经营活动现金流量净额",
+            "增长",
+            "（1）经营活动产生的现金流量净额：2025年净流入89,687百万元"
+            "（2023年净流入：109,734百万元），同比下降18.3%。",
+            False,
+        ),
+        (
+            "合并",
+            "经营活动现金流量净额",
+            "增长",
+            "经营活动产生的现金流量净额：报告期母公司经营活动产生的现金净流入为"
+            "664,181.12万元，同比下降13.50%。",
+            False,
+        ),
+        (
+            "合并",
+            "经营活动现金流量净额",
+            "增长",
+            "经营活动产生的现金流量净额：报告期销售商品收到的现金为"
+            "664,181.12万元，同比下降13.50%。",
+            False,
+        ),
+        (
+            "合并",
+            "经营活动现金流量净额",
+            "增长",
+            "（1）经营活动产生的现金流量净额：2025年净流出89,687百万元"
+            "（2024年净流出：109,734百万元），同比下降18.3%。",
+            False,
+        ),
+        (
+            "合并",
+            "经营活动现金流量净额",
+            "增长",
+            "经营活动现金净流出同比下降。",
+            False,
+        ),
+        (
+            "合并",
+            "经营活动现金流量净额",
+            "增长",
+            "经营活动产生的现金流量净额为1亿元，购买商品支付的现金同比下降。",
+            False,
+        ),
+    ],
+)
+def test_disclosure_direction_checks_explicit_yoy_of_the_requested_metric(
+    scope, topic, direction, witness, rejected
+):
+    from app.answer.disclosure_direction import contradicts_selected_direction
+
+    question = f"公司为什么在2025-01-01 至 2025-12-31出现{scope}{topic}{direction}？"
+    assert contradicts_selected_direction(question, (("quote-0-0", witness),)) is rejected
+
+
+def test_disclosure_direction_does_not_infer_direction_from_conflicting_witnesses():
+    from app.answer.disclosure_direction import contradicts_selected_direction
+
+    question = "公司为什么在2025-01-01 至 2025-12-31出现合并营业收入增长？"
+    witnesses = (
+        ("quote-0-0", "营业收入同比下降。"),
+        ("quote-1-0", "营业收入同比上升。"),
+    )
+    assert not contradicts_selected_direction(question, witnesses)
 
 
 def test_disclosure_coverage_includes_table_original_page_context():
@@ -714,8 +821,13 @@ def test_multiple_requirements_can_have_separate_witnesses_in_one_fragment(secon
     ("witness", "matches"),
     [
         ("Recognize revenue on redemption. ... Estimate breakage proportionally.", True),
+        ("Recognize revenue on redemption.…Estimate breakage proportionally.", True),
+        ("Recognize revenue on redemption.…… Estimate breakage proportionally.", True),
+        ("Recognize revenue on redemption....Estimate breakage proportionally.", False),
         ("Estimate breakage proportionally. … Recognize revenue on redemption.", False),
         ("Recognize revenue on redemption. … Recognize breakage immediately.", False),
+        ("…Recognize revenue on redemption.", False),
+        ("Recognize revenue on redemption.…", False),
     ],
 )
 def test_complete_claim_verifies_excerpts_separated_by_an_omission(witness, matches):
@@ -747,6 +859,43 @@ def test_complete_claim_rejects_a_witness_absent_from_selected_quote():
             },
             {"quote-0-1": "The company reviews inventory for obsolescence."},
         )
+
+
+@pytest.mark.parametrize(
+    ("span", "original", "valid"),
+    [
+        (
+            "（1）经营活动现金流量净额：2023年净流入89,687百万元，同比下降18.3%。",
+            "（ 1 ）经营活动现金流量净额： 2023 年净流 入 89,687 百万元，同比下降 18.3% 。",
+            True,
+        ),
+        ("收到货款增多； …", "收到货款增多； 其他事项。", True),
+        ("收到货款增多； ...", "收到货款增多； 其他事项。", True),
+        ("…", "收到货款增多； 其他事项。", False),
+        ("收到货款增多 …", "收到货款减少。", False),
+        ("收到货款增多 …", "收到货款增多； 收到货款增多。", False),
+        ("本期合计123万元。", "本期合计12 3万元。", False),
+        ("本期合计23万元。", "本期合计1 23万元。", False),
+        ("本期收到货款。", "本期收到\n\n货款。", False),
+        ("Income increased. …", "Incomeincreased. Other matters.", False),
+    ],
+)
+def test_disclosure_recovers_only_a_unique_contiguous_pdf_excerpt(span, original, valid):
+    payload = {
+        "ids": ["quote-0-0"],
+        "complete": True,
+        "missing": [],
+        "support": [{"id": "quote-0-0", "quote": span}],
+    }
+    quotes = {"quote-0-0": original}
+    if valid:
+        result = parse_quote_decision(payload, quotes, allow_table_separators=True)
+        assert result.coverage == "complete"
+        assert result.witnesses[0][1] in original
+        assert not result.witnesses[0][1].endswith(("…", "..."))
+    else:
+        with pytest.raises(ValueError, match="无法回查"):
+            parse_quote_decision(payload, quotes, allow_table_separators=True)
 
 
 def test_complete_claim_still_rejects_unwitnessed_selected_fragments():
