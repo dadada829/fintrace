@@ -109,7 +109,7 @@ async def test_disclosure_anchors_original_pdf_cause_to_a_same_page_metric_row(
             return self.rows()
 
         async def rows(self):
-            yield row_id, "营业收入 130 100", 8, "营业收入"
+            yield row_id, "营业收入 130 100", UUID(int=4), 8, "营业收入"
 
         async def close(self):
             pass

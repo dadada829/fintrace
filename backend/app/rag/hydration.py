@@ -64,6 +64,8 @@ HYDRATION_FAILED_REASON = "hydration_failed"
 # 同一把尺子；刻意各留一份——hydration 只借它选展示上下文，不参与切片契约，
 # 跨模块 import 私有符号反而会把切片契约绑到读侧）。
 _YEAR_RE = re.compile(r"(?:19|20)\d{2}")
+_FISCAL_WEEK_MENTION = r"(52|53)[[:space:]]+weeks"
+_FISCAL_NOTE_PAGE_LIMIT = 8
 
 T = TypeVar("T")
 
@@ -143,6 +145,10 @@ class SourceFragment:
     quote_hash: str
     locators: tuple[SourceLocator, ...]
 
+    @property
+    def report_version(self) -> tuple[uuid.UUID, str, int]:
+        return self.doc_id, self.document_hash, self.source_version
+
 
 @dataclass(frozen=True, slots=True)
 class NumericCell:
@@ -216,6 +222,8 @@ class HydratedTable:
     table_title: str | None = None
     statement_kind: str | None = None
     statement_cells: tuple[NumericCell, ...] | None = None
+    pdf_heading_fragments: tuple[SourceFragment, ...] = ()
+    pdf_fiscal_note_blocks: tuple[tuple[SourceFragment, ...], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -353,6 +361,7 @@ class HydrationSnapshot:
     original_html_blocks: Mapping[tuple[uuid.UUID, str], OriginalHtmlRegion] = field(
         default_factory=dict
     )
+    fiscal_note_pages: Mapping[uuid.UUID, tuple[int, ...]] = field(default_factory=dict)
 
     def cell_by_id(self, cell_id: uuid.UUID) -> LoadedCell | None:
         for cell in self.cells:
@@ -401,6 +410,8 @@ async def attach_original_pdf_context(
             pages = wanted.setdefault(table.doc_id, set())
             if cell.page_no:
                 pages.add(cell.page_no)
+    for doc_id, pages in wanted.items():
+        pages.update(snapshot.fiscal_note_pages.get(doc_id, ()))
     originals: dict[tuple[uuid.UUID, int], tuple[OriginalPdfRegion, ...]] = {}
     html_cells: dict[tuple[uuid.UUID, int, int, int], OriginalHtmlRegion] = {}
     html_blocks: dict[tuple[uuid.UUID, str], OriginalHtmlRegion] = {}
@@ -600,6 +611,64 @@ def _original_context_fragments(
                 )
             )
     return tuple(fragments)
+
+
+def _pdf_heading_fragments(
+    snapshot: HydrationSnapshot,
+    document: LoadedDocument,
+    context: HydrationContext,
+    headers: Sequence[LoadedCell],
+    cells: Sequence[NumericCell],
+) -> tuple[SourceFragment, ...]:
+    """Collect native lines in the header region of the same physical page."""
+    if not cells or not all(
+        re.fullmatch(r"(?:19|20)\d{2}", " ".join(c.header_path)) for c in cells
+    ):
+        return ()
+    page = cells[0].locator.page_no
+    if page is None or any(c.locator.page_no != page or not c.locator.bbox for c in cells):
+        return ()
+    header_tops = [h.bbox[1] for h in headers if h.page_no == page and h.bbox]
+    if not header_tops:
+        return ()
+    first_header = min(header_tops)
+    row_top = min(c.locator.bbox[1] for c in cells if c.locator.bbox)
+    return tuple(
+        _fragment(
+            document,
+            context,
+            quote=region.quote,
+            locators=(SourceLocator(page_no=page, bbox=list(region.bbox)),),
+        )
+        for region in snapshot.original_pages.get((document.doc_id, page), ())
+        if region.kind == "line"
+        and first_header - 50 <= region.bbox[1]
+        and region.bbox[3] <= min(first_header + 84, row_top)
+    )
+
+
+def _pdf_fiscal_note_blocks(
+    snapshot: HydrationSnapshot, document: LoadedDocument, context: HydrationContext
+) -> tuple[tuple[SourceFragment, ...], ...]:
+    """Preserve native text-block boundaries when reading fiscal calendar notes."""
+    blocks: dict[tuple[int, int], list[OriginalPdfRegion]] = {}
+    for page in snapshot.fiscal_note_pages.get(document.doc_id, ()):
+        for region in snapshot.original_pages.get((document.doc_id, page), ()):
+            if region.text_block is not None:
+                blocks.setdefault((page, region.text_block), []).append(region)
+    return tuple(
+        tuple(
+            _fragment(
+                document,
+                context,
+                quote=region.quote,
+                locators=(SourceLocator(page_no=region.page_no, bbox=list(region.bbox)),),
+            )
+            for region in lines
+        )
+        for lines in blocks.values()
+        if any(re.search(r"\b(?:52|53)\s+weeks\b", line.quote, re.IGNORECASE) for line in lines)
+    )
 
 
 def _duplicate_quote_gap(blocks: Sequence[LoadedBlock]) -> str | None:
@@ -940,6 +1009,10 @@ def _hydrate_table_row(
             table_title=table.title,
             statement_kind=table.statement_kind,
             statement_cells=statement_cells,
+            pdf_heading_fragments=_pdf_heading_fragments(
+                snapshot, document, context, snapshot.header_cells(table.table_id), statement_cells
+            ),
+            pdf_fiscal_note_blocks=_pdf_fiscal_note_blocks(snapshot, document, context),
             numeric_cells=numeric_cells,
             period_headers=_period_headers([c for c in cells if c.value_num is not None]),
             unit=table.unit,
@@ -1090,6 +1163,11 @@ def hydrate_fact(
             HydrationFailure.HASH_MISMATCH,
             f"文档 hash 不符：探针读到 {fact.file_hash[:12]}…，现值 "
             f"{document.file_hash[:12]}…（文档在请求内被替换？）",
+        )
+    if fact.source_version is not None and document.version != fact.source_version:
+        return _fail(
+            HydrationFailure.HASH_MISMATCH,
+            f"文档修订版本不符：探针 {fact.source_version}，现值 {document.version}",
         )
     source = fact.fact.source
     if source.cell_id is None:
@@ -1276,6 +1354,7 @@ async def load_hydration_snapshot(
     chunk_ids: Collection[uuid.UUID],
     fact_cell_ids: Collection[uuid.UUID] = (),
     doc_ids: Collection[uuid.UUID] = (),
+    include_fiscal_notes: bool = False,
 ) -> HydrationSnapshot:
     """一次请求的 hydration 批量装载（chunks/cells/tables/blocks/documents）。
 
@@ -1521,6 +1600,28 @@ async def load_hydration_snapshot(
             anchor = row.source_anchor
             if ordinal is not None and anchor:
                 table_anchors[(row.doc_id, ordinal)] = anchor
+    fiscal_note_pages: dict[uuid.UUID, tuple[int, ...]] = {}
+    if include_fiscal_notes and len(doc_ids) == 1:
+        doc_id = next(iter(doc_ids))
+        statement_tables = {
+            t.table_id for t in anchor_tables if t.doc_id == doc_id and t.statement_kind
+        }
+        if any(cell.table_id in statement_tables and cell.page_no for cell in cells):
+            pages = tuple(
+                await session.scalars(
+                    select(Block.page_no)
+                    .where(
+                        Block.doc_id == doc_id,
+                        Block.page_no.is_not(None),
+                        Block.text.op("~*")(_FISCAL_WEEK_MENTION),
+                    )
+                    .distinct()
+                    .order_by(Block.page_no)
+                    .limit(_FISCAL_NOTE_PAGE_LIMIT + 1)
+                )
+            )
+            if len(pages) <= _FISCAL_NOTE_PAGE_LIMIT:
+                fiscal_note_pages[doc_id] = tuple(page for page in pages if page is not None)
     return HydrationSnapshot(
         chunks={chunk.chunk_id: chunk for chunk in chunk_rows},
         blocks=tuple(blocks),
@@ -1528,6 +1629,7 @@ async def load_hydration_snapshot(
         tables=tables,
         documents=documents,
         table_anchors=table_anchors,
+        fiscal_note_pages=fiscal_note_pages,
     )
 
 

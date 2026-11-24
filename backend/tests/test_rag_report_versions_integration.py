@@ -1,0 +1,112 @@
+"""Report lineage read from PostgreSQL through the structured retrieval entry point."""
+
+from datetime import date
+from decimal import Decimal
+from time import monotonic
+
+import pytest
+
+from app.api.routers.retrieve import RetrievalDeps, run_evidence_retrieval
+from app.api.schemas.retrieve import RetrieveRequest
+from app.db.models.facts import Entity, Fact, MetricDict
+from app.db.models.ingest import Document, Table, TableCell
+from app.ingest.models import Extractor, SourceKind
+from app.rag.evaluation import Sufficiency
+from tests import test_upload_index_integration as support
+
+factory = support.factory
+pytestmark = pytest.mark.integration
+
+
+async def test_persisted_revisions_do_not_mix_in_growth(factory):
+    async with factory() as db, db.begin():
+        entity = Entity(name="Version boundary fixture")
+        original = Document(file_hash="a" * 64, source_kind=SourceKind.HTML_FILING, version=1)
+        db.add_all(
+            [
+                entity,
+                original,
+                MetricDict(
+                    code="total_revenue",
+                    name_cn="营业收入",
+                    name_en="Revenue",
+                    statement="income_statement",
+                    period_type="duration",
+                ),
+            ]
+        )
+        await db.flush()
+        revised = Document(
+            file_hash="b" * 64,
+            source_kind=SourceKind.HTML_FILING,
+            version=2,
+            supersedes_id=original.doc_id,
+        )
+        db.add(revised)
+        await db.flush()
+        for document, year, amount in ((original, 2023, "100"), (revised, 2024, "130")):
+            table = Table(
+                doc_id=document.doc_id,
+                ordinal=1,
+                extractor=Extractor.HTML_TABLE,
+                n_rows=1,
+                n_cols=1,
+            )
+            db.add(table)
+            await db.flush()
+            cell = TableCell(
+                table_id=table.table_id,
+                row_idx=0,
+                col_idx=0,
+                raw_text=amount,
+                value_num=Decimal(amount),
+            )
+            db.add(cell)
+            await db.flush()
+            db.add(
+                Fact(
+                    entity_id=entity.entity_id,
+                    metric_code="total_revenue",
+                    scope="consolidated",
+                    period_type="duration",
+                    period_start=date(year, 1, 1),
+                    period_end=date(year, 12, 31),
+                    unit="元",
+                    scale=1,
+                    currency="CNY",
+                    value_num=cell.value_num,
+                    source_cell_id=cell.cell_id,
+                    source_table_ordinal=1,
+                    source_row=0,
+                    source_col=0,
+                )
+            )
+        entity_id, old_id, new_id = entity.entity_id, original.doc_id, revised.doc_id
+
+    async def answer(query, docs, year):
+        body = RetrieveRequest(
+            query=query,
+            allowed_doc_ids=docs,
+            entity_id=entity_id,
+            metric_code="total_revenue",
+            scope="consolidated",
+            period_type="duration",
+            period_start=date(year, 1, 1),
+            period_end=date(year, 12, 31),
+            currency="CNY",
+        )
+        return await run_evidence_retrieval(
+            RetrievalDeps(factory, None, None), body=body, deadline=monotonic() + 60
+        )
+
+    growth = await answer("2024年营业收入同比增长率", [old_id, new_id], 2024)
+    assert growth.sufficiency is Sufficiency.AMBIGUOUS and not growth.answer_slots
+    assert any("不同修订版本" in gap for gap in growth.gaps)
+    assert {
+        fragment.source_version for item in growth.items for fragment in item.source_fragments
+    } == {1, 2}
+
+    for doc_id, year, value in ((old_id, 2023, "100"), (new_id, 2024, "130")):
+        direct = await answer("营业收入是多少", [doc_id], year)
+        assert direct.sufficiency is Sufficiency.SUFFICIENT
+        assert [slot.value for slot in direct.answer_slots] == [Decimal(value)]

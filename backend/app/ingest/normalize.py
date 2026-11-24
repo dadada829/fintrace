@@ -93,6 +93,12 @@ _ENGLISH_SCALES = {
     "billions": ("billion", 1_000_000_000),
 }
 
+
+def is_amount_unit_scale(unit: str, scale: int) -> bool:
+    """Recognize the monetary unit and scale pairs emitted by ingestion."""
+    return any(unit == label and scale == factor for _, label, factor in _UNIT_PATTERNS)
+
+
 # 单位**声明**的引导词：单位词前面必须紧跟这些词，整段才算"在声明单位"，
 # 否则是正文叙述。实测形态（`docs/reviews/2026-09-22-unit-inherit-rule-decision.md` §2）：
 #   ✓ (in millions) / dollars in millions / $ in millions / per share in thousands

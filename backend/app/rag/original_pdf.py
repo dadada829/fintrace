@@ -16,6 +16,7 @@ class OriginalPdfRegion:
     bbox: tuple[float, float, float, float]
     quote: str
     kind: str
+    text_block: int | None = None
 
 
 @lru_cache(maxsize=64)
@@ -43,11 +44,15 @@ def read_pdf_regions(
             if not quote:
                 continue
             result.append(OriginalPdfRegion(page_no, tuple(page.rect), quote, "page"))
-            for block in page.get_text("dict")["blocks"]:
+            for block_index, block in enumerate(page.get_text("dict")["blocks"]):
                 if block["type"] != 0:
                     continue
                 for line in block["lines"]:
                     text = "".join(span["text"] for span in line["spans"]).strip()
                     if text:
-                        result.append(OriginalPdfRegion(page_no, tuple(line["bbox"]), text, "line"))
+                        result.append(
+                            OriginalPdfRegion(
+                                page_no, tuple(line["bbox"]), text, "line", block_index
+                            )
+                        )
     return tuple(result)

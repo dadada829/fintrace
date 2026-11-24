@@ -43,6 +43,12 @@ class ScopedFactView:
     fact: FactView
     doc_id: uuid.UUID
     file_hash: str
+    source_version: int | None = None
+    supersedes_id: uuid.UUID | None = None
+
+    @property
+    def report_version(self) -> tuple[uuid.UUID, str, int | None]:
+        return self.doc_id, self.file_hash, self.source_version
 
     @property
     def fact_id(self) -> uuid.UUID:
@@ -219,10 +225,18 @@ async def query_facts_scoped(
     )
     if limit is not None:
         stmt = stmt.limit(limit)
-    rows: Sequence[Row[tuple[Fact, uuid.UUID, str]]] = (await session.execute(stmt)).all()
+    rows: Sequence[Row[tuple[Fact, uuid.UUID, str, int, uuid.UUID | None]]] = (
+        await session.execute(stmt.add_columns(Document.version, Document.supersedes_id))
+    ).all()
     return [
-        ScopedFactView(fact=to_view(fact), doc_id=doc_id, file_hash=file_hash)
-        for fact, doc_id, file_hash in rows
+        ScopedFactView(
+            fact=to_view(fact),
+            doc_id=doc_id,
+            file_hash=file_hash,
+            source_version=version,
+            supersedes_id=supersedes_id,
+        )
+        for fact, doc_id, file_hash, version, supersedes_id in rows
     ]
 
 

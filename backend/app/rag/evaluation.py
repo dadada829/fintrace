@@ -33,9 +33,8 @@
    空包掩盖全链路故障；`failed` 只出现在失败诊断里，`failed+sufficient`
    是非法组合（`combine_axes` 标 `ILLEGAL`，组栈直接拒绝构造）。
 
-边界（本版显式不做，见模块底部 NOTES）：fact vs table cell 的结构化冲突
-需要把表格行标签解析成 metric identity，当前没有确定性映射，不猜；文本
-语义冲突留给 P5。
+同版报告中通过严格资格检查的源表原格可以复核已水合的事实及计算输入。
+跨报告的版本关系和文本语义冲突仍需单独处理。
 """
 
 from __future__ import annotations
@@ -44,7 +43,7 @@ import math
 import re
 import uuid
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from decimal import Decimal
 from enum import StrEnum
@@ -53,6 +52,7 @@ from itertools import pairwise
 from app.errors import InternalInvariantError
 from app.facts.extractor import detect_scope
 from app.facts.metric_dict import by_code, match_metric
+from app.ingest.normalize import is_amount_unit_scale
 from app.rag.facts_scope import ScopedFactView
 from app.rag.fanout import ChannelRun
 from app.rag.hydration import (
@@ -708,6 +708,17 @@ def bundle_exit(bundle: EvidenceBundle) -> CombinationOutcome:
 
 
 @dataclass(frozen=True, slots=True)
+class StatementRecheck:
+    """Deterministically inspected report rows for the answer's Fact dependencies."""
+
+    document_ids: tuple[uuid.UUID, ...]
+    examined_rows: int
+    qualified_rows: int
+    conflicts: tuple[EvidenceItem, ...] = ()
+    incomplete_reason: str | None = None
+
+
+@dataclass(frozen=True)
 class EvaluationInput:
     """`evaluate` 的全部输入（纯数据；调用方负责装载与水合）。"""
 
@@ -730,6 +741,7 @@ class EvaluationInput:
     input_warnings: tuple[str, ...] = ()  # 调用方观察到的缺口提示（如版本绑定方式）
     bundle_id: uuid.UUID | None = None
     calibrations: CalibrationRegistry | None = None
+    statement_recheck: StatementRecheck | None = None
 
 
 def _constraints_view(parsed: ParsedQuery) -> dict[str, object]:
@@ -867,8 +879,38 @@ _HEADER_END_LABEL_RE = re.compile(
     r"\s*(?:结束(?:日期)?|截止(?:日期)?|期末|end(?:\s*date)?)\s*[:：]?\s*", re.IGNORECASE
 )
 _HEADER_YEAR_RE = re.compile(r"(?:19|20)\d{2}")
+_BALANCE_DATE_PREFIX_RE = re.compile(
+    r"(?:at|as\s+of)\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"
+    r"[a-z]*\.?\s+\d{1,2}\s*,?",
+    re.IGNORECASE,
+)
 _HEADER_CALENDAR_ANNUAL_RE = re.compile(r"年度|全年|年报|calendar\s*year", re.IGNORECASE)
 _HEADER_YEAR_ENDED_RE = re.compile(r"\b(?:fiscal\s+)?years?\s+ended\b", re.IGNORECASE)
+_PDF_ANNUAL_CAPTION = re.compile(r"(?:for the )?(?:fiscal )?years? ended", re.IGNORECASE)
+_PDF_MONTH_DAY = (
+    r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+    r" \d{1,2},"
+)
+_PDF_SHARED_YEAR_END = re.compile(
+    rf"{_PDF_ANNUAL_CAPTION.pattern} ({_PDF_MONTH_DAY}) ((?:19|20)\d{{2}}"
+    r"(?:, (?:19|20)\d{2})*,? and (?:19|20)\d{2})",
+    re.IGNORECASE,
+)
+_PDF_YEAR_END_PREFIX = re.compile(_PDF_MONTH_DAY, re.IGNORECASE)
+_PDF_YEAR = r"(?:19|20)\d{2}"
+_PDF_DATE = rf"{_PDF_MONTH_DAY} {_PDF_YEAR}"
+_PDF_FISCAL_DATES = rf"{_PDF_DATE}(?:, {_PDF_DATE})*,? and {_PDF_DATE}"
+_PDF_FISCAL_HEADING = "For the Fiscal Years Ended"
+_PDF_FISCAL_CAPTION = re.compile(
+    rf"(?:for the )?fiscal years ended ({_PDF_FISCAL_DATES})", re.IGNORECASE
+)
+_PDF_FISCAL_CONTINUATION = re.compile(rf"and {_PDF_DATE}", re.IGNORECASE)
+_PDF_FISCAL_WEEK_NOTE = re.compile(
+    rf"\bfiscal years ({_PDF_YEAR}(?:, {_PDF_YEAR})*,? and {_PDF_YEAR}) ended on "
+    rf"({_PDF_FISCAL_DATES}), respectively, with each year including (52|53) weeks\.",
+    re.IGNORECASE,
+)
+_PDF_STATEMENT_TITLE = re.compile(r"(?:consolidated )?(?:statements? of |balance sheets?\b)")
 _HEADER_FY_RE = re.compile(r"(?<![A-Za-z])(?:fy|fiscal\s*year)\s*(?:19|20)\d{2}", re.IGNORECASE)
 # 形似日期但本模块不认识：日在前数字日期（25/01/2026）、有月份名却解析
 # 失败。遇到它们显式缺口，不退化为年份匹配（R-02）。
@@ -1101,22 +1143,26 @@ def _table_identity_gap(hydrated: HydratedTable, parsed: ParsedQuery) -> str | N
     constraints = parsed.constraints
     if constraints.currency:
         if hydrated.currency is None:
-            return (
-                f"表级 currency 缺失：无法确认数值属于请求币种 {constraints.currency}（不猜币种）"
-            )
+            return f"UNIT_UNRESOLVED：表级 currency 缺失，无法确认请求币种 {constraints.currency}"
         if hydrated.currency != constraints.currency:
-            return f"表级币种 {hydrated.currency} 与请求币种 {constraints.currency} 不一致"
+            return (
+                f"UNIT_UNRESOLVED：表级币种 {hydrated.currency} "
+                f"与请求币种 {constraints.currency} 不一致"
+            )
     if constraints.metric_code:
         metric = by_code(constraints.metric_code)
         if metric is not None:
             label_metric = match_metric(hydrated.row_label or "") if hydrated.row_label else None
             if label_metric is None:
                 return (
-                    f"行标签 {hydrated.row_label!r} 无法解析为已知指标："
+                    f"MISSING_METRIC：行标签 {hydrated.row_label!r} 无法解析为已知指标："
                     f"不能确认它属于请求指标 {metric.code}"
                 )
             if label_metric.code != metric.code:
-                return f"行标签解析为指标 {label_metric.code}，与请求指标 {metric.code} 不一致"
+                return (
+                    f"MISSING_METRIC：行标签解析为指标 {label_metric.code}，"
+                    f"与请求指标 {metric.code} 不一致"
+                )
     return None
 
 
@@ -1128,11 +1174,11 @@ def _numeric_caliber_gap(hydrated: HydratedTable) -> str | None:
     保留引文、insufficient——不补猜 scale、不给空单位。
     """
     if hydrated.scale is None:
-        return "表级 scale 缺失：数值口径不完整（不补猜倍率）"
+        return "UNIT_UNRESOLVED：表级 scale 缺失，数值口径不完整"
     if hydrated.scale <= 0:
-        return f"表级 scale 非法（{hydrated.scale}）：数值口径不可信"
+        return f"UNIT_UNRESOLVED：表级 scale 非法（{hydrated.scale}）"
     if hydrated.unit is None or not hydrated.unit.strip():
-        return "表级 unit 缺失：数值无单位可解释（不给空单位）"
+        return "UNIT_UNRESOLVED：表级 unit 缺失，数值无单位可解释"
     return None
 
 
@@ -1153,6 +1199,215 @@ def _consecutive_annual_spans(cells: Sequence[NumericCell]) -> dict[int, date]:
     return starts
 
 
+def _pdf_annual_date_headers(
+    table: HydratedTable, cells: Sequence[NumericCell]
+) -> tuple[Sequence[NumericCell], tuple[SourceFragment, ...]]:
+    """Bind annual dates from the original statement heading to its same-page year columns."""
+    if not table.table_title or len(cells) < 2 or any(c.inline_period for c in cells):
+        return cells, ()
+    ordered = sorted(cells, key=lambda cell: cell.col_idx)
+    years = tuple(_header_text(cell.header_path) for cell in ordered)
+    if len(set(years)) != len(years) or not all(_HEADER_YEAR_RE.fullmatch(y) for y in years):
+        return cells, ()
+    lines = [
+        (" ".join(f.quote.split()), bounds, f)
+        for f in table.pdf_heading_fragments
+        if (bounds := f.locators[0].bbox) is not None
+    ]
+    title = " ".join(table.table_title.casefold().split())
+    titles = [
+        (bounds, fragment)
+        for label, bounds, fragment in lines
+        if label.casefold() == title
+        or (
+            (title.endswith("statement of income") or title.endswith("statements of income"))
+            and label.casefold() == f"{title} (loss)"
+        )
+    ]
+    if len(titles) != 1:
+        return cells, ()
+    title_box, title_fragment = titles[0]
+    # Adjacent native glyph boxes may overlap slightly even on separate baselines.
+    band = [(s, b, f) for s, b, f in lines if b[1] >= title_box[3] - 2]
+    year_lines = []
+    for cell, year in zip(ordered, years, strict=True):
+        box = cell.locator.bbox
+        if box is None:
+            return cells, ()
+        matching = [
+            (bounds, fragment)
+            for label, bounds, fragment in band
+            if label == year and box[0] - 1 <= (bounds[0] + bounds[2]) / 2 <= box[2] + 1
+        ]
+        if len(matching) != 1:
+            return cells, ()
+        year_lines.append(matching[0])
+    year_top = min(bounds[1] for bounds, _ in year_lines)
+    year_bottom = max(bounds[3] for bounds, _ in year_lines)
+    if max(bounds[1] for bounds, _ in year_lines) - year_top > 2:
+        return cells, ()
+    if any(_PDF_STATEMENT_TITLE.match(s.casefold()) for s, b, _ in band if b[1] < year_bottom):
+        return cells, ()
+    captions = [(s, b, f) for s, b, f in band if b[3] <= year_top and _PDF_ANNUAL_CAPTION.match(s)]
+    if len(captions) != 1:
+        return cells, ()
+    caption, caption_bounds, caption_fragment = captions[0]
+    proof = [title_fragment, caption_fragment, *(f for _, f in year_lines)]
+    # A changing fiscal end can be written as a list of full dates over two lines.
+    continuations = [
+        (label, fragment)
+        for label, bounds, fragment in band
+        if _PDF_FISCAL_CONTINUATION.fullmatch(label)
+        and 0 <= bounds[1] - caption_bounds[3] <= 4
+        and bounds[3] <= year_top
+        and caption_bounds[0] <= bounds[0] < bounds[2] <= caption_bounds[2]
+    ]
+    fiscal_caption = _PDF_FISCAL_CAPTION.fullmatch(caption)
+    if fiscal_caption is None and len(continuations) == 1:
+        label, continuation = continuations[0]
+        fiscal_caption = _PDF_FISCAL_CAPTION.fullmatch(f"{caption} {label}")
+        if fiscal_caption is not None:
+            proof.insert(2, continuation)
+    if fiscal_caption is not None:
+        dates, invalid = _header_date_status((fiscal_caption[1],))
+        if invalid or tuple(str(end.year) for end in dates) != years:
+            return cells, ()
+        return (
+            tuple(
+                replace(cell, header_path=(_PDF_FISCAL_HEADING, end.isoformat()))
+                for cell, end in zip(ordered, dates, strict=True)
+            ),
+            tuple(proof),
+        )
+    shared = _PDF_SHARED_YEAR_END.fullmatch(caption)
+    if shared is not None:
+        if tuple(_HEADER_YEAR_RE.findall(shared[2])) != years or any(
+            _PDF_YEAR_END_PREFIX.fullmatch(s)
+            for s, b, _ in band
+            if caption_bounds[3] <= b[1] < year_bottom
+        ):
+            return cells, ()
+        prefixes = [shared[1]] * len(years)
+    elif _PDF_ANNUAL_CAPTION.fullmatch(caption):
+        prefixes = []
+        for year_bounds, _ in year_lines:
+            center = (year_bounds[0] + year_bounds[2]) / 2
+            matches = [
+                (label, fragment)
+                for label, bounds, fragment in band
+                if _PDF_YEAR_END_PREFIX.fullmatch(label)
+                and bounds[0] < center < bounds[2]
+                and bounds[1] >= caption_bounds[3]
+                and abs(year_bounds[1] - bounds[3]) <= 4
+            ]
+            if len(matches) != 1:
+                return cells, ()
+            label, fragment = matches[0]
+            if fragment in proof:
+                return cells, ()
+            prefixes.append(label)
+            proof.append(fragment)
+    else:
+        return cells, ()
+    dated = [
+        replace(cell, header_path=("For the Year Ended", prefix, year))
+        for cell, prefix, year in zip(ordered, prefixes, years, strict=True)
+    ]
+    if any(_header_period(cell.header_path) is None for cell in dated):
+        return cells, ()
+    return dated, tuple(proof)
+
+
+def _pdf_fiscal_week_starts(
+    table: HydratedTable, cells: Sequence[NumericCell]
+) -> tuple[dict[int, date], tuple[SourceFragment, ...]]:
+    """Require an explicit week count for the same dates as the qualified statement."""
+    ends = tuple(date.fromisoformat(cell.header_path[1]) for cell in cells)
+    matches: list[tuple[int, tuple[SourceFragment, ...]]] = []
+    for block in table.pdf_fiscal_note_blocks:
+        text = " ".join(" ".join(line.quote.split()) for line in block)
+        for match in _PDF_FISCAL_WEEK_NOTE.finditer(text):
+            dates, invalid = _header_date_status((match[2],))
+            if (
+                invalid
+                or dates != ends
+                or tuple(_HEADER_YEAR_RE.findall(match[1])) != tuple(str(end.year) for end in ends)
+            ):
+                continue
+            offset = 0
+            proof = []
+            for line in block:
+                line_end = offset + len(" ".join(line.quote.split()))
+                if offset < match.end() and line_end > match.start():
+                    proof.append(line)
+                offset = line_end + 1
+            matches.append((int(match[3]), tuple(proof)))
+    if len(matches) != 1:
+        return {}, ()
+    weeks, fragments = matches[0]
+    delta = timedelta(weeks=weeks)
+    if any(later - prior != delta for prior, later in pairwise(sorted(ends))):
+        return {}, ()
+    return (
+        {
+            cell.col_idx: end - delta + timedelta(days=1)
+            for cell, end in zip(cells, ends, strict=True)
+        },
+        fragments,
+    )
+
+
+def _balance_date_headers(
+    table: HydratedTable, cells: Sequence[NumericCell]
+) -> tuple[NumericCell, ...]:
+    """Combine adjacent PDF header levels only where their source geometry binds the column."""
+    headers = [
+        (fragment.quote.strip(), locator)
+        for fragment in table.context_fragments
+        for locator in fragment.locators
+        if locator.table_ordinal == table.table_ordinal
+        and locator.page_no is not None
+        and locator.row_idx is not None
+        and locator.bbox is not None
+    ]
+    prefixes = [(label, loc) for label, loc in headers if _BALANCE_DATE_PREFIX_RE.fullmatch(label)]
+    if not prefixes:
+        return tuple(cells)
+    result = []
+    for cell in cells:
+        year = _header_text(cell.header_path)
+        bounds = cell.locator.bbox
+        if cell.inline_period is not None or not _HEADER_YEAR_RE.fullmatch(year) or not bounds:
+            result.append(cell)
+            continue
+        center = (bounds[0] + bounds[2]) / 2
+        paths = set()
+        for label, header in headers:
+            if (
+                label != year
+                or header.page_no != cell.locator.page_no
+                or header.row_idx is None
+                or header.row_idx >= cell.row_idx
+                or header.bbox is None
+                or not header.bbox[0] <= center <= header.bbox[2]
+                or header.bbox[3] > bounds[1]
+            ):
+                continue
+            for prefix, parent in prefixes:
+                if (
+                    parent.page_no == header.page_no
+                    and parent.row_idx == header.row_idx - 1
+                    and parent.bbox is not None
+                    and parent.bbox[0] <= header.bbox[0]
+                    and parent.bbox[2] >= header.bbox[2]
+                    and parent.bbox[3] <= header.bbox[1]
+                    and _header_period((prefix, year)) is not None
+                ):
+                    paths.add((prefix, year))
+        result.append(replace(cell, header_path=paths.pop()) if len(paths) == 1 else cell)
+    return tuple(result)
+
+
 def _select_answer_cell(
     numeric_cells: Sequence[NumericCell],
     parsed: ParsedQuery,
@@ -1168,15 +1423,15 @@ def _select_answer_cell(
     `numeric_cell_ambiguous`——不擅自替调用方选期间。
     """
     if parsed.sources.get("period") is ResolutionSource.AMBIGUOUS:
-        return None, "请求期间无法确定，请先澄清"
+        return None, "PERIOD_UNRESOLVED：请求期间无法确定，请先澄清"
     valued = [cell for cell in numeric_cells if cell.value is not None]
     if not valued:
-        return None, "table row 无数值可读格（value_num 为空）"
+        return None, "SOURCE_CELL_MISSING：table row 无数值可读格（value_num 为空）"
     period = parsed.constraints.period
     if period is None:
         if len(valued) == 1:
             return valued[0], None
-        return None, REASON_NUMERIC_CELL_AMBIGUOUS
+        return None, f"MULTIPLE_VALUES：{REASON_NUMERIC_CELL_AMBIGUOUS}"
     matched: list[NumericCell] = []
     reasons: list[str] = []
     for cell in valued:
@@ -1214,12 +1469,13 @@ def _select_answer_cell(
         detail = "；".join(reasons) if reasons else "无列头期间可核对"
         return (
             None,
-            f"table row 没有期间 {period.period_end.isoformat()} 的数值格（{detail}）",
+            f"PERIOD_UNRESOLVED：table row 没有期间 {period.period_end.isoformat()} "
+            f"的数值格（{detail}）",
         )
-    return None, REASON_NUMERIC_CELL_AMBIGUOUS
+    return None, f"MULTIPLE_VALUES：{REASON_NUMERIC_CELL_AMBIGUOUS}"
 
 
-def _table_item(
+def qualify_table_item(
     hydrated: HydratedTable, parsed: ParsedQuery, *, verify_statement: bool = False
 ) -> tuple[EvidenceItem, str | None]:
     """table row → evidence item（身份门 + 口径门 + 期间核对都过才绑数值格）。"""
@@ -1229,32 +1485,47 @@ def _table_item(
     metric = None
     period = parsed.constraints.period
     annual_starts: dict[int, date] = {}
+    period_fragments: tuple[SourceFragment, ...] = ()
     if hydrated.kind == "row":
         gap = _table_identity_gap(hydrated, parsed)
         if gap is None and verify_statement:
             scope = detect_scope(hydrated.table_title)
             metric = match_metric(hydrated.row_label or "")
-            if (
-                scope is None
-                or (parsed.constraints.scope is not None and scope != parsed.constraints.scope)
-                or not parsed.constraints.metric_code
-                or metric is None
-                or metric.statement != hydrated.statement_kind
-                or metric.is_computed
-                or not matches_statement_label(metric, hydrated.row_label or "")
-                or period is None
+            if scope is None or (
+                parsed.constraints.scope is not None and scope != parsed.constraints.scope
+            ):
+                gap = "SCOPE_UNRESOLVED：原表标题不足以核实所请求的报表口径"
+            elif not parsed.constraints.metric_code or metric is None or metric.is_computed:
+                gap = "MISSING_METRIC：原表行标签不足以确认可直接读取的请求指标"
+            elif metric.statement != hydrated.statement_kind or not matches_statement_label(
+                metric, hydrated.row_label or ""
+            ):
+                gap = "TABLE_STRUCTURE_UNCERTAIN：原表类型或完整行标签与所请求指标不符"
+            elif (
+                period is None
                 or period.period_type != metric.period_type
                 or (metric.period_type.value != "point_in_time" and period.period_start is None)
             ):
-                gap = "原表标题、指标或期间不足以核实所请求的报表口径"
+                gap = "PERIOD_UNRESOLVED：请求期间未完整确定或期间类型与指标不符"
         if gap is None:
-            cells = (
+            cells: Sequence[NumericCell] = (
                 hydrated.statement_cells
                 if verify_statement and hydrated.statement_cells is not None
                 else hydrated.numeric_cells
             )
+            if (
+                verify_statement
+                and metric is not None
+                and metric.period_type.value == "point_in_time"
+            ):
+                cells = _balance_date_headers(hydrated, cells)
             if verify_statement and period and period.period_start is not None:
-                annual_starts = _consecutive_annual_spans(cells)
+                cells, period_fragments = _pdf_annual_date_headers(hydrated, cells)
+                if period_fragments and cells[0].header_path[0] == _PDF_FISCAL_HEADING:
+                    annual_starts, note_proof = _pdf_fiscal_week_starts(hydrated, cells)
+                    period_fragments += note_proof
+                else:
+                    annual_starts = _consecutive_annual_spans(cells)
             numeric_cell, gap = _select_answer_cell(
                 cells, parsed, annual_starts=annual_starts, verify_statement=verify_statement
             )
@@ -1284,11 +1555,17 @@ def _table_item(
         and metric.period_type.value == "point_in_time"
     ):
         period_start = None
+    if numeric_cell is None:
+        period_fragments = ()
     return (
         EvidenceItem(
             evidence_id=uuid.uuid4(),
             source_type=SourceType.TABLE,
-            source_fragments=(hydrated.fragment, *hydrated.context_fragments),
+            source_fragments=(
+                hydrated.fragment,
+                *period_fragments,
+                *(f for f in hydrated.context_fragments if f not in period_fragments),
+            ),
             value=numeric_cell.value if numeric_cell is not None else None,
             unit=hydrated.unit if hydrated.unit and hydrated.unit.strip() else None,
             scale=hydrated.scale if hydrated.scale is not None and hydrated.scale > 0 else None,
@@ -1449,6 +1726,16 @@ def evaluate(input: EvaluationInput) -> EvidenceBundle:
             _fact_item(hf.fact, hf.fragment) for hf in input.structured_hydration.items
         ]
     conflict_reasons, conflict_gaps = _detect_structured_conflicts(input, recheck_items)
+    if route is RouteChannel.TABLE_FALLBACK and _same_report_table_conflict(retrieval_items):
+        conflict_reasons += (REASON_STRUCTURED_CONFLICT,)
+        conflict_gaps += ("同版报告存在同期间、同口径的互斥原表数值",)
+    recheck = input.statement_recheck
+    if recheck is not None and recheck.conflicts:
+        if route is RouteChannel.CALCULATION:
+            items = [item for item in items if item.source_type is not SourceType.CALC]
+        items.extend(recheck.conflicts)
+        conflict_reasons += (REASON_STRUCTURED_CONFLICT,)
+        conflict_gaps += ("已提交事实与同版报告的可比源表原格数值互斥",)
     if conflict_reasons or identity_state is Sufficiency.CONFLICTING:
         reason_codes.extend(conflict_reasons)
         gaps.extend(conflict_gaps)
@@ -1483,6 +1770,19 @@ def evaluate(input: EvaluationInput) -> EvidenceBundle:
         )
 
     # ---- 判定优先级 3b：全部必需子需求 ----
+    if recheck is not None and recheck.incomplete_reason is not None:
+        gaps.append(recheck.incomplete_reason)
+        return _finish(
+            input,
+            requirements=tuple(requirements),
+            items=tuple(items),
+            answer_slots=(),
+            sufficiency=Sufficiency.INSUFFICIENT,
+            reason_codes=_dedup(reason_codes),
+            gaps=tuple(gaps),
+            warnings=tuple(warnings),
+            retrieval_items=retrieval_items,
+        )
     checked, requirement_codes = _check_requirements(
         input, requirements, structured_items, retrieval_items
     )
@@ -1548,8 +1848,8 @@ def _structured_items(input: EvaluationInput) -> tuple[list[EvidenceItem], list[
                 )
             elif input_fragments:
                 items.append(_calc_item(numeric, tuple(input_fragments)))
-    elif route is RouteChannel.COMPOSITE:
-        # 解释/诊断题：facts 作辅助证据（不进 answer_slots），逐个水合留痕
+    elif route in (RouteChannel.CLARIFY, RouteChannel.COMPOSITE):
+        # 澄清保留已授权的候选原格；诊断保留辅助证据。两者均无数值槽。
         for fact in outcome.facts:
             source = hydrated_facts.get(fact.fact_id)
             if source is None:
@@ -1601,17 +1901,52 @@ def _retrieval_items(
                     )
                 )
                 continue
-            item, gap = _table_item(hydrated, parsed, verify_statement=verify_statement)
+            item, gap = qualify_table_item(hydrated, parsed, verify_statement=verify_statement)
             items.append(item)
             if gap is not None and hydrated.kind == "row":
                 gaps.append(f"table row {hydrated.chunk_id}: {gap}")
     return items, gaps
 
 
-def _within_rounding_tolerance(left: Decimal, right: Decimal) -> bool:
+def within_rounding_tolerance(left: Decimal, right: Decimal) -> bool:
     """P2 同源舍入容差：相对 1e-6（`facts/validation.py` 的规则，版本化常量）。"""
     tolerance = ROUNDING_RELATIVE_TOLERANCE * max(abs(left), abs(right))
     return abs(left - right) <= tolerance
+
+
+def _values_conflict(values: Sequence[Decimal]) -> bool:
+    return any(
+        not within_rounding_tolerance(one, other)
+        for index, one in enumerate(values)
+        for other in values[index + 1 :]
+    )
+
+
+def comparable_unit(unit: str, scale: int, currency: str | None) -> str:
+    """Group declared monetary magnitudes after normalization without conflating other units."""
+    return "monetary_amount" if currency and is_amount_unit_scale(unit, scale) else unit
+
+
+def _same_report_table_conflict(items: Sequence[EvidenceItem]) -> bool:
+    groups: dict[tuple, list[Decimal]] = {}
+    for item in items:
+        if (
+            item.source_type is not SourceType.TABLE
+            or item.metric_code is None
+            or item.scope is None
+            or item.period_type is None
+            or item.period_end is None
+            or item.currency is None
+            or item.unit is None
+            or item.scale is None
+            or (value := item.scaled_value) is None
+        ):
+            continue
+        source = item.source_fragments[0]
+        unit = comparable_unit(item.unit, item.scale, item.currency)
+        key = (source.report_version, item.identity, unit)
+        groups.setdefault(key, []).append(value)
+    return any(_values_conflict(values) for values in groups.values())
 
 
 def _detect_structured_conflicts(
@@ -1621,15 +1956,14 @@ def _detect_structured_conflicts(
 
     覆盖两类**可确定性判定**的冲突：
 
-    1. **fact vs fact**：同一口径身份（entity/metric/scope/period_type/
+    1. **fact vs fact**：同版报告与同一口径身份（entity/metric/scope/period_type/
        period/currency，不含 unit/scale）的多个合法事实，把 unit/scale
        还原成绝对量纲后，仍有任一对超出 P2 舍入容差；
     2. **fact vs P2 已持久化权威第二来源校验结果**：答案 fact 的
        `xbrl_agreement == "mismatch"`（P2 committer 落盘的校验状态，
        P3 只读取不重跑）。
 
-    fact vs table cell 需要把行标签解析成 metric identity，当前没有
-    确定性映射——不猜，见模块 NOTES。
+    同版源表复核在调用方完成，其结论与候选随 EvaluationInput 交付。
     """
     reasons: list[str] = []
     gaps: list[str] = []
@@ -1637,18 +1971,18 @@ def _detect_structured_conflicts(
     if not fact_items:
         return (), ()
 
-    # 1. fact vs fact（同一身份、还原量纲后互斥）
+    # 1. fact vs fact（同版、同一身份与量纲）
     by_identity: dict[tuple, list[EvidenceItem]] = {}
     for item in fact_items:
-        by_identity.setdefault(item.identity, []).append(item)
+        if item.unit is None or item.scale is None:
+            continue
+        source = item.source_fragments[0]
+        unit = comparable_unit(item.unit, item.scale, item.currency)
+        key = (source.report_version, item.identity, unit)
+        by_identity.setdefault(key, []).append(item)
     for group in by_identity.values():
         values = [item.scaled_value for item in group if item.scaled_value is not None]
-        conflicting = any(
-            not _within_rounding_tolerance(one, other)
-            for index, one in enumerate(values)
-            for other in values[index + 1 :]
-        )
-        if conflicting:
+        if _values_conflict(values):
             reasons.append(REASON_STRUCTURED_CONFLICT)
             gaps.append(
                 "同一口径身份存在还原量纲后仍互斥的事实值："
@@ -1838,6 +2172,13 @@ def _check_numeric(
             None,
             f"评分路径 {path} 下没有达到校准阈值的 table 数值证据",
             REASON_CANDIDATE_SHORTFALL,
+        )
+    if len({item.source_fragments[0].report_version for item in relevant}) > 1:
+        return (
+            False,
+            None,
+            "多个报告版本提供达到校准阈值的原格，请指定本题采用的报告版本",
+            REASON_NUMERIC_CELL_AMBIGUOUS,
         )
     best = min(
         relevant,
@@ -2037,11 +2378,7 @@ def _ranking_record(
 # NOTES：本版显式边界（评审/后续步骤据此判断，不静默扩权）
 # ---------------------------------------------------------------------------
 #
-# 1. **fact vs table cell 冲突未实现**：按口径身份给 table 行证据分组需要
-#    entity / scope，而这两项无法从表格行确定性导出。F-10 已落地可验的
-#    身份子集（期间列头完整日期、年份、行标签→指标、币种），但同身份
-#    多行冲突的分组与判定仍未做——需要时随 P2 的 label 契约或 ADR-0029
-#    §5 重估一起做，不猜映射。
+# 1. Fact 与源表的冲突复核由 statement_recheck 提供，限于身份可核实的同版报表。
 # 2. **评分阈值不在代码里**：`CalibrationRegistry` 默认空表，阈值必须来自
 #    冻结 train/dev 的实测（方案 §十七/§十六）。本模块只提供"无校准 →
 #    insufficient"的强制点。

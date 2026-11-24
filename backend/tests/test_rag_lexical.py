@@ -14,6 +14,7 @@ import pytest
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.facts.metric_dict import by_code
 from app.rag.lexical import (
     JIEBA_CONFIG,
     LEXICAL_RULE_VERSION,
@@ -22,11 +23,26 @@ from app.rag.lexical import (
     build_lexical_stmt,
     build_tsquery,
     channel_name,
+    matches_statement_label,
     retrieve_lexical_channel,
 )
 from app.rag.vector import EvidenceSpace
 
 _DOC = uuid.uuid4()
+
+
+@pytest.mark.parametrize(
+    ("label", "matches"),
+    [
+        ("Net Income (Loss)", True),
+        ("Net Income (Loss) Attributable to Parent", False),
+        ("Net Income (Loss) Per Share", False),
+    ],
+)
+def test_statement_net_income_label(label: str, matches: bool) -> None:
+    metric = by_code("net_income")
+    assert metric is not None
+    assert matches_statement_label(metric, label) is matches
 
 
 def tsquery_binary(*words: str) -> bytes:

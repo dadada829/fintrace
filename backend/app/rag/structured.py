@@ -323,7 +323,7 @@ def _unique_input(
     """
     if not facts:
         return None, ProbeReason.FACT_ABSENT, ()
-    identities = {fact.identity() for fact in facts}
+    identities = {(fact.identity(), fact.report_version) for fact in facts}
     if len(identities) > 1:
         return (
             None,
@@ -337,6 +337,33 @@ def _unique_input(
             tuple(_candidate_label(f) for f in facts),
         )
     return facts[0], None, ()
+
+
+def _fact_ambiguity_detail(facts: Sequence[ScopedFactView]) -> str:
+    if len({fact.report_version for fact in facts}) > 1:
+        return "多个报告版本提供候选事实，请指定本题采用的报告版本"
+    return "多个合法事实（口径身份不完整），请明确所需口径"
+
+
+def _mixed_revisions(facts: Sequence[ScopedFactView]) -> bool:
+    """An explicit replacement edge identifies two versions of one report."""
+    versions = {fact.doc_id: fact.source_version for fact in facts}
+    return any(
+        fact.supersedes_id is not None
+        and (prior := versions.get(fact.supersedes_id)) is not None
+        and fact.source_version == prior + 1
+        for fact in facts
+    )
+
+
+def _revision_clarification(facts: Sequence[ScopedFactView]) -> StructuredOutcome:
+    return StructuredOutcome(
+        RouteChannel.CLARIFY,
+        ProbeReason.AMBIGUOUS_IDENTITY,
+        facts=tuple(facts),
+        candidates=tuple(_candidate_label(fact) for fact in facts),
+        reason_detail="计算输入来自同一报告的不同修订版本，请指定版本后重新计算",
+    )
 
 
 def _check_direct_inputs(inputs: Sequence[ScopedFactView]) -> ProbeReason | None:
@@ -449,7 +476,7 @@ def _decide_fact_route(parsed: ParsedQuery, facts: Sequence[ScopedFactView]) -> 
             facts=tuple(facts),
             candidates=labels,
             reason_detail=(
-                "多个合法事实（口径身份不完整），不擅自补默认口径"
+                _fact_ambiguity_detail(facts)
                 if reason is ProbeReason.AMBIGUOUS_IDENTITY
                 else "同一身份多个互斥数值（结构化冲突，交 P5 数据质量核查）"
             ),
@@ -517,7 +544,7 @@ def _decide_compute_route(
                     facts=tuple(facts),
                     candidates=current_labels,
                     reason_detail=(
-                        "多个合法事实（口径身份不完整），不擅自补默认口径"
+                        _fact_ambiguity_detail(facts)
                         if current_reason is ProbeReason.AMBIGUOUS_IDENTITY
                         else "同一身份多个互斥数值（结构化冲突，交 P5 数据质量核查）"
                     ),
@@ -538,7 +565,7 @@ def _decide_compute_route(
                     facts=(current, *prior_facts),
                     candidates=prior_labels,
                     reason_detail=(
-                        "基期多个合法事实（口径身份不完整），不擅自选基期"
+                        _fact_ambiguity_detail(prior_facts)
                         if prior_reason is ProbeReason.AMBIGUOUS_IDENTITY
                         else "基期同一身份多个互斥数值（结构化冲突，基期不可信）"
                     ),
@@ -549,6 +576,8 @@ def _decide_compute_route(
                 facts=(current,),
                 reason_detail="基期事实缺失，不猜基期",
             )
+        if _mixed_revisions((current, prior)):
+            return _revision_clarification((current, prior))
         if growth is None:
             # 唯一输入才计算：装载层不再预先取 [0]（F-04）
             growth = compute_growth(current, prior, comparison.kind, output=comparison_output)
@@ -588,6 +617,11 @@ def _decide_compute_route(
         return StructuredOutcome(
             RouteChannel.CALCULATION, ProbeReason.MISSING_INPUTS, reason_detail="计算未执行"
         )
+    selected = tuple(
+        fact for fact in (inputs or calc_direct) if fact.fact_id in calc.input_fact_ids
+    )
+    if _mixed_revisions(selected):
+        return _revision_clarification(selected)
     reason = _check_direct_inputs(calc_direct)
     if reason is not None or calc.value is None:
         return StructuredOutcome(

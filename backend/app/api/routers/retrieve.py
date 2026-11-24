@@ -100,6 +100,7 @@ from app.rag.rerank_stage import (
 )
 from app.rag.rrf import DISCLOSURE_NARRATIVE, RrfResult, fuse_channels
 from app.rag.source_eligibility import filter_uncitable_intros
+from app.rag.statement_recheck import recheck_statement_rows
 from app.rag.structured import run_structured
 
 router = make_router(tags=["retrieve"])
@@ -315,7 +316,16 @@ async def _run_retrieval_chain(
     rerank = await _run_rerank(deps, rrf, query, deadline=deadline)
     chain: RankingChain = rerank.chain
 
-    ranking_hydration = await _hydrate_ranking(deps, parsed, chain, parser_version)
+    period = parsed.constraints.period
+    include_fiscal_notes = (
+        statement_metric is not None
+        and deps.original_source is not None
+        and period is not None
+        and period.has_annual_week_length
+    )
+    ranking_hydration = await _hydrate_ranking(
+        deps, parsed, chain, parser_version, include_fiscal_notes=include_fiscal_notes
+    )
     return _RetrievalOutcome(
         fanout=fanout, rrf=rrf, rerank=rerank, ranking_hydration=ranking_hydration
     )
@@ -412,6 +422,8 @@ async def _hydrate_ranking(
     parsed: ParsedQuery,
     chain: RankingChain,
     parser_version: str,
+    *,
+    include_fiscal_notes: bool = False,
 ) -> RankingHydration:
     """排名链 hydration（补足来源 = effective_top 全部候选的 chunk_id）。"""
     async with deps.session_factory() as session:
@@ -419,15 +431,16 @@ async def _hydrate_ranking(
             session,
             chunk_ids=_chunk_ids(chain),
             doc_ids=parsed.constraints.allowed_doc_ids,
+            include_fiscal_notes=include_fiscal_notes,
         )
-        snapshot = await attach_original_pdf_context(
-            snapshot, deps.original_source, parsed.constraints.allowed_doc_ids
-        )
-        context = HydrationContext(
-            allowed_doc_ids=parsed.constraints.allowed_doc_ids,
-            parser_version=parser_version,
-        )
-        return hydrate_ranking_chain(snapshot, chain, context)
+    snapshot = await attach_original_pdf_context(
+        snapshot, deps.original_source, parsed.constraints.allowed_doc_ids
+    )
+    context = HydrationContext(
+        allowed_doc_ids=parsed.constraints.allowed_doc_ids,
+        parser_version=parser_version,
+    )
+    return hydrate_ranking_chain(snapshot, chain, context)
 
 
 async def _hydrate_structured(
@@ -449,14 +462,14 @@ async def _hydrate_structured(
             fact_cell_ids=cell_ids,
             doc_ids=parsed.constraints.allowed_doc_ids,
         )
-        snapshot = await attach_original_pdf_context(
-            snapshot, deps.original_source, parsed.constraints.allowed_doc_ids
-        )
-        context = HydrationContext(
-            allowed_doc_ids=parsed.constraints.allowed_doc_ids,
-            parser_version=parser_version,
-        )
-        return hydrate_structured_facts(snapshot, facts, context)
+    snapshot = await attach_original_pdf_context(
+        snapshot, deps.original_source, parsed.constraints.allowed_doc_ids
+    )
+    context = HydrationContext(
+        allowed_doc_ids=parsed.constraints.allowed_doc_ids,
+        parser_version=parser_version,
+    )
+    return hydrate_structured_facts(snapshot, facts, context)
 
 
 def _resolve_parser_version(body: RetrieveRequest) -> tuple[str, bool, list[str]]:
@@ -503,6 +516,20 @@ async def run_evidence_retrieval(
 
     parser_version, pinned, version_warnings = _resolve_parser_version(body)
     outcome = await _run_structured_probe(deps.session_factory, parsed, deadline=deadline)
+    source_loader = deps.original_source
+    if source_loader is not None and outcome.channel in {
+        RouteChannel.FACTS,
+        RouteChannel.CALCULATION,
+    }:
+        originals: dict[tuple[uuid.UUID, str], bytes | None] = {}
+
+        async def shared_source(doc_id: uuid.UUID, file_hash: str) -> bytes | None:
+            key = (doc_id, file_hash)
+            if key not in originals:
+                originals[key] = await source_loader(doc_id, file_hash)
+            return originals[key]
+
+        deps = replace(deps, original_source=shared_source)
 
     retrieval = _RetrievalOutcome()
     if not structured_only and outcome.channel in _RETRIEVAL_ROUTES:
@@ -513,12 +540,29 @@ async def run_evidence_retrieval(
     structured_hydration = await _hydrate_structured(
         deps, parsed, outcome, parser_version=parser_version
     )
+    statement_recheck = await recheck_statement_rows(
+        deps.session_factory,
+        parsed,
+        outcome,
+        structured_hydration,
+        parser_version=parser_version,
+        deadline=deadline,
+        original_source=deps.original_source,
+    )
 
     manifest_ref: dict[str, object] = {
         "parser_version": parser_version,
         "parser_version_binding": "explicit" if pinned else "app-version",
         "app_version": __version__,
     }
+    if statement_recheck is not None:
+        manifest_ref["statement_recheck"] = {
+            "scope": "fact_input_report_versions",
+            "document_ids": [str(doc) for doc in statement_recheck.document_ids],
+            "examined_rows": statement_recheck.examined_rows,
+            "qualified_rows": statement_recheck.qualified_rows,
+            "incomplete_reason": statement_recheck.incomplete_reason,
+        }
     manifest = body.manifest
     schema_id = (
         manifest.evaluation_schema_id if manifest and manifest.evaluation_schema_id else None
@@ -552,6 +596,7 @@ async def run_evidence_retrieval(
             outcome=outcome,
             ranking_hydration=retrieval.ranking_hydration,
             structured_hydration=structured_hydration,
+            statement_recheck=statement_recheck,
             chain=chain,
             calibrations=deps.calibrations,
             channel_runs=channel_runs,

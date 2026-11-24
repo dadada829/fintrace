@@ -212,10 +212,12 @@ def matches_statement_label(metric: MetricDef, label: str) -> bool:
     label = normalize_label(label)
     if label in {"total cost of revenue", "total cost of revenues"}:
         label = label.removeprefix("total ")
+    if label == "net income (loss)":
+        label = "net income"
     return label in metric.aliases
 
 
-async def _statement_rows(
+async def statement_rows(
     session: AsyncSession, doc_ids: Collection[uuid.UUID], metric: MetricDef
 ) -> set[uuid.UUID]:
     # Hydration uses the first nonempty cell as the row label. A later text cell
@@ -360,7 +362,7 @@ async def retrieve_lexical_channel(
     if not docs:
         raise ValueError("allowed_doc_ids 为空：空集合不是全库（方案 F-01）")
     candidate_ids = (
-        await _statement_rows(session, docs, statement_metric) if statement_metric else ()
+        await statement_rows(session, docs, statement_metric) if statement_metric else ()
     )
     stmt = _build_restoring_stmt(
         allowed_doc_ids=docs,

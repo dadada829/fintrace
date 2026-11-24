@@ -234,7 +234,10 @@ def _install_stubs(monkeypatch, *, outcome, fanout=None, ranking=None, structure
 
     monkeypatch.setattr(retrieve_router, "_run_rerank", _rerank)
 
-    async def _hydrate_ranking(_deps, _parsed, _chain, parser_version):
+    async def _hydrate_ranking(
+        _deps, _parsed, _chain, parser_version, *, include_fiscal_notes=False
+    ):
+        assert not include_fiscal_notes
         # 编排层已把真实 chain 传进来；这里只替身 hydration 产物
         return (
             ranking

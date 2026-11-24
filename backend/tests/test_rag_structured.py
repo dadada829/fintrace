@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import time
 import uuid
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
@@ -140,6 +141,27 @@ class TestFactRoute:
         assert outcome.channel is RouteChannel.CLARIFY
         assert outcome.reason is ProbeReason.CONFLICTING_VALUES
 
+    @pytest.mark.parametrize("value", ["100", "110"])
+    def test_same_period_reports_need_version_selection(self, value: str) -> None:
+        original = replace(_view(), source_version=1)
+        revised = replace(
+            _view(value=Decimal(value)),
+            doc_id=_DOC2,
+            file_hash="b" * 64,
+            source_version=2,
+            supersedes_id=_DOC,
+        )
+        parsed = _parsed(Intent.FACT_QUERY)
+        parsed = replace(
+            parsed,
+            constraints=replace(parsed.constraints, allowed_doc_ids=frozenset({_DOC, _DOC2})),
+        )
+        outcome = decide_route(parsed, [revised, original])
+        assert outcome.channel is RouteChannel.CLARIFY
+        assert outcome.reason is ProbeReason.AMBIGUOUS_IDENTITY
+        assert outcome.numeric is None and len(outcome.candidates) == 2
+        assert "报告版本" in outcome.reason_detail
+
     def test_fact_absent_goes_table_fallback(self) -> None:
         outcome = decide_route(_parsed(Intent.FACT_QUERY), [])
         assert outcome.channel is RouteChannel.TABLE_FALLBACK
@@ -182,6 +204,24 @@ class TestGrowth:
         assert outcome.numeric.value == Decimal("0.2")
         assert outcome.numeric.unit == "ratio"
         assert len(outcome.numeric.input_fact_ids) == 2
+
+    @pytest.mark.parametrize("relation", [None, _DOC])
+    def test_growth_respects_explicit_revision_relation(self, relation) -> None:
+        current, prior = self._pair()
+        current = replace(current, doc_id=_DOC2, source_version=2, supersedes_id=relation)
+        prior = replace(prior, source_version=1)
+        parsed = _parsed(Intent.COMPUTE, comparison=Comparison(ComparisonKind.YOY, None))
+        parsed = replace(
+            parsed,
+            constraints=replace(parsed.constraints, allowed_doc_ids=frozenset({_DOC, _DOC2})),
+        )
+        outcome = decide_route(parsed, [current], prior_facts=[prior])
+        if relation is None:
+            assert outcome.numeric is not None and outcome.numeric.value == Decimal("0.2")
+        else:
+            assert outcome.channel is RouteChannel.CLARIFY
+            assert outcome.reason is ProbeReason.AMBIGUOUS_IDENTITY
+            assert outcome.numeric is None and "修订版本" in outcome.reason_detail
 
     def test_growth_delta_output_carries_unit(self) -> None:
         current, prior = self._pair()
@@ -295,6 +335,27 @@ class TestFormulaCalc:
         assert outcome.numeric.carrier is NumericCarrier.DETERMINISTIC_CALC
         assert outcome.numeric.value == Decimal("0.35")
         assert len(outcome.numeric.input_fact_ids) == 2
+
+    def test_formula_rejects_mixing_revisions(self) -> None:
+        gross = replace(_view(metric_code="gross_profit", value=Decimal("35")), source_version=1)
+        revenue = replace(
+            _view(metric_code="total_revenue"),
+            doc_id=_DOC2,
+            source_version=2,
+            supersedes_id=_DOC,
+        )
+        facts = [gross, revenue]
+        parsed = _parsed(Intent.COMPUTE, metric_code="gross_margin")
+        parsed = replace(
+            parsed,
+            constraints=replace(parsed.constraints, allowed_doc_ids=frozenset({_DOC, _DOC2})),
+        )
+        outcome = decide_route(
+            parsed, facts, calc=_calculate("gross_margin", facts), calc_direct=facts
+        )
+        assert outcome.channel is RouteChannel.CLARIFY
+        assert outcome.numeric is None
+        assert "不同修订版本" in outcome.reason_detail
 
     def test_missing_input(self) -> None:
         revenue = _view(metric_code="total_revenue", value=Decimal("100"))
@@ -611,8 +672,6 @@ class TestGrowthInputUniqueness:
         assert growth.reason == ProbeReason.PERIOD_INCOMPARABLE.value
 
     def test_authority_mismatch_rejected(self) -> None:
-        from dataclasses import replace
-
         current = replace(_view(), fact=replace(_view().fact, xbrl_agreement="mismatch"))
         growth = compute_growth(current, self._prior(), ComparisonKind.YOY)
         assert growth.rate is None

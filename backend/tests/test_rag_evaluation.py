@@ -18,9 +18,12 @@
 from __future__ import annotations
 
 import uuid
+from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
+from time import monotonic
+from types import SimpleNamespace
 
 import pytest
 
@@ -53,6 +56,7 @@ from app.rag.evaluation import (
     combine_axes,
     evaluate,
     item_path_score,
+    qualify_table_item,
 )
 from app.rag.facts_scope import ScopedFactView
 from app.rag.fanout import ChannelRun
@@ -79,6 +83,7 @@ from app.rag.models import (
 from app.rag.query_analysis import ExplicitConstraints, analyze
 from app.rag.rerank_stage import RERANK_TOP_N, RankingChain, build_ranking_chain
 from app.rag.rrf import RankedCandidate, RrfResult, fuse_channels
+from app.rag.statement_recheck import recheck_statement_rows
 from app.rag.vector import SHORTFALL_ANN_SCAN, SHORTFALL_CORPUS_EXHAUSTED
 
 DOC = uuid.UUID(int=0xD0C)
@@ -1515,6 +1520,33 @@ def test_table_lexical_calibration_checks_source_statement(title, kind, label, e
         assert item.period_type == "duration"
 
 
+def test_calibrated_rerank_does_not_choose_between_report_versions():
+    original = _table_row_hydrated(value=Decimal("100"))
+    revised = replace(
+        _table_row_hydrated(value=Decimal("110")),
+        fragment=_fragment(doc_id=OTHER, document_hash="b" * 64, source_version=2),
+        chunk_id=CHUNK_2,
+        final_rank=2,
+    )
+    parsed = _parsed()
+    parsed = replace(
+        parsed, constraints=replace(parsed.constraints, allowed_doc_ids=frozenset({DOC, OTHER}))
+    )
+    registry = CalibrationRegistry()
+    registry.register(ScoreCalibration("rerank", min_relevant_score=0.1))
+    input = _table_fallback_input(original, parsed)
+    result = evaluate(
+        replace(
+            input,
+            ranking_hydration=_ranking_hydration((original, revised)),
+            calibrations=registry,
+        )
+    )
+    assert result.sufficiency is Sufficiency.INSUFFICIENT
+    assert not result.answer_slots
+    assert any("指定本题采用的报告版本" in gap for gap in result.gaps)
+
+
 @pytest.mark.parametrize(
     ("prior_header", "expected"),
     [("Year Ended December 31, 2023", True), ("December 31, 2023", False)],
@@ -1555,6 +1587,188 @@ def test_table_lexical_annual_start_requires_prior_annual_end(prior_header, expe
     if expected:
         (item,) = [i for i in result.items if i.value_source_tier is ValueSourceTier.TABLE_CELL]
         assert item.period_start == date(2024, 1, 1)
+
+
+@pytest.mark.parametrize(
+    ("layout", "end_year", "expected"),
+    [
+        ("shared", 2024, True),
+        ("split", 2024, True),
+        ("shared", 2023, False),
+        ("wrong_years", 2024, False),
+        ("ambiguous", 2024, False),
+        ("shifted_prefix", 2024, False),
+        ("different_fiscal_end", 2024, False),
+        ("intervening_statement", 2024, False),
+    ],
+)
+def test_pdf_annual_heading_qualifies_only_the_bound_year_columns(layout, end_year, expected):
+    base = _table_row_hydrated()
+    cell = base.numeric_cells[0]
+    title = "Consolidated Statements of Income"
+
+    def line(label, bounds):
+        return _fragment(quote=label, locators=(SourceLocator(page_no=3, bbox=bounds),))
+
+    caption = {
+        "split": "For the Year Ended",
+        "shifted_prefix": "For the Year Ended",
+        "different_fiscal_end": "For the Years Ended December 28, 2024 and 2023",
+        "wrong_years": "For the Years Ended December 31, 2024 and 2022",
+    }.get(layout, "For the Years Ended December 31, 2024 and 2023")
+    fragments = (
+        line(title, [10, 10, 68, 20]),
+        line(caption, [10, 21, 75, 29]),
+        line("2024", [62, 50, 68, 57]),
+        line("2023", [82, 50, 88, 57]),
+    )
+    if layout in {"split", "shifted_prefix"}:
+        first = [57, 40, 73, 51] if layout == "split" else [68, 40, 77, 51]
+        fragments += (line("December 31,", first), line("December 31,", [77, 40, 93, 51]))
+    if layout == "ambiguous":
+        fragments += (line("2024", [63, 52, 69, 58]),)
+    if layout == "intervening_statement":
+        fragments += (line("Consolidated Statements of Cash Flows", [10, 32, 75, 42]),)
+    row = replace(
+        base,
+        table_title=title,
+        statement_kind="income_statement",
+        row_label="Total cost of revenue",
+        channel_scores={"table_lexical": 7.0},
+        pdf_heading_fragments=fragments,
+        numeric_cells=tuple(
+            replace(
+                cell,
+                col_idx=col,
+                header_path=(year,),
+                locator=replace(cell.locator, col_idx=col, bbox=[x, 61, x + 20, 73]),
+            )
+            for col, year, x in ((1, "2024", 55), (2, "2023", 75))
+        ),
+    )
+    parsed = analyze(
+        "Total cost of revenue",
+        explicit=ExplicitConstraints(
+            allowed_doc_ids=[DOC],
+            entity_id=ENTITY,
+            metric_code="cost_of_revenue",
+            scope=Scope.CONSOLIDATED,
+            period_start=date(end_year, 1, 1),
+            period_end=date(end_year, 12, 31),
+            period_type=PeriodType.DURATION,
+        ),
+    )
+    registry = CalibrationRegistry()
+    registry.register(ScoreCalibration("lexical", min_relevant_score=1.0))
+    result = evaluate(
+        replace(
+            _table_fallback_input(row, parsed, chain_rerank_items=[]),
+            calibrations=registry,
+            channel_runs=_channel_runs(vector_failed=True),
+        )
+    )
+    assert bool(result.answer_slots) is expected
+    if expected:
+        (item,) = [i for i in result.items if i.value_source_tier is ValueSourceTier.TABLE_CELL]
+        assert item.period_start == date(2024, 1, 1)
+        assert item.period_end == date(2024, 12, 31)
+        assert item.source_fragments[1:] == fragments
+
+
+@pytest.mark.parametrize(
+    ("variant", "expected"),
+    [
+        ("52_weeks", True),
+        ("53_weeks", True),
+        ("missing_note", False),
+        ("wrong_note_date", False),
+        ("wrong_week_count", False),
+        ("wrong_request", False),
+        ("separate_note_blocks", False),
+        ("duplicate_note", False),
+        ("shifted_caption", False),
+    ],
+)
+def test_fiscal_week_period_requires_a_matching_calendar_note(variant, expected):
+    base = _table_row_hydrated()
+    cell = base.numeric_cells[0]
+    title = "Consolidated Statements of Income"
+
+    def line(label, bounds, page=3):
+        return _fragment(quote=label, locators=(SourceLocator(page_no=page, bbox=bounds),))
+
+    if variant == "53_weeks":
+        end = date(2023, 12, 30)
+        start = date(2022, 12, 25)
+        prior = "December 24, 2022"
+        weeks = 53
+    else:
+        end = date(2024, 12, 28)
+        start = date(2023, 12, 31)
+        prior = "December 30, 2023"
+        weeks = 53 if variant == "wrong_week_count" else 52
+    current = f"December {end.day}, {end.year}"
+    years = (str(end.year), str(end.year - 1))
+    heading = (
+        line(title, [10, 10, 68, 20]),
+        line(f"For the Fiscal Years Ended {current}", [10, 21, 75, 29]),
+        line(
+            f"and {prior}", [30, 30, 60, 38] if variant != "shifted_caption" else [80, 30, 95, 38]
+        ),
+        line(years[0], [62, 50, 68, 57]),
+        line(years[1], [82, 50, 88, 57]),
+    )
+    note_end = "December 31, 2024" if variant == "wrong_note_date" else current
+    note = (
+        line(f"Fiscal years {years[0]} and {years[1]} ended on", [12, 60, 100, 69], page=8),
+        line(
+            f"{note_end} and {prior}, respectively, with each year including {weeks} weeks.",
+            [12, 70, 100, 79],
+            page=8,
+        ),
+    )
+    notes = {
+        "missing_note": (),
+        "separate_note_blocks": ((note[0],), (note[1],)),
+        "duplicate_note": (note, note),
+    }.get(variant, (note,))
+    row = replace(
+        base,
+        table_title=title,
+        statement_kind="income_statement",
+        row_label="Total cost of revenue",
+        pdf_heading_fragments=heading,
+        pdf_fiscal_note_blocks=notes,
+        numeric_cells=tuple(
+            replace(
+                cell,
+                col_idx=col,
+                header_path=(year,),
+                locator=replace(cell.locator, col_idx=col, bbox=[x, 61, x + 20, 73]),
+            )
+            for col, year, x in ((1, years[0], 55), (2, years[1], 75))
+        ),
+    )
+    parsed = analyze(
+        "Total cost of revenue",
+        explicit=ExplicitConstraints(
+            allowed_doc_ids=[DOC],
+            entity_id=ENTITY,
+            metric_code="cost_of_revenue",
+            scope=Scope.CONSOLIDATED,
+            period_start=date(2024, 1, 1) if variant == "wrong_request" else start,
+            period_end=date(2024, 12, 31) if variant == "wrong_request" else end,
+            period_type=PeriodType.DURATION,
+        ),
+    )
+    item, gap = qualify_table_item(row, parsed, verify_statement=True)
+    assert item.has_answer_value is expected
+    if expected:
+        assert gap is None
+        assert (item.period_start, item.period_end) == (start, end)
+        assert item.source_fragments[1:] == heading + note
+    else:
+        assert gap and gap.startswith("PERIOD_UNRESOLVED")
 
 
 @pytest.mark.parametrize(
@@ -1602,6 +1816,214 @@ def test_lexical_year_only_column_requires_the_source_instant(inline_end, reques
         (item,) = [i for i in result.items if i.value_source_tier is ValueSourceTier.TABLE_CELL]
         assert item.period_start is None
         assert item.period_end == requested_end
+
+
+@pytest.mark.parametrize(
+    ("parent_page", "parent_right", "requested_end", "qualified"),
+    [
+        (2, 100, date(2024, 12, 31), True),
+        (3, 100, date(2024, 12, 31), False),
+        (2, 50, date(2024, 12, 31), False),
+        (2, 100, date(2024, 9, 30), False),
+    ],
+)
+def test_balance_sheet_combines_adjacent_source_header_levels(
+    parent_page, parent_right, requested_end, qualified
+):
+    row = _table_row_hydrated()
+    numeric = replace(
+        row.numeric_cells[0],
+        row_idx=5,
+        header_path=("2024",),
+        locator=SourceLocator(
+            page_no=2,
+            table_ordinal=row.table_ordinal,
+            row_idx=5,
+            col_idx=2,
+            bbox=[60, 60, 100, 70],
+        ),
+    )
+    headers = (
+        _fragment(
+            quote="At December 31,",
+            locators=(
+                SourceLocator(
+                    page_no=parent_page,
+                    table_ordinal=row.table_ordinal,
+                    row_idx=0,
+                    col_idx=1,
+                    bbox=[40, 10, parent_right, 20],
+                ),
+            ),
+        ),
+        _fragment(
+            quote="2024",
+            locators=(
+                SourceLocator(
+                    page_no=2,
+                    table_ordinal=row.table_ordinal,
+                    row_idx=1,
+                    col_idx=1,
+                    bbox=[60, 20, 100, 30],
+                ),
+            ),
+        ),
+    )
+    row = replace(
+        row,
+        table_title="Consolidated Balance Sheets",
+        statement_kind="balance_sheet",
+        row_label="Total assets",
+        channel_scores={"table_lexical": 7.0},
+        numeric_cells=(numeric,),
+        context_fragments=headers,
+    )
+    parsed = analyze(
+        "Total assets",
+        explicit=ExplicitConstraints(
+            allowed_doc_ids=[DOC],
+            entity_id=ENTITY,
+            metric_code="total_assets",
+            scope=Scope.CONSOLIDATED,
+            period_end=requested_end,
+            period_type=PeriodType.POINT_IN_TIME,
+        ),
+    )
+    registry = CalibrationRegistry()
+    registry.register(ScoreCalibration("lexical", min_relevant_score=1.0))
+    result = evaluate(
+        replace(
+            _table_fallback_input(row, parsed, chain_rerank_items=[]),
+            calibrations=registry,
+            channel_runs=_channel_runs(vector_failed=True),
+        )
+    )
+    assert bool(result.answer_slots) is qualified
+    if qualified:
+        (item,) = [item for item in result.items if item.has_answer_value]
+        assert item.period_end == requested_end and item.period_start is None
+        assert all(header in item.source_fragments for header in headers)
+
+
+@pytest.mark.parametrize(
+    ("table_value", "source", "expected"),
+    [
+        ("416161000", "stored", Sufficiency.SUFFICIENT),
+        ("440000000", "stored", Sufficiency.CONFLICTING),
+        ("440000000", "row_missing", Sufficiency.INSUFFICIENT),
+        ("440000000", "pdf", Sufficiency.CONFLICTING),
+        ("440000000", "pdf_unavailable", Sufficiency.INSUFFICIENT),
+        ("440000000", "version_changed", Sufficiency.INSUFFICIENT),
+    ],
+)
+async def test_direct_fact_checks_authorized_statement_rows(
+    monkeypatch, table_value, source, expected
+):
+    from app.rag import statement_recheck as check
+
+    facts = (_hydrated_fact(metric_code="total_revenue"),)
+    hydration = StructuredHydration(items=facts, dropped=(), requested=1)
+    outcome = _fact_outcome(facts=(facts[0].fact,))
+    parsed = _parsed(metric_code="total_revenue")
+    row = _table_row_hydrated(value=Decimal(table_value))
+    row = replace(
+        row,
+        table_title="合并利润表",
+        statement_kind="income_statement",
+        unit="thousand",
+        scale=1000,
+        numeric_cells=(
+            replace(row.numeric_cells[0], header_path=("2024年1月1日至2024年12月31日",)),
+        ),
+    )
+
+    native_pdf = source.startswith("pdf")
+    source_cell = row.numeric_cells[0]
+    bare_row = replace(
+        row,
+        numeric_cells=(
+            replace(
+                source_cell,
+                header_path=("2024",),
+                locator=replace(source_cell.locator, page_no=3, bbox=[1, 2, 3, 4]),
+            ),
+        ),
+    )
+    session_open = False
+    loaded_original = False
+
+    @asynccontextmanager
+    async def factory():
+        nonlocal session_open
+        session_open = True
+        try:
+            yield object()
+        finally:
+            session_open = False
+
+    async def rows(_db, docs, metric):
+        assert docs == (DOC,) and metric.code == "total_revenue"
+        return {CHUNK_1}
+
+    async def snapshot(_db, *, chunk_ids, doc_ids, include_fiscal_notes):
+        assert chunk_ids == {CHUNK_1} and doc_ids == frozenset({DOC})
+        assert not include_fiscal_notes
+        return SimpleNamespace(
+            documents={
+                DOC: SimpleNamespace(
+                    file_hash=HASH, version=2 if source == "version_changed" else 1
+                )
+            },
+            chunks={} if source == "row_missing" else {CHUNK_1: SimpleNamespace(text="source row")},
+            cells=[SimpleNamespace(page_no=3, bbox=[1, 2, 3, 4], value_num=source_cell.value)]
+            if native_pdf
+            else [],
+            hydrated_row=bare_row if native_pdf else row,
+            context_warnings=(),
+        )
+
+    async def original_source(doc_id, digest):
+        nonlocal loaded_original
+        assert (doc_id, digest) == (DOC, HASH)
+        loaded_original = True
+        return b"%PDF-fixture" if source == "pdf" else None
+
+    async def attach(snapshot, loader, doc_ids):
+        assert not session_open and doc_ids == frozenset({DOC})
+        if await loader(DOC, HASH) is None:
+            snapshot.context_warnings = ("original_pdf_context_source_missing",)
+        else:
+            snapshot.hydrated_row = row
+        return snapshot
+
+    monkeypatch.setattr(check, "statement_rows", rows)
+    monkeypatch.setattr(check, "load_hydration_snapshot", snapshot)
+    monkeypatch.setattr(check, "attach_original_pdf_context", attach)
+    monkeypatch.setattr(
+        check,
+        "hydrate_table_chunk",
+        lambda _chunk, _rank, snapshot, _context: SimpleNamespace(item=snapshot.hydrated_row),
+    )
+    checked = await recheck_statement_rows(
+        factory,
+        parsed,
+        outcome,
+        hydration,
+        parser_version="test",
+        deadline=monotonic() + 5,
+        original_source=original_source,
+    )
+    assert checked is not None and checked.examined_rows == (
+        0 if source == "version_changed" else 1
+    )
+    assert loaded_original is native_pdf
+    result = evaluate(
+        EvaluationInput(parsed, outcome, structured_hydration=hydration, statement_recheck=checked)
+    )
+    assert result.sufficiency is expected
+    assert bool(result.answer_slots) is (expected is Sufficiency.SUFFICIENT)
+    if expected is Sufficiency.CONFLICTING:
+        assert len(result.items) == 2 and "structured_conflict" in result.reason_codes
 
 
 def _register_rerank_calibration(monkeypatch) -> None:

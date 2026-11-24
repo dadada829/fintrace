@@ -118,6 +118,15 @@ class PeriodWindow:
         if self.period_start is not None and self.period_start > self.period_end:
             raise ValueError("期间起点不能晚于期末")
 
+    @property
+    def has_annual_week_length(self) -> bool:
+        """Whether the window has a possible 52- or 53-week fiscal duration."""
+        return (
+            self.period_type is PeriodType.DURATION
+            and self.period_start is not None
+            and (self.period_end - self.period_start).days in {52 * 7 - 1, 53 * 7 - 1}
+        )
+
 
 @dataclass(frozen=True)
 class Comparison:
