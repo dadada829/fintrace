@@ -17,8 +17,13 @@ import {
   type PdfViewBox,
 } from "@/lib/reports/pdf-geometry";
 
+type ViewerSource = Pick<SourcePdf, "doc_id" | "citation_no" | "page_count"> & {
+  page?: Pick<SourcePdf["page"], "width" | "height">;
+  target: Pick<SourcePdf["target"], "bbox" | "precision" | "page_no" | "kind">;
+};
+
 interface Props {
-  source: SourcePdf;
+  source: ViewerSource;
   data: ArrayBuffer;
   summary: {
     label: string;
@@ -96,7 +101,7 @@ function revealReaderStage(stage: HTMLElement) {
   }
 }
 
-function targetBox(source: SourcePdf): [number, number, number, number] | null {
+function targetBox(source: ViewerSource): [number, number, number, number] | null {
   const bbox = source.target.bbox;
   if (source.target.precision !== "region" || !bbox) return null;
   const [x0, y0, x1, y1] = bbox;
@@ -131,13 +136,15 @@ export function PdfSourceViewer({ source, data, summary }: Props) {
     ready: false,
   });
   const [scale, setScale] = useState<number | null>(null);
+  const [rotation, setRotation] = useState(0);
   const [width, setWidth] = useState(0);
   const [documentReady, setDocumentReady] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
+  const [boxUnavailable, setBoxUnavailable] = useState(false);
 
   const initialScale =
-    width > 0 ? Math.min(1.3, Math.max(1, width / source.page.width)) : 1;
+    width > 0 && source.page ? Math.min(1.3, Math.max(1, width / source.page.width)) : 1;
   const effectiveScale = scale ?? initialScale;
 
   const box = useMemo(() => targetBox(source), [source]);
@@ -175,13 +182,18 @@ export function PdfSourceViewer({ source, data, summary }: Props) {
           import.meta.url,
         ).toString();
         task = pdfjs.getDocument({
-          data: new Uint8Array(data),
+          data: new Uint8Array(data.slice(0)),
           enableXfa: false,
           disableAutoFetch: true,
           disableStream: true,
         });
         const doc = await (task as import("pdfjs-dist").PDFDocumentLoadingTask).promise;
         if (cancelled) {
+          return;
+        }
+        if (!source.page && (source.target.page_no < 1 || source.target.page_no > doc.numPages)) {
+          setStatus("error");
+          setError("引文页码超出该版本 PDF 的范围。");
           return;
         }
         documentRef.current = doc;
@@ -204,7 +216,7 @@ export function PdfSourceViewer({ source, data, summary }: Props) {
       documentRef.current = null;
       if (task) void task.destroy();
     };
-  }, [data]);
+  }, [data, source.page, source.target.page_no]);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -230,13 +242,13 @@ export function PdfSourceViewer({ source, data, summary }: Props) {
         const pageView = page.view as unknown as PdfViewBox;
         // 定位元数据来自报告；PDF.js 从实际字节读出的 CropBox 必须与它一致。
         // 不一致时停止画框，不能把两份不同来源的内容叠在一起。
-        if (!viewMatchesCropbox(pageView, source.page.width, source.page.height)) {
+        if (source.page && !viewMatchesCropbox(pageView, source.page.width, source.page.height)) {
           setStatus("error");
           setError("PDF 页面几何与报告登记不一致，已停止高亮；请重新加载来源。");
           return;
         }
         const actualScale = scale ?? initialScale;
-        const viewport = page.getViewport({ scale: actualScale });
+        const viewport = page.getViewport({ scale: actualScale, rotation: (page.rotate + rotation) % 360 });
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.floor(viewport.width * dpr);
         canvas.height = Math.floor(viewport.height * dpr);
@@ -255,7 +267,12 @@ export function PdfSourceViewer({ source, data, summary }: Props) {
         host.style.height = `${Math.floor(viewport.height)}px`;
         if (box && onTargetPage) {
           const marker = targetRef.current;
-          if (marker) {
+          const withinPage = source.page || (
+            box[0] >= 0 && box[1] >= 0 &&
+            box[2] <= pageView[2] - pageView[0] && box[3] <= pageView[3] - pageView[1]
+          );
+          setBoxUnavailable(!withinPage);
+          if (marker && withinPage) {
             const rect = localBoxToViewportRect(
               pageView,
               viewport.transform as unknown as PdfTransform,
@@ -285,15 +302,15 @@ export function PdfSourceViewer({ source, data, summary }: Props) {
     documentReady,
     onTargetPage,
     pageState.pageNo,
-    source.page.height,
-    source.page.width,
+    source.page,
     initialScale,
     width,
     scale,
+    rotation,
   ]);
 
   useLayoutEffect(() => {
-    if (!pageState.ready || !box || !onTargetPage) return;
+    if (!pageState.ready || !box || boxUnavailable || !onTargetPage) return;
     const explicit = explicitRelocateRef.current;
     // 自动定位只在首次进入/翻到目标页时做；用户明确点“回到目标”则必须执行，
     // 不受 interactedRef 影响，否则跨页滚动后要再点一次。
@@ -320,7 +337,7 @@ export function PdfSourceViewer({ source, data, summary }: Props) {
       window.cancelAnimationFrame(first);
       if (second) window.cancelAnimationFrame(second);
     };
-  }, [box, key, onTargetPage, pageState.ready, relocateTick]);
+  }, [box, boxUnavailable, key, onTargetPage, pageState.ready, relocateTick]);
 
   const goToPage = useCallback(
     (next: number, explicit = false) => {
@@ -346,7 +363,7 @@ export function PdfSourceViewer({ source, data, summary }: Props) {
 
   return (
     <section className="pdf-reader" aria-label="PDF 原文阅读器">
-      <div className="pdf-toolbar" role="toolbar" aria-label="PDF 翻页与缩放">
+      <div className="pdf-toolbar" role="toolbar" aria-label="PDF 翻页、缩放与旋转">
         <button
           type="button"
           className="button button--quiet"
@@ -393,6 +410,9 @@ export function PdfSourceViewer({ source, data, summary }: Props) {
         <button type="button" className="button button--quiet" onClick={relocate}>
           {onTargetPage ? "回到目标" : `回到第 ${source.target.page_no} 页`}
         </button>
+        <button type="button" className="button button--quiet" onClick={() => setRotation((angle) => (angle + 90) % 360)} disabled={!documentReady}>
+          顺时针旋转
+        </button>
       </div>
 
       <div className="pdf-summary" aria-label="目标摘要">
@@ -401,13 +421,13 @@ export function PdfSourceViewer({ source, data, summary }: Props) {
         <span>· {summary.period}</span>
         {summary.value ? (
           <span>· {summary.value}</span>
-        ) : source.target.kind === "table_cell" ? (
+        ) : source.page && source.target.kind === "table_cell" ? (
           <span>· 数值未登记</span>
         ) : null}
         {summary.unit ? <span>· 原文单位：{summary.unit}</span> : null}
         <span>· 第 {source.target.page_no} 页</span>
         <span>
-          · {source.target.precision === "region" ? "区域定位" : "页级定位，暂无精确区域"}
+          · {box && !boxUnavailable ? "区域定位" : "页级定位，暂无精确区域"}
         </span>
         {pageState.pageNo !== source.target.page_no ? (
           <span>· 当前在第 {pageState.pageNo} 页</span>
@@ -426,6 +446,7 @@ export function PdfSourceViewer({ source, data, summary }: Props) {
             <div
               className="pdf-target"
               ref={targetRef}
+              hidden={boxUnavailable || !pageState.ready}
               tabIndex={0}
               role="note"
               aria-label={`PDF 目标区域，第 ${source.target.page_no} 页`}

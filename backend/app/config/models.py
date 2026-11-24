@@ -432,6 +432,7 @@ class AnswerPresentationSection(_Section):
     """ADR-0073 确定性回答展示。"""
 
     enabled: bool = True
+    v2_enabled: bool = False
 
 
 class AnswerSynthesisSection(_Section):

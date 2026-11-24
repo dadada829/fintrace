@@ -16,6 +16,7 @@ from pydantic import ValidationError as InvalidPayload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.answer.composite import bind_composite_number
+from app.answer.presentation import with_answer_view
 from app.api.product_budget import DispatchGuard, register_product_question
 from app.api.schemas.retrieve import EvidenceBundleModel, EvidenceItemModel
 from app.config.models import ConfigFile
@@ -354,13 +355,18 @@ class ConversationTurns:
         bundle = None
         sufficiency = None
         if answer is not None and isinstance(resolution, ResolvedQuestion):
-            if (
-                len(json.dumps(answer, ensure_ascii=False).encode())
-                > self.config.conversations.max_snapshot_bytes
-            ):
+            capacity = self.config.conversations.max_snapshot_bytes
+            if len(json.dumps(answer, ensure_ascii=False).encode()) > capacity:
                 raise PayloadTooLargeError(
                     "答案超过会话快照容量", details={"reason": "snapshot_too_large"}
                 )
+            if self.config.answer_presentation.v2_enabled:
+                projected = with_answer_view(answer)
+                if (
+                    projected is not answer
+                    and len(json.dumps(projected, ensure_ascii=False).encode()) <= capacity
+                ):
+                    answer = projected
             bundle, proof = _evidence(answer, resolution, admitted.sources)
             result_status = answer["sufficiency"]
             if result_status not in {"sufficient", "insufficient", "conflicting", "ambiguous"}:

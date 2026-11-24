@@ -18,6 +18,7 @@ from app.answer.execution import (
     execute_answer,
     select_quotes,
 )
+from app.answer.presentation import ANSWER_VIEW_HEADER, compatible_pdf_refs
 from app.api.envelope import make_router
 from app.api.product_budget import DispatchGuard
 from app.api.routers import retrieve
@@ -38,6 +39,26 @@ from app.conversations.turns import ConversationTurns
 from app.errors import NotFoundError, RunStateConflictError
 
 router = make_router(prefix="/conversations", tags=["conversations"])
+
+
+def _answer_view_enabled(request: Request) -> bool:
+    return (
+        request.headers.get(ANSWER_VIEW_HEADER) == "1"
+        and request.app.state.config.file.answer_presentation.v2_enabled
+    )
+
+
+def _negotiated_turn(turn: TurnView, *, enabled: bool) -> TurnView:
+    if turn.answer is None or "answer_view" not in turn.answer:
+        return turn
+    answer = dict(turn.answer)
+    view = answer.pop("answer_view")
+    if enabled:
+        answer["answer_view"] = {
+            **view,
+            "pdf_source_refs": compatible_pdf_refs(answer["sources"], view["pdf_source_refs"]),
+        }
+    return turn.model_copy(update={"answer": answer})
 
 
 async def owned_sessions(request: Request) -> AsyncIterator[ConversationRepository]:
@@ -268,19 +289,25 @@ async def submit_turn(
                 "reason": saved.reason,
             },
         )
-    return saved
+    return _negotiated_turn(saved, enabled=_answer_view_enabled(request))
 
 
 @router.get("/{session_id}/turns")
 async def list_turns(
+    request: Request,
     session_id: UUID,
     turns: Turns,
     after: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 30,
 ) -> TurnPage:
-    return await turns.page(session_id, after=after, limit=limit)
+    page = await turns.page(session_id, after=after, limit=limit)
+    enabled = _answer_view_enabled(request)
+    return page.model_copy(
+        update={"items": [_negotiated_turn(turn, enabled=enabled) for turn in page.items]}
+    )
 
 
 @router.get("/{session_id}/turns/{turn_id}")
-async def get_turn(session_id: UUID, turn_id: UUID, turns: Turns) -> TurnView:
-    return await turns.get(session_id, turn_id)
+async def get_turn(request: Request, session_id: UUID, turn_id: UUID, turns: Turns) -> TurnView:
+    turn = await turns.get(session_id, turn_id)
+    return _negotiated_turn(turn, enabled=_answer_view_enabled(request))

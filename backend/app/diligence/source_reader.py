@@ -134,7 +134,9 @@ async def load_source_bytes(
     return doc, raw
 
 
-def parse_range(header: str | None, size: int) -> tuple[int, int] | None:
+def parse_range(
+    header: str | None, size: int, *, max_bytes: int = MAX_SOURCE_RANGE_BYTES
+) -> tuple[int, int] | None:
     """解析单段 `Range`；返回闭区间 [start, end]；无 Range 返回 None。"""
     if header is None:
         return None
@@ -162,10 +164,10 @@ def parse_range(header: str | None, size: int) -> tuple[int, int] | None:
             "Range 超出原件范围", details={"start": start, "end": end, "size": size}
         )
     end = min(end, size - 1)
-    if end - start + 1 > MAX_SOURCE_RANGE_BYTES:
+    if end - start + 1 > max_bytes:
         raise PayloadTooLargeError(
             "Range 超过单次读取上限",
-            details={"requested": end - start + 1, "max_bytes": MAX_SOURCE_RANGE_BYTES},
+            details={"requested": end - start + 1, "max_bytes": max_bytes},
         )
     return start, end
 

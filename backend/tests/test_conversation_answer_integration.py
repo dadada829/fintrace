@@ -117,8 +117,9 @@ def intent(query, *, version=0):
 
 
 async def test_real_retrieval_followups_replay_and_revoke(product):
-    client, factory, path, doc_id, visible, _ = product
+    client, factory, path, doc_id, visible, app = product
     turns = f"{path}/turns"
+    view_header = {"X-FinTrace-Answer-View": "1"}
     first_body = intent("Upload Test Inc. 2025年合并营业收入是多少")
     response = await client.post(turns, json=first_body)
     assert response.status_code == 200, response.text
@@ -126,13 +127,25 @@ async def test_real_retrieval_followups_replay_and_revoke(product):
     assert first["sufficiency"] == "sufficient", first
     assert first["answer"]["evidence"]["answer_slots"][0]["value"] == "100"
     assert first["answer"]["citations"]
+    app.state.config.file.answer_presentation.v2_enabled = True
+    old = (await client.get(f"{turns}/{first['turn_id']}", headers=view_header)).json()["data"]
+    assert old["answer"] == first["answer"] and "answer_view" not in old["answer"]
     follow_body = intent("那同比增长额呢？", version=1)
-    response = await client.post(turns, json=follow_body)
+    response = await client.post(turns, json=follow_body, headers=view_header)
     assert response.status_code == 200, response.text
     follow = response.json()["data"]
     assert follow["sufficiency"] == "sufficient", follow
     assert follow["answer"]["evidence"]["answer_slots"][0]["value"] == "10"
     assert follow["answer"]["citations"]
+    assert follow["answer"]["answer_view"]["numeric_segment_indexes"] == [0]
+    assert (
+        follow["answer"]["answer_view"]["source_refs"]
+        == follow["answer"]["segments"][0]["source_refs"]
+    )
+    saved = (await client.get(f"{turns}/{follow['turn_id']}", headers=view_header)).json()["data"]
+    assert saved["answer"] == follow["answer"]
+    legacy = (await client.get(f"{turns}/{follow['turn_id']}")).json()["data"]
+    assert "answer_view" not in legacy["answer"]
     assert {
         item["period_end"]
         for item in follow["answer"]["evidence"]["items"]
@@ -163,7 +176,7 @@ async def test_real_retrieval_followups_replay_and_revoke(product):
     assert [turn["seq"] for turn in newer["items"]] == [3, 4]
 
     visible["alice"].remove(doc_id)
-    revoked = (await client.get(f"{turns}/{follow['turn_id']}")).json()["data"]
+    revoked = (await client.get(f"{turns}/{follow['turn_id']}", headers=view_header)).json()["data"]
     assert revoked["content_hidden"] and revoked["answer"] is None
     assert revoked["resolution_status"] is None and revoked["sufficiency"] is None
     old_replay = (await client.post(turns, json=follow_body)).json()["data"]
@@ -537,3 +550,26 @@ async def test_oversized_snapshot_is_never_published(product):
     async with factory() as db:
         row = await db.get(ConversationTurn, UUID(turn_id))
         assert row.answer_snapshot is None and row.evidence_snapshot is None
+
+
+async def test_optional_answer_view_yields_to_snapshot_capacity(product, monkeypatch):
+    client, _, path, _, _, app = product
+    app.state.config.file.answer_presentation.v2_enabled = True
+    run_turn = conversations._run_turn
+
+    async def fit_base_answer(*args, **kwargs):
+        answer = await run_turn(*args, **kwargs)
+        app.state.config.file.conversations.max_snapshot_bytes = len(
+            dumps(answer, ensure_ascii=False).encode()
+        )
+        return answer
+
+    monkeypatch.setattr(conversations, "_run_turn", fit_base_answer)
+    response = await client.post(
+        f"{path}/turns",
+        json=intent("Upload Test Inc. 2025年合并营业收入是多少"),
+        headers={"X-FinTrace-Answer-View": "1"},
+    )
+    assert response.status_code == 200, response.text
+    answer = response.json()["data"]["answer"]
+    assert answer["answer_mode"] == "deterministic" and "answer_view" not in answer

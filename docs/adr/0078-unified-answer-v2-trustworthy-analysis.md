@@ -1,7 +1,7 @@
 # ADR-0078：智能问答 V2——统一问答工作台、可信证据链与受控分析
 
 - 日期：2026-11-17（Asia/Shanghai）
-- 状态：**提议，待采纳；未实施、未验收。**
+- 状态：**M0 展示与原件契约已冻结，M1 隔离工程验收通过。** [M0/M1 实施记录](../implementation/2026-11-23-adr0078-m0-m1.md)记录接口契约与隔离工程验收。
 - 关联与依赖：[ADR-0073 统一智能问答](0073-unified-intelligent-answer-deterministic-grounded-generation.md)（执行与 Claim 契约）、[ADR-0077 会话记忆 V1](0077-conversation-memory-v1.md)（多轮入口）、[ADR-0029 证据契约](0029-p3-evidence-bundle-contract.md)（EvidenceBundle）、[ADR-0075 可恢复年报问答](0075-resumable-annual-report-question.md)（问题 Run）、[ADR-0026 工作流恢复语义](0026-durable-workflow-semantics.md)（持久执行、预算与恢复）、[ADR-0059 PDF 表转正文](0059-p3-pdf-table-demotion-before-corpus-rebuild.md)（相关来源的可读性）。本文是 V2 产品迭代的增量决策，不改变上述 ADR 的采纳状态或发布门槛。
 - 审查基线：2026-11-17 工作区代码与已采纳契约的静态核对，包含尚未提交的会话实现；不等同于已合并版本或生产状态。下文新增字段、模块及验收门均为提议，本文修订没有执行业务验收。
 

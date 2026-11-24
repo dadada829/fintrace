@@ -44,6 +44,7 @@ from app.rag.hydration import (
 from app.rag.hydration import (
     LoadedTable as Table,
 )
+from app.rag.original_html import OriginalHtmlRegion
 from app.rag.rerank_stage import RankedItem, RankingChain
 
 DOC = uuid.UUID(int=0xD0C)
@@ -699,6 +700,7 @@ class TestTableRow:
         locator = item.numeric_cells[0].locator
         assert (locator.table_ordinal, locator.row_idx, locator.col_idx) == (0, 3, 1)
         assert locator.page_no == 12 and locator.bbox == [7.0, 60.0, 8.0, 61.0]
+        assert locator.source_anchor is None
         # 表级口径与 HTML 源锚点
         assert (item.unit, item.scale, item.currency) == ("million", 1000000, "CNY")
         assert item.table_anchor == "html[1]>body[1]>table[3]#2"
@@ -706,6 +708,40 @@ class TestTableRow:
         assert item.source_row_pages == (12, 13)
         assert item.source_row_bboxes == ([10.0, 20.0, 300.0, 40.0], None)
         assert item.source_row_origin == {"table": 0, "row": 3}
+
+    def test_html_table_cells_keep_persisted_table_anchor_and_coordinates(self) -> None:
+        anchor = "html[1]>body[1]>table[3]#2"
+        snapshot = _snapshot(
+            chunks=[_row_chunk()],
+            cells=[replace(cell, page_no=None, bbox=None) for cell in ROW_CELLS],
+            tables=[replace(_table_row(), page_no=None)],
+            documents=[Doc(doc_id=DOC, file_hash=HASH, version=1)],
+            anchors={(DOC, 0): anchor},
+        )
+        snapshot = replace(
+            snapshot,
+            original_html_cells={
+                (DOC, 0, 3, 1): OriginalHtmlRegion("416,161", table_ordinal=0, row_idx=3, col_idx=1)
+            },
+        )
+        result = hydrate_table_chunk(_row_chunk(), _ranked(uuid.UUID(int=0xC3)), snapshot, _ctx())
+        assert result.item is not None
+        numeric = result.item.numeric_cells[0].locator
+        assert (numeric.table_ordinal, numeric.row_idx, numeric.col_idx) == (0, 3, 1)
+        assert numeric in result.item.fragment.locators
+        assert all(
+            locator.source_anchor == anchor and locator.page_no is None and locator.bbox is None
+            for locator in result.item.fragment.locators
+        )
+        (original_value,) = (
+            fragment for fragment in result.item.context_fragments if fragment.quote == "416,161"
+        )
+        assert original_value.locators == (numeric,)
+        assert all(
+            locator.source_anchor == anchor
+            for fragment in result.item.context_fragments
+            for locator in fragment.locators
+        )
 
     def test_label_not_in_chunk_text_fails(self) -> None:
         """行标签未出现在检索文本 = chunk 与 cells 不同步。"""

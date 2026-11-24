@@ -51,6 +51,7 @@ from app.api.routers import (
     health,
     meta,
     preparations,
+    product_sources,
     retrieve,
     run_views,
     runs,
@@ -406,6 +407,7 @@ def create_app(
     app.include_router(upload_product.router, prefix=manager.file.app.api_prefix)
     if access.product_access_file and access.product_access_sha256:
         app.include_router(conversations.router, prefix=manager.file.app.api_prefix)
+        app.include_router(product_sources.router, prefix=manager.file.app.api_prefix)
     app.include_router(upload_product.page_router)
 
     return app

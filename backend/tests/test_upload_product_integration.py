@@ -76,6 +76,8 @@ async def test_authorization_upload_processing_and_numeric_answer(factory):
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://fixture"
         ) as client:
+            app.state.config.file.answer_presentation.enabled = False
+            app.state.config.file.answer_synthesis.enabled = False
             assert (await client.get("/api/v1/product-documents")).status_code == 401
             login = await client.post(
                 "/api/v1/product-session",
@@ -124,6 +126,7 @@ async def test_authorization_upload_processing_and_numeric_answer(factory):
             assert "no_data" in body["answer"] and not calls
             assert "presentation_version" not in body
             app.state.config.file.answer_presentation.enabled = True
+            app.state.config.file.answer_presentation.v2_enabled = True
             enhanced = await client.post("/api/v1/answers", json=question)
             assert enhanced.status_code == 200, enhanced.text
             displayed = enhanced.json()["data"]
@@ -141,6 +144,16 @@ async def test_authorization_upload_processing_and_numeric_answer(factory):
             assert segment["numeric"]["xbrl_agreement"] == "no_data"
             assert displayed["sources"][0]["label"] == "annual.html"
             assert segment["source_refs"][0] == displayed["sources"][0]["source_ref"]
+            assert "answer_view" not in displayed
+            projected = await client.post(
+                "/api/v1/answers", json=question, headers={"X-FinTrace-Answer-View": "1"}
+            )
+            assert projected.status_code == 200, projected.text
+            v2 = projected.json()["data"]
+            assert v2["answer_view"]["bundle_id"] == v2["evidence"]["bundle_id"]
+            assert v2["answer_view"]["numeric_segment_indexes"] == [0]
+            assert v2["answer_view"]["source_refs"] == v2["segments"][0]["source_refs"]
+            assert v2["answer_view"]["pdf_source_refs"] == []
             assert not calls
             client.cookies.clear()
             client.headers["Authorization"] = "Bearer bob-fixture"

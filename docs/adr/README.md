@@ -50,7 +50,7 @@ PDF 正文恢复的实施依据：[0059 低质量 PDF 表转正文](./0059-p3-pd
 
 | 编号 | 决策 | 状态 | 关联阶段 |
 |---|---|---|---|
-| [0078](./0078-unified-answer-v2-trustworthy-analysis.md) | 智能问答 V2：统一问答工作台与授权原文高亮、数值证据准入与跨来源冲突、受控多步骤规划与 Claim 校验；三阶段一条产品迭代 | 提议，待采纳；未实施、未验收 | P1/P2/P3/P5/P7/P8 |
+| [0078](./0078-unified-answer-v2-trustworthy-analysis.md) | 智能问答 V2：统一问答工作台与授权原文高亮、数值证据准入与跨来源冲突、受控多步骤规划与 Claim 校验；三阶段一条产品迭代 | M1 隔离工程验收通过，[M0/M1 实施记录](../implementation/2026-11-23-adr0078-m0-m1.md) | P1/P2/P3/P5/P7/P8 |
 | [0077](./0077-conversation-memory-v1.md) | 会话记忆 V1：PostgreSQL 会话持久化 + 确定性上下文解析 + 受控记忆提交；复用现有 /answers 执行链路；每轮重算授权 | 已采纳，PR-4 页面及真实财报数值用例 5 家 23 轮通过；归因工程验证通过，待同候选校准和独立验收 | P3/P4/P7，衔接 P2/P5/P8 |
 | [0076](./0076-report-material-readiness-and-safe-reuse.md) | 年报材料按用途判定就绪与安全复用；共用于问答和尽调准备 | 提议，待采纳 | P1/P2/P3/P4/P5/P6/P7 |
 | [0075](./0075-resumable-annual-report-question.md) | 自然语言定位年报、按需准备与可恢复问答；数值直答优先 | 已采纳；首期 M1，尚未验收 | P1/P2/P3/P4/P6/P8 |

@@ -25,6 +25,7 @@ from app.answer.execution import (
 from app.answer.execution import (
     select_quotes as select_answer_quotes,
 )
+from app.answer.presentation import ANSWER_VIEW_HEADER, with_answer_view
 from app.answer.service import present_answer, synthesize_answer
 from app.api.envelope import make_router
 from app.api.product_budget import BudgetSender, register_product_question, spent
@@ -152,7 +153,13 @@ async def _answer_composite(
 
 @router.post("/answers", name="answer", summary="在授权文档内提问并返回原文引用")
 async def product_answer(request: Request, body: ProductAnswerRequest) -> dict[str, Any]:
-    return await answer(request, body)
+    result = await answer(request, body)
+    if (
+        request.app.state.config.file.answer_presentation.v2_enabled
+        and request.headers.get(ANSWER_VIEW_HEADER) == "1"
+    ):
+        return with_answer_view(result)
+    return result
 
 
 async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:

@@ -72,6 +72,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const session = useSession();
   const store = useSessionStore();
 
+  if (pathname === "/ask") return children;
+
   return (
     <div className="shell">
       <a className="skip-link" href="#main">

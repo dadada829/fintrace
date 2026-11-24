@@ -68,6 +68,7 @@ def denied(message: str, status: int = 403) -> JSONResponse:
     return JSONResponse(
         {"code": "PRODUCT_ACCESS_DENIED", "message": message, "data": None, "trace_id": None},
         status_code=status,
+        headers={"Cache-Control": "no-store"},
     )
 
 
@@ -148,15 +149,16 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
                 entry = None
             if entry is None:
                 return denied("访问令牌无效", 401)
-            response = JSONResponse(
+            session_response = JSONResponse(
                 {
                     "code": "OK",
                     "message": "ok",
                     "data": {"principal": entry.principal},
                     "trace_id": None,
-                }
+                },
+                headers={"Cache-Control": "no-store"},
             )
-            response.set_cookie(
+            session_response.set_cookie(
                 "fintrace_product",
                 token,
                 httponly=True,
@@ -164,7 +166,7 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
                 secure=request.url.scheme == "https",
                 path=self.prefix + "/",
             )
-            return response
+            return session_response
         bearer = request.headers.get("authorization", "")
         uses_bearer = bearer.startswith("Bearer ")
         token = bearer[7:] if uses_bearer else request.cookies.get("fintrace_product", "")
@@ -187,6 +189,15 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
             return denied("产品实例尚未就绪", 503)
         docs = await allowed_documents(runtime.factory, entry)
         request.state.allowed_doc_ids = docs
+        if (
+            len(route) == 3
+            and route[0] == "product-documents"
+            and route[2] == "source-pdf"
+            and request.method in {"GET", "HEAD"}
+        ):
+            response = await call_next(request)
+            response.headers["Cache-Control"] = "no-store"
+            return response
         if route[0] == "conversations":
             collection = len(route) == 1 and request.method in {"GET", "POST"}
             member = (
@@ -243,6 +254,9 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
                 return denied("需要明确授权文档范围")
             if not requested or not requested <= docs:
                 return denied("请求包含未授权文档")
+            response = await call_next(request)
+            response.headers["Cache-Control"] = "no-store"
+            return response
         elif (
             route[0]
             in {

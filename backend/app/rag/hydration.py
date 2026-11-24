@@ -568,7 +568,7 @@ def _original_context_fragments(
                     quote=original.quote,
                     locators=(
                         SourceLocator(
-                            source_anchor=original.source_anchor,
+                            source_anchor=original.source_anchor or loc.source_anchor,
                             table_ordinal=original.table_ordinal,
                             row_idx=original.row_idx,
                             col_idx=original.col_idx,
@@ -773,14 +773,18 @@ def _row_source_mapping(
     return pages, bboxes, origin if isinstance(origin, Mapping) else None
 
 
-def _cell_locator(cell: LoadedCell, table: LoadedTable) -> SourceLocator:
+def _cell_locator(
+    cell: LoadedCell, table: LoadedTable, *, table_anchor: str | None = None
+) -> SourceLocator:
     """表格格定位符：页码/bbox + 表序号 + 原始行列（跨重建稳定）。"""
+    page_no = cell.page_no if cell.page_no is not None else table.page_no
     return SourceLocator(
-        page_no=cell.page_no if cell.page_no is not None else table.page_no,
+        page_no=page_no,
         bbox=cell.bbox,
         table_ordinal=table.ordinal,
         row_idx=cell.row_idx,
         col_idx=cell.col_idx,
+        source_anchor=table_anchor if page_no is None and cell.bbox is None else None,
     )
 
 
@@ -789,6 +793,8 @@ def _cell_context_fragments(
     document: LoadedDocument,
     table: LoadedTable,
     context: HydrationContext,
+    *,
+    table_anchor: str | None = None,
 ) -> tuple[SourceFragment, ...]:
     """逐格交付真实上下文；不把 fact.label/header_path 元数据冒充原文。
 
@@ -802,9 +808,8 @@ def _cell_context_fragments(
         if cell.table_id != table.table_id or cell.cell_id in seen or not quote:
             continue
         seen.add(cell.cell_id)
-        fragments.append(
-            _fragment(document, context, quote=quote, locators=(_cell_locator(cell, table),))
-        )
+        locator = _cell_locator(cell, table, table_anchor=table_anchor)
+        fragments.append(_fragment(document, context, quote=quote, locators=(locator,)))
     return tuple(fragments)
 
 
@@ -896,7 +901,7 @@ def _hydrate_table_row(
             value=cell.value_num,
             raw_text=cell.raw_text,
             header_path=cell.header_path,
-            locator=_cell_locator(cell, table),
+            locator=_cell_locator(cell, table, table_anchor=table_anchor),
         )
         for cell in cells
         if cell.value_num is not None
@@ -918,7 +923,9 @@ def _hydrate_table_row(
         context,
         quote=quote,
         locators=tuple(
-            _cell_locator(cell, table) for cell in cells if (cell.norm_text or "").strip()
+            _cell_locator(cell, table, table_anchor=table_anchor)
+            for cell in cells
+            if (cell.norm_text or "").strip()
         ),
     )
     return _ok(
@@ -953,13 +960,17 @@ def _hydrate_table_row(
                 document,
                 table,
                 context,
+                table_anchor=table_anchor,
             )
             + _original_context_fragments(
                 snapshot,
                 document,
                 context,
                 fragment.locators
-                + tuple(_cell_locator(c, table) for c in snapshot.header_cells(table.table_id)),
+                + tuple(
+                    _cell_locator(c, table, table_anchor=table_anchor)
+                    for c in snapshot.header_cells(table.table_id)
+                ),
             ),
         )
     )
@@ -989,7 +1000,9 @@ def _hydrate_table_intro(
         document,
         context,
         quote=" | ".join(texts),
-        locators=tuple(_cell_locator(cell, table) for cell in header_cells),
+        locators=tuple(
+            _cell_locator(cell, table, table_anchor=table_anchor) for cell in header_cells
+        ),
     )
     return _ok(
         HydratedTable(
