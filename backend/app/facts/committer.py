@@ -54,12 +54,13 @@ from app.db.models.facts import Entity, Fact, FactGap, MetricDict
 from app.db.models.ingest import Block, Document, Table, TableCell
 from app.facts.authority import (
     AUTHORITY_RANK,
+    AUTHORITY_REPLACEMENT_REASON,
     EXTRACTOR_RANK,
     FORMAT_RANK,
     candidate_order_key,
     candidate_rank,
 )
-from app.facts.models import ExtractionGap, FactCandidate, PeriodType, Scope
+from app.facts.models import Agreement, ExtractionGap, FactCandidate, PeriodType, Scope
 from app.facts.note_fees import FEE_EXPENSE_METRIC, FEE_METRICS, fee_statement_source_reason
 from app.facts.source_scope import stored_context_scope_reason
 from app.facts.source_semantics import (
@@ -735,6 +736,15 @@ async def commit_facts(
                 and existing.value_num == candidate.value
                 and candidate_rank(candidate) <= old_rank
             ):
+                if (
+                    candidate.xbrl_agreement is Agreement.MISMATCH
+                    and existing.source_cell_id == cell_id
+                    and existing.unit == candidate.unit
+                    and existing.scale == candidate.scale
+                ):
+                    # Keep the existing identity and provenance while withdrawing
+                    # the numeric answer after the same source is revalidated.
+                    existing.xbrl_agreement = Agreement.MISMATCH.value
                 report.duplicates += 1
                 report.duplicate_details.append(
                     f"{candidate.metric_code} {candidate.period_end} {candidate.label!r}："
@@ -797,7 +807,7 @@ async def commit_facts(
             new_fact.chosen_reason = (
                 f"原来源资格复核失效：{existing_source_error}；旧行保留在版本链"
                 if existing_source_error
-                else "更高权威来源替换旧事实；旧行保留在版本链"
+                else AUTHORITY_REPLACEMENT_REASON
             )
             session.add(new_fact)
             await session.flush()

@@ -232,8 +232,21 @@ def create_app(
 
         manager.register_reload_hook(reload_resources)
         app.state.facts = None
+        ingest_config = manager.file.ingest
+        official_references = None
+        if (
+            engine is not None
+            and ingest_config.official_reference_manifest_file
+            and ingest_config.official_reference_manifest_sha256
+        ):
+            manifest_path = resolve_backend_path(ingest_config.official_reference_manifest_file)
+            official_references = OfficialReferenceManifest(
+                await asyncio.to_thread(manifest_path.read_bytes),
+                ingest_config.official_reference_manifest_sha256,
+                manifest_path.parent,
+            )
+        app.state.official_references = official_references
         if engine is not None and manager.file.ingest.auto_facts_enabled:
-            ingest_config = manager.file.ingest
             catalog = None
             if ingest_config.issuer_catalog_file and ingest_config.issuer_catalog_sha256:
                 catalog = IssuerCatalog(
@@ -241,17 +254,6 @@ def create_app(
                         resolve_backend_path(ingest_config.issuer_catalog_file).read_bytes
                     ),
                     ingest_config.issuer_catalog_sha256,
-                )
-            official_references = None
-            if (
-                ingest_config.official_reference_manifest_file
-                and ingest_config.official_reference_manifest_sha256
-            ):
-                manifest_path = resolve_backend_path(ingest_config.official_reference_manifest_file)
-                official_references = OfficialReferenceManifest(
-                    await asyncio.to_thread(manifest_path.read_bytes),
-                    ingest_config.official_reference_manifest_sha256,
-                    manifest_path.parent,
                 )
             app.state.facts = FactProductionRuntime(
                 ingest_session_factory

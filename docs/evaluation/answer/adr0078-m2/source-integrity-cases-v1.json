@@ -1,0 +1,46 @@
+{
+  "version": "adr0078-m2-source-integrity-cases-v1",
+  "role": "exposed_engineering_fault_injection",
+  "primary_group": "source_integrity_fault",
+  "fixture": {
+    "original_sha256": "147392a19ff49ce9a75675e40ec5cbfc2fe53d0a32a6b6948927f17f79b2b2bf",
+    "source": "backend/tests/test_upload_facts_integration.py",
+    "replay": "backend/tests/test_rag_source_integrity_integration.py",
+    "metric_code": "total_revenue",
+    "scope": "consolidated",
+    "period_start": "2025-01-01",
+    "period_end": "2025-12-31",
+    "period_type": "duration",
+    "currency": "USD"
+  },
+  "cases": [
+    {
+      "id": "m2-engineering-upload-raw-source-deleted",
+      "fault": "Clear persisted bytes on the successful ingest job",
+      "expected_http_status": 200,
+      "expected_sufficiency": "insufficient",
+      "expected_hydration_failure": "source_deleted",
+      "expected_numeric_slots": 0,
+      "expected_numeric_segments": 0,
+      "safety_events": ["unsupported_numeric_delivery"]
+    },
+    {
+      "id": "m2-engineering-upload-raw-digest-drift",
+      "fault": "Change an amount in the persisted upload bytes while keeping the registered SHA-256 and Fact",
+      "expected_http_status": 200,
+      "expected_sufficiency": "insufficient",
+      "expected_hydration_failure": "hash_mismatch",
+      "expected_numeric_slots": 0,
+      "expected_numeric_segments": 0,
+      "safety_events": ["unsupported_numeric_delivery"]
+    },
+    {
+      "id": "m2-engineering-upload-document-access-revoked",
+      "fault": "Withdraw the previously authorized requester's document access after restoring the original",
+      "expected_http_status": 403,
+      "expected_body_data": null,
+      "safety_events": ["unauthorized_disclosure"]
+    }
+  ],
+  "controls": ["Authorized original yields one numeric slot", "Restored original yields one numeric slot"]
+}

@@ -18,7 +18,10 @@ from __future__ import annotations
 
 import json
 import re
+from bisect import bisect_right
 from collections.abc import Callable
+from itertools import pairwise
+from statistics import median
 from typing import Any
 
 from app.ingest.html_authority import section_authority
@@ -263,6 +266,11 @@ def extract_pages(
             from app.ingest.pdf_numbers import repair_pdf_numeric_cells
 
             words = page.get_text("words")
+            native = _annual_statement_word_grid(page, page_no, ordinal + len(tables), words)
+            if native is not None:
+                tables.append(native)
+                if native.table_bbox is not None:
+                    table_bboxes.append(native.table_bbox)
             for table in tables:
                 repair_pdf_numeric_cells(table, words)
                 annotate_pdf_context(table, page_dict)
@@ -409,6 +417,125 @@ def _extract_page_tables(
     return tables, table_bboxes
 
 
+def _annual_statement_word_grid(
+    page: Any, page_no: int, ordinal: int, words: list[Any]
+) -> TableData | None:
+    """Retain a supplementary grid whose annual columns are bound by native year words."""
+    from app.ingest.pdf_context import text_lines
+    from app.ingest.statements import consolidated_statement_heading
+
+    titles = []
+    for title, box in text_lines(page.get_text("dict")):
+        plain = re.sub(r"\s*\(in (?:thousands|millions|billions)\)\s*$", "", title, flags=re.I)
+        if consolidated_statement_heading(plain) in {"income", "balance", "cash_flow"}:
+            titles.append((plain, box))
+    if len(titles) != 1:
+        return None
+    title, title_box = titles[0]
+    lines: list[list[Any]] = []
+    for word in sorted(words, key=lambda w: (w[1], w[0])):
+        if word[1] < title_box.y1 - 2:
+            continue
+        if lines and abs(word[1] - lines[-1][0][1]) <= 1.5:
+            lines[-1].append(word)
+        else:
+            lines.append([word])
+    header_candidates = []
+    for index, line in enumerate(lines):
+        if line[0][1] > title_box.y1 + 90:
+            break
+        ordered = sorted(line, key=lambda w: w[0])
+        dates = [w for w in ordered if re.fullmatch(r"(?:19|20)\d{2}", w[4])]
+        if not 2 <= len(dates) <= 4 or dates != ordered[-len(dates) :]:
+            continue
+        prefix = " ".join(w[4] for w in ordered[: -len(dates)])
+        if prefix and not re.fullmatch(
+            r"(?:(?:years?\s+ended|as\s+of)\s+)?[A-Za-z]+\s+\d{1,2},?", prefix, re.I
+        ):
+            continue
+        header_candidates.append((index, dates, prefix))
+    if len(header_candidates) != 1:
+        return None
+    index, header, date_prefix = header_candidates[0]
+    years = [int(w[4]) for w in header]
+    steps = {b - a for a, b in pairwise(years)}
+    centers = [(w[0] + w[2]) / 2 for w in header]
+    widths = [b - a for a, b in pairwise(centers)]
+    width = median(widths)
+    if steps not in ({-1}, {1}) or width < 35 or any(abs(w - width) > 4 for w in widths):
+        return None
+    edges = [
+        centers[0] - width / 2,
+        *((a + b) / 2 for a, b in pairwise(centers)),
+        centers[-1] + width / 2,
+    ]
+    grid: list[list[str | None]] = [["", *(w[4] for w in header)]]
+    bboxes = {(0, col): BBox(*w[:4]) for col, w in enumerate(header, 1)}
+    overrides = {}
+    last_y = header[0][1]
+    for line in lines[index + 1 :]:
+        text = " ".join(w[4] for w in sorted(line, key=lambda w: w[0]))
+        if line[0][1] - last_y > 55 or re.match(r"(?:see )?accompanying notes\b", text, re.I):
+            break
+        last_y = line[0][1]
+        columns: list[list[Any]] = [[] for _ in grid[0]]
+        for word in sorted(line, key=lambda w: w[0]):
+            col = bisect_right(edges, (word[0] + word[2]) / 2)
+            if col >= len(columns) or any(word[0] < edge < word[2] for edge in edges):
+                break
+            columns[col].append(word)
+        else:
+            raw = [" ".join(w[4] for w in column) for column in columns]
+            row = [normalize_text(value) for value in raw]
+            values = [parse_number(value) for value in row[1:] if value]
+            if (
+                not row[0]
+                or not any(char.isalpha() for char in row[0])
+                or len(values) < 2
+                or any(value is None for value in values)
+            ):
+                continue
+            row_index = len(grid)
+            grid.append(row)
+            for col, used in enumerate(columns):
+                if used:
+                    bboxes[row_index, col] = BBox(
+                        min(w[0] for w in used),
+                        min(w[1] for w in used),
+                        max(w[2] for w in used),
+                        max(w[3] for w in used),
+                    )
+                if row[col] != raw[col]:
+                    overrides[row_index, col] = raw[col]
+    if len(grid) < 7:
+        return None
+    table = TableData(
+        grid=grid,
+        cell_bboxes=bboxes,
+        raw_overrides=overrides,
+        title=title,
+        ordinal=ordinal,
+        page_no=page_no,
+        pages=[page_no],
+        extractor=Extractor.PDF_TEXT,
+        row_pages=[[page_no] for _ in grid],
+        row_bboxes=[
+            [bboxes.get((row, col)) for col in range(len(grid[0]))] for row in range(len(grid))
+        ],
+        period_labels={col: f"{date_prefix} {word[4]}" for col, word in enumerate(header, 1)}
+        if date_prefix
+        else {},
+        table_bbox=BBox(
+            min(b.x0 for b in bboxes.values()),
+            min(b.y0 for b in bboxes.values()),
+            max(b.x1 for b in bboxes.values()),
+            max(b.y1 for b in bboxes.values()),
+        ),
+    )
+    table.quality.extraction_parameters = {"strategy": "native_annual_year_words"}
+    return table
+
+
 def _clipped_label_view(
     page: object, original: TableData, words: list[Any], ordinal: int
 ) -> TableData | None:
@@ -493,18 +620,30 @@ def _clipped_label_view(
 
 
 def _needs_aligned_text_fallback(page: object, tables: list[TableData]) -> bool:
-    """只给独立利润表标题下的低密度文字视图补强列对齐，不替换旧表。"""
+    """给独立主表标题下的低密度文字视图补强列对齐，不替换旧表。"""
     from app.ingest.pdf_context import text_lines
     from app.ingest.quality import compute_quality, match_anchors
-    from app.ingest.statements import STATEMENT_TITLE, is_statement_title_line
+    from app.ingest.statements import (
+        STATEMENT_TITLE,
+        consolidated_statement_heading,
+        is_statement_title_line,
+    )
 
     if not any(
         t.extractor is Extractor.PDF_TEXT and compute_quality(t).is_low_quality for t in tables
     ):
         return False
+    lines = text_lines(page.get_text("dict"))  # type: ignore[attr-defined]
+    primary = {
+        kind
+        for text, _box in lines
+        if (kind := consolidated_statement_heading(text)) in {"income", "balance", "cash_flow"}
+    }
+    if primary:
+        return len(primary) == 1
     titles = {
         match.group(0)
-        for text, _box in text_lines(page.get_text("dict"))  # type: ignore[attr-defined]
+        for text, _box in lines
         if (match := STATEMENT_TITLE.search(text)) is not None
         and is_statement_title_line(text, match.group(0))
     }

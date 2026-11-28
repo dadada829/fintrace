@@ -18,13 +18,15 @@ from __future__ import annotations
 
 import time
 import uuid
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.db.models.ingest import Document
 from app.errors import RetrievalBudgetExhaustedError
 from app.facts.calculations import CalculationResult, calculate_metric
 from app.facts.metric_dict import by_code
@@ -356,14 +358,99 @@ def _mixed_revisions(facts: Sequence[ScopedFactView]) -> bool:
     )
 
 
-def _revision_clarification(facts: Sequence[ScopedFactView]) -> StructuredOutcome:
+def _revision_clarification(
+    facts: Sequence[ScopedFactView], *, incomplete: bool = False
+) -> StructuredOutcome:
     return StructuredOutcome(
         RouteChannel.CLARIFY,
         ProbeReason.AMBIGUOUS_IDENTITY,
         facts=tuple(facts),
         candidates=tuple(_candidate_label(fact) for fact in facts),
-        reason_detail="计算输入来自同一报告的不同修订版本，请指定版本后重新计算",
+        reason_detail=(
+            "计算输入的报告版本关系无法完整核实，请明确采用的报告版本"
+            if incomplete
+            else "计算输入来自同一报告的不同修订版本，请指定版本后重新计算"
+        ),
     )
+
+
+@dataclass(frozen=True)
+class _ReportRevision:
+    file_hash: str
+    version: int
+    supersedes_id: uuid.UUID | None
+
+
+def _authorized_lineage(
+    source: uuid.UUID, revisions: Mapping[uuid.UUID, _ReportRevision]
+) -> tuple[set[uuid.UUID], bool]:
+    """Follow only consecutive revision edges present in the authorized snapshot."""
+    path = {source}
+    current = revisions[source]
+    while current.version > 1 and current.supersedes_id is not None:
+        parent_id = current.supersedes_id
+        parent = revisions.get(parent_id)
+        if parent is None or parent.version != current.version - 1:
+            return path, False
+        path.add(parent_id)
+        current = parent
+    return path, current.version == 1 and current.supersedes_id is None
+
+
+async def _verify_calculation_reports(
+    session: AsyncSession,
+    outcome: StructuredOutcome,
+    allowed_doc_ids: frozenset[uuid.UUID],
+    deadline_monotonic: float | None,
+) -> StructuredOutcome:
+    numeric = outcome.numeric
+    if outcome.channel is not RouteChannel.CALCULATION or numeric is None:
+        return outcome
+    input_ids = set(numeric.input_fact_ids)
+    selected = tuple(fact for fact in outcome.input_facts if fact.fact_id in input_ids)
+    sources = {fact.doc_id for fact in selected}
+    if len(sources) < 2 or not any(
+        fact.supersedes_id is not None or fact.source_version not in (None, 1) for fact in selected
+    ):
+        return outcome
+
+    _guard_probe_budget(deadline_monotonic)
+    columns = (Document.doc_id, Document.file_hash, Document.version, Document.supersedes_id)
+    lineage = (
+        select(*columns).where(Document.doc_id.in_(sources & allowed_doc_ids)).cte(recursive=True)
+    )
+    lineage = lineage.union(
+        select(*columns)
+        .join(lineage, Document.doc_id == lineage.c.supersedes_id)
+        .where(
+            Document.doc_id.in_(allowed_doc_ids),
+            Document.version == lineage.c.version - 1,
+            Document.version > 0,
+        )
+    )
+    rows = await session.execute(select(lineage))
+    revisions = {
+        doc_id: _ReportRevision(file_hash, version, predecessor)
+        for doc_id, file_hash, version, predecessor in rows
+    }
+    for fact in selected:
+        current = revisions.get(fact.doc_id)
+        if current is None or (
+            current.file_hash,
+            current.version,
+            current.supersedes_id,
+        ) != (fact.file_hash, fact.source_version, fact.supersedes_id):
+            return _revision_clarification(selected, incomplete=True)
+
+    visited: set[uuid.UUID] = set()
+    incomplete = False
+    for source in sorted(sources):
+        path, complete = _authorized_lineage(source, revisions)
+        if visited.intersection(path):
+            return _revision_clarification(selected)
+        visited.update(path)
+        incomplete = incomplete or not complete
+    return _revision_clarification(selected, incomplete=True) if incomplete else outcome
 
 
 def _check_direct_inputs(inputs: Sequence[ScopedFactView]) -> ProbeReason | None:
@@ -739,12 +826,18 @@ async def run_structured(
             ),
             scope=constraints.scope.value if constraints.scope is not None else None,
             currency=constraints.currency,
+            historical_revisions=constraints.historical_fact_revisions,
             deadline_monotonic=deadline_monotonic,
         )
         return decide_route(parsed, facts)
 
     if parsed.intent is Intent.COMPUTE:
-        return await _run_compute(session, parsed, entity_id, deadline_monotonic=deadline_monotonic)
+        outcome = await _run_compute(
+            session, parsed, entity_id, deadline_monotonic=deadline_monotonic
+        )
+        return await _verify_calculation_reports(
+            session, outcome, constraints.allowed_doc_ids, deadline_monotonic
+        )
     return await _run_fact(session, parsed, entity_id, deadline_monotonic=deadline_monotonic)
 
 
@@ -772,6 +865,7 @@ async def _run_fact(
         period_type=period.period_type.value if period and period.period_type else None,
         scope=constraints.scope.value if constraints.scope is not None else None,
         currency=constraints.currency,
+        historical_revisions=constraints.historical_fact_revisions,
         deadline_monotonic=deadline_monotonic,
     )
     return decide_route(parsed, facts)
@@ -808,6 +902,7 @@ async def _run_compute(
             ),
             scope=constraints.scope.value if constraints.scope is not None else None,
             currency=constraints.currency,
+            historical_revisions=constraints.historical_fact_revisions,
             deadline_monotonic=deadline_monotonic,
         )
         base = comparison.base_period
@@ -823,6 +918,7 @@ async def _run_compute(
                 period_type=base.period_type.value if base.period_type else None,
                 scope=constraints.scope.value if constraints.scope is not None else None,
                 currency=constraints.currency,
+                historical_revisions=constraints.historical_fact_revisions,
                 deadline_monotonic=deadline_monotonic,
             )
         # 两期窗口都下推完整约束后，唯一性判定与计算在纯函数层做（F-04：
@@ -843,6 +939,7 @@ async def _run_compute(
         entity_id=entity_id,
         scope=constraints.scope.value if constraints.scope is not None else None,
         currency=constraints.currency,
+        historical_revisions=constraints.historical_fact_revisions,
         deadline_monotonic=deadline_monotonic,
     )
     loaded = [f for f in loaded if f.metric_code in codes]

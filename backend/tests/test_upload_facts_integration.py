@@ -6,6 +6,8 @@ import json
 import os
 import re
 import uuid
+from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 import httpx
@@ -21,14 +23,17 @@ from app.api.routers import documents, fact_production
 from app.config.models import IngestSection
 from app.db.models import Base
 from app.db.models.fact_jobs import EntityIdentifier, FactProductionJob
-from app.db.models.facts import Entity, Fact
+from app.db.models.facts import Entity, Fact, XbrlFact
 from app.db.models.ingest import Table, TableCell
 from app.db.models.jobs import IngestJob
 from app.embed.client import EmbeddingClient
 from app.errors import RunStateConflictError
 from app.facts.issuer import IssuerIdentity
+from app.facts.models import PeriodType, Scope
 from app.facts.official_reference import OfficialReferenceManifest
 from app.facts.production import FactProductionRuntime, get_job, job_info
+from app.facts.validation import OfficialObservation
+from app.facts.xbrl import store_xbrl_observations
 from app.ingest.jobs import IngestRuntime, submit_job
 
 pytestmark = pytest.mark.integration
@@ -137,6 +142,43 @@ async def count_document_facts(factory, doc_id):
             .join(Table, TableCell.table_id == Table.table_id)
             .where(Table.doc_id == doc_id)
         )
+
+
+async def test_official_observations_preserve_disagreement_and_deduplicate_replay(factory):
+    async with factory() as session, session.begin():
+        entity = Entity(name="Official observation disagreement")
+        session.add(entity)
+        await session.flush()
+        observations = [
+            OfficialObservation(
+                "net_income",
+                Decimal(value),
+                "USD",
+                date(2025, 12, 31),
+                date(2025, 1, 1),
+                Scope.CONSOLIDATED,
+                PeriodType.DURATION,
+                "1234567",
+                "https://data.sec.gov/api/xbrl/companyfacts/CIK0001234567.json",
+                "NetIncomeLoss",
+                "0001234567-26-000001",
+            )
+            for value in (100, 120, 100)
+        ]
+        assert (
+            await store_xbrl_observations(
+                session, entity_id=entity.entity_id, observations=observations
+            )
+            == 2
+        )
+        assert (
+            await store_xbrl_observations(
+                session, entity_id=entity.entity_id, observations=observations
+            )
+            == 0
+        )
+        values = (await session.scalars(select(XbrlFact.value_num))).all()
+        assert sorted(values) == [Decimal(100), Decimal(120)]
 
 
 async def test_upload_auto_registers_and_produces_source_bound_facts(factory):

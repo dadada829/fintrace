@@ -39,6 +39,18 @@ def test_original_intel_layout_heading_binds_next_income_statement() -> None:
     assert tables[1].grid[18][7] == "(4.38)"
 
 
+def test_layout_units_and_navigation_do_not_hide_the_statement_heading() -> None:
+    raw = FIXTURE.read_text(encoding="utf-8").replace(
+        "</table>",
+        "<tr><td>Millions of dollars, except per-share amounts</td></tr>"
+        "<tr><td>Financial Table of Contents</td></tr></table>",
+        1,
+    )
+    tables = parse(raw).tables
+    assert tables[1].title == "Consolidated Statements of Operations"
+    assert table_authority(tables[1]) == "statement"
+
+
 def test_prose_reference_is_not_a_standalone_statement_heading() -> None:
     raw = FIXTURE.read_text(encoding="utf-8")
     raw = raw.replace(

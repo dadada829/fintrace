@@ -21,6 +21,7 @@ FORMAT_RANK = {
     "unknown": 0,
 }
 EXTRACTOR_RANK = {"xbrl": 3, "rule": 2, "llm": 1}
+AUTHORITY_REPLACEMENT_REASON = "更高权威来源替换旧事实；旧行保留在版本链"
 
 _MANAGEMENT = re.compile(
     r"(?:selected|segment|management|financial performance|managed basis|"

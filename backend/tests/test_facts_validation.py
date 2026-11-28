@@ -89,6 +89,30 @@ def test_ambiguous_restatement_is_not_chosen_by_order():
     )
 
 
+def test_bound_filing_keeps_disagreement_between_exact_concept_values():
+    ref = next(obs for obs in observations() if obs.metric_code == "total_assets")
+    primary = replace(ref, value=Decimal("1294027000"), rounding_quantum=Decimal(1000))
+    different = replace(primary, value=Decimal("1294029000"))
+    result = validate_candidate(
+        candidate(primary), [primary, different], entity_key=ref.entity_key, accession=ref.accession
+    )
+    assert result.agreement == Agreement.MISMATCH
+    assert result.reference_value is None and result.difference is None
+    assert result.source_urls == (primary.source_url,)
+
+    for alternative in (
+        replace(different, concept="AnotherConcept"),
+        replace(different, value=primary.value + 1000),
+    ):
+        result = validate_candidate(
+            candidate(primary),
+            [primary, alternative],
+            entity_key=ref.entity_key,
+            accession=ref.accession,
+        )
+        assert result.agreement == Agreement.NO_DATA
+
+
 def test_rounding_and_year_precision_are_distinct():
     reference = replace(
         next(obs for obs in observations() if obs.metric_code == "total_assets"),

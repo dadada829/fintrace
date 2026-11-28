@@ -162,7 +162,7 @@ def match_anchors(
                 StatementKind.INCOME_STATEMENT,
             ),
             (
-                r"(?i)(?:consolidated\s+)?statement of cash flows?",
+                r"(?i)(?:consolidated\s+)?statements? of cash flows?",
                 StatementKind.CASH_FLOW,
             ),
         )

@@ -15,6 +15,7 @@ from app.rag.calibration import (
     CalibrationArtifact,
     CalibrationBinding,
     CalibrationMetrics,
+    TableRerankBinding,
 )
 from scripts.p3_adopted_protocol import load_adopted
 from scripts.p3_score_calibration import fit_train, validate_dev
@@ -66,7 +67,11 @@ def check_binding(rows: list[dict], binding: dict, path: str) -> None:
 
 
 def fit(rows: list[dict], binding: dict, *, path: str, dataset_id: str, source_sha: str) -> dict:
-    CalibrationBinding.model_validate(binding["config_ref"])
+    config = binding["config_ref"]
+    binding_model = (
+        TableRerankBinding if config.get("route") == "table_fallback" else CalibrationBinding
+    )
+    binding_model.model_validate(config)
     check_binding(rows, binding, path)
     policy = load_adopted(ROOT / "docs/evaluation/p3/protocol-adopted-v2/gates.json").calibration
     return {

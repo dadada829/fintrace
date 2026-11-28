@@ -125,7 +125,11 @@ async def _answer_composite(
         text_deps: retrieve.RetrievalDeps, request_body: RetrieveRequest
     ) -> EvidenceBundleModel:
         return retrieve.bundle_to_model(
-            await retrieve.run_evidence_retrieval(text_deps, body=request_body, deadline=deadline)
+            await retrieve.run_evidence_retrieval(
+                text_deps,
+                body=request_body.model_copy(update={"as_of": body.as_of}),
+                deadline=deadline,
+            )
         )
 
     return await complete_disclosure(
@@ -184,7 +188,7 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
     ):
         raise ValidationError("数值与披露联合分析尚未启用")
     async with runtime.factory() as session:
-        if body.entity_id is None and body.entity_name is None:
+        if body.as_of is None and body.entity_id is None and body.entity_name is None:
             entities = set(
                 (
                     await session.scalars(
@@ -204,7 +208,15 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
             principal=principal,
             digest=digest(
                 body.model_dump(
-                    mode="json", exclude={"disclosure_query"} if disclosure_query is None else None
+                    mode="json",
+                    exclude={
+                        field
+                        for field, value in (
+                            ("disclosure_query", disclosure_query),
+                            ("as_of", body.as_of),
+                        )
+                        if value is None
+                    },
                 )
             ),
             limit=c.product_max_questions,

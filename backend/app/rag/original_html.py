@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
-import re
 from dataclasses import dataclass
 from functools import lru_cache
 from html.parser import HTMLParser
@@ -12,6 +10,7 @@ from app.ingest.html_tables import TableCollector
 from app.ingest.layout import HtmlBlockCollector
 from app.ingest.models import BlockKind
 from app.ingest.parser import _decode_html
+from app.rag.original_source import require_source_digest
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,10 +89,7 @@ class _NativeParser(HTMLParser):
 
 @lru_cache(maxsize=16)
 def read_html_regions(data: bytes, *, source_sha256: str) -> tuple[OriginalHtmlRegion, ...]:
-    if not re.fullmatch(r"[0-9a-f]{64}", source_sha256):
-        raise ValueError("original_source_digest_invalid")
-    if hashlib.sha256(data).hexdigest() != source_sha256:
-        raise ValueError("original_source_hash_mismatch")
+    require_source_digest(data, source_sha256)
     text, warnings = _decode_html(data)
     if warnings:
         raise ValueError("original_html_lossy_decode_refused")

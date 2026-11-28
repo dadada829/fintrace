@@ -156,6 +156,16 @@ class LLMEnrichment:
     model: str = ""
 
 
+@dataclass(frozen=True, slots=True)
+class HistoricalFactRevision:
+    """An authorized report replacement whose successor was unavailable at cutoff."""
+
+    original_doc_id: uuid.UUID
+    original_hash: str
+    successor_doc_id: uuid.UUID
+    successor_hash: str
+
+
 @dataclass(frozen=True)
 class QueryConstraints:
     """统一约束对象（方案 §三 / F-01）。
@@ -171,6 +181,7 @@ class QueryConstraints:
     scope: Scope | None = None
     period: PeriodWindow | None = None
     currency: str | None = None
+    historical_fact_revisions: tuple[HistoricalFactRevision, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.allowed_doc_ids:

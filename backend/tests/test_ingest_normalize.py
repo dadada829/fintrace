@@ -26,6 +26,11 @@ from app.ingest.normalize import (
 )
 
 
+def test_explicit_euro_thousand_caption():
+    assert detect_unit_scale("(In € thousand)") == ("thousand", 1000)
+    assert detect_unit_declaration("(In € thousand)") == ("thousand", 1000, "declaration")
+
+
 @pytest.mark.parametrize(
     "declaration",
     [

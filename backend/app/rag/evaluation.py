@@ -52,7 +52,9 @@ from itertools import pairwise
 from app.errors import InternalInvariantError
 from app.facts.extractor import detect_scope
 from app.facts.metric_dict import by_code, match_metric
+from app.facts.official_reference import OfficialReferenceManifest
 from app.ingest.normalize import is_amount_unit_scale
+from app.rag.eps import EPS_METRICS, short_eps_metric
 from app.rag.facts_scope import ScopedFactView
 from app.rag.fanout import ChannelRun
 from app.rag.hydration import (
@@ -60,6 +62,7 @@ from app.rag.hydration import (
     HydratedFact,
     HydratedNarrative,
     HydratedTable,
+    InlineConceptIdentity,
     NumericCell,
     RankingHydration,
     SourceFragment,
@@ -742,6 +745,8 @@ class EvaluationInput:
     bundle_id: uuid.UUID | None = None
     calibrations: CalibrationRegistry | None = None
     statement_recheck: StatementRecheck | None = None
+    esef_conflicts: tuple[EvidenceItem, ...] = ()
+    official_references: OfficialReferenceManifest | None = None
 
 
 def _constraints_view(parsed: ParsedQuery) -> dict[str, object]:
@@ -1126,7 +1131,9 @@ def _cell_matches_requested_period(
     return True, None
 
 
-def _table_identity_gap(hydrated: HydratedTable, parsed: ParsedQuery) -> str | None:
+def _table_identity_gap(
+    hydrated: HydratedTable, parsed: ParsedQuery, *, inline_metric_verified: bool = False
+) -> str | None:
     """table 行证据的身份门（F-10/R-03：确定性可验的先验，不过不授予资格）。
 
     对**已约束**的维度区分三态——匹配、不符、无法确认：
@@ -1149,7 +1156,7 @@ def _table_identity_gap(hydrated: HydratedTable, parsed: ParsedQuery) -> str | N
                 f"UNIT_UNRESOLVED：表级币种 {hydrated.currency} "
                 f"与请求币种 {constraints.currency} 不一致"
             )
-    if constraints.metric_code:
+    if constraints.metric_code and not inline_metric_verified:
         metric = by_code(constraints.metric_code)
         if metric is not None:
             label_metric = match_metric(hydrated.row_label or "") if hydrated.row_label else None
@@ -1414,6 +1421,7 @@ def _select_answer_cell(
     *,
     annual_starts: Mapping[int, date] | None = None,
     verify_statement: bool = False,
+    inline_period_verified: bool = False,
 ) -> tuple[NumericCell | None, str | None]:
     """从 table row 的数值格里选**唯一**答案格（确定性规则，不猜）。
 
@@ -1436,9 +1444,17 @@ def _select_answer_cell(
     reasons: list[str] = []
     for cell in valued:
         ok, gap = _cell_matches_requested_period(cell, period)
+        header_span = _header_period(cell.header_path)
+        if (
+            inline_period_verified
+            and header_span == (None, period.period_end)
+            and not _header_date_status(cell.header_path)[1]
+        ):
+            # A complete same-filing context can supply the start omitted from the visible header.
+            ok, gap = True, None
         bare_year = (
             verify_statement
-            and _header_period(cell.header_path) is None
+            and header_span is None
             and _header_years(cell.header_path) == (period.period_end.year,)
         )
         if bare_year and _HEADER_YEAR_RE.fullmatch(_header_text(cell.header_path)):
@@ -1476,7 +1492,11 @@ def _select_answer_cell(
 
 
 def qualify_table_item(
-    hydrated: HydratedTable, parsed: ParsedQuery, *, verify_statement: bool = False
+    hydrated: HydratedTable,
+    parsed: ParsedQuery,
+    *,
+    verify_statement: bool = False,
+    required_inline_concept: InlineConceptIdentity | None = None,
 ) -> tuple[EvidenceItem, str | None]:
     """table row → evidence item（身份门 + 口径门 + 期间核对都过才绑数值格）。"""
     numeric_cell: NumericCell | None = None
@@ -1486,19 +1506,50 @@ def qualify_table_item(
     period = parsed.constraints.period
     annual_starts: dict[int, date] = {}
     period_fragments: tuple[SourceFragment, ...] = ()
+    requested_code = parsed.constraints.metric_code
+    revenue_bound = (
+        verify_statement and requested_code == "total_revenue" and hydrated.total_revenue_proven
+    )
+    eps_bound = requested_code in EPS_METRICS and requested_code == hydrated.eps_metric
+    eps_row = (
+        requested_code in EPS_METRICS
+        or hydrated.eps_metric is not None
+        or short_eps_metric(hydrated.row_label or "") is not None
+    )
+    unit, scale = hydrated.unit, hydrated.scale
     if hydrated.kind == "row":
-        gap = _table_identity_gap(hydrated, parsed)
+        tagged_cells: tuple[NumericCell, ...] = ()
+        if required_inline_concept is not None and verify_statement and period is not None:
+            tagged_cells = tuple(
+                cell
+                for cell in hydrated.statement_cells or ()
+                if cell.inline_concept == required_inline_concept
+                and cell.inline_period == (period.period_start, period.period_end)
+            )
+        metric_proven = bool(tagged_cells) or eps_bound or revenue_bound
+        gap = _table_identity_gap(hydrated, parsed, inline_metric_verified=metric_proven)
+        if eps_row:
+            if not eps_bound or not verify_statement:
+                gap = "MISSING_METRIC：原格与每股收益指标的归属未获验证"
+            elif not hydrated.eps_unit_proven:
+                gap = "UNIT_UNRESOLVED：原报表缺少可核实的每股金额倍率声明"
+        if required_inline_concept is not None and not tagged_cells:
+            gap = "MISSING_METRIC：源格缺少同版事实的 iXBRL 概念、主体或期间绑定"
         if gap is None and verify_statement:
             scope = detect_scope(hydrated.table_title)
-            metric = match_metric(hydrated.row_label or "")
+            metric = (
+                by_code(parsed.constraints.metric_code or "")
+                if metric_proven
+                else match_metric(hydrated.row_label or "")
+            )
             if scope is None or (
                 parsed.constraints.scope is not None and scope != parsed.constraints.scope
             ):
                 gap = "SCOPE_UNRESOLVED：原表标题不足以核实所请求的报表口径"
             elif not parsed.constraints.metric_code or metric is None or metric.is_computed:
                 gap = "MISSING_METRIC：原表行标签不足以确认可直接读取的请求指标"
-            elif metric.statement != hydrated.statement_kind or not matches_statement_label(
-                metric, hydrated.row_label or ""
+            elif metric.statement != hydrated.statement_kind or (
+                not metric_proven and not matches_statement_label(metric, hydrated.row_label or "")
             ):
                 gap = "TABLE_STRUCTURE_UNCERTAIN：原表类型或完整行标签与所请求指标不符"
             elif (
@@ -1508,7 +1559,7 @@ def qualify_table_item(
             ):
                 gap = "PERIOD_UNRESOLVED：请求期间未完整确定或期间类型与指标不符"
         if gap is None:
-            cells: Sequence[NumericCell] = (
+            cells: Sequence[NumericCell] = tagged_cells or (
                 hydrated.statement_cells
                 if verify_statement and hydrated.statement_cells is not None
                 else hydrated.numeric_cells
@@ -1527,18 +1578,23 @@ def qualify_table_item(
                 else:
                     annual_starts = _consecutive_annual_spans(cells)
             numeric_cell, gap = _select_answer_cell(
-                cells, parsed, annual_starts=annual_starts, verify_statement=verify_statement
+                cells,
+                parsed,
+                annual_starts=annual_starts,
+                verify_statement=verify_statement,
+                inline_period_verified=bool(tagged_cells),
             )
         if numeric_cell is not None:
             # R-07：先验数值口径再授予资格——缺 unit/scale 是可空源数据的
             # 常态，不是"缺个单位也能交付"，更不是让 _slot_of 抛内部错误。
-            caliber_gap = _numeric_caliber_gap(hydrated)
-            if caliber_gap is not None:
+            if eps_bound:
+                unit, scale = "per_share", 1
+            elif (caliber_gap := _numeric_caliber_gap(hydrated)) is not None:
                 numeric_cell, gap = None, caliber_gap
     # 期间身份从**列头原文**建立（F-10：Table item 也要带可机读期间字段，
     # 只带请求窗不能证明答案格本身属于该期间）。
     span = _header_period(numeric_cell.header_path) if numeric_cell is not None else None
-    if span is None and verify_statement and numeric_cell is not None:
+    if numeric_cell is not None and verify_statement and (span is None or tagged_cells):
         span = numeric_cell.inline_period
     if span is None and numeric_cell is not None:
         years = _header_years(numeric_cell.header_path)
@@ -1567,8 +1623,8 @@ def qualify_table_item(
                 *(f for f in hydrated.context_fragments if f not in period_fragments),
             ),
             value=numeric_cell.value if numeric_cell is not None else None,
-            unit=hydrated.unit if hydrated.unit and hydrated.unit.strip() else None,
-            scale=hydrated.scale if hydrated.scale is not None and hydrated.scale > 0 else None,
+            unit=unit if unit and unit.strip() else None,
+            scale=scale if scale is not None and scale > 0 else None,
             currency=hydrated.currency,
             value_source_tier=ValueSourceTier.TABLE_CELL if numeric_cell is not None else None,
             numeric_cell_locator=_cell_locator_str(numeric_cell) if numeric_cell else None,
@@ -1669,9 +1725,7 @@ def evaluate(input: EvaluationInput) -> EvidenceBundle:
             ranking,
             parsed,
             verify_statement=(
-                route is RouteChannel.TABLE_FALLBACK
-                and parsed.intent is Intent.FACT_QUERY
-                and actual_scoring_path(input.chain, input.channel_runs) == PATH_LEXICAL
+                route is RouteChannel.TABLE_FALLBACK and parsed.intent is Intent.FACT_QUERY
             ),
         )
         gaps.extend(retrieval_gaps)
@@ -1726,7 +1780,9 @@ def evaluate(input: EvaluationInput) -> EvidenceBundle:
             _fact_item(hf.fact, hf.fragment) for hf in input.structured_hydration.items
         ]
     conflict_reasons, conflict_gaps = _detect_structured_conflicts(input, recheck_items)
-    if route is RouteChannel.TABLE_FALLBACK and _same_report_table_conflict(retrieval_items):
+    if route is RouteChannel.TABLE_FALLBACK and _same_report_table_conflict(
+        retrieval_items, input.official_references
+    ):
         conflict_reasons += (REASON_STRUCTURED_CONFLICT,)
         conflict_gaps += ("同版报告存在同期间、同口径的互斥原表数值",)
     recheck = input.statement_recheck
@@ -1736,6 +1792,10 @@ def evaluate(input: EvaluationInput) -> EvidenceBundle:
         items.extend(recheck.conflicts)
         conflict_reasons += (REASON_STRUCTURED_CONFLICT,)
         conflict_gaps += ("已提交事实与同版报告的可比源表原格数值互斥",)
+    if input.esef_conflicts:
+        items.extend(input.esef_conflicts)
+        conflict_reasons += (REASON_STRUCTURED_CONFLICT,)
+        conflict_gaps += ("同版 ESEF 原件在同一财务上下文标记了互斥数值",)
     if conflict_reasons or identity_state is Sufficiency.CONFLICTING:
         reason_codes.extend(conflict_reasons)
         gaps.extend(conflict_gaps)
@@ -1756,7 +1816,9 @@ def evaluate(input: EvaluationInput) -> EvidenceBundle:
     # ---- 判定优先级 3a：合法空范围 ----
     if not input.doc_scope_resolved:
         reason_codes.append(REASON_NO_DOCUMENTS)
-        gaps.append("允许文档集解析后没有可用文档（可返回空包，不放宽范围）")
+        gaps.append(
+            outcome.reason_detail or "允许文档集解析后没有可用文档（可返回空包，不放宽范围）"
+        )
         return _finish(
             input,
             requirements=tuple(requirements),
@@ -1927,7 +1989,9 @@ def comparable_unit(unit: str, scale: int, currency: str | None) -> str:
     return "monetary_amount" if currency and is_amount_unit_scale(unit, scale) else unit
 
 
-def _same_report_table_conflict(items: Sequence[EvidenceItem]) -> bool:
+def _same_report_table_conflict(
+    items: Sequence[EvidenceItem], official_references: OfficialReferenceManifest | None
+) -> bool:
     groups: dict[tuple, list[Decimal]] = {}
     for item in items:
         if (
@@ -1944,7 +2008,13 @@ def _same_report_table_conflict(items: Sequence[EvidenceItem]) -> bool:
             continue
         source = item.source_fragments[0]
         unit = comparable_unit(item.unit, item.scale, item.currency)
-        key = (source.report_version, item.identity, unit)
+        filing = (
+            official_references.filing_version(source.document_hash)
+            if official_references is not None
+            else None
+        )
+        report = source.report_version if filing is None else (filing, source.source_version)
+        key = (report, item.identity, unit)
         groups.setdefault(key, []).append(value)
     return any(_values_conflict(values) for values in groups.values())
 

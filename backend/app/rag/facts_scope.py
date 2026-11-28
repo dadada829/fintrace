@@ -22,14 +22,21 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import ColumnElement, Row, Select, case, select
+from sqlalchemy import ColumnElement, Row, Select, case, or_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.db.models.facts import Fact
 from app.db.models.ingest import Document, Table, TableCell
 from app.errors import RetrievalBudgetExhaustedError
-from app.facts.authority import AUTHORITY_RANK, EXTRACTOR_RANK, FORMAT_RANK
+from app.facts.authority import (
+    AUTHORITY_RANK,
+    AUTHORITY_REPLACEMENT_REASON,
+    EXTRACTOR_RANK,
+    FORMAT_RANK,
+)
 from app.facts.query import FactView, to_view
+from app.rag.models import HistoricalFactRevision
 
 
 @dataclass(frozen=True)
@@ -45,6 +52,7 @@ class ScopedFactView:
     file_hash: str
     source_version: int | None = None
     supersedes_id: uuid.UUID | None = None
+    historical: bool = False
 
     @property
     def report_version(self) -> tuple[uuid.UUID, str, int | None]:
@@ -120,6 +128,50 @@ class ScopedFactView:
         )
 
 
+def _historical_fact_exists(revisions: Sequence[HistoricalFactRevision]) -> ColumnElement[bool]:
+    successor = aliased(Fact)
+    successor_cell = aliased(TableCell)
+    successor_table = aliased(Table)
+    successor_doc = aliased(Document)
+    return (
+        select(successor.fact_id)
+        .join(successor_cell, successor.source_cell_id == successor_cell.cell_id)
+        .join(successor_table, successor_cell.table_id == successor_table.table_id)
+        .join(successor_doc, successor_table.doc_id == successor_doc.doc_id)
+        .where(
+            successor.fact_id == Fact.superseded_by,
+            successor.chosen_reason == AUTHORITY_REPLACEMENT_REASON,
+            successor_doc.supersedes_id == Document.doc_id,
+            successor_doc.version == Document.version + 1,
+            tuple_(
+                Document.doc_id, Document.file_hash, successor_doc.doc_id, successor_doc.file_hash
+            ).in_(
+                [
+                    (r.original_doc_id, r.original_hash, r.successor_doc_id, r.successor_hash)
+                    for r in revisions
+                ]
+            ),
+            Fact.period_precision == "exact",
+            successor.period_precision == "exact",
+            Fact.xbrl_agreement != "mismatch",
+            successor.xbrl_agreement != "mismatch",
+            TableCell.value_num == Fact.value_num,
+            successor_cell.value_num == successor.value_num,
+            successor.entity_id == Fact.entity_id,
+            successor.metric_code == Fact.metric_code,
+            successor.scope == Fact.scope,
+            successor.period_type == Fact.period_type,
+            successor.period_start.is_not_distinct_from(Fact.period_start),
+            successor.period_end == Fact.period_end,
+            successor.unit == Fact.unit,
+            successor.scale == Fact.scale,
+            successor.currency.is_not_distinct_from(Fact.currency),
+        )
+        .correlate(Fact, Document, TableCell)
+        .exists()
+    )
+
+
 def build_scoped_fact_query(
     *,
     allowed_doc_ids: frozenset[uuid.UUID],
@@ -131,6 +183,7 @@ def build_scoped_fact_query(
     period_type: str | None = None,
     currency: str | None = None,
     include_superseded: bool = False,
+    historical_revisions: Sequence[HistoricalFactRevision] = (),
 ) -> Select[tuple[Fact, uuid.UUID, str]]:
     """构造事实查询（纯函数，单测编译校验语句形态，不执行）。
 
@@ -156,7 +209,12 @@ def build_scoped_fact_query(
     if currency is not None:
         conditions.append(Fact.currency == currency)
     if not include_superseded:
-        conditions.append(Fact.superseded_by.is_(None))
+        active = Fact.superseded_by.is_(None)
+        conditions.append(
+            or_(active, _historical_fact_exists(historical_revisions))
+            if historical_revisions
+            else active
+        )
 
     rank = case(EXTRACTOR_RANK, value=Fact.extractor, else_=0)
     authority = case(
@@ -193,6 +251,7 @@ async def query_facts_scoped(
     period_type: str | None = None,
     currency: str | None = None,
     include_superseded: bool = False,
+    historical_revisions: Sequence[HistoricalFactRevision] = (),
     limit: int | None = None,
     deadline_monotonic: float | None = None,
 ) -> list[ScopedFactView]:
@@ -222,6 +281,7 @@ async def query_facts_scoped(
         period_type=period_type,
         currency=currency,
         include_superseded=include_superseded,
+        historical_revisions=historical_revisions,
     )
     if limit is not None:
         stmt = stmt.limit(limit)
@@ -235,6 +295,9 @@ async def query_facts_scoped(
             file_hash=file_hash,
             source_version=version,
             supersedes_id=supersedes_id,
+            historical=bool(
+                historical_revisions and not include_superseded and fact.superseded_by is not None
+            ),
         )
         for fact, doc_id, file_hash, version, supersedes_id in rows
     ]

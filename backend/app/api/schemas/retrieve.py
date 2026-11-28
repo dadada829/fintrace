@@ -19,7 +19,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field
 
 from app.facts.models import PeriodType, Scope
 from app.rag.evaluation import (
@@ -62,6 +62,7 @@ class RetrieveRequest(BaseModel):
     period_start: date | None = None
     period_type: PeriodType | None = None
     currency: str | None = None
+    as_of: AwareDatetime | None = Field(default=None, description="报告披露截止时点，必须包含时区")
     manifest: RetrieveManifest | None = None
 
 

@@ -583,7 +583,7 @@ _METRICS: tuple[MetricDef, ...] = (
         "Net income",
         StatementKind.INCOME_STATEMENT,
         _DUR,
-        ("net income", "net profit", "net loss", "净利润"),
+        ("net income", "net income for the period", "net profit", "net loss", "净利润"),
         # 实测 2026-09-22：
         # ① `Net income attributable to ordinary shareholders`（归属普通股股东）
         #    以 "net income" 前缀抢中净利润。attributable 族的行由
@@ -600,6 +600,7 @@ _METRICS: tuple[MetricDef, ...] = (
         #    同理排除终止经营和英文同类措辞。
         exclude=(
             "attributable",
+            "group share",
             "per share",
             "continuing operations",
             "discontinued operations",
@@ -662,6 +663,7 @@ _METRICS: tuple[MetricDef, ...] = (
             "net cash provided by operating activities",
             "net cash provided by (used in) operating activities",
             "net cash from operating activities",
+            "net cash - operating activities",
             # 耐克 FY2024 实测措辞："Cash provided (used) by operations"。
             "cash provided (used) by operations",
             "经营活动产生的现金流量净额",

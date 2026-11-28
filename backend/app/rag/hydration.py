@@ -45,10 +45,25 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunks import Chunk
 from app.db.models.ingest import Block, Document, Table, TableCell
+from app.facts.metric_dict import normalize_label
 from app.ingest.normalize import normalize_text
+from app.ingest.statements import consolidated_statement_heading
+from app.rag.eps import (
+    EPS_PARENT_LABELS,
+    eps_metric_for_label,
+    has_other_eps_unit,
+    is_eps_unit_exception,
+    short_eps_metric,
+)
 from app.rag.facts_scope import ScopedFactView
 from app.rag.original_html import OriginalHtmlRegion, read_html_regions
-from app.rag.original_pdf import OriginalPdfRegion, read_pdf_regions
+from app.rag.original_pdf import OriginalPdfRegion, read_pdf_regions, read_pdf_usd_presentation
+from app.rag.original_source import OriginalSourceDigestError
+from app.rag.pdf_revenue import (
+    RECONCILABLE_REVENUE_LABELS,
+    RevenueReconciliation,
+    read_revenue_reconciliations,
+)
 from app.rag.rerank_stage import DELIVER_TOP_N, RankedItem, RankingChain
 
 # 引文归一化与定位符规则版本（F-05：gold 与运行时绑定同一版本）。规则变化
@@ -68,6 +83,7 @@ _FISCAL_WEEK_MENTION = r"(52|53)[[:space:]]+weeks"
 _FISCAL_NOTE_PAGE_LIMIT = 8
 
 T = TypeVar("T")
+InlineConceptIdentity = tuple[str, str, str, str]
 
 
 class HydrationFailure(StrEnum):
@@ -167,6 +183,7 @@ class NumericCell:
     header_path: tuple[str, ...]
     locator: SourceLocator
     inline_period: tuple[date | None, date] | None = None
+    inline_concept: InlineConceptIdentity | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -224,6 +241,9 @@ class HydratedTable:
     statement_cells: tuple[NumericCell, ...] | None = None
     pdf_heading_fragments: tuple[SourceFragment, ...] = ()
     pdf_fiscal_note_blocks: tuple[tuple[SourceFragment, ...], ...] = ()
+    eps_metric: str | None = None
+    eps_unit_proven: bool = False
+    total_revenue_proven: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -237,6 +257,8 @@ class HydratedFact:
     fact: ScopedFactView
     fragment: SourceFragment
     context_fragments: tuple[SourceFragment, ...] = ()
+    source_row_label: str | None = None
+    inline_concept: InlineConceptIdentity | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -362,6 +384,11 @@ class HydrationSnapshot:
         default_factory=dict
     )
     fiscal_note_pages: Mapping[uuid.UUID, tuple[int, ...]] = field(default_factory=dict)
+    original_failures: Mapping[uuid.UUID, HydrationFailure] = field(default_factory=dict)
+    original_pdf_currencies: Mapping[uuid.UUID, OriginalPdfRegion] = field(default_factory=dict)
+    original_pdf_revenues: Mapping[uuid.UUID, tuple[RevenueReconciliation, ...]] = field(
+        default_factory=dict
+    )
 
     def cell_by_id(self, cell_id: uuid.UUID) -> LoadedCell | None:
         for cell in self.cells:
@@ -413,9 +440,26 @@ async def attach_original_pdf_context(
     for doc_id, pages in wanted.items():
         pages.update(snapshot.fiscal_note_pages.get(doc_id, ()))
     originals: dict[tuple[uuid.UUID, int], tuple[OriginalPdfRegion, ...]] = {}
+    pdf_currencies: dict[uuid.UUID, OriginalPdfRegion] = {}
+    pdf_revenues: dict[uuid.UUID, tuple[RevenueReconciliation, ...]] = {}
+    revenue_docs = {
+        table.doc_id
+        for cell in snapshot.cells
+        if normalize_label(cell.norm_text or "") in RECONCILABLE_REVENUE_LABELS
+        and (table := snapshot.tables.get(cell.table_id)) is not None
+        and consolidated_statement_heading(table.title or "") == "income"
+    }
+    currency_docs = {
+        table.doc_id
+        for table in snapshot.tables.values()
+        if table.currency is None
+        and table.statement_kind is not None
+        and "consolidated" in (table.title or "").casefold()
+    }
     html_cells: dict[tuple[uuid.UUID, int, int, int], OriginalHtmlRegion] = {}
     html_blocks: dict[tuple[uuid.UUID, str], OriginalHtmlRegion] = {}
     warnings = list(snapshot.context_warnings)
+    failures = dict(snapshot.original_failures)
     for doc_id, pages in wanted.items():
         doc = snapshot.documents.get(doc_id)
         if doc is None:
@@ -423,6 +467,7 @@ async def attach_original_pdf_context(
             continue
         raw = await loader(doc_id, doc.file_hash)
         if raw is None:
+            failures[doc_id] = HydrationFailure.SOURCE_DELETED
             warnings.append(f"original_pdf_context_source_missing:{doc_id}")
             continue
         try:
@@ -450,6 +495,18 @@ async def attach_original_pdf_context(
             # 字层回读按事件循环顺序执行，避免两个请求在线程中并发调用 MuPDF。
             # 只处理已定位的少数页，重复原件/页集合复用不可变缓存。
             regions = read_pdf_regions(raw, source_sha256=doc.file_hash, pages=frozenset(pages))
+            if doc_id in currency_docs:
+                currency_proof = read_pdf_usd_presentation(raw, source_sha256=doc.file_hash)
+                if currency_proof is not None:
+                    pdf_currencies[doc_id] = currency_proof
+            if doc_id in revenue_docs:
+                pdf_revenues[doc_id] = read_revenue_reconciliations(
+                    raw, source_sha256=doc.file_hash
+                )
+        except OriginalSourceDigestError:
+            failures[doc_id] = HydrationFailure.HASH_MISMATCH
+            warnings.append(f"original_pdf_context_integrity_failed:{doc_id}")
+            continue
         except (ValueError, RuntimeError):
             # 完整性失败不附带原始异常信息，也不使用错原件补引用。
             warnings.append(f"original_pdf_context_integrity_failed:{doc_id}")
@@ -462,9 +519,12 @@ async def attach_original_pdf_context(
     return replace(
         snapshot,
         original_pages=originals,
+        original_pdf_currencies=pdf_currencies,
+        original_pdf_revenues=pdf_revenues,
         original_html_cells=html_cells,
         original_html_blocks=html_blocks,
         context_warnings=tuple(warnings),
+        original_failures=failures,
     )
 
 
@@ -619,10 +679,13 @@ def _pdf_heading_fragments(
     context: HydrationContext,
     headers: Sequence[LoadedCell],
     cells: Sequence[NumericCell],
+    *,
+    bare_years_only: bool = True,
 ) -> tuple[SourceFragment, ...]:
     """Collect native lines in the header region of the same physical page."""
-    if not cells or not all(
-        re.fullmatch(r"(?:19|20)\d{2}", " ".join(c.header_path)) for c in cells
+    if not cells or (
+        bare_years_only
+        and not all(re.fullmatch(r"(?:19|20)\d{2}", " ".join(c.header_path)) for c in cells)
     ):
         return ()
     page = cells[0].locator.page_no
@@ -645,6 +708,174 @@ def _pdf_heading_fragments(
         and first_header - 50 <= region.bbox[1]
         and region.bbox[3] <= min(first_header + 84, row_top)
     )
+
+
+def _pdf_eps_parent(
+    snapshot: HydrationSnapshot,
+    document: LoadedDocument,
+    context: HydrationContext,
+    label: SourceLocator,
+    headers: Sequence[LoadedCell],
+    numeric_cells: Sequence[NumericCell],
+    metric_code: str,
+) -> SourceFragment | None:
+    """Read the immediate label hierarchy from the same physical PDF page."""
+    page, bbox = label.page_no, label.bbox
+    if page is None or not bbox:
+        return None
+    header_bottoms = [cell.bbox[3] for cell in headers if cell.page_no == page and cell.bbox]
+    if not header_bottoms:
+        return None
+    header_bottom = max(header_bottoms)
+    leftmost_number = min(
+        (c.locator.bbox[0] for c in numeric_cells if c.locator.page_no == page and c.locator.bbox),
+        default=bbox[2],
+    )
+    previous = sorted(
+        (
+            region
+            for region in snapshot.original_pages.get((document.doc_id, page), ())
+            if region.kind == "line"
+            and bbox[0] - 32 <= region.bbox[0] <= bbox[0] + 12
+            and region.bbox[2] < leftmost_number
+            and region.bbox[1] >= header_bottom
+            and bbox[1] - 48 <= region.bbox[3] <= bbox[1] + 1
+            and region.bbox[1] < bbox[1] - 2
+        ),
+        key=lambda region: (region.bbox[3], region.bbox[0]),
+        reverse=True,
+    )
+    if (
+        previous
+        and metric_code == "diluted_eps"
+        and short_eps_metric(previous[0].quote) == "basic_eps"
+    ):
+        previous = previous[1:]
+    if not previous or normalize_label(previous[0].quote) not in EPS_PARENT_LABELS:
+        return None
+    parent = previous[0]
+    return _fragment(
+        document,
+        context,
+        quote=parent.quote,
+        locators=(SourceLocator(page_no=page, bbox=list(parent.bbox)),),
+    )
+
+
+def _pdf_numeric_value_locator(
+    cell: NumericCell, original: Sequence[OriginalPdfRegion]
+) -> SourceLocator:
+    """Prefer the exact native glyph line inside the same persisted cell."""
+    locator = cell.locator
+    bbox = locator.bbox
+    text = normalize_quote(cell.raw_text or "")
+    if not bbox or not text:
+        return locator
+    matches = [
+        line
+        for line in original
+        if line.kind in {"word", "line"}
+        and normalize_quote(line.quote) == text
+        and bbox[0] <= (line.bbox[0] + line.bbox[2]) / 2 < bbox[2]
+        and line.bbox[2] <= bbox[2] + 2
+        and bbox[1] <= (line.bbox[1] + line.bbox[3]) / 2 < bbox[3]
+        and abs((line.bbox[1] + line.bbox[3] - bbox[1] - bbox[3]) / 2) <= 2
+    ]
+    bounds = {line.bbox for line in matches}
+    if len(bounds) != 1:
+        return locator
+    return replace(locator, bbox=list(bounds.pop()))
+
+
+def _pdf_statement_currency(
+    snapshot: HydrationSnapshot,
+    document: LoadedDocument,
+    context: HydrationContext,
+    table: LoadedTable,
+    headers: Sequence[LoadedCell],
+    cells: Sequence[NumericCell],
+) -> SourceFragment | None:
+    proof = snapshot.original_pdf_currencies.get(document.doc_id)
+    if (
+        proof is None
+        or table.currency is not None
+        or table.statement_kind is None
+        or "consolidated" not in (table.title or "").casefold()
+        or not cells
+    ):
+        return None
+    page = cells[0].locator.page_no
+    boxes = [
+        cell.locator.bbox for cell in cells if cell.locator.page_no == page and cell.locator.bbox
+    ]
+    header_bottoms = [cell.bbox[3] for cell in headers if cell.page_no == page and cell.bbox]
+    if page is None or len(boxes) != len(cells) or not header_bottoms:
+        return None
+    start = max(header_bottoms)
+    left, right = min(box[0] for box in boxes), max(box[2] for box in boxes)
+    # Require a dollar marker inside the numeric columns near the start of the
+    # same statement. The document declaration supplies the country of origin.
+    if not any(
+        region.kind == "word"
+        and region.quote == "$"
+        and left - 25 <= region.bbox[0] <= right
+        and start - 2 <= region.bbox[1] <= start + 70
+        for region in snapshot.original_pages.get((document.doc_id, page), ())
+    ):
+        return None
+    return _fragment(
+        document,
+        context,
+        quote=proof.quote,
+        locators=(SourceLocator(page_no=proof.page_no, bbox=list(proof.bbox)),),
+    )
+
+
+def _pdf_total_revenue_proof(
+    document: LoadedDocument,
+    context: HydrationContext,
+    table: LoadedTable,
+    row_label: str,
+    cells: Sequence[NumericCell],
+    reconciliations: Sequence[RevenueReconciliation],
+) -> SourceFragment | None:
+    if (
+        normalize_label(row_label) not in RECONCILABLE_REVENUE_LABELS
+        or consolidated_statement_heading(table.title or "") != "income"
+        or table.currency != "USD"
+        or (table.unit, table.scale) != ("million", 1_000_000)
+        or not 2 <= len(cells) <= 4
+    ):
+        return None
+    values: dict[int, Decimal] = {}
+    for cell in cells:
+        years = set(re.findall(r"\b(?:19|20)\d{2}\b", " ".join(cell.header_path)))
+        if len(years) != 1 or cell.value is None or cell.locator.page_no is None:
+            return None
+        year = int(years.pop())
+        if year in values:
+            return None
+        values[year] = cell.value
+    # Require a complete matching series, with no conflicting total for a
+    # comparable year in any other recognized note in the same report.
+    if any(
+        value != values[year]
+        for note in reconciliations
+        for year, value in note.values
+        if year in values
+    ):
+        return None
+    for reconciliation in reconciliations:
+        if dict(reconciliation.values) != values:
+            continue
+        proof = reconciliation.source
+        return _fragment(
+            document,
+            context,
+            quote=proof.quote,
+            locators=(SourceLocator(page_no=proof.page_no, bbox=list(proof.bbox)),),
+        )
+    return None
 
 
 def _pdf_fiscal_note_blocks(
@@ -731,6 +962,8 @@ def hydrate_narrative_chunk(
     document = snapshot.documents.get(chunk.doc_id)
     if document is None:
         return _fail(HydrationFailure.SOURCE_DELETED, f"documents 行缺失：{chunk.doc_id}")
+    if (failure := snapshot.original_failures.get(document.doc_id)) is not None:
+        return _fail(failure, f"原件校验失败 {failure.value}，文档 {document.doc_id}")
     if chunk.min_block_order is None or chunk.max_block_order is None:
         return _fail(
             HydrationFailure.LOCATOR_MISSING,
@@ -928,6 +1161,42 @@ def _inline_cell_period(
     return None
 
 
+def _inline_cell_concept(
+    evidence: Mapping[str, Any], row: int, col: int
+) -> InlineConceptIdentity | None:
+    bindings = evidence.get("cells", {}).get(f"{row},{col}", [])
+    if len(bindings) != 1 or bindings[0].get("hidden"):
+        return None
+    binding = bindings[0]
+    attributes = dict(binding["attributes"])
+    prefix, _, local = (attributes.get("name") or "").partition(":")
+    namespace = binding["namespaces"].get(prefix)
+    contexts = evidence.get("contexts", {}).get(attributes.get("contextref"), [])
+    if not namespace or not local or len(contexts) != 1:
+        return None
+    # A dimension or scenario can refer to a different population even within one filing.
+    if any(
+        child["tag"].rsplit(":", 1)[-1] in {"segment", "scenario"}
+        for node in contexts[0].get("children", [])
+        for child in (node, *node.get("children", []))
+    ):
+        return None
+    identifiers = [
+        child
+        for node in contexts[0].get("children", [])
+        if node["tag"].rsplit(":", 1)[-1] == "entity"
+        for child in node.get("children", [])
+        if child["tag"].rsplit(":", 1)[-1] == "identifier"
+        and child["namespace"] == "http://www.xbrl.org/2003/instance"
+    ]
+    if len(identifiers) != 1:
+        return None
+    identifier = identifiers[0]
+    scheme = dict(identifier["attributes"]).get("scheme")
+    entity = identifier["text"].strip()
+    return (namespace, local, scheme, entity) if scheme and entity else None
+
+
 def _hydrate_table_row(
     chunk: LoadedChunk,
     ranked: RankedItem,
@@ -981,18 +1250,78 @@ def _hydrate_table_row(
     if inline.get("source_sha256") != document.file_hash:
         inline = {}
     statement_cells = tuple(
-        replace(cell, inline_period=_inline_cell_period(inline, cell.row_idx, cell.col_idx))
+        replace(
+            cell,
+            inline_period=_inline_cell_period(inline, cell.row_idx, cell.col_idx),
+            inline_concept=_inline_cell_concept(inline, cell.row_idx, cell.col_idx),
+        )
         for cell in numeric_cells
         if roles.get(str(cell.col_idx)) not in {"note_reference", "entity_subset"}
         and not contexts.get(f"{cell.row_idx},{cell.col_idx}", {}).get("dimensions")
     )
+    headers = snapshot.header_cells(table.table_id)
+    currency_proof = _pdf_statement_currency(
+        snapshot, document, context, table, headers, statement_cells
+    )
+    heading_fragments = _pdf_heading_fragments(
+        snapshot, document, context, headers, statement_cells
+    )
+    label = label_cell.norm_text or ""
+    revenue_proof = _pdf_total_revenue_proof(
+        document,
+        context,
+        table,
+        label,
+        statement_cells,
+        snapshot.original_pdf_revenues.get(document.doc_id, ()),
+    )
+    eps_metric = eps_metric_for_label(label)
+    parent = None
+    if eps_metric is None and (short_metric := short_eps_metric(label)):
+        parent = _pdf_eps_parent(
+            snapshot,
+            document,
+            context,
+            _cell_locator(label_cell, table),
+            headers,
+            statement_cells,
+            short_metric,
+        )
+        if parent is not None:
+            eps_metric = short_metric
+    eps_units: tuple[SourceFragment, ...] = ()
+    if eps_metric is not None:
+        eps_headings = heading_fragments or _pdf_heading_fragments(
+            snapshot, document, context, headers, statement_cells, bare_years_only=False
+        )
+        if not any(
+            has_other_eps_unit(source.quote) for source in eps_headings
+        ) and not has_other_eps_unit(label):
+            eps_units = tuple(
+                source for source in eps_headings if is_eps_unit_exception(source.quote)
+            )
+    native_locators = {
+        cell.col_idx: _pdf_numeric_value_locator(
+            cell, snapshot.original_pages.get((document.doc_id, cell.locator.page_no), ())
+        )
+        for cell in statement_cells
+        if cell.locator.page_no is not None
+        and (
+            eps_units
+            or consolidated_statement_heading(table.title or "")
+            in {"income", "balance", "cash_flow"}
+        )
+    }
+    # Column-period alignment uses the persisted cell bounds. The glyph bounds
+    # only affect the preferred highlight for the already qualified source cell.
     pages, bboxes, origin = _row_source_mapping(table, chunk.row_idx)
     fragment = _fragment(
         document,
         context,
         quote=quote,
         locators=tuple(
-            _cell_locator(cell, table, table_anchor=table_anchor)
+            native_locators.get(cell.col_idx)
+            or _cell_locator(cell, table, table_anchor=table_anchor)
             for cell in cells
             if (cell.norm_text or "").strip()
         ),
@@ -1009,15 +1338,16 @@ def _hydrate_table_row(
             table_title=table.title,
             statement_kind=table.statement_kind,
             statement_cells=statement_cells,
-            pdf_heading_fragments=_pdf_heading_fragments(
-                snapshot, document, context, snapshot.header_cells(table.table_id), statement_cells
-            ),
+            pdf_heading_fragments=heading_fragments,
             pdf_fiscal_note_blocks=_pdf_fiscal_note_blocks(snapshot, document, context),
+            eps_metric=eps_metric,
+            eps_unit_proven=bool(eps_units),
+            total_revenue_proven=revenue_proof is not None,
             numeric_cells=numeric_cells,
             period_headers=_period_headers([c for c in cells if c.value_num is not None]),
             unit=table.unit,
             scale=table.scale,
-            currency=table.currency,
+            currency="USD" if currency_proof else table.currency,
             source_row_pages=pages,
             source_row_bboxes=bboxes,
             source_row_origin=origin,
@@ -1029,21 +1359,22 @@ def _hydrate_table_row(
             channel_ranks=dict(ranked.channel_ranks),
             channel_scores=dict(ranked.channel_scores),
             context_fragments=_cell_context_fragments(
-                [c for c in snapshot.header_cells(table.table_id) if c.row_idx != chunk.row_idx],
+                [c for c in headers if c.row_idx != chunk.row_idx],
                 document,
                 table,
                 context,
                 table_anchor=table_anchor,
             )
+            + ((parent,) if parent else ())
+            + eps_units
+            + ((currency_proof,) if currency_proof else ())
+            + ((revenue_proof,) if revenue_proof else ())
             + _original_context_fragments(
                 snapshot,
                 document,
                 context,
                 fragment.locators
-                + tuple(
-                    _cell_locator(c, table, table_anchor=table_anchor)
-                    for c in snapshot.header_cells(table.table_id)
-                ),
+                + tuple(_cell_locator(c, table, table_anchor=table_anchor) for c in headers),
             ),
         )
     )
@@ -1121,6 +1452,8 @@ def hydrate_table_chunk(
     document = snapshot.documents.get(chunk.doc_id)
     if document is None:
         return _fail(HydrationFailure.SOURCE_DELETED, f"documents 行缺失：{chunk.doc_id}")
+    if (failure := snapshot.original_failures.get(document.doc_id)) is not None:
+        return _fail(failure, f"原件校验失败 {failure.value}，文档 {document.doc_id}")
     if chunk.table_id is None:
         return _fail(HydrationFailure.LOCATOR_MISSING, "表格片缺 table_id，无法定位源表")
     table = snapshot.tables.get(chunk.table_id)
@@ -1169,6 +1502,8 @@ def hydrate_fact(
             HydrationFailure.HASH_MISMATCH,
             f"文档修订版本不符：探针 {fact.source_version}，现值 {document.version}",
         )
+    if (failure := snapshot.original_failures.get(document.doc_id)) is not None:
+        return _fail(failure, f"原件校验失败 {failure.value}，文档 {document.doc_id}")
     source = fact.fact.source
     if source.cell_id is None:
         return _fail(
@@ -1206,17 +1541,25 @@ def hydrate_fact(
         quote=quote,
         locators=(_cell_locator(cell, table),),
     )
+    row_cells = snapshot.row_cells(table.table_id, cell.row_idx)
+    label = next((one.norm_text for one in row_cells if (one.norm_text or "").strip()), None)
+    inline = table.extraction_metadata.get("inline_source_evidence", {})
+    concept = (
+        _inline_cell_concept(inline, cell.row_idx, cell.col_idx)
+        if inline.get("source_sha256") == document.file_hash
+        else None
+    )
     context_cells = [
         other
-        for other in (
-            snapshot.row_cells(table.table_id, cell.row_idx) + snapshot.header_cells(table.table_id)
-        )
+        for other in row_cells + snapshot.header_cells(table.table_id)
         if other.cell_id != cell.cell_id
     ]
     return _ok(
         HydratedFact(
             fact=fact,
             fragment=fragment,
+            source_row_label=label,
+            inline_concept=concept,
             context_fragments=_cell_context_fragments(context_cells, document, table, context)
             + _original_context_fragments(
                 snapshot,
@@ -1601,12 +1944,14 @@ async def load_hydration_snapshot(
             if ordinal is not None and anchor:
                 table_anchors[(row.doc_id, ordinal)] = anchor
     fiscal_note_pages: dict[uuid.UUID, tuple[int, ...]] = {}
-    if include_fiscal_notes and len(doc_ids) == 1:
-        doc_id = next(iter(doc_ids))
-        statement_tables = {
-            t.table_id for t in anchor_tables if t.doc_id == doc_id and t.statement_kind
+    if include_fiscal_notes:
+        page_tables = {cell.table_id for cell in cells if cell.page_no}
+        statement_docs = {
+            t.doc_id
+            for t in anchor_tables
+            if t.doc_id in doc_ids and t.statement_kind and t.table_id in page_tables
         }
-        if any(cell.table_id in statement_tables and cell.page_no for cell in cells):
+        for doc_id in sorted(statement_docs):
             pages = tuple(
                 await session.scalars(
                     select(Block.page_no)

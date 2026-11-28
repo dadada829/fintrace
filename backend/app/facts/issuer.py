@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import Literal, cast
 
+from app.ingest.esef import ifrs_namespace, looks_like_esef
 from app.ingest.models import ParseResult, SourceKind
 from app.ingest.parser import _decode_html
 
@@ -126,7 +127,7 @@ def _catalog_cover(
 
 
 class _InlineIssuer(HTMLParser):
-    def __init__(self) -> None:
+    def __init__(self, *, esef: bool = False) -> None:
         super().__init__(convert_charrefs=True)
         self.names: set[str] = set()
         self.ciks: set[str] = set()
@@ -136,6 +137,7 @@ class _InlineIssuer(HTMLParser):
         self.namespaces: dict[str, str] = {}
         self.active: list[tuple[str, str, list[str]]] = []
         self.skip = 0
+        self.esef = esef
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = dict(attrs)
@@ -179,7 +181,10 @@ class _InlineIssuer(HTMLParser):
         if (
             tag.endswith(":nonnumeric")
             and tag_namespace == "http://www.xbrl.org/2013/inlineXBRL"
-            and dei == "https://xbrl.ifrs.org/taxonomy/2022-03-24/ifrs-full"
+            and (
+                dei == "https://xbrl.ifrs.org/taxonomy/2022-03-24/ifrs-full"
+                or (self.esef and ifrs_namespace(dei))
+            )
             and local == "NameOfReportingEntityOrOtherMeansOfIdentification"
         ):
             kind = "ifrs-name"
@@ -221,7 +226,7 @@ def _sec_identity(raw: bytes) -> IssuerResolution:
     html, warnings = _decode_html(raw)
     if warnings:
         return IssuerResolution(None, "issuer_encoding_uncertain", ())
-    parser = _InlineIssuer()
+    parser = _InlineIssuer(esef=looks_like_esef(raw))
     parser.feed(html)
     parser.close()
     if parser.leis:

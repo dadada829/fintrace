@@ -18,7 +18,41 @@ from app.ingest.models import BBox, Extractor, PageData, ParseResult, SourceKind
 from app.ingest.normalize import detect_unit_scale
 from app.ingest.parser import _enrich_table
 from app.ingest.pdf_context import annotate_pdf_context
-from app.ingest.pdf_tables import _extract_page_tables, _table_from_pymupdf
+from app.ingest.pdf_tables import (
+    _annual_statement_word_grid,
+    _extract_page_tables,
+    _table_from_pymupdf,
+)
+
+
+def test_annual_native_grid_keeps_complete_label_and_same_line_dates():
+    words = [
+        (50, 142, 130, 153, "December 31,"),
+        (390, 142, 410, 153, "2024"),
+        (470, 142, 490, 153, "2023"),
+    ]
+    for index in range(6):
+        y = 163 + 14 * index
+        words.extend(
+            [
+                (50, y, 160, y + 10, "Total assets"),
+                (160, y, 198, y + 10, "net"),
+                (398, y, 423, y + 10, "100"),
+                (478, y, 503, y + 10, "90"),
+            ]
+        )
+    lines = [
+        {
+            "bbox": (50, 100, 250, 118),
+            "spans": [{"text": "Consolidated Balance Sheets", "bbox": (50, 100, 250, 118)}],
+        }
+    ]
+    page = SimpleNamespace(get_text=lambda _: {"blocks": [{"type": 0, "lines": lines}]})
+    grid = _annual_statement_word_grid(page, 1, 0, words)
+    assert grid is not None
+    assert grid.grid[1] == ["Total assets net", "100", "90"]
+    assert grid.period_labels == {1: "December 31, 2024", 2: "December 31, 2023"}
+    assert grid.cell_bboxes[1, 1] == BBox(398, 163, 423, 173)
 
 
 @pytest.fixture

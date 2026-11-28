@@ -1,0 +1,137 @@
+{
+  "version": "adr0078-m2-fact-hit-gold-draft-v1",
+  "status": "candidate_blind_source_and_m1_fact_verified",
+  "source_registration": "fact-hit-source-candidate-v1.json",
+  "source_sha256": "ccb7193844572622732b81651626045d1eef61fef78fd112873dcd2556750f7a",
+  "coordinate_system": "PDF points from top left",
+  "baseline_fact_admission_sha256": "f486be8abb7267ff3c97034bfcfdef39217fce16dced28b51213695c6ff7dc35",
+  "original_gold_audit_sha256": "01b41befc01149af10bbb371637d17d4c132eacc182ab01656332050984d4cd5",
+  "cases": [
+    {
+      "id": "m2-reserve-cn-sse-600761-fy2024-total-assets",
+      "query": "安徽合力2024年末合并总资产是多少？",
+      "expected_state": "sufficient",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "currency": "CNY",
+      "scale": 1,
+      "value": "19105029338.43",
+      "reference_cells": [
+        {
+          "page": 92,
+          "row_label": "资产总计",
+          "label_bbox": [
+            127.22,
+            150.309,
+            169.344,
+            160.869
+          ],
+          "bbox": [
+            318.55,
+            150.309,
+            407.962,
+            160.869
+          ],
+          "printed_value": "19,105,029,338.43",
+          "period_unit_header_page": 91
+        }
+      ],
+      "proposed_primary_group": "fact_hit",
+      "baseline_reference_cell_index": 0
+    },
+    {
+      "id": "m2-reserve-cn-sse-600761-fy2024-total-revenue",
+      "query": "安徽合力2024年合并营业收入是多少？",
+      "expected_state": "sufficient",
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "currency": "CNY",
+      "scale": 1,
+      "value": "17325421119.86",
+      "reference_cells": [
+        {
+          "page": 96,
+          "row_label": "一、营业总收入",
+          "label_bbox": [
+            95.544,
+            139.989,
+            169.232,
+            150.549
+          ],
+          "bbox": [
+            336.67,
+            139.989,
+            426.082,
+            150.549
+          ],
+          "printed_value": "17,325,421,119.86",
+          "period_unit_header_page": 96
+        },
+        {
+          "page": 96,
+          "row_label": "其中：营业收入",
+          "label_bbox": [
+            95.544,
+            154.149,
+            169.232,
+            164.709
+          ],
+          "bbox": [
+            336.67,
+            154.149,
+            426.082,
+            164.709
+          ],
+          "printed_value": "17,325,421,119.86",
+          "period_unit_header_page": 96
+        }
+      ],
+      "proposed_primary_group": "fact_hit",
+      "baseline_reference_cell_index": 1
+    },
+    {
+      "id": "m2-reserve-cn-sse-600761-fy2024-cfo-operating",
+      "query": "安徽合力2024年合并经营活动产生的现金流量净额是多少？",
+      "expected_state": "sufficient",
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "unit": "元",
+      "currency": "CNY",
+      "scale": 1,
+      "value": "473229925.20",
+      "reference_cells": [
+        {
+          "page": 100,
+          "row_label": "经营活动产生的现金流量净额",
+          "label_bbox": [
+            127.1,
+            500.279,
+            263.799,
+            510.839
+          ],
+          "bbox": [
+            346.75,
+            500.279,
+            420.438,
+            510.839
+          ],
+          "printed_value": "473,229,925.20",
+          "period_unit_header_page": 100
+        }
+      ],
+      "proposed_primary_group": "fact_hit",
+      "baseline_reference_cell_index": 0
+    }
+  ]
+}

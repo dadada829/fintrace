@@ -62,9 +62,11 @@ from app.errors import (
     ValidationError,
 )
 from app.facts.metric_dict import by_code
+from app.facts.official_reference import OfficialReferenceManifest
 from app.observability.logging import get_logger
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY, corpus_digest, runtime_config
 from app.rag.disclosure_recall import DISCLOSURE_RRF_TOP_N, disclosure_metric
+from app.rag.esef_conflicts import find_esef_conflicts
 from app.rag.evaluation import (
     CalibrationRegistry,
     CombinationOutcome,
@@ -88,10 +90,12 @@ from app.rag.lexical import NARRATIVE_LEXICAL, TABLE_LEXICAL
 from app.rag.models import (
     Intent,
     ParsedQuery,
+    ProbeReason,
     RouteChannel,
     StructuredOutcome,
 )
 from app.rag.query_analysis import ExplicitConstraints, analyze, lexical_query, retrieval_query
+from app.rag.report_cutoff import resolve_report_cutoff
 from app.rag.rerank_stage import (
     RankingChain,
     RerankStageResult,
@@ -139,6 +143,7 @@ class RetrievalDeps:
     original_source: OriginalSourceLoader | None = None
     calibrations: CalibrationRegistry | None = None
     calibration_config: Mapping[str, object] = field(default_factory=dict)
+    official_references: OfficialReferenceManifest | None = None
 
 
 def _deps(request: Request) -> RetrievalDeps:
@@ -163,8 +168,9 @@ def _deps(request: Request) -> RetrievalDeps:
                     IngestJob.doc_id == doc_id,
                     IngestJob.file_hash == file_hash,
                     IngestJob.status == JobStatus.SUCCEEDED,
+                    IngestJob.source_data.is_not(None),
                 )
-                .order_by(IngestJob.finished_at.desc())
+                .order_by(IngestJob.finished_at.desc(), IngestJob.job_id)
                 .limit(1)
             )
 
@@ -175,6 +181,7 @@ def _deps(request: Request) -> RetrievalDeps:
         embedding=getattr(resources, "embedding", None),
         original_source=original_source,
         calibrations=calibrations,
+        official_references=getattr(request.app.state, "official_references", None),
         calibration_config=(
             runtime_config(request.app.state.config)
             if calibrations is not None and calibrations.all()
@@ -269,8 +276,6 @@ async def _run_retrieval_chain(
     if (
         route is RouteChannel.TABLE_FALLBACK
         and parsed.intent is Intent.FACT_QUERY
-        and embed_fn is None
-        and not getattr(deps.rerank, "configured", False)
         and len(allowed) == 1
         and parsed.constraints.metric_code
     ):
@@ -506,8 +511,18 @@ async def run_evidence_retrieval(
         parsed = _parse(body)
     elif parsed.constraints.allowed_doc_ids != frozenset(body.allowed_doc_ids):
         raise ValidationError("已解析问题的文档范围不一致")
+    elif parsed.constraints.historical_fact_revisions:
+        # Historical visibility is proved for this request, independently of query parsing.
+        parsed = replace(
+            parsed, constraints=replace(parsed.constraints, historical_fact_revisions=())
+        )
     async with deps.session_factory() as session:
         missing = await _missing_documents(session, parsed.constraints.allowed_doc_ids)
+        cutoff = (
+            await resolve_report_cutoff(session, parsed.constraints.allowed_doc_ids, body.as_of)
+            if body.as_of is not None and not missing
+            else None
+        )
     if missing:
         raise ValidationError(
             "allowed_doc_ids 含不存在的文档：显式文档集必须解析到真实文档（不放宽范围）",
@@ -515,7 +530,21 @@ async def run_evidence_retrieval(
         )
 
     parser_version, pinned, version_warnings = _resolve_parser_version(body)
-    outcome = await _run_structured_probe(deps.session_factory, parsed, deadline=deadline)
+    if cutoff is not None and cutoff.gap is not None:
+        outcome = StructuredOutcome(
+            RouteChannel.TABLE_FALLBACK, ProbeReason.FACT_ABSENT, reason_detail=cutoff.gap
+        )
+    else:
+        if cutoff is not None:
+            parsed = replace(
+                parsed,
+                constraints=replace(
+                    parsed.constraints,
+                    allowed_doc_ids=cutoff.selected,
+                    historical_fact_revisions=cutoff.historical_fact_revisions,
+                ),
+            )
+        outcome = await _run_structured_probe(deps.session_factory, parsed, deadline=deadline)
     source_loader = deps.original_source
     if source_loader is not None and outcome.channel in {
         RouteChannel.FACTS,
@@ -532,7 +561,24 @@ async def run_evidence_retrieval(
         deps = replace(deps, original_source=shared_source)
 
     retrieval = _RetrievalOutcome()
-    if not structured_only and outcome.channel in _RETRIEVAL_ROUTES:
+    scope_resolved = cutoff is None or cutoff.gap is None
+    esef_conflicts = (
+        await find_esef_conflicts(
+            deps.session_factory,
+            parsed,
+            parser_version=parser_version,
+            deadline=deadline,
+            original_source=deps.original_source,
+        )
+        if scope_resolved and outcome.channel in {RouteChannel.FACTS, RouteChannel.TABLE_FALLBACK}
+        else ()
+    )
+    if (
+        scope_resolved
+        and not esef_conflicts
+        and not structured_only
+        and outcome.channel in _RETRIEVAL_ROUTES
+    ):
         retrieval = await _run_retrieval_chain(
             deps, parsed, deadline=deadline, parser_version=parser_version, route=outcome.channel
         )
@@ -548,6 +594,7 @@ async def run_evidence_retrieval(
         parser_version=parser_version,
         deadline=deadline,
         original_source=deps.original_source,
+        official_references=deps.official_references,
     )
 
     manifest_ref: dict[str, object] = {
@@ -555,6 +602,18 @@ async def run_evidence_retrieval(
         "parser_version_binding": "explicit" if pinned else "app-version",
         "app_version": __version__,
     }
+    if cutoff is not None and body.as_of is not None:
+        manifest_ref["report_cutoff"] = {
+            "as_of": body.as_of.isoformat(),
+            "policy": "latest_qualified_as_of",
+            "document_ids": [str(doc) for doc in sorted(cutoff.selected)],
+            "gap": cutoff.gap,
+            "historical_fact_ids": [
+                str(item.fact.fact_id)
+                for item in (structured_hydration.items if structured_hydration else ())
+                if item.fact.historical
+            ],
+        }
     if statement_recheck is not None:
         manifest_ref["statement_recheck"] = {
             "scope": "fact_input_report_versions",
@@ -563,6 +622,8 @@ async def run_evidence_retrieval(
             "qualified_rows": statement_recheck.qualified_rows,
             "incomplete_reason": statement_recheck.incomplete_reason,
         }
+    if deps.official_references is not None:
+        manifest_ref["official_reference_manifest_sha256"] = deps.official_references.digest
     manifest = body.manifest
     schema_id = (
         manifest.evaluation_schema_id if manifest and manifest.evaluation_schema_id else None
@@ -597,6 +658,8 @@ async def run_evidence_retrieval(
             ranking_hydration=retrieval.ranking_hydration,
             structured_hydration=structured_hydration,
             statement_recheck=statement_recheck,
+            esef_conflicts=esef_conflicts,
+            official_references=deps.official_references,
             chain=chain,
             calibrations=deps.calibrations,
             channel_runs=channel_runs,
@@ -608,7 +671,7 @@ async def run_evidence_retrieval(
             # 和"跑了但失败"，而降级率是 P3 的正式退出门之一（ADR-0029 §6）。
             rerank_reason_code=rerank_result.chain.reason_code if rerank_result else None,
             rerank_error=rerank_result.error if rerank_result else None,
-            doc_scope_resolved=True,
+            doc_scope_resolved=scope_resolved,
             manifest_ref=manifest_ref,
             evaluation_schema_ref=evaluation_schema_ref,
             input_warnings=tuple(version_warnings)

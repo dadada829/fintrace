@@ -39,8 +39,10 @@ from app.facts.extractor import detect_scope
 from app.facts.metric_dict import MetricDef, normalize_label
 from app.observability.logging import get_logger
 from app.rag.bm25 import PARAMETERS, RANK_SQL, query_lexemes
+from app.rag.eps import EPS_METRICS, eps_metric_for_label, short_eps_metric
 from app.rag.lexical_filter import absorbed_or_filter
 from app.rag.models import NARRATIVE_DEFAULT_LIMIT, TABLE_DEFAULT_LIMIT
+from app.rag.pdf_revenue import RECONCILABLE_REVENUE_LABELS
 from app.rag.vector import EvidenceSpace
 
 # 查询规则版本（ADR-0030 §3/§4）：函数/词典/组合策略变化 = 新版本 + golden。
@@ -218,12 +220,17 @@ def matches_statement_label(metric: MetricDef, label: str) -> bool:
 
 
 async def statement_rows(
-    session: AsyncSession, doc_ids: Collection[uuid.UUID], metric: MetricDef
+    session: AsyncSession,
+    doc_ids: Collection[uuid.UUID],
+    metric: MetricDef,
+    *,
+    scoped_table_ids: Collection[uuid.UUID] = (),
+    source_row_label: str | None = None,
 ) -> set[uuid.UUID]:
     # Hydration uses the first nonempty cell as the row label. A later text cell
     # can nominate the row here, but cannot qualify it for an answer.
     stmt = (
-        select(Chunk.chunk_id, Table.title, TableCell.norm_text)
+        select(Chunk.chunk_id, Table.table_id, Table.title, TableCell.norm_text)
         .join(Table, Table.table_id == Chunk.table_id)
         .join(
             TableCell,
@@ -240,8 +247,23 @@ async def statement_rows(
     )
     return {
         chunk_id
-        for chunk_id, title, label in (await session.execute(stmt)).all()
-        if detect_scope(title) is not None and matches_statement_label(metric, label)
+        for chunk_id, table_id, title, label in (await session.execute(stmt)).all()
+        if (detect_scope(title) is not None or table_id in scoped_table_ids)
+        and (
+            normalize_label(label) == normalize_label(source_row_label)
+            if source_row_label is not None
+            else (
+                matches_statement_label(metric, label)
+                or (
+                    metric.code == "total_revenue"
+                    and normalize_label(label) in RECONCILABLE_REVENUE_LABELS
+                )
+                or (
+                    metric.code in EPS_METRICS
+                    and metric.code in (short_eps_metric(label), eps_metric_for_label(label))
+                )
+            )
+        )
     }
 
 

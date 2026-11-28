@@ -32,6 +32,7 @@ from collections.abc import Callable
 from html import unescape as html_unescape
 from pathlib import Path
 
+from app.ingest.esef import looks_like_esef
 from app.ingest.header import annotate_headers, detect_header_rows_loose
 from app.ingest.models import (
     Extractor,
@@ -115,7 +116,7 @@ def detect_source_kind(data: bytes, filename: str | None = None) -> SourceKind:
     head = data[:4096]
     if head.startswith(b"%PDF-"):
         return SourceKind.NATIVE_PDF
-    if any(sniff in head for sniff in _HTML_SNIFF):
+    if any(sniff in head for sniff in _HTML_SNIFF) or looks_like_esef(head):
         return SourceKind.HTML_FILING
     # 内容里没有 `<table`（可能只是采样的前 4KB 没覆盖到），退回扩展名判断
     suffix = Path(filename).suffix.lower() if filename else ""
@@ -177,9 +178,14 @@ def _enrich_table(table: TableData, *, hidden_rows: set[int] | None = None) -> T
     table.scale = scale or table.scale
     # PDF page context may already have resolved an ambiguous "$" from a
     # nearby explicit currency declaration. Keep that stronger evidence.
-    table.currency = table.currency or detect_currency(_visible_currency_hint(table, hidden_rows))
+    native_year_grid = (
+        table.quality.extraction_parameters.get("strategy") == "native_annual_year_words"
+    )
+    currency_detector = detect_explicit_currency if native_year_grid else detect_currency
+    table.currency = table.currency or currency_detector(_visible_currency_hint(table, hidden_rows))
     if (
         table.currency is None
+        and not native_year_grid
         and table.extractor in {Extractor.PDF_LINES, Extractor.PDF_TEXT}
         and table.statement_kind is StatementKind.INCOME_STATEMENT
         and table.period_labels
@@ -262,7 +268,11 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                 table.currency = currency
         result.warnings.append(f"HTML 唯一 inline XBRL 报告币种：{currency}")
     # 最近的独立报表标题用于权威度，不依据正文引用推断审计状态。
-    from app.ingest.html_authority import financial_statement_starts, section_authority
+    from app.ingest.html_authority import (
+        financial_statement_starts,
+        layout_heading,
+        section_authority,
+    )
     from app.ingest.statements import STATEMENT_TITLE as _STATEMENT
     from app.ingest.statements import is_statement_title_line as _is_title_line
 
@@ -309,9 +319,7 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                 # 真实 SEC 排版表可单独承载整行报表标题（Intel 2024 表121），
                 # 下一张表才是数值主表。只传递唯一、独立的标题，不将正文引用、
                 # 附注分类或包含数据的普通表当标题；MD&A 状态仍优先。
-                texts = {c.strip() for row in context_table.grid for c in row if c and c.strip()}
-                if len(texts) == 1 and current_authority != "mda":
-                    heading = next(iter(texts))
+                if current_authority != "mda" and (heading := layout_heading(context_table)):
                     heading_match = _STATEMENT.search(heading)
                     if (
                         heading_match

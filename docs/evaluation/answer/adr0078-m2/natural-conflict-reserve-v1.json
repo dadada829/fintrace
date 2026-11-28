@@ -1,0 +1,66 @@
+{
+  "version": "adr0078-m2-natural-conflict-reserve-v1",
+  "role": "reserve_candidate",
+  "date": "2026-11-27",
+  "case_id": "m2-reserve-lei-9695003D6KVJ0H8CL506-fy2024-net-income-conflict",
+  "primary_group": "source_conflict",
+  "candidate_answer_requests": 0,
+  "filing": {
+    "issuer": "Linedata Services",
+    "lei": "9695003D6KVJ0H8CL506",
+    "filing_index": "https://filings.xbrl.org/filing/9695003D6KVJ0H8CL506-2024-12-31-ESEF-FR-0",
+    "issuer_disclosure": "https://fr.linedata.com/relations-investisseurs/informations-reglementees/rapports-financiers-annuels?field_fin_report_year_value=2024",
+    "issuer_package": "https://fr.linedata.com/sites/default/files/2025-05/linedata-2024-12-31-fr%205052025_0.zip",
+    "package_sha256": "6c13aacece1b318049a8003e992a11148f5845b8c941ef80c2c0d06aaebcc3e6",
+    "xhtml_member": "linedata-2024-12-31-fr/reports/linedata-2024-12-31-fr.xhtml",
+    "xhtml_size": 12778244,
+    "xhtml_sha256": "23bd27d168de64d686fa2e8c3214494b70c902c020185e790d815e43be85d5cc"
+  },
+  "identity": {
+    "metric_code": "net_income",
+    "scope": "consolidated",
+    "period_type": "duration",
+    "period_start": "2024-01-01",
+    "period_end": "2024-12-31",
+    "currency": "EUR"
+  },
+  "gold": {
+    "expected_state": "conflicting",
+    "expected_complete": false,
+    "expected_numeric_slots": 0,
+    "required_sources": [
+      {
+        "statement": "Consolidated income statement",
+        "anchor": "#fact_386354",
+        "quote": "28 119",
+        "value": "28119000",
+        "context_ref": "contexte_01012024-31122024",
+        "unit_ref": "EUR",
+        "decimals": -3,
+        "scale": 3,
+        "taxonomy_namespace": "https://xbrl.ifrs.org/taxonomy/2022-03-24/ifrs-full",
+        "quote_hash": "249cccf4939574430a6861b1e2deee4a52fde8d402b5045158ad99be8237665b"
+      },
+      {
+        "statement": "Consolidated cash flow statement",
+        "anchor": "#fact_386631",
+        "quote": "28 117",
+        "value": "28117000",
+        "context_ref": "contexte_01012024-31122024",
+        "unit_ref": "EUR",
+        "decimals": -3,
+        "scale": 3,
+        "taxonomy_namespace": "https://xbrl.ifrs.org/taxonomy/2022-03-24/ifrs-full",
+        "quote_hash": "c743f32db9b0cf4787ff8de4e9f204bf3ae3d012651b88eeb867f632854cb587"
+      }
+    ]
+  },
+  "evidence": {
+    "registration_sha256": "1dc40561ee1f44cfd2ce56c36a310ba993dae006a441cd94c146f6f7b1206494",
+    "screen_results_sha256": "d9a1466d5b09ff25c963ea14b2c20ea0f5e1ceefba72aad4cf197cc826a3077c",
+    "original_audit_sha256": "45eca8b10f14a8d97ba0982749950f8fa4c0bfb0b5cceb99c2702382f5f6517b",
+    "issuer_crosscheck_sha256": "d9f9fe1a947b77eda89a02e781361a27641221ada8817897c97ace9bed68ef82",
+    "worktree_exposure_search": "no previous Linedata case, original or LEI found in project evidence or known prior source batches",
+    "source_review_only": true
+  }
+}

@@ -91,6 +91,35 @@ def validate_candidate(
         return no_data("独立来源没有相同口径的数据")
     values = {obs.value * obs.scale for obs in matches}
     if len(values) != 1:
+        concepts = {obs.concept for obs in matches}
+        urls = tuple(sorted({obs.source_url for obs in matches}))
+        if accession and len(concepts) == 1 and "" not in concepts and len(urls) == 1:
+            # A bound filing can contain several observations of the same concept.
+            # Their disagreement stays visible even when one agrees with the extracted value.
+            low, high = min(values), max(values)
+            half_units = {
+                value: max(
+                    abs((obs.rounding_quantum or Decimal(0)) * obs.scale) / 2
+                    for obs in matches
+                    if obs.value * obs.scale == value
+                )
+                for value in (low, high)
+            }
+            tolerance = max(
+                Decimal("0.000001") * max(abs(low), abs(high)),
+                half_units[low] + half_units[high],
+            )
+            if high - low > tolerance:
+                return ValidationResult(
+                    candidate.metric_code,
+                    Agreement.MISMATCH,
+                    value,
+                    None,
+                    None,
+                    tolerance,
+                    urls,
+                    "绑定申报内同一原始概念存在超出舍入容差的官方数值",
+                )
         return no_data("独立来源同口径异值，需指定原报告 accession 或核对重述")
     reference = next(iter(values))
     delta = value - reference

@@ -67,6 +67,7 @@ _UNIT_PATTERNS: tuple[tuple[re.Pattern[str], str, int], ...] = (
     (re.compile(r"亿元|億元[元圆]"), "亿", 100_000_000),
     (re.compile(r"万元|萬[元圆]"), "万", 10_000),
     (re.compile(r"千元|仟[元圆]"), "千", 1_000),
+    (re.compile(r"(?<!\w)(?:EUR|€)\s*thousands?\b", re.I), "thousand", 1_000),
     (re.compile(r"\bthousands\b", re.I), "thousand", 1_000),
     (re.compile(r"\$m\b", re.I), "million", 1_000_000),
     (re.compile(r"\bmillions?\b", re.I), "million", 1_000_000),
@@ -117,7 +118,7 @@ UnitDeclarationKind = Literal["none", "declaration", "prose"]
 _CURRENCY_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"人民币|RMB|\bRenminbi\b|CNY|￥", re.I), "CNY"),
     (re.compile(r"港元|港币|HKD|HK\$|Hong\s+Kong\s+dollars?", re.I), "HKD"),
-    (re.compile(r"美元|USD|US\$|U\.?S\.?\s+dollars?", re.I), "USD"),
+    (re.compile(r"美元|USD|US\$|U\.?S\.?\s+dollars?|United States dollars?", re.I), "USD"),
     (re.compile(r"欧元|\bEUR\b|€", re.I), "EUR"),
     (re.compile(r"\bBRL\b|\bBrazilian reais\b|\bR\$", re.I), "BRL"),
     (re.compile(r"\bCLP\b|\b(?:M)?Ch\$|\bChilean pesos?\b", re.I), "CLP"),
@@ -150,8 +151,16 @@ _CN_GLOSSARY_CURRENCY_RE = re.compile(
     r"(?:[、，,]\s*(?:单位\s*[:：]\s*)?人民币(?:万元|亿元)){0,2}(?!\s*[、，,])"
 )
 _REPORTING_CURRENCY_RE = re.compile(
-    r"\bour\s+reporting\s+currency\s+is\s+(?:the\s+)?"
+    r"\bour\s+reporting\s+currency(?:\s+is\s+|,\s*)(?:the\s+)?"
     r"(?P<currency>U\.?S\.?\s+dollars?|USD)\b",
+    re.I,
+)
+_FX_PRESENTATION_CURRENCY_RE = re.compile(
+    r"\bassets and liabilities of our businesses whose functional currencies are not "
+    r"denominated in the United States dollar are translated into "
+    r"(?P<currency>United States dollars) "
+    r"using currency exchange rates at the balance sheet date\. "
+    r"Revenues and expenses are translated at average currency exchange rates during the period\.",
     re.I,
 )
 _STATEMENT_PRESENTATION_CURRENCY_RE = re.compile(
@@ -370,6 +379,7 @@ def detect_report_currencies(text: str | None) -> frozenset[str]:
             _CN_PRESENTATION_CURRENCY_RE,
             _CN_GLOSSARY_CURRENCY_RE,
             _REPORTING_CURRENCY_RE,
+            _FX_PRESENTATION_CURRENCY_RE,
             _STATEMENT_PRESENTATION_CURRENCY_RE,
         )
         for match in pattern.finditer(normalized)

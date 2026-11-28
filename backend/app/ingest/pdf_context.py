@@ -324,6 +324,7 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
                     label = f"{heading} {label}"
         candidates.setdefault(col, set()).add(label)
     # 重复的报表日期不压过真正的列头；有歧义时不生成位置提示。
+    verified_inline_dates = dict(table.period_labels)
     table.period_labels = {
         col: next(iter(values)) for col, values in candidates.items() if len(values) == 1
     }
@@ -333,6 +334,11 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
         labels = {label for origin, label in anchored.items() if abs(edge - edges[origin]) <= 2}
         if len(labels) == 1:
             table.period_labels[col] = next(iter(labels))
+    # Native grid labels come from an explicit month/day on the same physical
+    # line as the mapped year, even when generic heading detection sees only a year.
+    for col, label in verified_inline_dates.items():
+        if col not in table.period_labels or _YEAR_TOKEN.fullmatch(table.period_labels[col]):
+            table.period_labels[col] = label
     hint_lines = [text for text, box in lines if bbox.y0 - 90 <= box.y0 < data_top]
     if _PERCENTAGE_TABLE.search(" ".join(hint_lines)) or any(
         _PERCENTAGE_UNIT.fullmatch(text) for text in hint_lines

@@ -21,14 +21,12 @@ COVERAGE_POLICY = "selected-quote-coverage-v1"
 COMPOSITE_COVERAGE_POLICY = "composite-disclosure-coverage-v16"
 
 
-class CalibrationBinding(BaseModel):
+class _ModelCalibrationBinding(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     pipeline_sha256: str = Field(pattern=SHA256)
     corpus_sha256: str = Field(pattern=SHA256)
     parser_version: str = Field(min_length=1)
-    intent: Literal["text_evidence"]
-    route: Literal["text_retrieval"]
     embedding_model: str = Field(min_length=1)
     embedding_dim: int = Field(gt=0)
     embedding_provider: str = Field(min_length=1)
@@ -58,6 +56,16 @@ class CalibrationBinding(BaseModel):
     rrf_top_n: int = Field(gt=0)
     rerank_top_n: int = Field(gt=0)
     deliver_top_n: int = Field(gt=0)
+
+
+class CalibrationBinding(_ModelCalibrationBinding):
+    intent: Literal["text_evidence"]
+    route: Literal["text_retrieval"]
+
+
+class TableRerankBinding(_ModelCalibrationBinding):
+    intent: Literal["fact_query"]
+    route: Literal["table_fallback"]
 
 
 class CalibrationMetrics(BaseModel):
@@ -105,7 +113,7 @@ class CalibrationEntry(BaseModel):
     scoring_path: Literal["rerank", "lexical"]
     model: str | None = Field(min_length=1)
     threshold: float
-    config_ref: CalibrationBinding | TableLexicalBinding
+    config_ref: CalibrationBinding | TableRerankBinding | TableLexicalBinding
     trained_on: str = Field(min_length=1)
     train_sha256: str = Field(pattern=SHA256)
     validation_sha256: str = Field(pattern=SHA256)
@@ -117,8 +125,8 @@ class CalibrationEntry(BaseModel):
         if self.scoring_path == "lexical":
             if self.model is not None or not isinstance(self.config_ref, TableLexicalBinding):
                 raise ValueError("词法校准仅适用于无模型的表格回退")
-        elif self.model is None or not isinstance(self.config_ref, CalibrationBinding):
-            raise ValueError("重排校准须绑定文本检索和实际模型")
+        elif self.model is None or not isinstance(self.config_ref, _ModelCalibrationBinding):
+            raise ValueError("重排校准须绑定实际模型及其文本检索或表格回退路径")
         # 与 protocol-adopted-v2 的单路门一致；失败/未标注不从分母中删除。
         if not self.train.qualified(20, validate=False) or not self.validation.qualified(
             10, validate=True
@@ -172,6 +180,16 @@ def pipeline_digest() -> str:
         app / "api/product_budget.py",
         app / "api/product_quotes.py",
         app / "api/schemas/retrieve.py",
+        app / "facts/committer.py",
+        app / "facts/official_reference.py",
+        app / "facts/metric_dict.py",
+        app / "facts/validation.py",
+        app / "facts/xbrl.py",
+        app / "ingest/esef.py",
+        app / "ingest/html_authority.py",
+        app / "ingest/normalize.py",
+        app / "ingest/parser.py",
+        app / "ingest/statements.py",
         app / "embed/client.py",
         app / "embed/store.py",
         app / "rerank/client.py",
@@ -195,6 +213,44 @@ def runtime_config(manager: ConfigManager) -> dict[str, object]:
     }
 
 
+async def _chunk_corpus_digest(session: AsyncSession) -> bytes:
+    # Test schemas and deployments still on the preceding migration can compute
+    # exactly the same projection on demand. Never mix another schema's chunks.
+    available = await session.scalar(
+        text("""
+        SELECT to_regclass('chunks') = to_regclass('public.chunks') AND EXISTS (
+            SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'fts' AND c.relname = 'chunk_corpus_hash_v1'
+                AND has_schema_privilege(n.oid, 'USAGE')
+                AND has_table_privilege(c.oid, 'SELECT')
+        )
+    """)
+    )
+    if available:
+        compact = await session.scalar(
+            text("""
+            SELECT CASE WHEN count(*) = count(h.row_hash) THEN
+                sha256(coalesce(string_agg(h.row_hash, ''::bytea ORDER BY h.chunk_id), ''::bytea))
+            END
+            FROM public.chunks c
+            LEFT JOIN fts.chunk_corpus_hash_v1 h ON h.chunk_id = c.chunk_id
+        """)
+        )
+        if compact is not None:
+            return bytes(compact)
+    full = await session.scalar(
+        text("""
+            SELECT sha256(coalesce(string_agg(
+                sha256(convert_to(ROW(
+                    chunk_id, doc_id, table_id, chunk_type, row_idx, min_block_order,
+                    max_block_order, has_header_path, text, content_tsv::text
+                )::text, 'UTF8')), ''::bytea ORDER BY chunk_id
+            ), ''::bytea)) FROM chunks
+        """)
+    )
+    return bytes(full)
+
+
 async def corpus_digest(session: AsyncSession) -> str:
     """绑定当前持久检索快照；不把历史解析器追认为当前源码的产物。
 
@@ -202,10 +258,10 @@ async def corpus_digest(session: AsyncSession) -> str:
     披露方向核验依赖同报告的主体绑定和有效事实，事实变化也使旧校准失效。
     """
     digest = hashlib.sha256()
+    digest.update(b"chunks-sha256-v1\0")
+    digest.update(await _chunk_corpus_digest(session))
     queries = (
         "SELECT doc_id, file_hash, version, source_kind, extractor FROM documents ORDER BY doc_id",
-        "SELECT chunk_id, doc_id, table_id, chunk_type, row_idx, min_block_order, "
-        "max_block_order, has_header_path, text, content_tsv::text FROM chunks ORDER BY chunk_id",
         "SELECT chunk_id, model, created_at FROM chunk_embeddings ORDER BY chunk_id",
         "SELECT doc_id, identity, manifest, status FROM index_jobs ORDER BY doc_id, identity",
         "SELECT job_id, doc_id, entity_id, source_file_sha256 FROM fact_production_jobs "

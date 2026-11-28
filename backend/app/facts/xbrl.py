@@ -149,9 +149,8 @@ async def store_xbrl_observations(
             observation.scale,
             observation.currency,
             observation.accession,
+            observation.value,
         )
-        if key in unique and unique[key]["value_num"] != observation.value:
-            raise ValueError("XBRL 同一报告同口径异值，不能静默入库")
         unique[key] = {
             "entity_id": entity_id,
             "concept": observation.concept,

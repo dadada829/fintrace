@@ -11,6 +11,7 @@ from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
 
+import pymupdf
 import pytest
 
 from app.rag.evaluation import SourceType, _retrieval_items
@@ -26,7 +27,7 @@ from app.rag.hydration import (
     attach_original_pdf_context,
     hydrate_table_chunk,
 )
-from app.rag.original_pdf import read_pdf_regions
+from app.rag.original_pdf import read_pdf_regions, read_pdf_usd_presentation
 from app.rag.query_analysis import ExplicitConstraints, analyze, disclosure_query
 from app.rag.rerank_stage import RankedItem
 
@@ -54,6 +55,24 @@ def test_original_native_text_preserves_actual_page_and_coordinates():
     assert data["unit"]["quote"] in page.quote
     assert all(r.bbox[2] > r.bbox[0] and r.bbox[3] > r.bbox[1] for r in regions)
     assert any("公司主要业务是茅台酒及系列酒的生产与销售。" in r.quote for r in regions)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Our reporting currency, the U.S. Dollar.", True),
+        ("We received money in U.S. Dollars.", False),
+        ("Our reporting currency is USD. Our reporting currency is Canadian dollars.", False),
+    ],
+)
+def test_pdf_currency_requires_native_presentation_evidence(text, expected):
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text((50, 80), text)
+        data = pdf.tobytes()
+    region = read_pdf_usd_presentation(data, source_sha256=content_sha256(data))
+    assert (region is not None) is expected
+    if region is not None:
+        assert region.page_no == 1 and region.quote == text
 
 
 @pytest.mark.parametrize("fault", ["hash", "invalid_digest", "wrong_page", "zero_page"])

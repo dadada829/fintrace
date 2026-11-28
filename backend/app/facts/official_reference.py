@@ -10,7 +10,7 @@ from dataclasses import asdict
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from app.facts.models import PeriodType, Scope
 from app.facts.source_snapshot import snapshot_digest
@@ -31,6 +31,14 @@ _ENTRY = {
     "response_sha256",
 }
 _LIMIT = 20 * 1024 * 1024
+
+
+class OfficialFilingVersion(NamedTuple):
+    cik: str
+    accession: str
+    form: str
+    report_date: str
+    filed_at: str
 
 
 def _digest(value: Any) -> str:
@@ -93,6 +101,15 @@ class OfficialReferenceManifest:
             if key in self._entries:
                 raise ValueError("同一原件不能绑定多个官方版本")
             self._entries[key] = dict(entry)
+
+    def filing_version(self, source_sha256: str) -> OfficialFilingVersion | None:
+        """Return the filing identity attested by the configured, digest-bound manifest."""
+        entry = self._entries.get(source_sha256)
+        if entry is None:
+            return None
+        return OfficialFilingVersion(
+            entry["cik"], entry["accession"], entry["form"], entry["report_date"], entry["filed_at"]
+        )
 
     def freeze(self, source_file_sha256: str) -> dict[str, Any]:
         result: dict[str, Any] = {

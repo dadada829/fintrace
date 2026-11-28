@@ -770,15 +770,14 @@ class TestSubAnnualNaturalLanguage:
     def _dimension_filtering_query(self, views: list[ScopedFactView]):
         """范围查询替身：按文档/主体/指标/起止/类型/口径/币种逐维过滤。"""
 
-        async def scoped_query(_session, **kwargs):
+        async def scoped_query(_session, *, allowed_doc_ids, historical_revisions=(), **kwargs):
+            assert not historical_revisions
             selected = []
             for fact in views:
-                if fact.doc_id not in kwargs["allowed_doc_ids"]:
+                if fact.doc_id not in allowed_doc_ids:
                     continue
                 if all(
-                    wanted is None or getattr(fact, key) == wanted
-                    for key, wanted in kwargs.items()
-                    if key != "allowed_doc_ids"
+                    wanted is None or getattr(fact, key) == wanted for key, wanted in kwargs.items()
                 ):
                     selected.append(fact)
             return selected

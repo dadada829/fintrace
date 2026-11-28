@@ -30,6 +30,7 @@ import pytest
 from app.api.schemas.retrieve import bundle_to_model
 from app.errors import ErrorCode, InternalInvariantError
 from app.facts.models import PeriodType, Scope
+from app.facts.official_reference import OfficialFilingVersion
 from app.facts.query import FactSource, FactView
 from app.rag.evaluation import (
     BUNDLE_SCHEMA_VERSION,
@@ -348,7 +349,7 @@ def _table_row_hydrated(
 ) -> HydratedTable:
     """构造 HydratedTable（row 片，单数值格）。"""
 
-    header = (f"{year}年",)
+    header = (f"{year}年1月1日至{year}年12月31日",)
     cell = NumericCell(
         cell_id=CELL_A,
         row_idx=3,
@@ -365,6 +366,8 @@ def _table_row_hydrated(
         fragment=_fragment(),
         table_ordinal=1,
         table_anchor=None,
+        table_title="合并利润表",
+        statement_kind="income_statement",
         row_label="营业收入",
         numeric_cells=(cell,),
         period_headers=(f"{year}年",),
@@ -1080,7 +1083,7 @@ class TestTableFallback:
             rerank_items=[(0, 0.88)],
         )
         input = EvaluationInput(
-            parsed=_parsed(),
+            parsed=_parsed(metric_code="total_revenue"),
             outcome=self._outcome(),
             ranking_hydration=_ranking_hydration((_table_row_hydrated(),)),
             channel_runs=_channel_runs(),
@@ -1113,7 +1116,7 @@ class TestTableFallback:
         )
         chain = _chain(rrf, rerank_items=[(0, 0.88)])
         input = EvaluationInput(
-            parsed=_parsed(),
+            parsed=_parsed(metric_code="total_revenue"),
             outcome=self._outcome(),
             ranking_hydration=_ranking_hydration((_table_row_hydrated(),)),
             channel_runs=_channel_runs(),
@@ -1131,7 +1134,7 @@ class TestTableFallback:
         )
         chain = _chain(rrf, rerank_items=[(0, 0.88)])
         input = EvaluationInput(
-            parsed=_parsed(),
+            parsed=_parsed(metric_code="total_revenue"),
             outcome=self._outcome(),
             ranking_hydration=_ranking_hydration((_table_row_hydrated(),)),
             channel_runs=_channel_runs(),
@@ -1160,7 +1163,7 @@ class TestTableFallback:
         )
         chain = _chain(rrf, rerank_items=[(0, 0.88)])
         input = EvaluationInput(
-            parsed=_parsed(),
+            parsed=_parsed(metric_code="total_revenue"),
             outcome=self._outcome(),
             ranking_hydration=_ranking_hydration((_table_row_hydrated(year=2023),)),
             channel_runs=_channel_runs(),
@@ -1475,6 +1478,100 @@ def _table_fallback_input(
     )
 
 
+@pytest.mark.parametrize("same_filing", [True, False])
+def test_table_conflict_across_variants_requires_same_filing(same_filing):
+    second = uuid.uuid4()
+    parsed = analyze(
+        "营业收入是多少",
+        explicit=ExplicitConstraints(
+            allowed_doc_ids=[DOC, second],
+            entity_id=ENTITY,
+            metric_code="total_revenue",
+            scope=Scope.CONSOLIDATED,
+            period_start=date(2024, 1, 1),
+            period_end=date(2024, 12, 31),
+            period_type=PeriodType.DURATION,
+        ),
+    )
+    first_row = _table_row_hydrated(value=Decimal(100))
+    second_row = _table_row_hydrated(value=Decimal(120))
+    rows = tuple(
+        replace(
+            row,
+            table_title="合并利润表",
+            statement_kind="income_statement",
+            fragment=_fragment(doc_id=doc_id, document_hash=digest),
+            channel_scores={"table_lexical": 7.0},
+            numeric_cells=(
+                replace(row.numeric_cells[0], header_path=("2024年1月1日至2024年12月31日",)),
+            ),
+        )
+        for row, doc_id, digest in [(first_row, DOC, HASH), (second_row, second, "b" * 64)]
+    )
+    filing = OfficialFilingVersion(
+        "1234567", "0001234567-25-000001", "10-K", "2024-12-31", "2025-02-01"
+    )
+    proof = SimpleNamespace(
+        filing_version=lambda digest: filing if same_filing or digest == HASH else None
+    )
+    result = evaluate(
+        replace(
+            _table_fallback_input(rows[0], parsed, chain_rerank_items=[]),
+            channel_runs=_channel_runs(vector_failed=True),
+            ranking_hydration=_ranking_hydration(rows),
+            official_references=proof,
+        )
+    )
+    assert (result.sufficiency is Sufficiency.CONFLICTING) is same_filing
+    assert not result.answer_slots
+
+
+@pytest.mark.parametrize(
+    ("matching", "header", "expected"),
+    [
+        (True, ("Year ended December 31", "2024"), True),
+        (False, ("Year ended December 31", "2024"), False),
+        (True, ("2024年2月1日至2024年12月31日",), False),
+    ],
+)
+def test_bound_inline_concept_can_verify_source_label_in_statement_review(
+    matching, header, expected
+):
+    row = _table_row_hydrated()
+    concept = ("https://fasb.org/us-gaap/2025", "Revenues", "https://www.sec.gov/CIK", "1234567")
+    different = (concept[0], "RevenueFromContractWithCustomerExcludingAssessedTax", *concept[2:])
+    cell = replace(
+        row.numeric_cells[0],
+        header_path=header,
+        inline_period=(date(2024, 1, 1), date(2024, 12, 31)),
+        inline_concept=concept if matching else different,
+    )
+    row = replace(
+        row,
+        table_title="Consolidated Statement of Income",
+        statement_kind="income_statement",
+        row_label="Total Revenues and Other Income",
+        statement_cells=(cell,),
+    )
+    parsed = analyze(
+        "What was total revenue?",
+        explicit=ExplicitConstraints(
+            allowed_doc_ids=[DOC],
+            entity_id=ENTITY,
+            metric_code="total_revenue",
+            scope=Scope.CONSOLIDATED,
+            period_type=PeriodType.DURATION,
+            period_start=date(2024, 1, 1),
+            period_end=date(2024, 12, 31),
+        ),
+    )
+    item, reason = qualify_table_item(
+        row, parsed, verify_statement=True, required_inline_concept=concept
+    )
+    assert item.has_answer_value is expected, reason
+    assert (reason is None) is expected
+
+
 @pytest.mark.parametrize(
     ("title", "kind", "label", "expected"),
     [
@@ -1484,7 +1581,8 @@ def _table_fallback_input(
         ("合并利润表", "income_statement", "营业收入变化", False),
     ],
 )
-def test_table_lexical_calibration_checks_source_statement(title, kind, label, expected):
+@pytest.mark.parametrize("path", ["lexical", "rerank"])
+def test_table_calibration_checks_source_statement(title, kind, label, expected, path):
     hydrated = _table_row_hydrated()
     cell = replace(hydrated.numeric_cells[0], header_path=("2024年1月1日至2024年12月31日",))
     row = replace(
@@ -1508,14 +1606,16 @@ def test_table_lexical_calibration_checks_source_statement(title, kind, label, e
         ),
     )
     registry = CalibrationRegistry()
-    registry.register(ScoreCalibration("lexical", min_relevant_score=1.0))
-    input = _table_fallback_input(row, parsed, chain_rerank_items=[])
+    is_lexical = path == "lexical"
+    registry.register(ScoreCalibration(path, min_relevant_score=1.0 if is_lexical else 0.1))
+    input = _table_fallback_input(row, parsed, chain_rerank_items=[] if is_lexical else None)
     result = evaluate(
-        replace(input, calibrations=registry, channel_runs=_channel_runs(vector_failed=True))
+        replace(input, calibrations=registry, channel_runs=_channel_runs(vector_failed=is_lexical))
     )
     assert bool(result.answer_slots) is expected
     if expected:
         (item,) = [i for i in result.items if i.value_source_tier is ValueSourceTier.TABLE_CELL]
+        assert item.metric_code == "total_revenue"
         assert item.scope == "consolidated"
         assert item.period_type == "duration"
 
@@ -1528,7 +1628,7 @@ def test_calibrated_rerank_does_not_choose_between_report_versions():
         chunk_id=CHUNK_2,
         final_rank=2,
     )
-    parsed = _parsed()
+    parsed = _parsed(metric_code="total_revenue")
     parsed = replace(
         parsed, constraints=replace(parsed.constraints, allowed_doc_ids=frozenset({DOC, OTHER}))
     )
@@ -2058,7 +2158,7 @@ class TestTableIdentityGate:
         base: dict[str, object] = {
             "allowed_doc_ids": [DOC],
             "entity_id": ENTITY,
-            "metric_code": "revenue",
+            "metric_code": "total_revenue",
             "period_end": end,
         }
         if start is not None:
@@ -2082,7 +2182,9 @@ class TestTableIdentityGate:
         """只标年份的列头无法确认子年度期间（下半年题也不行）。"""
         _register_rerank_calibration(monkeypatch)
         parsed = self._parsed_window(start=date(2024, 7, 1), end=date(2024, 12, 31))
-        bundle = evaluate(_table_fallback_input(_table_row_hydrated(year=2024), parsed))
+        row = _table_row_hydrated(year=2024)
+        row = replace(row, numeric_cells=(replace(row.numeric_cells[0], header_path=("2024年",)),))
+        bundle = evaluate(_table_fallback_input(row, parsed))
         assert bundle.sufficiency is Sufficiency.INSUFFICIENT
         assert bundle.answer_slots == ()
         assert any("子年度" in gap for gap in bundle.gaps)
@@ -2164,10 +2266,11 @@ class TestTableIdentityGate:
         bundle = evaluate(_table_fallback_input(row, parsed))
         assert bundle.sufficiency is Sufficiency.INSUFFICIENT
         assert bundle.answer_slots == ()
-        # 起点未约束的请求仍可按期末核对通过
+        # 流量指标即使只请求期末，也需要可从原表复核的完整期间
         end_only = self._parsed_window(start=None, end=date(2024, 12, 31))
         ok_bundle = evaluate(_table_fallback_input(row, end_only))
-        assert ok_bundle.sufficiency is Sufficiency.SUFFICIENT
+        assert ok_bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert not ok_bundle.answer_slots
 
     # ---- R-02：英文完整日期与不可解析日期 ----
 
@@ -2182,7 +2285,7 @@ class TestTableIdentityGate:
             explicit=ExplicitConstraints(
                 allowed_doc_ids=[DOC],
                 entity_id=ENTITY,
-                metric_code="revenue",
+                metric_code="total_revenue",
                 period_start=date(2026, 1, 1),
                 period_end=date(2026, 12, 31),
             ),
@@ -2190,18 +2293,19 @@ class TestTableIdentityGate:
         bundle = evaluate(_table_fallback_input(row, calendar_end))
         assert bundle.sufficiency is Sufficiency.INSUFFICIENT
         assert bundle.answer_slots == ()
-        # 只约束正确财年期末时通过（年度语义推定起期，起点未约束不核对）
+        # 请求命中正确财年期末，仍需上一年度列佐证财年起点
         fiscal_end = analyze(
             "营业收入是多少",
             explicit=ExplicitConstraints(
                 allowed_doc_ids=[DOC],
                 entity_id=ENTITY,
-                metric_code="revenue",
+                metric_code="total_revenue",
                 period_end=date(2026, 1, 25),
             ),
         )
         ok_bundle = evaluate(_table_fallback_input(row, fiscal_end))
-        assert ok_bundle.sufficiency is Sufficiency.SUFFICIENT
+        assert ok_bundle.sufficiency is Sufficiency.INSUFFICIENT
+        assert not ok_bundle.answer_slots
 
     def test_unparsed_date_text_gives_gap_not_year_match(self, monkeypatch) -> None:
         """日在前数字日期（25/01/2026）不认得：显式缺口，不按年份降级。"""
@@ -2214,7 +2318,7 @@ class TestTableIdentityGate:
             explicit=ExplicitConstraints(
                 allowed_doc_ids=[DOC],
                 entity_id=ENTITY,
-                metric_code="revenue",
+                metric_code="total_revenue",
                 period_start=date(2026, 1, 1),
                 period_end=date(2026, 12, 31),
             ),
@@ -2279,7 +2383,7 @@ class TestNumericCaliberGate:
             explicit=ExplicitConstraints(
                 allowed_doc_ids=[DOC],
                 entity_id=ENTITY,
-                metric_code="revenue",
+                metric_code="total_revenue",
                 period_start=date(2024, 1, 1),
                 period_end=date(2024, 12, 31),
             ),
@@ -2298,7 +2402,7 @@ class TestNumericCaliberGate:
             explicit=ExplicitConstraints(
                 allowed_doc_ids=[DOC],
                 entity_id=ENTITY,
-                metric_code="revenue",
+                metric_code="total_revenue",
                 period_start=date(2024, 1, 1),
                 period_end=date(2024, 12, 31),
             ),

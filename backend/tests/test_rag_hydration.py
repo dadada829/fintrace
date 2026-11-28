@@ -14,13 +14,16 @@ from decimal import Decimal
 
 import pytest
 
+from app.facts.models import PeriodType, Scope
 from app.facts.query import FactSource, FactView
+from app.rag.evaluation import qualify_table_item
 from app.rag.facts_scope import ScopedFactView
 from app.rag.hydration import (
     QUOTE_NORMALIZATION_VERSION,
     HydrationContext,
     HydrationFailure,
     HydrationSnapshot,
+    attach_original_pdf_context,
     hydrate_fact,
     hydrate_narrative_chunk,
     hydrate_ranking_chain,
@@ -45,6 +48,8 @@ from app.rag.hydration import (
     LoadedTable as Table,
 )
 from app.rag.original_html import OriginalHtmlRegion
+from app.rag.original_pdf import OriginalPdfRegion
+from app.rag.query_analysis import ExplicitConstraints, analyze
 from app.rag.rerank_stage import RankedItem, RankingChain
 
 DOC = uuid.UUID(int=0xD0C)
@@ -672,6 +677,105 @@ class TestNarrative:
 
 
 class TestTableRow:
+    @pytest.mark.parametrize(
+        ("parent_label", "caption", "expected"),
+        [
+            ("Earnings per share:", "In millions, except per share data", True),
+            ("Weighted average shares:", "In millions, except per share data", False),
+            ("Earnings per share:", "In millions", False),
+            ("Earnings per share:", "In millions, except per share data in cents", False),
+        ],
+    )
+    def test_diluted_row_requires_original_parent_and_unit(
+        self, parent_label: str, caption: str, expected: bool
+    ) -> None:
+        header = replace(ROW_CELLS[1], bbox=[325, 48, 365, 57])
+        label = replace(
+            ROW_CELLS[2], raw_text="Diluted", norm_text="Diluted", bbox=[27, 104, 65, 115]
+        )
+        amount = replace(
+            ROW_CELLS[3],
+            raw_text="2.54",
+            norm_text="2.54",
+            value_num=Decimal("2.54"),
+            header_path=("Calendar year ended December 31, 2024",),
+            bbox=[325, 104, 365, 115],
+        )
+        row = replace(_row_chunk(), text="Diluted: 2.54")
+        table = replace(
+            _table_row(),
+            title="Consolidated Statements of Income",
+            statement_kind="income_statement",
+        )
+        snapshot = replace(
+            _snapshot(cells=[header, label, amount], tables=[table], documents=[Doc(DOC, HASH, 1)]),
+            original_pages={
+                (DOC, 12): (
+                    OriginalPdfRegion(12, (28, 28, 300, 39), caption, "line"),
+                    OriginalPdfRegion(12, (18, 75, 164, 85), parent_label, "line"),
+                    OriginalPdfRegion(12, (27, 88, 63, 98), "Basic", "line"),
+                    OriginalPdfRegion(12, (333, 103, 353, 116), "2.54", "line"),
+                )
+            },
+        )
+        hydrated = hydrate_table_chunk(row, _ranked(row.chunk_id), snapshot, _ctx()).item
+        assert hydrated is not None
+        assert hydrated.row_label == "Diluted"
+        assert hydrated.statement_cells is not None
+        assert hydrated.statement_cells[0].locator.bbox == amount.bbox
+        query = analyze(
+            "Diluted earnings per share",
+            explicit=ExplicitConstraints(
+                allowed_doc_ids=[DOC],
+                entity_id=uuid.UUID(int=0xE1),
+                metric_code="diluted_eps",
+                currency="CNY",
+                scope=Scope.CONSOLIDATED,
+                period_start=date(2024, 1, 1),
+                period_end=date(2024, 12, 31),
+                period_type=PeriodType.DURATION,
+            ),
+        )
+        item, gap = qualify_table_item(hydrated, query, verify_statement=True)
+        assert item.has_answer_value is expected
+        if expected:
+            assert (item.value, item.unit, item.scale) == (Decimal("2.54"), "per_share", 1)
+            assert {parent_label, caption} <= {source.quote for source in item.source_fragments}
+            assert any(
+                locator.col_idx == 1 and locator.bbox == [333, 103, 353, 116]
+                for locator in item.source_fragments[0].locators
+            )
+        else:
+            assert gap and gap.startswith(("MISSING_METRIC", "UNIT_UNRESOLVED"))
+
+    @pytest.mark.parametrize(
+        ("raw", "failure"),
+        [
+            (None, HydrationFailure.SOURCE_DELETED),
+            (b"%PDF-1.7 wrong source", HydrationFailure.HASH_MISMATCH),
+            (b"<html>wrong source</html>", HydrationFailure.HASH_MISMATCH),
+        ],
+    )
+    async def test_ranked_table_drops_rows_when_original_integrity_fails(
+        self, raw: bytes | None, failure: HydrationFailure
+    ) -> None:
+        row = _row_chunk()
+        snapshot = _snapshot(
+            chunks=[row],
+            cells=ROW_CELLS,
+            tables=[_table_row()],
+            documents=[Doc(doc_id=DOC, file_hash=HASH, version=1)],
+        )
+
+        async def load_original(doc_id: uuid.UUID, source_hash: str) -> bytes | None:
+            assert (doc_id, source_hash) == (DOC, HASH)
+            return raw
+
+        verified = await attach_original_pdf_context(snapshot, load_original, ALLOWED)
+        result = hydrate_table_chunk(row, _ranked(row.chunk_id), verified, _ctx())
+        assert result.failure is failure
+        assert result.item is None
+
     def test_full_hydration(self) -> None:
         snapshot = _base_snapshot()
         snapshot = _snapshot(

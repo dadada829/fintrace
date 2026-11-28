@@ -149,6 +149,41 @@ def test_table_lexical_artifact_cannot_calibrate_text_or_model_paths(tmp_path):
     )
 
 
+def test_table_rerank_calibration_binds_model_provider_and_table_route(tmp_path):
+    bound = binding()
+    config = bound["config_ref"]
+    config.update(intent="fact_query", route="table_fallback")
+    train = fit(
+        [{**row, **bound} for row in rows("train")],
+        bound,
+        path="rerank",
+        dataset_id="synthetic-table-rerank",
+        source_sha="c" * 64,
+    )
+    _, artifact = validate(
+        [{**row, **bound} for row in rows("dev")], train, train_sha="d" * 64, dev_sha="e" * 64
+    )
+    assert artifact is not None
+    path, digest = write_artifact(tmp_path, artifact)
+    registry = load_calibrations(str(path), digest)
+    assert registry.lookup("rerank", model=bound["model"], config_ref=config)
+    assert registry.lookup("rerank", model="other-rerank", config_ref=config) is None
+    assert (
+        registry.lookup(
+            "rerank", model=bound["model"], config_ref={**config, "rerank_provider": "http://other"}
+        )
+        is None
+    )
+    assert (
+        registry.lookup(
+            "rerank",
+            model=bound["model"],
+            config_ref={**config, "intent": "text_evidence", "route": "text_retrieval"},
+        )
+        is None
+    )
+
+
 def test_failed_dev_never_exports_and_cannot_change_train_threshold():
     train = fit(
         rows("train"), binding(), path="rerank", dataset_id="synthetic", source_sha="c" * 64

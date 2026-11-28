@@ -1,6 +1,7 @@
 """SEC 明确章节标题的权威度状态；正文引用不能切换章节。"""
 
 import re
+from collections.abc import Iterable
 
 from app.ingest.models import BlockData, TableData
 from app.ingest.statements import consolidated_statement_heading
@@ -16,6 +17,26 @@ _FINANCIAL_STATEMENTS = re.compile(
     r"(?:notes to (?:the )?)?(?:consolidated )?financial statements(?: and supplementary data)?",
     re.I,
 )
+_LAYOUT_DECORATION = re.compile(
+    r"(?:financial )?table of contents|"
+    r"\(?(?:(?:thousands|millions|billions) of (?:u\.?s\.? )?dollars|"
+    r"(?:(?:amounts|dollars|usd|eur|\$|€) )?in (?:thousands|millions|billions))"
+    r"(?:, except (?:for )?per[ -]share (?:amounts|data))?\)?",
+    re.I,
+)
+
+
+def layout_heading(table: TableData) -> str | None:
+    """Read a standalone layout heading after removing exact navigation and unit captions."""
+    if table.inline_source_evidence and table.inline_source_evidence.cells:
+        return None
+    return layout_heading_text(cell for row in table.grid for cell in row if cell)
+
+
+def layout_heading_text(cells: Iterable[str]) -> str | None:
+    text = {" ".join(cell.split()) for cell in cells}
+    headings = {line for line in text if line and not _LAYOUT_DECORATION.fullmatch(line)}
+    return next(iter(headings)) if len(headings) == 1 else None
 
 
 def section_authority(text: str) -> str | None:
@@ -44,9 +65,7 @@ def financial_statement_starts(
         # 纯排版的独立附注标题与段落标题具有相同章节作用，目录或多行内容不充当标题。
         if block.block_type.value == "table" and block.source_table_ordinal in layout:
             table = layout[block.source_table_ordinal]
-            texts = {c.strip() for line in table.grid for c in line if c and c.strip()}
-            if len(texts) == 1:
-                text = next(iter(texts))
+            text = layout_heading(table) or text
         heading = consolidated_statement_heading(text)
         if heading == "income":
             first, seen = index, {heading}

@@ -4,13 +4,21 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections import defaultdict
 from dataclasses import replace
 from uuid import UUID
 
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.orm import aliased
 
+from app.db.models.ingest import Block, Document, Table, TableCell
 from app.facts.metric_dict import by_code
 from app.facts.models import PeriodPrecision, PeriodType, Scope
+from app.facts.official_reference import OfficialReferenceManifest
+from app.ingest.html_authority import layout_heading_text
+from app.ingest.models import Extractor, StatementKind
+from app.ingest.statements import consolidated_statement_heading
 from app.rag.evaluation import (
     StatementRecheck,
     comparable_unit,
@@ -20,16 +28,90 @@ from app.rag.evaluation import (
 from app.rag.hydration import (
     HydrationContext,
     OriginalSourceLoader,
+    SourceFragment,
+    SourceLocator,
     StructuredHydration,
     attach_original_pdf_context,
     hydrate_table_chunk,
     load_hydration_snapshot,
+    normalize_quote,
+    quote_hash,
 )
-from app.rag.lexical import statement_rows
+from app.rag.lexical import matches_statement_label, statement_rows
 from app.rag.models import ParsedQuery, PeriodWindow, RouteChannel, StructuredOutcome
 from app.rag.rerank_stage import RankedItem
 
 _ROW_LIMIT = 48
+_MISSING_VARIANT_ROW = "TABLE_STRUCTURE_UNCERTAIN：已确认同版的来源缺少可比原格，冲突复核未完成"
+_LAYOUT_KINDS = {
+    "income": StatementKind.INCOME_STATEMENT,
+    "balance": StatementKind.BALANCE_SHEET,
+    "cash_flow": StatementKind.CASH_FLOW,
+}
+
+
+async def _adjacent_statement_headings(
+    db: AsyncSession, context: HydrationContext, kind: StatementKind
+) -> dict[UUID, tuple[str, SourceLocator]]:
+    """Recover a caption for stored HTML parsed before layout captions were attached."""
+    heading = aliased(Table)
+    data_block, heading_block = aliased(Block), aliased(Block)
+    rows = (
+        await db.execute(
+            select(
+                Table.table_id,
+                heading.ordinal,
+                TableCell.row_idx,
+                TableCell.col_idx,
+                TableCell.raw_text,
+            )
+            .select_from(Table)
+            .join(
+                heading,
+                and_(heading.doc_id == Table.doc_id, heading.ordinal == Table.ordinal - 1),
+            )
+            .join(
+                data_block,
+                and_(
+                    data_block.doc_id == Table.doc_id,
+                    data_block.source_table_ordinal == Table.ordinal,
+                ),
+            )
+            .join(
+                heading_block,
+                and_(
+                    heading_block.doc_id == heading.doc_id,
+                    heading_block.source_table_ordinal == heading.ordinal,
+                    heading_block.order_index == data_block.order_index - 1,
+                ),
+            )
+            .join(TableCell, TableCell.table_id == heading.table_id)
+            .where(
+                Table.doc_id.in_(context.allowed_doc_ids),
+                Table.extractor == Extractor.HTML_TABLE,
+                Table.statement_kind == kind,
+                Table.title.is_(None),
+                heading.statement_kind == StatementKind.OTHER,
+                heading.n_rows <= 4,
+                data_block.block_type == "table",
+                heading_block.block_type == "table",
+                TableCell.raw_text.is_not(None),
+            )
+            .order_by(Table.table_id, TableCell.row_idx, TableCell.col_idx)
+        )
+    ).all()
+    cells: dict[UUID, list[tuple[str, SourceLocator]]] = defaultdict(list)
+    for table_id, ordinal, row_idx, col_idx, raw in rows:
+        if raw:
+            cells[table_id].append(
+                (raw, SourceLocator(table_ordinal=ordinal, row_idx=row_idx, col_idx=col_idx))
+            )
+    qualified = {}
+    for table_id, values in cells.items():
+        title = layout_heading_text(raw for raw, _ in values)
+        if title and _LAYOUT_KINDS.get(consolidated_statement_heading(title) or "") == kind:
+            qualified[table_id] = next(one for one in values if " ".join(one[0].split()) == title)
+    return qualified
 
 
 async def recheck_statement_rows(
@@ -41,6 +123,7 @@ async def recheck_statement_rows(
     parser_version: str,
     deadline: float,
     original_source: OriginalSourceLoader | None = None,
+    official_references: OfficialReferenceManifest | None = None,
 ) -> StatementRecheck | None:
     """Check each hydrated dependency in its own authorized immutable report version."""
     if (
@@ -63,15 +146,26 @@ async def recheck_statement_rows(
     if not dependencies:
         return None
     allowed = parsed.constraints.allowed_doc_ids
-    documents = tuple(
-        sorted({item.fact.doc_id for item in dependencies if item.fact.doc_id in allowed})
-    )
+    documents = {item.fact.doc_id for item in dependencies if item.fact.doc_id in allowed}
     examined = qualified = 0
     conflicts = []
     incomplete = None
-    candidates_by_metric: dict[tuple[UUID, str], set[UUID]] = {}
+    candidates_by_metric: dict[tuple[UUID, str, str | None], set[UUID]] = {}
     try:
         async with asyncio.timeout(max(0, deadline - time.monotonic())):
+            filing_documents: list[tuple[UUID, str, int]] = []
+            if official_references is not None and len(allowed) > 1:
+                async with factory() as db:
+                    rows = (
+                        await db.execute(
+                            select(Document.doc_id, Document.file_hash, Document.version).where(
+                                Document.doc_id.in_(allowed)
+                            )
+                        )
+                    ).all()
+                    filing_documents = [
+                        (doc_id, file_hash, version) for doc_id, file_hash, version in rows
+                    ]
             for dependency in dependencies:
                 fact = dependency.fact
                 metric = by_code(fact.metric_code)
@@ -86,16 +180,59 @@ async def recheck_statement_rows(
                     fact.period_end,
                     PeriodPrecision.EXACT,
                 )
-                key = (fact.doc_id, fact.metric_code)
-                context = HydrationContext(frozenset({fact.doc_id}), parser_version)
+                origin = dependency.fragment
+                expected_versions = {fact.doc_id: (origin.document_hash, origin.source_version)}
+                if (
+                    official_references is not None
+                    and (filing := official_references.filing_version(origin.document_hash))
+                    is not None
+                ):
+                    expected_versions.update(
+                        (doc_id, (file_hash, version))
+                        for doc_id, file_hash, version in filing_documents
+                        if doc_id != fact.doc_id
+                        and version == origin.source_version
+                        and official_references.filing_version(file_hash) == filing
+                    )
+                documents.update(expected_versions)
+                context = HydrationContext(frozenset(expected_versions), parser_version)
+                pending_variants = set(expected_versions) - {fact.doc_id}
+                bound_label = dependency.source_row_label
+                concept = (
+                    dependency.inline_concept
+                    if pending_variants
+                    and bound_label
+                    and not matches_statement_label(metric, bound_label)
+                    else None
+                )
+                source_label = bound_label if concept is not None else None
+                key = (fact.doc_id, fact.metric_code, source_label)
                 async with factory() as db:
+                    headings = (
+                        await _adjacent_statement_headings(db, context, metric.statement)
+                        if pending_variants
+                        else {}
+                    )
                     if key not in candidates_by_metric:
-                        candidates_by_metric[key] = await statement_rows(db, (fact.doc_id,), metric)
+                        scope = tuple(sorted(expected_versions))
+                        candidates_by_metric[key] = (
+                            await statement_rows(
+                                db,
+                                scope,
+                                metric,
+                                scoped_table_ids=headings.keys(),
+                                source_row_label=source_label,
+                            )
+                            if headings or source_label is not None
+                            else await statement_rows(db, scope, metric)
+                        )
                     ids = candidates_by_metric[key]
                     if len(ids) + examined > _ROW_LIMIT:
                         incomplete = "TABLE_STRUCTURE_UNCERTAIN：同版报表的冲突检查超出候选上限"
                         break
                     if not ids:
+                        if pending_variants:
+                            incomplete = _MISSING_VARIANT_ROW
                         continue
                     snapshot = await load_hydration_snapshot(
                         db,
@@ -104,10 +241,10 @@ async def recheck_statement_rows(
                         include_fiscal_notes=original_source is not None
                         and period.has_annual_week_length,
                     )
-                document = snapshot.documents.get(fact.doc_id)
-                if document is None or (
-                    document.file_hash != dependency.fragment.document_hash
-                    or document.version != dependency.fragment.source_version
+                if any(
+                    (document := snapshot.documents.get(doc_id)) is None
+                    or (document.file_hash, document.version) != expected
+                    for doc_id, expected in expected_versions.items()
                 ):
                     incomplete = "SOURCE_CELL_MISSING：事实来源版本与复核原格不一致"
                     continue
@@ -120,7 +257,7 @@ async def recheck_statement_rows(
                         if cell.value_num is not None
                     )
                 )
-                if read_pdf:
+                if read_pdf or (pending_variants and original_source is not None):
                     snapshot = await attach_original_pdf_context(
                         snapshot, original_source, context.allowed_doc_ids
                     )
@@ -147,8 +284,28 @@ async def recheck_statement_rows(
                     if hydrated.item is None:
                         incomplete = "SOURCE_CELL_MISSING：候选源表行无法回查"
                         continue
+                    row = hydrated.item
+                    if (
+                        headings
+                        and chunk.table_id is not None
+                        and (heading := headings.get(chunk.table_id)) is not None
+                    ):
+                        title, locator = heading
+                        normalized = normalize_quote(title)
+                        source: SourceFragment = replace(
+                            row.fragment,
+                            quote=title,
+                            quote_normalized=normalized,
+                            quote_hash=quote_hash(normalized),
+                            locators=(locator,),
+                        )
+                        row = replace(
+                            row,
+                            table_title=title,
+                            context_fragments=(*row.context_fragments, source),
+                        )
                     table, gap = qualify_table_item(
-                        hydrated.item, stated_identity, verify_statement=True
+                        row, stated_identity, verify_statement=True, required_inline_concept=concept
                     )
                     if not table.has_answer_value or table.period_start != fact.period_start:
                         if (
@@ -172,6 +329,7 @@ async def recheck_statement_rows(
                     value = table.scaled_value
                     if value is None:
                         continue
+                    pending_variants.discard(table.source_fragments[0].doc_id)
                     qualified += 1
                     if not within_rounding_tolerance(value, fact.scaled_value):
                         conflicts.append(
@@ -184,6 +342,10 @@ async def recheck_statement_rows(
                                 scoring_source=None,
                             )
                         )
+                if pending_variants and incomplete is None:
+                    incomplete = _MISSING_VARIANT_ROW
     except TimeoutError:
         incomplete = "同版报表的冲突复核超过请求截止时间"
-    return StatementRecheck(documents, examined, qualified, tuple(conflicts), incomplete)
+    return StatementRecheck(
+        tuple(sorted(documents)), examined, qualified, tuple(conflicts), incomplete
+    )

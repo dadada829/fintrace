@@ -1,0 +1,554 @@
+{
+  "version": "adr0078-m2-reserve-gold-draft-v1",
+  "status": "annotation_pending_review",
+  "source_registration": "source-registration-v1.json",
+  "locator_version": "pdf-physical-page-and-word-box-v1",
+  "coordinate_system": "PDF points from the top left, x0 y0 x1 y1",
+  "cases": [
+    {
+      "id": "m2-reserve-0001524472-fy2024-revenue",
+      "query": "What was Xylem's consolidated revenue for the fiscal year ended December 31, 2024?",
+      "expected_state": "sufficient",
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "currency": "USD",
+      "unit": "million",
+      "scale": 1000000,
+      "value": "8562",
+      "reference_cells": [
+        {
+          "page": 71,
+          "statement": "CONSOLIDATED INCOME STATEMENTS",
+          "row_label": "Revenue",
+          "column_label": "2024",
+          "bbox": [
+            394.66,
+            124.977,
+            419.67,
+            136.149
+          ]
+        }
+      ],
+      "issuer_cik": "0001524472"
+    },
+    {
+      "id": "m2-reserve-0001524472-fy2024-assets",
+      "query": "What were Xylem's consolidated total assets as of December 31, 2024?",
+      "expected_state": "sufficient",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "currency": "USD",
+      "unit": "million",
+      "scale": 1000000,
+      "value": "16493",
+      "reference_cells": [
+        {
+          "page": 73,
+          "statement": "CONSOLIDATED BALANCE SHEETS",
+          "row_label": "Total assets",
+          "column_label": "2024",
+          "bbox": [
+            458.1,
+            296.277,
+            488.67,
+            307.449
+          ]
+        }
+      ],
+      "issuer_cik": "0001524472"
+    },
+    {
+      "id": "m2-reserve-0001524472-fy2024-operating-cash-flow",
+      "query": "What was Xylem's consolidated net cash from operating activities for the fiscal year ended December 31, 2024?",
+      "expected_state": "sufficient",
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "currency": "USD",
+      "unit": "million",
+      "scale": 1000000,
+      "value": "1263",
+      "reference_cells": [
+        {
+          "page": 74,
+          "statement": "CONSOLIDATED STATEMENTS OF CASH FLOWS",
+          "row_label": "Net Cash — Operating activities",
+          "column_label": "2024",
+          "bbox": [
+            410.919,
+            345.61,
+            434.679,
+            356.223
+          ]
+        }
+      ],
+      "issuer_cik": "0001524472"
+    },
+    {
+      "id": "m2-reserve-0001350593-fy2024-revenue",
+      "issuer_cik": "0001350593",
+      "query": "What were Mueller Water Products's reported consolidated net sales for the fiscal year ended 2024-09-30?",
+      "expected_state": "sufficient",
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-10-01",
+      "period_end": "2024-09-30",
+      "currency": "USD",
+      "unit": "million",
+      "scale": 1000000,
+      "value": "1314.7",
+      "reference_cells": [
+        {
+          "page": 63,
+          "statement": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+          "row_label": "Net sales",
+          "column_label": "2024",
+          "bbox": [
+            373.129,
+            121.81,
+            403.411,
+            135.074
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m2-reserve-0001350593-fy2024-assets",
+      "issuer_cik": "0001350593",
+      "query": "What were Mueller Water Products's consolidated total assets as of 2024-09-30?",
+      "expected_state": "sufficient",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-09-30",
+      "currency": "USD",
+      "unit": "million",
+      "scale": 1000000,
+      "value": "1635.9",
+      "reference_cells": [
+        {
+          "page": 62,
+          "statement": "CONSOLIDATED BALANCE SHEETS",
+          "row_label": "Total assets",
+          "column_label": "2024",
+          "bbox": [
+            442.02,
+            265.65,
+            472.302,
+            278.914
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m2-reserve-0001350593-fy2024-operating-cash-flow",
+      "issuer_cik": "0001350593",
+      "query": "What were Mueller Water Products's consolidated net cash provided by operating activities for the fiscal year ended 2024-09-30?",
+      "expected_state": "sufficient",
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2023-10-01",
+      "period_end": "2024-09-30",
+      "currency": "USD",
+      "unit": "million",
+      "scale": 1000000,
+      "value": "238.8",
+      "reference_cells": [
+        {
+          "page": 66,
+          "statement": "CONSOLIDATED STATEMENTS OF CASH FLOWS",
+          "row_label": "Net cash provided by operating activities",
+          "column_label": "2024",
+          "bbox": [
+            389.784,
+            398.31,
+            412.495,
+            411.574
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m2-reserve-0000795403-fy2024-revenue",
+      "issuer_cik": "0000795403",
+      "query": "What were Watts Water Technologies's reported consolidated net sales for the fiscal year ended 2024-12-31?",
+      "expected_state": "sufficient",
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "currency": "USD",
+      "unit": "million",
+      "scale": 1000000,
+      "value": "2252.2",
+      "reference_cells": [
+        {
+          "page": 59,
+          "statement": "Consolidated Statements of Operations",
+          "row_label": "Net sales",
+          "column_label": "2024",
+          "bbox": [
+            413.1,
+            148.632,
+            443.114,
+            159.724
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m2-reserve-0000795403-fy2024-assets",
+      "issuer_cik": "0000795403",
+      "query": "What were Watts Water Technologies's consolidated total assets as of 2024-12-31?",
+      "expected_state": "sufficient",
+      "metric_code": "total_assets",
+      "scope": "consolidated",
+      "period_type": "point_in_time",
+      "period_start": null,
+      "period_end": "2024-12-31",
+      "currency": "USD",
+      "unit": "million",
+      "scale": 1000000,
+      "value": "2397.0",
+      "reference_cells": [
+        {
+          "page": 61,
+          "statement": "Consolidated Balance Sheets",
+          "row_label": "TOTAL ASSETS",
+          "column_label": "2024",
+          "bbox": [
+            452.46,
+            392.112,
+            482.474,
+            403.204
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m2-reserve-0000795403-fy2024-operating-cash-flow",
+      "issuer_cik": "0000795403",
+      "query": "What were Watts Water Technologies's consolidated net cash provided by operating activities for the fiscal year ended 2024-12-31?",
+      "expected_state": "sufficient",
+      "metric_code": "cfo_operating",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "currency": "USD",
+      "unit": "million",
+      "scale": 1000000,
+      "value": "361.1",
+      "reference_cells": [
+        {
+          "page": 63,
+          "statement": "Consolidated Statements of Cash Flows",
+          "row_label": "Net cash provided by operating activities",
+          "column_label": "2024",
+          "bbox": [
+            421.856,
+            263.541,
+            442.114,
+            273.504
+          ]
+        }
+      ]
+    },
+    {
+      "id": "m2-reserve-0001524472-revenue-year-ambiguous",
+      "issuer_cik": "0001524472",
+      "query": "What was Xylem Inc.'s consolidated revenue? I have the fiscal 2023 and fiscal 2024 columns in view and haven't specified a year.",
+      "expected_state": "ambiguous",
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "currency": "USD",
+      "unit": "million",
+      "scale": 1000000,
+      "expected_numeric_slots": 0,
+      "candidates": [
+        {
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "value": "7364",
+          "reference_cell": {
+            "page": 71,
+            "statement": "CONSOLIDATED INCOME STATEMENTS",
+            "row_label": "Revenue",
+            "column_label": "2023",
+            "bbox": [
+              463.66,
+              124.977,
+              488.67,
+              136.149
+            ]
+          }
+        },
+        {
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "value": "8562",
+          "reference_cell": {
+            "page": 71,
+            "statement": "CONSOLIDATED INCOME STATEMENTS",
+            "row_label": "Revenue",
+            "column_label": "2024",
+            "bbox": [
+              394.66,
+              124.977,
+              419.67,
+              136.149
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m2-reserve-0001350593-revenue-year-ambiguous",
+      "issuer_cik": "0001350593",
+      "query": "What was Mueller Water Products's consolidated revenue? I have the fiscal 2023 and fiscal 2024 columns in view and haven't specified a year.",
+      "expected_state": "ambiguous",
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "currency": "USD",
+      "unit": "million",
+      "scale": 1000000,
+      "expected_numeric_slots": 0,
+      "candidates": [
+        {
+          "period_start": "2022-10-01",
+          "period_end": "2023-09-30",
+          "value": "1275.7",
+          "reference_cell": {
+            "page": 63,
+            "statement": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+            "row_label": "Net sales",
+            "column_label": "2023",
+            "bbox": [
+              447.32,
+              121.81,
+              477.602,
+              135.074
+            ]
+          }
+        },
+        {
+          "period_start": "2023-10-01",
+          "period_end": "2024-09-30",
+          "value": "1314.7",
+          "reference_cell": {
+            "page": 63,
+            "statement": "CONSOLIDATED STATEMENTS OF OPERATIONS",
+            "row_label": "Net sales",
+            "column_label": "2024",
+            "bbox": [
+              373.129,
+              121.81,
+              403.411,
+              135.074
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m2-reserve-0000795403-revenue-year-ambiguous",
+      "issuer_cik": "0000795403",
+      "query": "What was Watts Water Technologies's consolidated revenue? I have the fiscal 2023 and fiscal 2024 columns in view and haven't specified a year.",
+      "expected_state": "ambiguous",
+      "metric_code": "total_revenue",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "currency": "USD",
+      "unit": "million",
+      "scale": 1000000,
+      "expected_numeric_slots": 0,
+      "candidates": [
+        {
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "value": "2056.3",
+          "reference_cell": {
+            "page": 59,
+            "statement": "Consolidated Statements of Operations",
+            "row_label": "Net sales",
+            "column_label": "2023",
+            "bbox": [
+              462.06,
+              148.632,
+              492.074,
+              159.724
+            ]
+          }
+        },
+        {
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "value": "2252.2",
+          "reference_cell": {
+            "page": 59,
+            "statement": "Consolidated Statements of Operations",
+            "row_label": "Net sales",
+            "column_label": "2024",
+            "bbox": [
+              413.1,
+              148.632,
+              443.114,
+              159.724
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m2-reserve-0001524472-fy2024-diluted-eps",
+      "issuer_cik": "0001524472",
+      "query": "What were Xylem Inc.'s consolidated diluted earnings per share for the fiscal year ended 2024-12-31?",
+      "expected_state": "sufficient",
+      "proposed_primary_group": "multilevel_header",
+      "scope": "consolidated",
+      "metric_code": "diluted_eps",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "currency": "USD",
+      "unit": "per_share",
+      "scale": 1,
+      "value": "3.65",
+      "reference_cells": [
+        {
+          "row_label": "Diluted",
+          "parent_label": "Earnings per share:",
+          "parent_bbox": [
+            52.13,
+            379.977,
+            139.36,
+            391.149
+          ],
+          "bbox": [
+            400.22,
+            409.977,
+            419.67,
+            421.149
+          ],
+          "page": 71,
+          "column_label": "2024"
+        }
+      ]
+    },
+    {
+      "id": "m2-reserve-0001350593-fy2024-diluted-eps",
+      "issuer_cik": "0001350593",
+      "query": "What were Mueller Water Products's consolidated diluted earnings per share for the fiscal year ended 2024-09-30?",
+      "expected_state": "sufficient",
+      "proposed_primary_group": "multilevel_header",
+      "scope": "consolidated",
+      "metric_code": "diluted_eps",
+      "period_type": "duration",
+      "period_start": "2023-10-01",
+      "period_end": "2024-09-30",
+      "currency": "USD",
+      "unit": "per_share",
+      "scale": 1,
+      "value": "0.74",
+      "reference_cells": [
+        {
+          "row_label": "Diluted",
+          "parent_label": "Net income per share:",
+          "parent_bbox": [
+            40.744,
+            351.954,
+            129.51,
+            365.217
+          ],
+          "bbox": [
+            385.746,
+            380.722,
+            403.411,
+            393.985
+          ],
+          "page": 63,
+          "column_label": "2024"
+        }
+      ]
+    },
+    {
+      "id": "m2-reserve-0000795403-fy2024-diluted-eps",
+      "issuer_cik": "0000795403",
+      "query": "What were Watts Water Technologies's consolidated diluted earnings per share for the fiscal year ended 2024-12-31?",
+      "expected_state": "sufficient",
+      "proposed_primary_group": "multilevel_header",
+      "scope": "consolidated",
+      "metric_code": "diluted_eps",
+      "period_type": "duration",
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-31",
+      "currency": "USD",
+      "unit": "per_share",
+      "scale": 1,
+      "value": "8.69",
+      "reference_cells": [
+        {
+          "row_label": "NET INCOME PER SHARE",
+          "parent_label": "Diluted EPS",
+          "parent_bbox": [
+            58.86,
+            351.612,
+            111.385,
+            362.704
+          ],
+          "bbox": [
+            425.64,
+            363.132,
+            443.115,
+            374.224
+          ],
+          "page": 59,
+          "column_label": "2024"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "issuer_cik": "0001524472",
+      "issuer": "Xylem Inc.",
+      "file_sha256": "7b3da31743e71a4dd8e16fb8955284ab1305f8cd7fa1491ba2be6c227f201357",
+      "source_url": "https://www.xylem.com/siteassets/investors/2024-xylem-annual-report-and-10-k.pdf",
+      "sec_10k_accession": "0001524472-25-000013",
+      "reporting_currency_reference": "https://www.sec.gov/Archives/edgar/data/1524472/000152447225000013/xyl-20241231.htm",
+      "page_count": 139
+    },
+    {
+      "issuer_cik": "0001350593",
+      "issuer": "Mueller Water Products",
+      "file_sha256": "77223a9fe9d4e58e18037edd78a8f9c832ac20a0a03912128e8f1436d939baea",
+      "source_url": "https://ir.muellerwaterproducts.com/~/media/Files/M/Mueller-Water-Products-IR/documents/mwa-2024-annual-report.pdf",
+      "sec_10k_accession": "0001350593-24-000079",
+      "reporting_currency_reference": "https://www.sec.gov/Archives/edgar/data/1350593/000135059324000079/mwa-20240930.htm",
+      "page_count": 108
+    },
+    {
+      "issuer_cik": "0000795403",
+      "issuer": "Watts Water Technologies",
+      "file_sha256": "ee83eb93b953922ca43ed611af21c8e091e10eaccbacb3de43e35556b39f140e",
+      "source_url": "https://s29.q4cdn.com/117128878/files/doc_financials/2024/ar/Watts-Water-2024-Annual-Report.pdf",
+      "sec_10k_accession": "0001558370-25-001102",
+      "reporting_currency_reference": "https://www.sec.gov/Archives/edgar/data/795403/000155837025001102/wts-20241231x10k.htm",
+      "page_count": 110
+    }
+  ]
+}

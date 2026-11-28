@@ -2,12 +2,31 @@
 
 from __future__ import annotations
 
-import hashlib
 import re
 from dataclasses import dataclass
 from functools import lru_cache
 
 import pymupdf
+
+from app.ingest.normalize import normalize_text
+from app.rag.original_source import require_source_digest
+
+_DOLLAR = r"(?:U\.?S\.?\s+dollars?|United States dollars?|USD)"
+_PRESENTATION = re.compile(
+    r"\b(?:our reporting currency(?:\s+is\s+|,\s*)|"
+    r"(?:the )?consolidated financial statements are presented in\s+)"
+    rf"(?:the\s+)?(?P<currency>{_DOLLAR}|[A-Za-z]+(?:[ -]+[A-Za-z]+){{0,3}})(?=[.,;\s])",
+    re.I,
+)
+_FX_TO_USD = re.compile(
+    r"\b(?:assets and liabilities of our businesses whose functional currencies are not "
+    rf"denominated in the (?:{_DOLLAR}) are translated into (?P<currency>{_DOLLAR}) "
+    r"using currency exchange rates at the balance sheet date\. "
+    r"Revenues and expenses are translated at average currency exchange rates during the period\.)",
+    re.I,
+)
+_USD = re.compile(_DOLLAR, re.I)
+_NUMERIC_WORD = re.compile(r"[$()−+\-]*\d[\d,.]*[)%]*")
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,10 +47,7 @@ def read_pdf_regions(
     full-page 片段为 PDF 原页上下文；line 片段用于字形坐标与重复年份消歧。
     仅字层 PDF 可用，扫描页不猜文本；失败由上层记入上下文缺口。
     """
-    if not re.fullmatch(r"[0-9a-f]{64}", source_sha256):
-        raise ValueError("original_source_digest_invalid")
-    if hashlib.sha256(data).hexdigest() != source_sha256:
-        raise ValueError("original_source_hash_mismatch")
+    require_source_digest(data, source_sha256)
     if not data.startswith(b"%PDF-"):
         return ()
     result = []
@@ -44,6 +60,11 @@ def read_pdf_regions(
             if not quote:
                 continue
             result.append(OriginalPdfRegion(page_no, tuple(page.rect), quote, "page"))
+            result.extend(
+                OriginalPdfRegion(page_no, (x0, y0, x1, y1), word, "word")
+                for x0, y0, x1, y1, word, *_ in page.get_text("words")
+                if word == "$" or _NUMERIC_WORD.fullmatch(word)
+            )
             for block_index, block in enumerate(page.get_text("dict")["blocks"]):
                 if block["type"] != 0:
                     continue
@@ -56,3 +77,23 @@ def read_pdf_regions(
                             )
                         )
     return tuple(result)
+
+
+@lru_cache(maxsize=32)
+def read_pdf_usd_presentation(data: bytes, *, source_sha256: str) -> OriginalPdfRegion | None:
+    """Return native PDF proof of USD presentation, including an explicit FX policy."""
+    require_source_digest(data, source_sha256)
+    proof = None
+    with pymupdf.open(stream=data, filetype="pdf") as pdf:
+        for page_no, page in enumerate(pdf, 1):
+            for block in page.get_text("blocks"):
+                if block[6] != 0:
+                    continue
+                quote = block[4].strip()
+                text = normalize_text(quote)
+                for match in (*_PRESENTATION.finditer(text), *_FX_TO_USD.finditer(text)):
+                    if not _USD.fullmatch(match["currency"].strip()):
+                        return None
+                    if proof is None:
+                        proof = OriginalPdfRegion(page_no, tuple(block[:4]), quote, "currency")
+    return proof

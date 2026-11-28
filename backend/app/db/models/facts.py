@@ -263,6 +263,7 @@ class XbrlFact(Base):
             "scale",
             "currency",
             "accession",
+            "value_num",
             unique=True,
             postgresql_nulls_not_distinct=True,
         ),
