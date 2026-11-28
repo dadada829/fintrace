@@ -25,6 +25,12 @@ class CompositeNumber:
     def current(self) -> EvidenceItemModel:
         return self.facts[0]
 
+    @property
+    def derivation_version(self) -> str:
+        if self.formula is None:
+            raise ValueError("a fact has no derivation")
+        return _RULES[self.formula]
+
     def claim(self, presentation: dict[str, Any]) -> dict[str, Any]:
         segment = presentation["segments"][0]
         current = self.current
@@ -70,7 +76,7 @@ class CompositeNumber:
         return [
             {
                 "derivation_ref": "D01",
-                "rule_version": _RULES[self.formula],
+                "rule_version": self.derivation_version,
                 "formula": self.formula,
                 "numeric_ref": "N01",
                 "input_fact_ids": [fact.fact_id for fact in self.facts],

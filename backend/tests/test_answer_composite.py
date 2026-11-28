@@ -2,12 +2,15 @@
 
 import json
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from uuid import UUID, uuid4
 
 import pytest
 
+from app.answer.composite import bind_composite_number
+from app.answer.planner import Output, plan_disclosure, validate_steps
 from app.api.product_quotes import QuoteDecision, coverage_quote_options, parse_quote_decision
 from app.api.routers import retrieve, upload_product
 from app.api.routers.upload_product import ProductAnswerRequest
@@ -128,11 +131,15 @@ def _case_request(monkeypatch, *, formula=None, calibration=COMPOSITE_COVERAGE_P
         assert body.query == _DISCLOSURE
         assert body.allowed_doc_ids == [doc_id]
         assert str(body.entity_id) == current.entity_id
+        assert body.manifest.parser_version == anchor.parser_version
         assert deps.calibration_config["coverage_policy"] == COMPOSITE_COVERAGE_POLICY
         return text
 
-    async def select_quotes(request, model, principal, *, deadline, disclosure_only):
+    async def select_quotes(
+        request, model, principal, *, deadline, disclosure_only, request_budget
+    ):
         assert disclosure_only
+        assert request_budget.deadline == deadline
         calls.append(("selection", deadline))
         options = coverage_quote_options(model)
         quotes = {option.option_id: option.fragment.quote for option in options}
@@ -195,6 +202,8 @@ async def test_joint_answer_binds_subrequirements_and_verifies_the_final_renderi
     monkeypatch, formula, shown, rule, references
 ):
     case = _case_request(monkeypatch, formula=formula)
+    plan_enabled = formula == "current / base - 1"
+    case.manager.file.answer_synthesis.m3a_plan_receipt_enabled = plan_enabled
     model_calls = fake_provider(monkeypatch)
     result = await upload_product.product_answer(case.request, case.body)
 
@@ -203,6 +212,19 @@ async def test_joint_answer_binds_subrequirements_and_verifies_the_final_renderi
     assert [role for role, _ in model_calls] == ["answer_generation", "answer_verification"]
     assert result["answer_mode"] == "grounded_generation"
     assert result["analysis"]["complete"] is True
+    assert ("plan" in result["analysis"]) == plan_enabled
+    if plan_enabled:
+        receipt = result["analysis"]["plan"]
+        assert receipt["input_fact_ids"] == ["current", "prior"]
+        assert receipt["source"]["doc_id"] == case.numeric.items[0].source_fragments[0].doc_id
+        assert [step["id"] for step in receipt["steps"]] == [
+            "facts",
+            "number",
+            "disclosure",
+            "draft",
+            "verify",
+        ]
+        assert receipt["steps"][1]["version"] == rule
     assert result["evidence"]["route"] == "composite"
     assert result["evidence"]["sufficiency"] == "sufficient"
     assert len(result["evidence"]["answer_slots"]) == 1
@@ -233,6 +255,27 @@ async def test_joint_answer_binds_subrequirements_and_verifies_the_final_renderi
             "prior",
         ]
         assert derivation["source_refs"] == number["source_refs"]
+
+
+def test_disclosure_plan_rejects_unauthorized_report_and_invalid_dependencies():
+    numeric = _numeric_case(formula="current - base")
+    number = bind_composite_number(numeric)
+    assert number is not None
+    allowed = {UUID(fragment.doc_id) for fact in number.facts for fragment in fact.source_fragments}
+    with pytest.raises(ValueError, match="outside authorized"):
+        plan_disclosure(number, _DISCLOSURE, set())
+
+    plan = plan_disclosure(number, _DISCLOSURE, allowed)
+    facts, compute, retrieval, draft, verify = plan.steps
+    with pytest.raises(ValueError, match="earlier step"):
+        validate_steps((replace(facts, requires=(verify.id,)), compute, retrieval, draft, verify))
+    with pytest.raises(ValueError, match="incorrect analysis step type"):
+        validate_steps((facts, replace(compute, output=Output.FACTS), retrieval, draft, verify))
+    assert plan.receipt() == plan_disclosure(number, _DISCLOSURE, allowed).receipt()
+    assert (
+        plan.receipt()["plan_sha256"]
+        != plan_disclosure(number, "公司在哪些时点确认收入？", allowed).receipt()["plan_sha256"]
+    )
 
 
 @pytest.mark.parametrize(

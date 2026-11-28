@@ -20,8 +20,14 @@ from app.answer.disclosure_direction import (
     contradicts_selected_direction,
 )
 from app.answer.generation import registered_synthesis_model
+from app.answer.planner import plan_disclosure
 from app.answer.service import present_answer, synthesize_answer
-from app.api.product_budget import LLM_MAX_MESSAGE_BYTES, BudgetSender, DispatchGuard
+from app.api.product_budget import (
+    LLM_MAX_MESSAGE_BYTES,
+    BudgetSender,
+    DispatchGuard,
+    RequestModelBudget,
+)
 from app.api.product_quotes import (
     QuoteDecision,
     apply_text_coverage,
@@ -76,6 +82,7 @@ async def select_quotes(
     deadline: float | None = None,
     disclosure_only: bool = False,
     guard: DispatchGuard | None = None,
+    request_budget: RequestModelBudget | None = None,
     sender_class: type[BudgetSender] = BudgetSender,
 ) -> QuoteDecision:
     config = manager
@@ -159,10 +166,13 @@ async def select_quotes(
         bundle.warnings.append("原文较多，本次按检索顺序仅核验可容纳的完整片段")
     if not options:
         return QuoteDecision(local_quote_selection(bundle), "unavailable")
-    sender = (
-        sender_class(factory, c, principal, "llm")
-        if guard is None
-        else sender_class(factory, c, principal, "llm", guard=guard, step="quote_selection")
+    sender = sender_class(
+        factory,
+        c,
+        principal,
+        "llm",
+        **({"guard": guard, "step": "quote_selection"} if guard is not None else {}),
+        **({"request_budget": request_budget} if request_budget is not None else {}),
     )
     timeout = config.file.llm.timeout_s
     if deadline is not None:
@@ -280,6 +290,7 @@ async def answer_dependencies(
     principal: str,
     *,
     guard: DispatchGuard | None = None,
+    request_budget: RequestModelBudget | None = None,
 ) -> AsyncIterator[RetrievalDeps]:
     c = config.file.ingest
     embedding = rerank = None
@@ -291,7 +302,12 @@ async def answer_dependencies(
             dim=config.file.embedding.dim,
             max_retries=0,
             request_sender=BudgetSender(
-                deps.session_factory, c, principal, "embedding", guard=guard
+                deps.session_factory,
+                c,
+                principal,
+                "embedding",
+                guard=guard,
+                request_budget=request_budget,
             ),
         )
         rerank = RerankClient(
@@ -299,7 +315,14 @@ async def answer_dependencies(
             api_key=config.rerank_api_key,
             model=config.rerank_model,
             max_retries=0,
-            request_sender=BudgetSender(deps.session_factory, c, principal, "rerank", guard=guard),
+            request_sender=BudgetSender(
+                deps.session_factory,
+                c,
+                principal,
+                "rerank",
+                guard=guard,
+                request_budget=request_budget,
+            ),
         )
     deps = replace(deps, rerank=rerank, embedding=embedding)
     if c.product_models_enabled and c.product_billing_reference:
@@ -328,6 +351,7 @@ async def execute_answer(
     fetch: Callable[[RetrievalDeps], Awaitable[EvidenceBundle]],
     choose_quotes: Callable[[EvidenceBundleModel], Awaitable[QuoteDecision]],
     guard: DispatchGuard | None = None,
+    request_budget: RequestModelBudget | None = None,
     to_model: Callable[[EvidenceBundle], EvidenceBundleModel] = bundle_to_model,
     classify: Callable[[EvidenceBundle], CombinationOutcome] = bundle_exit,
     synthesize: Callable[..., Awaitable[dict[str, Any]]] = synthesize_answer,
@@ -390,6 +414,7 @@ async def execute_answer(
             principal=principal,
             deadline=deadline,
             **({"dispatch_guard": guard} if guard is not None else {}),
+            **({"request_budget": request_budget} if request_budget is not None else {}),
         )
     return baseline
 
@@ -408,6 +433,7 @@ async def complete_disclosure(
     fetch: Callable[[RetrievalDeps, RetrieveRequest], Awaitable[EvidenceBundleModel]],
     choose_quotes: Callable[[EvidenceBundleModel], Awaitable[QuoteDecision]],
     guard: DispatchGuard | None = None,
+    request_budget: RequestModelBudget | None = None,
     present: Callable[..., Awaitable[dict[str, Any]]] = present_answer,
     synthesize: Callable[..., Awaitable[dict[str, Any]]] = synthesize_answer,
 ) -> dict[str, Any]:
@@ -429,13 +455,29 @@ async def complete_disclosure(
             disclosure_query,
             reason="source_identity_unavailable",
         )
+
+    plan = plan_disclosure(number, disclosure_query, allowed)
+
+    def compose(**parts: Any) -> dict[str, Any]:
+        if (
+            request_budget is not None
+            and request_budget.denial_reason
+            and parts["reason"]
+            in {"composite_disclosure_ineligible", "composite_disclosure_unavailable"}
+        ):
+            parts["reason"] = request_budget.denial_reason
+        result = compose_analysis(numeric, disclosure_query, **parts)
+        if manager.file.answer_synthesis.m3a_plan_receipt_enabled:
+            result["analysis"]["plan"] = plan.receipt()
+            if request_budget is not None:
+                result["analysis"]["request_budget"] = request_budget.receipt()
+        return result
+
     claim = number.claim(presentation)
     if manager.file.answer_synthesis.request_budget_cny is None or not registered_synthesis_model(
         manager
     ):
-        return compose_analysis(
-            numeric, disclosure_query, claim=claim, reason="composite_model_or_budget_unconfigured"
-        )
+        return compose(claim=claim, reason="composite_model_or_budget_unconfigured")
     disclosure_calibrations = CalibrationRegistry()
     for entry in deps.calibrations.all() if deps.calibrations is not None else ():
         same_pipeline = guard is None or entry.config_ref.get(
@@ -444,20 +486,11 @@ async def complete_disclosure(
         if same_pipeline and entry.config_ref.get("coverage_policy") == COMPOSITE_COVERAGE_POLICY:
             disclosure_calibrations.register(entry)
     if not disclosure_calibrations.all():
-        return compose_analysis(
-            numeric, disclosure_query, claim=claim, reason="composite_calibration_unavailable"
-        )
-    doc_id = uuid.UUID(number.current.source_fragments[0].doc_id)
-    text_request = RetrieveRequest(
-        query=disclosure_query,
-        allowed_doc_ids=[doc_id],
-        entity_id=number.current.entity_id,
-        manifest=manifest,
-    )
+        return compose(claim=claim, reason="composite_calibration_unavailable")
+    doc_id = plan.doc_id
+    text_request = plan.request(manifest)
     if parse(text_request).intent is not Intent.TEXT_EVIDENCE:
-        return compose_analysis(
-            numeric, disclosure_query, claim=claim, reason="composite_disclosure_question_required"
-        )
+        return compose(claim=claim, reason="composite_disclosure_question_required")
     text_deps = replace(
         deps,
         calibrations=disclosure_calibrations,
@@ -469,9 +502,7 @@ async def complete_disclosure(
     text_bundle = await fetch(text_deps, text_request)
     _require_authorized_sources(text_bundle, {doc_id})
     if not disclosure_eligible(text_bundle, number):
-        return compose_analysis(
-            numeric,
-            disclosure_query,
+        return compose(
             text=text_bundle.model_copy(
                 update={"items": [], "answer_slots": [], "text_coverage": "unavailable"}
             ),
@@ -492,9 +523,7 @@ async def complete_disclosure(
         decision = QuoteDecision([], "unavailable")
     apply_text_coverage(text_bundle, decision.coverage)
     if decision.coverage != "complete":
-        return compose_analysis(
-            numeric,
-            disclosure_query,
+        return compose(
             text=text_bundle,
             claim=claim,
             reason="composite_disclosure_unavailable",
@@ -511,10 +540,9 @@ async def complete_disclosure(
         deterministic_claim=claim,
         numeric_warnings=tuple(numeric.warnings),
         **({"dispatch_guard": guard} if guard is not None else {}),
+        **({"request_budget": request_budget} if request_budget is not None else {}),
     )
-    return compose_analysis(
-        numeric,
-        disclosure_query,
+    return compose(
         text=text_bundle,
         presentation=presentation,
         claim=claim,

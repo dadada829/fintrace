@@ -435,12 +435,22 @@ class AnswerPresentationSection(_Section):
     v2_enabled: bool = False
 
 
+class AnswerR06Policy(_Section):
+    """Explicit deployment policy for the deterministic R06 question template."""
+
+    revenue_metric: Literal["total_revenue", "net_sales", "total_operating_revenue"]
+    max_period_day_difference: int = Field(ge=0, strict=True)
+    divergence_threshold: Decimal = Field(ge=0, allow_inf_nan=False)
+
+
 class AnswerSynthesisSection(_Section):
     """文本与联合分析独立开关；费用政策绑定实际模型和端点。"""
 
     enabled: bool = True
     text_evidence_enabled: bool = True
     composite_enabled: bool = True
+    m3a_plan_receipt_enabled: bool = False
+    r06_policy: AnswerR06Policy | None = None
     max_output_tokens: Literal[1024] = 1024
     max_generation_calls: Literal[1] = 1
     max_verification_calls: Literal[1] = 1

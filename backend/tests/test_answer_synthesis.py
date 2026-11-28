@@ -125,6 +125,7 @@ def fake_provider(monkeypatch, *, draft=None, verdict=None, fail_at=None, failur
     class Sender(BudgetSender):
         def bind(self, url, body):
             async def send(client, *, headers):
+                self.request_budget.reserve(self.role, self.bound(body)[0])
                 calls.append((self.role, deepcopy(body)))
                 self.call_ids.append(f"isolated-call-{len(calls)}")
                 if self.role == fail_at:
@@ -504,8 +505,9 @@ async def test_answers_route_uses_one_deadline_and_closed_flag_restores_baseline
         deadlines.append(deadline)
         return object()
 
-    async def selection(request, model, principal, *, deadline):
+    async def selection(request, model, principal, *, deadline, request_budget):
         assert deadline == deadlines[0]
+        assert request_budget.deadline == deadline
         return decision
 
     async def synthesis(model, baseline, decision, factory, allowed, **kwargs):

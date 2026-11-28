@@ -26,9 +26,15 @@ from app.answer.execution import (
     select_quotes as select_answer_quotes,
 )
 from app.answer.presentation import ANSWER_VIEW_HEADER, with_answer_view
+from app.answer.r06 import execute_r06
 from app.answer.service import present_answer, synthesize_answer
 from app.api.envelope import make_router
-from app.api.product_budget import BudgetSender, register_product_question, spent
+from app.api.product_budget import (
+    BudgetSender,
+    RequestModelBudget,
+    register_product_question,
+    spent,
+)
 from app.api.product_quotes import (
     QuoteDecision,
 )
@@ -37,8 +43,9 @@ from app.api.schemas.retrieve import EvidenceBundleModel, RetrieveRequest
 from app.db.models.fact_jobs import FactProductionJob
 from app.db.models.ingest import Document
 from app.embed.jobs import digest
-from app.errors import RunStateConflictError, ValidationError
+from app.errors import RetrievalBudgetExhaustedError, RunStateConflictError, ValidationError
 from app.rag.evaluation import bundle_exit
+from app.rag.query_analysis import match_r06_question
 
 router = make_router(tags=["upload-product"])
 page_router = make_router(tags=["upload-product"])
@@ -95,6 +102,7 @@ async def select_quotes(
     *,
     deadline: float | None = None,
     disclosure_only: bool = False,
+    request_budget: RequestModelBudget | None = None,
 ) -> QuoteDecision:
     return await select_answer_quotes(
         request.app.state.config,
@@ -103,6 +111,7 @@ async def select_quotes(
         principal,
         deadline=deadline,
         disclosure_only=disclosure_only,
+        request_budget=request_budget,
         sender_class=BudgetSender,
     )
 
@@ -113,8 +122,9 @@ async def _answer_composite(
     disclosure_query: str,
     deps: retrieve.RetrievalDeps,
     principal: str,
-    deadline: float,
+    request_budget: RequestModelBudget,
 ) -> dict[str, Any]:
+    deadline = request_budget.deadline
     numeric = retrieve.bundle_to_model(
         await retrieve.run_evidence_retrieval(
             deps, body=body, deadline=deadline, structured_only=True
@@ -149,7 +159,9 @@ async def _answer_composite(
             principal,
             deadline=deadline,
             disclosure_only=True,
+            request_budget=request_budget,
         ),
+        request_budget=request_budget,
         present=present_answer,
         synthesize=synthesize_answer,
     )
@@ -167,15 +179,27 @@ async def product_answer(request: Request, body: ProductAnswerRequest) -> dict[s
 
 
 async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
+    deadline = time.monotonic() + retrieve._request_budget_s(request)
+    try:
+        async with asyncio.timeout_at(deadline):
+            result = await _answer(request, body, deadline)
+            if time.monotonic() >= deadline:
+                raise TimeoutError
+            return result
+    except TimeoutError as exc:
+        raise RetrievalBudgetExhaustedError("问答未能在请求截止时间前完成") from exc
+
+
+async def _answer(request: Request, body: RetrieveRequest, deadline: float) -> dict[str, Any]:
     principal = getattr(request.state, "product_principal", None)
     allowed: set[uuid.UUID] = getattr(request.state, "allowed_doc_ids", set())
     if not principal or not set(body.allowed_doc_ids) <= allowed:
         raise ValidationError("问答需要可信服务端文档授权")
-    deadline = time.monotonic() + retrieve._request_budget_s(request)
     runtime = request.app.state.ingest
     config = request.app.state.config
     c = config.file.ingest
     disclosure_query = body.disclosure_query if isinstance(body, ProductAnswerRequest) else None
+    r06 = match_r06_question(body.query) is not None
     if (
         len(body.query.encode()) + len((disclosure_query or "").encode())
         > c.product_max_query_bytes
@@ -187,6 +211,8 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
         and c.product_models_enabled
     ):
         raise ValidationError("数值与披露联合分析尚未启用")
+    if r06 and disclosure_query is not None:
+        raise ValidationError("R06 背离检查和披露联合分析须分别提问")
     async with runtime.factory() as session:
         if body.as_of is None and body.entity_id is None and body.entity_name is None:
             entities = set(
@@ -222,10 +248,33 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
             limit=c.product_max_questions,
         )
         await session.commit()
-    async with answer_dependencies(retrieve._deps(request), config, principal) as deps:
+    if r06:
+        deps = retrieve._deps(request)
+
+        async def fetch_fact(parsed):
+            return retrieve.bundle_to_model(
+                await retrieve.run_evidence_retrieval(
+                    deps, body=body, parsed=parsed, deadline=deadline, structured_only=True
+                )
+            )
+
+        return await execute_r06(
+            retrieve._parse(body),
+            config.file.answer_synthesis.r06_policy,
+            allowed=allowed,
+            deadline=deadline,
+            factory=deps.session_factory,
+            fetch=fetch_fact,
+            requested_metric=body.metric_code,
+            plan_receipt=config.file.answer_synthesis.m3a_plan_receipt_enabled,
+        )
+    request_budget = RequestModelBudget(deadline, config.file.answer_synthesis.request_budget_cny)
+    async with answer_dependencies(
+        retrieve._deps(request), config, principal, request_budget=request_budget
+    ) as deps:
         if disclosure_query is not None:
             return await _answer_composite(
-                request, body, disclosure_query, deps, principal, deadline
+                request, body, disclosure_query, deps, principal, request_budget
             )
         return await execute_answer(
             deps,
@@ -235,9 +284,10 @@ async def answer(request: Request, body: RetrieveRequest) -> dict[str, Any]:
             allowed=allowed,
             selected_docs=set(body.allowed_doc_ids),
             deadline=deadline,
+            request_budget=request_budget,
             fetch=lambda deps: retrieve.run_evidence_retrieval(deps, body=body, deadline=deadline),
             choose_quotes=lambda bundle: select_quotes(
-                request, bundle, principal, deadline=deadline
+                request, bundle, principal, deadline=deadline, request_budget=request_budget
             ),
             to_model=retrieve.bundle_to_model,
             classify=bundle_exit,

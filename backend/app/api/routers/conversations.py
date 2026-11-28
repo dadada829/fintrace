@@ -19,8 +19,9 @@ from app.answer.execution import (
     select_quotes,
 )
 from app.answer.presentation import ANSWER_VIEW_HEADER, compatible_pdf_refs
+from app.answer.r06 import execute_r06
 from app.api.envelope import make_router
-from app.api.product_budget import DispatchGuard
+from app.api.product_budget import DispatchGuard, RequestModelBudget
 from app.api.routers import retrieve
 from app.api.schemas.retrieve import EvidenceBundleModel, RetrieveRequest
 from app.conversations.repository import ConversationRepository
@@ -153,8 +154,28 @@ async def _run_turn(
     parsed = growth.numeric_query if growth else resolution.parsed
     selected = set(parsed.constraints.allowed_doc_ids)
     body = RetrieveRequest(query=parsed.query, allowed_doc_ids=sorted(selected))
+    if resolution.r06:
+        deps = retrieve._deps(request)
+
+        async def fetch_fact(fact_query):
+            return retrieve.bundle_to_model(
+                await retrieve.run_evidence_retrieval(
+                    deps, body=body, parsed=fact_query, deadline=deadline, structured_only=True
+                )
+            )
+
+        return await execute_r06(
+            parsed,
+            manager.file.answer_synthesis.r06_policy,
+            allowed=request.state.allowed_doc_ids,
+            deadline=deadline,
+            factory=deps.session_factory,
+            fetch=fetch_fact,
+            plan_receipt=manager.file.answer_synthesis.m3a_plan_receipt_enabled,
+        )
+    request_budget = RequestModelBudget(deadline, manager.file.answer_synthesis.request_budget_cny)
     async with answer_dependencies(
-        retrieve._deps(request), manager, principal, guard=guard
+        retrieve._deps(request), manager, principal, guard=guard, request_budget=request_budget
     ) as deps:
         answer = await execute_answer(
             deps,
@@ -165,6 +186,7 @@ async def _run_turn(
             selected_docs=selected,
             deadline=deadline,
             guard=guard,
+            request_budget=request_budget,
             fetch=lambda deps: retrieve.run_evidence_retrieval(
                 deps,
                 body=body,
@@ -173,7 +195,13 @@ async def _run_turn(
                 structured_only=growth is not None,
             ),
             choose_quotes=lambda bundle: select_quotes(
-                manager, deps.session_factory, bundle, principal, deadline=deadline, guard=guard
+                manager,
+                deps.session_factory,
+                bundle,
+                principal,
+                deadline=deadline,
+                guard=guard,
+                request_budget=request_budget,
             ),
         )
         if growth is None:
@@ -243,8 +271,10 @@ async def _run_turn(
                     deadline=deadline,
                     disclosure_only=True,
                     guard=guard,
+                    request_budget=request_budget,
                 ),
                 guard=guard,
+                request_budget=request_budget,
             )
             if joined["analysis"]["complete"]:
                 return joined

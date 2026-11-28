@@ -53,6 +53,10 @@ def exact_value(slot: AnswerSlotModel) -> Decimal:
         return value * slot.scale
 
 
+def is_currency_amount(unit: str, currency: str | None) -> bool:
+    return bool(currency and (unit == currency or unit in _AMOUNT_UNITS))
+
+
 def _decimal_text(value: Decimal) -> str:
     text = format(value, "f")
     return text.rstrip("0").rstrip(".") if "." in text else text
@@ -73,7 +77,7 @@ def _display_amount(value: Decimal, currency: str) -> str:
 
 def _display_value(slot: AnswerSlotModel, exact: Decimal) -> str:
     unit = slot.unit.strip()
-    if slot.currency and (unit == slot.currency or unit in _AMOUNT_UNITS):
+    if slot.currency and is_currency_amount(unit, slot.currency):
         return _display_amount(exact, slot.currency)
     if unit == "ratio":
         with localcontext() as context:

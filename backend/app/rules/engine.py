@@ -111,13 +111,7 @@ class Selection:
         if not previous or self.period.start is None:
             raise InputUnavailableError("missing_input", "缺少上一完整可比期间")
         prior = max(previous, key=lambda p: p.end)
-        if prior.end != self.period.start - timedelta(days=1) or prior.start is None:
-            raise InputUnavailableError("period_incomparable", "比较期间不连续")
-        if (
-            abs((self.period.end - self.period.start).days - (prior.end - prior.start).days)
-            > maximum
-        ):
-            raise InputUnavailableError("period_incomparable", "比较期间天数差超过冻结政策")
+        require_adjacent_periods(self.period, prior, maximum)
         return prior
 
     def measure(self, name: str, value: Decimal, unit: str) -> Measure:
@@ -138,6 +132,34 @@ def _positive(value: Decimal) -> Decimal:
             "nonpositive_denominator", "分母必须为正，未以零或负分母生成比率"
         )
     return value
+
+
+def require_adjacent_periods(current: AnalysisPeriod, prior: AnalysisPeriod, maximum: int) -> None:
+    if (
+        current.start is None
+        or prior.start is None
+        or prior.end != current.start - timedelta(days=1)
+    ):
+        raise InputUnavailableError("period_incomparable", "比较期间不连续")
+    if abs((current.end - current.start).days - (prior.end - prior.start).days) > maximum:
+        raise InputUnavailableError("period_incomparable", "比较期间天数差超过冻结政策")
+
+
+def r06_growth(
+    current_revenue: Decimal,
+    prior_revenue: Decimal,
+    current_cfo: Decimal,
+    prior_cfo: Decimal,
+    threshold: Decimal,
+) -> tuple[bool, tuple[tuple[str, Decimal], ...]]:
+    revenue_growth = (current_revenue - prior_revenue) / _positive(prior_revenue)
+    cash_growth = (current_cfo - prior_cfo) / _positive(prior_cfo)
+    gap = revenue_growth - cash_growth
+    return gap > threshold, (
+        ("revenue_growth", revenue_growth),
+        ("cfo_growth", cash_growth),
+        ("growth_divergence", gap),
+    )
 
 
 def _turnover(
@@ -312,16 +334,12 @@ def _numeric(
             select.value("current_cfo", "cfo_operating"),
             select.value("prior_cfo", "cfo_operating", previous_period),
         )
-        revenue_growth = (current_revenue - old_revenue) / _positive(old_revenue)
-        cash_growth = (current_cash - old_cash) / _positive(old_cash)
-        gap = revenue_growth - cash_growth
+        triggered, measures = r06_growth(
+            current_revenue, old_revenue, current_cash, old_cash, threshold
+        )
         return (
-            gap > threshold,
-            (
-                select.measure("revenue_growth", revenue_growth, "ratio"),
-                select.measure("cfo_growth", cash_growth, "ratio"),
-                select.measure("growth_divergence", gap, "ratio"),
-            ),
+            triggered,
+            tuple(select.measure(name, value, "ratio") for name, value in measures),
             (),
             None,
         )

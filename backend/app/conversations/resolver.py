@@ -32,6 +32,7 @@ from app.rag.query_analysis import (
     ExplicitConstraints,
     analyze,
     match_query_metrics,
+    match_r06_question,
     sequential_base_dates,
     yoy_base_dates,
 )
@@ -85,6 +86,7 @@ class ResolvedQuestion:
     focus: Focus
     growth_requirement: GrowthRequirement | None = None
     status: Literal["resolved"] = "resolved"
+    r06: bool = False
 
 
 @dataclass(frozen=True)
@@ -116,6 +118,7 @@ class _QuestionParts:
     growth: Literal["increase", "decrease"] | None = None
     explicit_value: bool = False
     change_entity: bool = False
+    r06: bool = False
 
 
 def _explicit(
@@ -222,6 +225,9 @@ def _parse(
             text = text[length:].removeprefix("的").strip()
             continue
         text = text[match.end() :].removeprefix("的").strip()
+
+    if match_r06_question(text, whole=True):
+        return replace(parts, metric="total_revenue", r06=True)
 
     stripped = _VALUE_SUFFIX.sub("", text).strip()
     parts = replace(parts, explicit_value=stripped != text)
@@ -590,7 +596,7 @@ def _resolve_parts(
         query,
         Focus(
             entity=entity,
-            metric=metric,
+            metric=None if parts.r06 else metric,
             period=period,
             scope=scope,
             currency=currency,
@@ -598,6 +604,7 @@ def _resolve_parts(
             disclosure_topic=topic,
         ),
         need,
+        r06=parts.r06,
     )
 
 

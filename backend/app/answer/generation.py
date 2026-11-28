@@ -5,14 +5,18 @@ import hashlib
 import json
 import time
 from dataclasses import asdict
-from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import httpx
 
 from app.answer.contracts import ClaimDraft, GroundingContext, Verification
-from app.api.product_budget import LLM_MAX_MESSAGE_BYTES, BudgetSender, DispatchGuard
+from app.api.product_budget import (
+    LLM_MAX_MESSAGE_BYTES,
+    BudgetSender,
+    DispatchGuard,
+    RequestModelBudget,
+)
 from app.config.manager import ConfigManager
 from app.embed.jobs import Factory, digest
 from app.errors import RunStateConflictError
@@ -139,11 +143,14 @@ class SynthesisRunner:
         deadline: float,
         *,
         dispatch_guard: DispatchGuard | None = None,
+        request_budget: RequestModelBudget | None = None,
     ):
         self.manager, self.factory, self.principal = manager, factory, principal
         self.deadline = deadline
         self.dispatch_guard = dispatch_guard
-        self.reserved = Decimal(0)
+        self.request_budget = request_budget or RequestModelBudget(
+            deadline, manager.file.answer_synthesis.request_budget_cny
+        )
         self.calls: list[dict[str, Any]] = []
 
     @staticmethod
@@ -159,12 +166,15 @@ class SynthesisRunner:
         config = manager.file.answer_synthesis
         if time.monotonic() >= self.deadline:
             raise SynthesisUnavailableError("skipped_deadline", "request_deadline")
-        sender = (
-            BudgetSender(self.factory, manager.file.ingest, self.principal, role)
-            if self.dispatch_guard is None
-            else BudgetSender(
-                self.factory, manager.file.ingest, self.principal, role, guard=self.dispatch_guard
-            )
+        if self.request_budget.limit_cny is None:
+            raise SynthesisUnavailableError("skipped_budget", "request_budget_unconfigured")
+        sender = BudgetSender(
+            self.factory,
+            manager.file.ingest,
+            self.principal,
+            role,
+            guard=self.dispatch_guard,
+            request_budget=self.request_budget,
         )
         body = {
             "model": manager.llm_model,
@@ -182,15 +192,9 @@ class SynthesisRunner:
             reserved = sender.bound(body)[0]
         except RunStateConflictError as exc:
             raise SynthesisUnavailableError("skipped_budget", "billing_or_capacity") from exc
-        if (
-            config.request_budget_cny is None
-            or self.reserved + reserved > config.request_budget_cny
-        ):
-            raise SynthesisUnavailableError("skipped_budget", "request_budget")
         started = time.monotonic()
-        record: dict[str, Any] = {"step": role, "request_reserved_cny": str(reserved)}
+        record: dict[str, Any] = {"step": role}
         self.calls.append(record)
-        self.reserved += reserved
         try:
             async with asyncio.timeout_at(self.deadline):
                 async with httpx.AsyncClient(
@@ -207,11 +211,14 @@ class SynthesisRunner:
             raise SynthesisUnavailableError("failed", "provider_error") from exc
         except RunStateConflictError as exc:
             raise SynthesisUnavailableError(
-                "failed" if sender.call_ids else "skipped_budget", "shared_budget_or_billing"
+                "failed" if sender.call_ids else "skipped_budget",
+                exc.details.get("reason", "shared_budget_or_billing"),
             ) from exc
         finally:
             record.update(
-                call_ids=sender.call_ids, elapsed_ms=round((time.monotonic() - started) * 1000, 2)
+                call_ids=sender.call_ids,
+                request_reserved_cny=str(reserved if sender.call_ids else 0),
+                elapsed_ms=round((time.monotonic() - started) * 1000, 2),
             )
         try:
             return _response_content(response)

@@ -143,6 +143,20 @@ def _evidence(
         raise ForbiddenError("证据来源已变化")
     if answer["sufficiency"] != "sufficient":
         return bundle, None
+    if resolution.r06:
+        rule = answer.get("analysis", {}).get("rule", {})
+        fact_ids = {item.fact_id for item in bundle.items if item.source_type == "fact"}
+        if (
+            bundle.sufficiency != "sufficient"
+            or len(bundle.answer_slots) != 4
+            or len(fact_ids) != 4
+            or not refs
+            or rule.get("code") != "R06"
+            or rule.get("outcome") not in {"triggered", "clear"}
+            or fact_ids != {entry["fact_id"] for entry in rule.get("inputs", ())}
+        ):
+            raise ValidationError("R06 结论缺少四项已确认的事实依赖")
+        return bundle, None
     if bundle.sufficiency != "sufficient" or len(bundle.answer_slots) != 1 or not refs:
         raise ValidationError("答案缺少可确认的证据身份")
     if resolution.growth_requirement is not None:
@@ -400,6 +414,8 @@ class ConversationTurns:
                 turn.parsed_question = {
                     "query": _PARSED.dump_python(resolution.parsed, mode="json")
                 }
+                if resolution.r06:
+                    turn.parsed_question["rule"] = "R06"
                 if resolution.growth_requirement is not None:
                     requirement = resolution.growth_requirement
                     turn.parsed_question["growth"] = {

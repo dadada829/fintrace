@@ -37,6 +37,19 @@ from app.rag.models import (
 )
 from app.rag.numeric_requests import parse_numeric_request
 
+_R06_QUESTION = re.compile(
+    r"(营业总收入|营业收入|总收入|净销售额|销售收入|收入)(?:同比)?(?:增长率|增速)?\s*"
+    r"(?:与|和|及)\s*(?:经营活动产生的现金流量净额|经营活动现金流量净额|经营现金流(?:净额)?)"
+    r"(?:同比)?(?:增长率|增速)?\s*(?:是否|有无|有没有)?(?:出现|发生|存在)?背离(?:了吗|吗)?[？?。]*$"
+)
+
+
+def match_r06_question(text: str, *, whole: bool = False) -> str | None:
+    pattern = _R06_QUESTION.fullmatch if whole else _R06_QUESTION.search
+    match = pattern(text.strip())
+    return match[1] if match else None
+
+
 # ---- 确定性规则的形态常量 ----------------------------------------------------
 
 _YEAR_RE = re.compile(r"(?<![0-9])((?:19|20)\d{2})(?![0-9])")

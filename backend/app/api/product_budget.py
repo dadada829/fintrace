@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import time
 import uuid
 from collections.abc import Awaitable, Callable, Mapping
 from decimal import Decimal
@@ -18,6 +20,58 @@ from app.errors import RunStateConflictError
 
 LLM_MAX_MESSAGE_BYTES = 64000
 DispatchGuard = Callable[[AsyncSession, str], Awaitable[tuple[uuid.UUID, str]]]
+_ANSWER_MODEL_ROLES = frozenset(
+    {"embedding", "rerank", "llm", "answer_generation", "answer_verification"}
+)
+
+
+class RequestModelBudget:
+    """One admitted answer's model ceiling, with one attempt per registered role."""
+
+    def __init__(self, deadline: float, limit_cny: Decimal | None) -> None:
+        self.deadline = deadline
+        self.limit_cny = limit_cny
+        self._reservations: dict[str, Decimal] = {}
+        self._overrun = False
+        self.denial_reason: str | None = None
+
+    def check_dispatch(self) -> None:
+        if time.monotonic() >= self.deadline:
+            raise TimeoutError("模型调用已超过问答截止时间")
+        if self._overrun:
+            raise RunStateConflictError("本次问答的模型实际用量已超过登记上界")
+
+    def reserve(self, role: str, amount: Decimal) -> None:
+        self.check_dispatch()
+        if role not in _ANSWER_MODEL_ROLES or role in self._reservations:
+            self.denial_reason = "request_model_calls"
+            raise RunStateConflictError(
+                "本次问答的模型步骤未登记或已经预留", details={"reason": self.denial_reason}
+            )
+        used = sum(self._reservations.values(), Decimal(0))
+        if self.limit_cny is not None and used + amount > self.limit_cny:
+            self.denial_reason = "request_budget"
+            raise RunStateConflictError(
+                "本次问答的全链费用上限已达到", details={"reason": self.denial_reason}
+            )
+        self._reservations[role] = amount
+
+    def record_overrun(self, role: str, actual: Decimal) -> None:
+        self._reservations[role] = actual
+        self._overrun = True
+        self.denial_reason = "billing_bound_exceeded"
+
+    def reserved_for(self, *roles: str) -> Decimal:
+        return sum((self._reservations.get(role, Decimal(0)) for role in roles), Decimal(0))
+
+    def receipt(self) -> dict[str, Any]:
+        return {
+            "limit_cny": str(self.limit_cny) if self.limit_cny is not None else None,
+            "reserved_or_known_cny": str(sum(self._reservations.values(), Decimal(0))),
+            "max_model_calls": len(_ANSWER_MODEL_ROLES),
+            "reserved_roles": list(self._reservations),
+            "denial_reason": self.denial_reason,
+        }
 
 
 async def register_product_question(
@@ -64,11 +118,13 @@ class BudgetSender:
         *,
         guard: DispatchGuard | None = None,
         step: str | None = None,
+        request_budget: RequestModelBudget | None = None,
     ):
         self.factory, self.config, self.principal, self.role = factory, config, principal, role
         self.call_ids: list[str] = []
         self.guard = guard
         self.step = step or role
+        self.request_budget = request_budget
 
     def bound(self, body: Mapping[str, Any]) -> tuple[Decimal, Decimal, Decimal]:
         c = self.config
@@ -83,6 +139,7 @@ class BudgetSender:
             if (
                 not isinstance(inputs, list)
                 or not inputs
+                or (self.request_budget is not None and len(inputs) != 1)
                 or any(not isinstance(t, str) or len(t.encode()) > 8192 for t in inputs)
             ):
                 raise RunStateConflictError("查询向量输入超过容量上界")
@@ -129,7 +186,9 @@ class BudgetSender:
         )
 
     def bind(self, url: str, body: Mapping[str, Any]) -> Any:
-        async def send(client: httpx.AsyncClient, *, headers: Mapping[str, str]) -> httpx.Response:
+        budget = self.request_budget
+
+        async def dispatch(client: httpx.AsyncClient, headers: Mapping[str, str]) -> httpx.Response:
             reserved, price, out_price = self.bound(body)
             call_id = uuid.uuid4()
             async with self.factory() as session:
@@ -139,6 +198,8 @@ class BudgetSender:
                     turn_id, step = await self.guard(session, self.step)
                 if await spent(session) + reserved > self.config.indexing_total_budget:
                     raise RunStateConflictError("共同费用上限已达到，模型调用暂停")
+                if budget is not None:
+                    budget.reserve(self.role, reserved)
                 session.add(
                     ProductModelCall(
                         call_id=call_id,
@@ -154,6 +215,8 @@ class BudgetSender:
                 )
                 await session.commit()
             self.call_ids.append(str(call_id))
+            if budget is not None:
+                budget.check_dispatch()
             response = await client.post(url, headers=headers, json=dict(body))
             try:
                 payload = response.json()
@@ -174,6 +237,9 @@ class BudgetSender:
                     actual = (Decimal(prompt) * price + Decimal(completion) * out_price) / Decimal(
                         1000000
                     )
+            exceeded = actual is not None and actual > reserved
+            if exceeded and budget is not None and actual is not None:
+                budget.record_overrun(self.role, actual)
             async with self.factory() as session:
                 call = await session.get(ProductModelCall, call_id, with_for_update=True)
                 if call is None:
@@ -182,11 +248,15 @@ class BudgetSender:
                 call.state = (
                     "provider_succeeded" if response.status_code == 200 else "provider_failed"
                 )
-                if actual is not None and actual > reserved:
+                if exceeded:
                     call.state = "billing_bound_exceeded"
                 await session.commit()
-            if actual is not None and actual > reserved:
+            if exceeded:
                 raise RunStateConflictError("模型实际用量超过登记上界，需核对供应商计费契约")
             return response
+
+        async def send(client: httpx.AsyncClient, *, headers: Mapping[str, str]) -> httpx.Response:
+            async with asyncio.timeout_at(budget.deadline if budget is not None else None):
+                return await dispatch(client, headers)
 
         return send

@@ -26,7 +26,7 @@ from app.answer.validation import (
     validate_draft,
     validate_verification,
 )
-from app.api.product_budget import DispatchGuard
+from app.api.product_budget import DispatchGuard, RequestModelBudget
 from app.api.product_quotes import QuoteDecision
 from app.api.schemas.retrieve import AnswerSlotModel, EvidenceBundleModel, EvidenceItemModel
 from app.config.manager import ConfigManager
@@ -260,6 +260,7 @@ async def synthesize_answer(
     deterministic_claim: dict[str, Any] | None = None,
     numeric_warnings: tuple[str, ...] = (),
     dispatch_guard: DispatchGuard | None = None,
+    request_budget: RequestModelBudget | None = None,
 ) -> dict[str, Any]:
     """冻结最终裁决；任一步拒绝都原子回退，不改变证据状态或检索健康。"""
     config = manager.file.answer_synthesis
@@ -331,10 +332,13 @@ async def synthesize_answer(
     if not registered_synthesis_model(manager):
         audit["reason_code"] = "model_billing_registration_mismatch"
         return result
-    runner = (
-        SynthesisRunner(manager, factory, principal, deadline)
-        if dispatch_guard is None
-        else SynthesisRunner(manager, factory, principal, deadline, dispatch_guard=dispatch_guard)
+    runner = SynthesisRunner(
+        manager,
+        factory,
+        principal,
+        deadline,
+        dispatch_guard=dispatch_guard,
+        request_budget=request_budget,
     )
     try:
         if time.monotonic() >= deadline:
@@ -438,6 +442,10 @@ async def synthesize_answer(
         audit["reason_code"] = "request_deadline"
     finally:
         audit["calls"] = runner.calls
-        audit["request_reserved_cny"] = str(runner.reserved)
+        audit["request_reserved_cny"] = str(
+            runner.request_budget.reserved_for("answer_generation", "answer_verification")
+        )
+        if config.m3a_plan_receipt_enabled:
+            audit["request_budget"] = runner.request_budget.receipt()
         logger.info("answer_synthesis", extra={"synthesis_audit": audit})
     return result

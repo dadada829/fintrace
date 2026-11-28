@@ -150,6 +150,10 @@ Gold 按题型记录允许范围、文档哈希及解析/定位版本、完整�
 
 ### 3.1 Question Planner：允许 LLM 理解语言，不允许 LLM 决定事实
 
+M3a 已接入数值与同期间披露、R06 背离检查两套同步模板，无状态问答和会话共用执行。披露模板按数值对应的报告及其解析版本检索。R06 只评估可由现有同比日期规则绑定的连续两期，需配置 `answer_synthesis.r06_policy` 的 `revenue_metric`、`max_period_day_difference`、`divergence_threshold`。
+
+`answer_synthesis.request_budget_cny` 用于单题全链费用预留，向量、重排、选段、生成和核验各最多发送一次。两种入口沿用各自的单一请求截止时间；超时或供应商结果未知时保留已预留费用。`answer_synthesis.m3a_plan_receipt_enabled` 默认关闭，开启后可在联合分析的 `analysis.plan` 和 `analysis.request_budget` 查看计划摘要及费用预留。预算和同步模板仍待独立验收。
+
 复用 `answer/execution.py`、`contracts.py`、`validation.py` 和 `composite.py`，按需新增 `answer/planner.py`。已支持的单指标/比较题继续走确定性路由；首批复杂题优先采用已登记计划模板，LLM 只在模板内辅助解析，不为所有问题新增一次分类调用。
 
 计划是有类型的有向无环图（DAG），不是必须逐项执行的固定流水线。步骤包括 FACT、COMPUTE、RULE_CHECK、TEXT_RETRIEVAL、SYNTHESIZE、VERIFY；批量 Fact 使用同一 FACT 步骤的明确输出集合，暂不引入语义不清的 FACT_GROUP。每步记录稳定 step_id、操作/规则版本、输入引用与类型、输出类型、需求映射和上限。执行前确定性校验无环、引用存在、类型匹配、允许操作、当前文档范围及预算，拒绝未知指标、任意表达式、路径、URL 和工具名。计划冻结后不允许模型边执行边改图；不支持或缺约束时澄清/返回缺口，不自动试第二套计划。
