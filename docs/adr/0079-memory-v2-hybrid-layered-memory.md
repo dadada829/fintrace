@@ -94,7 +94,11 @@ M1 先加可空列、默认值和表，验证旧程序仍能读写；不回放�
 
 [MV2-M0 开发契约与实测基线](../evaluation/answer/memory-v2/m0-contract.md) 登记 V1 复用边界、19 条结构化开发场景、离线评分入口及实测结果。校准和独立题单待冻结，产品接入依赖仍待验收。
 
-[MV2-M1 离线验证](../evaluation/answer/memory-v2/m0-contract.md#mv2-m1-离线验证) 已覆盖主题键、历史序号、代次、来源资格及受限历史问句到 V1 约束的解析。
+[MV2-M1 离线验证](../evaluation/answer/memory-v2/m0-contract.md#mv2-m1-离线验证) 已覆盖主题键、历史序号、代次、来源资格及受限历史问句到 V1 约束的解析。[隔离 PostgreSQL 验证](../evaluation/answer/memory-v2/m0-contract.md#mv2-m1-postgresql-存储验证) 已覆盖迁移兼容、同会话同代次约束、重置和事务回滚。
+
+[受理与发布时序验证](../evaluation/answer/memory-v2/m0-contract.md#mv2-m1-受理与发布时序) 通过 `ConversationTurns` 的事务内写入接口运行隔离适配器，覆盖同键重放、历史消费前撤权、发布前换版或失效及事务回滚。产品路由接线及放行仍待完成。
+
+[回退与 Fast Path 配对](../evaluation/answer/memory-v2/m0-contract.md#mv2-m1-回退与-fast-path-配对) 记录隔离写者切换和开发延迟验证。正式写者门控与 G4 同候选验收仍待接入。
 
 | 阶段 | 交付与放行前必须证明的事 |
 |---|---|

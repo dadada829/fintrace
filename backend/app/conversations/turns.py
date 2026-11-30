@@ -8,7 +8,7 @@ import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any, Literal, cast
+from typing import Any, Literal, Protocol, cast
 from uuid import UUID, uuid4
 
 from pydantic import TypeAdapter
@@ -74,6 +74,22 @@ class Admission:
 
 
 PrepareResolution = Callable[[Admission, float, DispatchGuard], Awaitable[Resolution]]
+
+
+class TurnMemoryWrites(Protocol):
+    """Stage memory changes in the transaction owned by the turn service."""
+
+    async def admit(
+        self, db: AsyncSession, session: ConversationSession, turn: ConversationTurn
+    ) -> None: ...
+
+    async def publish(
+        self,
+        db: AsyncSession,
+        session: ConversationSession,
+        turn: ConversationTurn,
+        context: ConversationContext,
+    ) -> None: ...
 
 
 def _snapshot_sources(turn: ConversationTurn) -> frozenset[SourceIdentity] | None:
@@ -224,12 +240,15 @@ class ConversationTurns:
         config: ConfigFile,
         authorize: Authorizer,
         execution_enabled: Callable[[], bool] | None = None,
+        *,
+        memory_writes: TurnMemoryWrites | None = None,
     ):
         self.factory = factory
         self.principal = principal
         self.config = config
         self.authorize = authorize
         self.execution_enabled = execution_enabled
+        self._memory_writes = memory_writes
 
     def _require_execution_enabled(self) -> None:
         if self.execution_enabled is not None and not self.execution_enabled():
@@ -318,6 +337,8 @@ class ConversationTurns:
             db.add(turn)
             await db.flush()
             row.active_turn_id = turn_id
+            if self._memory_writes is not None:
+                await self._memory_writes.admit(db, row, turn)
             return Admission(turn_id, question_id, deadline, context, documents, row.scope_revision)
 
     @staticmethod
@@ -445,6 +466,8 @@ class ConversationTurns:
             row.context_version += 1
             row.active_turn_id = None
             row.updated_at = now
+            if self._memory_writes is not None:
+                await self._memory_writes.publish(db, row, turn, context)
 
     async def _interrupt(self, session_id: UUID, turn_id: UUID, reason: str) -> None:
         async with self.factory() as db, db.begin():
