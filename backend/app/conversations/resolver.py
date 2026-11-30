@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, replace
 from typing import Literal, TypeVar
 from uuid import UUID
 
+from app.conversations.history import HistorySnapshot, TurnMemory, history_reference
 from app.conversations.schemas import (
     Clarification,
     ClarificationReply,
@@ -53,6 +55,7 @@ _COMPARISON = re.compile(r"(同比|环比)(?:增长|增幅|变化)?(增长额|�
 _VALUE_SUFFIX = re.compile(r"(是多少|有多少|多少|是什么)$")
 _GROWTH = {"为什么增长": "increase", "为何增长": "increase", "为什么下降": "decrease"}
 _METRIC_ALIASES = {"经营现金流": "cfo_operating"}
+_HISTORY_METRIC_ALIASES = {**_METRIC_ALIASES, "营收": "total_revenue"}
 T = TypeVar("T")
 
 
@@ -134,10 +137,10 @@ def _explicit(
     )
 
 
-def _metric(text: str) -> str | None:
+def _metric(text: str, aliases: Mapping[str, str] = _METRIC_ALIASES) -> str | None:
     normalized = normalize_label(text)
-    if normalized in _METRIC_ALIASES:
-        return _METRIC_ALIASES[normalized]
+    if normalized in aliases:
+        return aliases[normalized]
     codes = match_query_metrics(normalized)
     metric = by_code(codes[0]) if codes else None
     if metric and normalized in (*metric.aliases, normalize_label(metric.name_cn)):
@@ -177,7 +180,11 @@ def _reply_entity(answer: str, documents: tuple[SelectedDocument, ...]) -> UUID 
 
 
 def _parse(
-    question: str, documents: tuple[SelectedDocument, ...], clarification: ClarificationReply | None
+    question: str,
+    documents: tuple[SelectedDocument, ...],
+    clarification: ClarificationReply | None,
+    *,
+    metric_aliases: Mapping[str, str] = _METRIC_ALIASES,
 ) -> _QuestionParts | AmbiguousQuestion | UnsupportedQuestion:
     text = question.strip().rstrip("？?。").strip()
     text = text.removeprefix("请问").strip()
@@ -242,7 +249,7 @@ def _parse(
         )
         text = text[: operation.start()].strip()
     if text:
-        metric = _metric(text)
+        metric = _metric(text, metric_aliases)
         if metric is None:
             # Never discard an unrecognized metric, negation, unit or qualifier.
             return UnsupportedQuestion("unsupported_expression")
@@ -448,6 +455,90 @@ def resolve_question(
     return resolved
 
 
+async def resolve_with_history(
+    question: str,
+    *,
+    turn_id: UUID,
+    context: ConversationContext,
+    documents: tuple[SelectedDocument, ...],
+    scope_revision: int,
+    load_history: Callable[[], Awaitable[HistorySnapshot]],
+    load_turn: Callable[[int], Awaitable[TurnMemory | None]],
+    reply: ClarificationReply | None = None,
+) -> Resolution:
+    """Resolve an already admitted turn using owner-scoped history loaders."""
+    reference = history_reference(question) if reply is None else None
+    if reference is None:
+        return resolve_question(
+            question,
+            turn_id=turn_id,
+            context=context,
+            documents=documents,
+            scope_revision=scope_revision,
+            reply=reply,
+        )
+    if context.pending is not None or context.blocked_reason is not None:
+        return _clarify(question, "confirm_focus_after_interruption")
+    document_ids = frozenset(doc.source.doc_id for doc in documents)
+    if not document_ids:
+        return UnsupportedQuestion("empty_document_scope")
+    if len(document_ids) != len(documents):
+        return UnsupportedQuestion("conflicting_document_scope")
+    ordinal = reference.ordinal
+    if reference.kind != "previous_company" and ordinal is None:
+        return _clarify(question, "history_reference_unavailable")
+
+    parts = _QuestionParts(follow_up=True)
+    if reference.tail:
+        if reference.kind == "turn":
+            return UnsupportedQuestion("unsupported_history_expression")
+        parsed = _parse(reference.tail, documents, None, metric_aliases=_HISTORY_METRIC_ALIASES)
+        if isinstance(parsed, AmbiguousQuestion):
+            return _clarify(question, parsed.gap.reason)
+        if isinstance(parsed, UnsupportedQuestion):
+            return parsed
+        if parsed.change_entity or parsed.growth or parsed.r06:
+            return UnsupportedQuestion("unsupported_history_expression")
+        parts = replace(parsed, follow_up=True)
+
+    history = await load_history()
+    if not history.matches_documents(documents):
+        return _clarify(question, "history_reference_unavailable")
+
+    if reference.kind == "turn" and ordinal is not None:
+        focus = history.focus_at_turn(ordinal, await load_turn(ordinal))
+    else:
+        if ordinal is not None:
+            subject = history.company_at(ordinal)
+        else:
+            current = _current(context.focus.entity, frozenset(doc.source for doc in documents))
+            subject = history.previous_company(current.value if current else None)
+        if subject is not None and subject.needs_topic and not reference.tail:
+            return _clarify(question, "choose_history_topic")
+        focus = subject.focus if subject is not None else None
+
+    if focus is None or focus.entity is None:
+        return _clarify(question, "history_reference_unavailable")
+    if parts.entity is not None and parts.entity != focus.entity.value:
+        return _clarify(question, "conflicting_entity")
+    if focus.disclosure_topic is not None or (reference.kind == "turn" and focus.metric is None):
+        return UnsupportedQuestion("unsupported_history_intent")
+    result = _resolve_parts(
+        question,
+        parts,
+        turn_id,
+        focus,
+        documents,
+        document_ids,
+        reuse_comparison=not reference.tail,
+    )
+    if isinstance(result, AmbiguousQuestion):
+        # This offline adapter can ask for a complete restatement. The existing V1
+        # clarification protocol cannot bind a reply to a historical reference.
+        return _clarify(question, result.gap.reason)
+    return result
+
+
 def _resolve_parts(
     question: str,
     parts: _QuestionParts,
@@ -455,6 +546,8 @@ def _resolve_parts(
     previous: Focus,
     documents: tuple[SelectedDocument, ...],
     document_ids: frozenset[UUID],
+    *,
+    reuse_comparison: bool = False,
 ) -> Resolution:
     sources = frozenset(doc.source for doc in documents)
     entities = tuple(sorted({doc.entity_id for doc in documents if doc.entity_id is not None}))
@@ -549,7 +642,10 @@ def _resolve_parts(
         return _clarify(
             question, "choose_value_or_comparison", "comparison", answers=("单期", operation)
         )
-    comparison, growth = _resolve_comparison(parts, period, previous_comparison, turn_id)
+    if reuse_comparison:
+        comparison, growth = previous_comparison, None
+    else:
+        comparison, growth = _resolve_comparison(parts, period, previous_comparison, turn_id)
     if (parts.comparison or parts.growth) and comparison is None:
         return _clarify(question, "choose_comparable_period")
 
