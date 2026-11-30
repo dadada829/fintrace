@@ -19,9 +19,10 @@ from tests.test_answer_synthesis import manager_for
 from tests.test_upload_product_contracts import bundle
 
 _QUESTION = "2025年合并营业收入与经营现金流增速是否背离？"
+_WEEK_YEAR = "2024-09-29 至 2025-09-27合并营业收入与经营现金流增速是否背离？"
 
 
-def _request(monkeypatch, *, cash="50", defect=None):
+def _request(monkeypatch, *, cash="50", defect=None, fiscal_week_year=False):
     first, _ = _case("fact", "committed_fact", "120", "万元", 10000, "CNY")
     source = SourceIdentity.model_validate(
         {field: first["source_fragments"][0][field] for field in SourceIdentity.model_fields}
@@ -67,6 +68,19 @@ def _request(monkeypatch, *, cash="50", defect=None):
         period = parsed.constraints.period
         key = parsed.constraints.metric_code, period.period_end.year
         calls.append((key, deadline))
+        if fiscal_week_year:
+            if key[1] == 2024 and (
+                defect == "missing_week"
+                or (defect == "other_week" and period.period_start.isoformat() == "2023-10-01")
+            ):
+                return bundle(sufficiency="insufficient")
+            expected = {
+                2025: ("2024-09-29", "2025-09-27"),
+                2024: ("2023-09-24" if defect == "other_week" else "2023-10-01", "2024-09-28"),
+            }
+            assert (period.period_start.isoformat(), period.period_end.isoformat()) == expected[
+                key[1]
+            ]
         if len(calls) == 4 and defect in {"missing", "conflict"}:
             return bundle(sufficiency="conflicting" if defect == "conflict" else "insufficient")
         item, slot = _case("fact", "committed_fact", values[key], "万元", 10000, "CNY")
@@ -93,7 +107,7 @@ def _request(monkeypatch, *, cash="50", defect=None):
     monkeypatch.setattr(retrieve, "run_evidence_retrieval", fetch)
     monkeypatch.setattr(retrieve, "bundle_to_model", lambda result: result)
     body = upload_product.ProductAnswerRequest(
-        query=_QUESTION, entity_id=entity, allowed_doc_ids=[doc]
+        query=_WEEK_YEAR if fiscal_week_year else _QUESTION, entity_id=entity, allowed_doc_ids=[doc]
     )
     return request, body, source, calls
 
@@ -115,6 +129,11 @@ async def test_product_r06_rule_and_all_original_references(monkeypatch, cash, o
         "rule_check",
         "verify",
     ]
+    *inputs, rule_requirement = result["analysis"]["plan"]["requirements"]
+    assert [(item["metric_code"], item["period"]["end"][:4]) for item in inputs] == [
+        (metric, str(year)) for (metric, year), _ in calls
+    ]
+    assert rule_requirement["dependencies"] == [item["requirement_ref"] for item in inputs]
 
 
 @pytest.mark.parametrize(
@@ -149,6 +168,33 @@ async def test_r06_denies_unauthorized_fact_source(monkeypatch):
     request, body, _, _ = _request(monkeypatch, defect="outside_doc")
     with pytest.raises(ValidationError, match="证据引用超出"):
         await upload_product.product_answer(request, body)
+
+
+@pytest.mark.parametrize("max_day_difference", [1, 7])
+async def test_r06_week_based_year_uses_an_adjacent_unique_window(monkeypatch, max_day_difference):
+    request, body, _, calls = _request(monkeypatch, fiscal_week_year=True)
+    request.app.state.config.file.answer_synthesis.r06_policy.max_period_day_difference = (
+        max_day_difference
+    )
+    rule = (await upload_product.product_answer(request, body))["analysis"]["rule"]
+    if max_day_difference == 1:
+        assert rule["outcome"] == "triggered" and len(calls) == 4
+    else:
+        assert rule["outcome"] == "unassessed" and rule["reason"] == "period_incomparable"
+        assert not calls
+
+
+@pytest.mark.parametrize(
+    ("defect", "reason"), [("other_week", "period_incomparable"), ("missing_week", "missing_input")]
+)
+async def test_r06_distinguishes_a_different_week_count_from_missing_facts(
+    monkeypatch, defect, reason
+):
+    request, body, _, calls = _request(monkeypatch, defect=defect, fiscal_week_year=True)
+    answer = await upload_product.product_answer(request, body)
+    rule = answer["analysis"]["rule"]
+    assert rule["outcome"] == "unassessed" and rule["reason"] == reason
+    assert len(calls) == 3 and not rule["inputs"] and not answer["evidence"]["answer_slots"]
 
 
 async def test_conversation_r06_resolves_and_publishes_four_fact_identity(monkeypatch):

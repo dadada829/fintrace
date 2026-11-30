@@ -14,13 +14,25 @@ from typing import TYPE_CHECKING, Any
 
 import httpx
 
-from app.answer.composite import bind_composite_number, compose_analysis, disclosure_eligible
+from app.answer.composite import (
+    bind_composite_number,
+    compose_analysis,
+    disclosure_eligible,
+    disclosure_sources_match,
+)
 from app.answer.disclosure_direction import (
     contradicts_annual_direction,
     contradicts_selected_direction,
 )
+from app.answer.disclosure_supplement import retrieve_disclosure_supplement
 from app.answer.generation import registered_synthesis_model
-from app.answer.planner import plan_disclosure
+from app.answer.planner import (
+    DisclosureQuestion,
+    DisclosureRequirement,
+    has_disclosure_aspect_cue,
+    plan_disclosure,
+)
+from app.answer.requirement_diagnostics import DisclosureDiagnostics
 from app.answer.service import present_answer, synthesize_answer
 from app.api.product_budget import (
     LLM_MAX_MESSAGE_BYTES,
@@ -30,6 +42,7 @@ from app.api.product_budget import (
 )
 from app.api.product_quotes import (
     QuoteDecision,
+    QuoteOption,
     apply_text_coverage,
     coverage_quote_options,
     focus_disclosure_options,
@@ -46,7 +59,7 @@ from app.api.schemas.retrieve import (
 from app.config.manager import ConfigManager
 from app.embed.client import EmbeddingClient
 from app.embed.jobs import Factory
-from app.errors import RunStateConflictError, ValidationError
+from app.errors import ForbiddenError, RunStateConflictError, ValidationError
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY, COVERAGE_POLICY
 from app.rag.disclosure_recall import has_selector_profile
 from app.rag.evaluation import CalibrationRegistry, CombinationOutcome, EvidenceBundle, bundle_exit
@@ -70,7 +83,43 @@ _FOCUSED_DISCLOSURE_PROMPT = (
     "同一原因出现多次时只选一段完整见证；不要把不连续的表格数值和叙述拼成一段。"
     "缺失时 complete=false，missing 逐项列出实质缺口。"
 )
+_DISCLOSURE_REQUIREMENTS_PROMPT = (
+    "先按披露问句列出实际询问的各项，分别找直接原文。"
+    "同题问确认时点及计量方法时，分别核对触发条件、所问合同的适用范围及计算口径。"
+    "若问句明确限定某类合同，通用政策片段不能代替该类合同的原文。"
+    "保留能补足其他所问事项的独立片段，即使主题相近。"
+    "问列报科目时，报告明示计入的科目即可回答；只有在问题明确询问时才要求资本化、"
+    "费用化或完整分类明细。问到指定项目时，其他项目的资料不列入 missing。"
+    "相反，问题明确要求逐项明细时，汇总金额、类别占比和通用政策均不能替代。"
+    "输出前逐项复核：每个 missing 必须能指出问句中的实际要求，每个 complete 必须有完整见证。"
+)
 _UNREADABLE_QUOTE = re.compile(r"[\x00-\x08\x0b\x0e-\x1f\x7f-\x9f]")
+_ASPECT_SELECTION_PROMPT = (
+    "按 required_aspects 的稳定 ref 逐项核验。只接受所问主题、适用范围、"
+    "限定和粒度相符的直接证据。每条 support 增加 aspect 字段，指向一项需要的 ref；"
+    "同一段可单独为多个方面提供见证。增加 aspects 数组，每项包含 ref、status、reason。"
+    "原文足以支撑时 status=covered、reason=null，并提供对应 support；"
+    "证据不足时 status=missing，reason 仅可为 missing_witness、topic_mismatch、"
+    "scope_mismatch、granularity_mismatch；同一身份、期间和口径的相关原文相互矛盾时，"
+    "即使未选到该段也报告 status=missing、reason=evidence_conflict。"
+    "无法判断时 status=unknown、reason=semantic_unknown。"
+    "仅当所有方面均为 covered 才可标 complete=true。"
+)
+
+
+def _prioritize_aspects(
+    options: list[QuoteOption], requirement: DisclosureRequirement
+) -> list[QuoteOption]:
+    """Keep retrieval order within each aspect and preserve the remaining pool."""
+    leading: dict[str, QuoteOption] = {}
+    if options:
+        leading[options[0].option_id] = options[0]
+    for aspect in requirement.aspects:
+        for option in options:
+            if has_disclosure_aspect_cue(aspect, option.fragment.quote):
+                leading[option.option_id] = option
+                break
+    return [*leading.values(), *(option for option in options if option.option_id not in leading)]
 
 
 async def select_quotes(
@@ -81,6 +130,7 @@ async def select_quotes(
     *,
     deadline: float | None = None,
     disclosure_only: bool = False,
+    requirement: DisclosureRequirement | None = None,
     guard: DispatchGuard | None = None,
     request_budget: RequestModelBudget | None = None,
     sender_class: type[BudgetSender] = BudgetSender,
@@ -96,14 +146,21 @@ async def select_quotes(
         bundle.warnings.append("部分原文含不可打印控制字符，未用于模型核验；原始片段仍保留供回查")
     metric_code = bundle.constraints.get("metric_code")
     focused = disclosure_only and has_selector_profile(metric_code)
-    if focused:
+    if focused and isinstance(metric_code, str):
         if await contradicts_annual_direction(bundle, factory, deadline=deadline):
             bundle.warnings.append("所问变动方向与同一报告的两期已核验数值不符")
             return QuoteDecision([], "incomplete")
         readable = focus_disclosure_options(readable, metric_code)
+    if requirement is not None:
+        readable = _prioritize_aspects(readable, requirement)
     options = [{"id": o.option_id, "quote": o.fragment.quote} for o in readable]
     if not options:
         return QuoteDecision([], "unavailable")
+    user_payload: dict[str, Any] = {"question": bundle.query, "evidence": options}
+    if requirement is not None:
+        user_payload["required_aspects"] = dict(
+            zip(requirement.aspect_refs, requirement.aspects, strict=True)
+        )
     body: dict[str, Any] = {
         "model": config.llm_model,
         "messages": [
@@ -135,9 +192,7 @@ async def select_quotes(
             },
             {
                 "role": "user",
-                "content": json.dumps(
-                    {"question": bundle.query, "evidence": options}, ensure_ascii=False
-                ),
+                "content": json.dumps(user_payload, ensure_ascii=False),
             },
         ],
         "response_format": {"type": "json_object"},
@@ -155,13 +210,16 @@ async def select_quotes(
             "若整体方向相反或无法核实，complete 必须为 false，missing 指明何种方向缺少支持。"
             "此时只报告缺口，ids 和 support 均返回空数组。"
         )
+    if disclosure_only:
+        body["messages"][0]["content"] += _DISCLOSURE_REQUIREMENTS_PROMPT
+        body["temperature"] = 0
+    if requirement is not None:
+        body["messages"][0]["content"] += _ASPECT_SELECTION_PROMPT
     omitted = False
     while len(str(body["messages"]).encode()) > LLM_MAX_MESSAGE_BYTES and options:
         options.pop()
         omitted = True
-        body["messages"][1]["content"] = json.dumps(
-            {"question": bundle.query, "evidence": options}, ensure_ascii=False
-        )
+        body["messages"][1]["content"] = json.dumps(user_payload, ensure_ascii=False)
     if omitted:
         bundle.warnings.append("原文较多，本次按检索顺序仅核验可容纳的完整片段")
     if not options:
@@ -171,8 +229,9 @@ async def select_quotes(
         c,
         principal,
         "llm",
-        **({"guard": guard, "step": "quote_selection"} if guard is not None else {}),
-        **({"request_budget": request_budget} if request_budget is not None else {}),
+        guard=guard,
+        step="quote_selection" if guard is not None else None,
+        request_budget=request_budget,
     )
     timeout = config.file.llm.timeout_s
     if deadline is not None:
@@ -192,12 +251,25 @@ async def select_quotes(
         json.loads(choice["message"]["content"]),
         {option["id"]: option["quote"] for option in options},
         allow_table_separators=disclosure_only,
+        required_aspects=requirement.aspect_refs if requirement is not None else (),
         sent_options=tuple(
             option
             for option in original_options
             if option.option_id in {sent["id"] for sent in options}
         ),
     )
+    if omitted and decision.aspects and decision.coverage != "complete":
+        aspects = tuple(
+            replace(aspect, status="unknown", reason="candidate_context_limited")
+            if aspect.status == "missing" and aspect.reason != "evidence_conflict"
+            else aspect
+            for aspect in decision.aspects
+        )
+        decision = replace(
+            decision,
+            aspects=aspects,
+            coverage="incomplete" if any(a.status == "missing" for a in aspects) else "unavailable",
+        )
     if (
         focused
         and decision.coverage == "complete"
@@ -421,7 +493,7 @@ async def execute_answer(
 
 async def complete_disclosure(
     numeric: EvidenceBundleModel,
-    disclosure_query: str,
+    requested_disclosure: str | DisclosureQuestion,
     deps: RetrievalDeps,
     manager: ConfigManager,
     *,
@@ -432,31 +504,71 @@ async def complete_disclosure(
     parse: Callable[[RetrieveRequest], ParsedQuery],
     fetch: Callable[[RetrievalDeps, RetrieveRequest], Awaitable[EvidenceBundleModel]],
     choose_quotes: Callable[[EvidenceBundleModel], Awaitable[QuoteDecision]],
+    choose_covered_quotes: Callable[
+        [EvidenceBundleModel, DisclosureRequirement], Awaitable[QuoteDecision]
+    ]
+    | None = None,
+    gap_retrieval_enabled: bool = False,
     guard: DispatchGuard | None = None,
     request_budget: RequestModelBudget | None = None,
     present: Callable[..., Awaitable[dict[str, Any]]] = present_answer,
     synthesize: Callable[..., Awaitable[dict[str, Any]]] = synthesize_answer,
 ) -> dict[str, Any]:
     """Bind a checked numeric answer to separately qualified disclosure evidence."""
+    topic = (
+        DisclosureQuestion.parse(requested_disclosure)
+        if isinstance(requested_disclosure, str)
+        else requested_disclosure
+    )
+    disclosure_query = topic.query
     _require_authorized_sources(numeric, allowed)
+    diagnostics = (
+        DisclosureDiagnostics(numeric, topic)
+        if manager.file.answer_synthesis.rag_requirement_diagnostics_enabled
+        or choose_covered_quotes is not None
+        else None
+    )
+
+    def finish(result: dict[str, Any]) -> dict[str, Any]:
+        if diagnostics is not None:
+            analysis = result["analysis"]
+            diagnostics.finish(
+                reason=analysis["reason_code"],
+                complete=analysis["complete"],
+                budget=request_budget,
+            )
+        return result
+
     number = bind_composite_number(numeric)
     if number is None:
-        return compose_analysis(numeric, disclosure_query, reason="composite_numeric_unavailable")
+        return finish(
+            compose_analysis(numeric, disclosure_query, reason="composite_numeric_unavailable")
+        )
+    if diagnostics is not None:
+        diagnostics.advance("numeric_source")
     try:
         async with asyncio.timeout_at(deadline):
             presentation = await present(
                 numeric, render_answer(numeric, []), deps.session_factory, allowed
             )
     except TimeoutError:
-        return compose_analysis(numeric, disclosure_query, reason="request_deadline")
+        return finish(compose_analysis(numeric, disclosure_query, reason="request_deadline"))
     if presentation["answer_mode"] != "deterministic":
-        return compose_analysis(
-            numeric.model_copy(update={"items": [], "answer_slots": []}),
-            disclosure_query,
-            reason="source_identity_unavailable",
+        return finish(
+            compose_analysis(
+                numeric.model_copy(update={"items": [], "answer_slots": []}),
+                disclosure_query,
+                reason="source_identity_unavailable",
+            )
         )
 
-    plan = plan_disclosure(number, disclosure_query, allowed)
+    try:
+        plan = plan_disclosure(number, topic, allowed)
+    except ValueError:
+        return finish(compose_analysis(numeric, disclosure_query, reason="composite_plan_invalid"))
+    if diagnostics is not None:
+        diagnostics.bind(plan)
+        diagnostics.advance("disclosure_setup")
 
     def compose(**parts: Any) -> dict[str, Any]:
         if (
@@ -471,7 +583,7 @@ async def complete_disclosure(
             result["analysis"]["plan"] = plan.receipt()
             if request_budget is not None:
                 result["analysis"]["request_budget"] = request_budget.receipt()
-        return result
+        return finish(result)
 
     claim = number.claim(presentation)
     if manager.file.answer_synthesis.request_budget_cny is None or not registered_synthesis_model(
@@ -489,6 +601,8 @@ async def complete_disclosure(
         return compose(claim=claim, reason="composite_calibration_unavailable")
     doc_id = plan.doc_id
     text_request = plan.request(manifest)
+    if diagnostics is not None:
+        diagnostics.advance("disclosure_parse")
     if parse(text_request).intent is not Intent.TEXT_EVIDENCE:
         return compose(claim=claim, reason="composite_disclosure_question_required")
     text_deps = replace(
@@ -498,10 +612,18 @@ async def complete_disclosure(
             **deps.calibration_config,
             "coverage_policy": COMPOSITE_COVERAGE_POLICY,
         },
+        observe_ranking=diagnostics.observe_retrieval if diagnostics else deps.observe_ranking,
     )
+    if diagnostics is not None:
+        diagnostics.advance("disclosure_retrieval")
     text_bundle = await fetch(text_deps, text_request)
     _require_authorized_sources(text_bundle, {doc_id})
+    if diagnostics is not None:
+        diagnostics.observe_bundle(text_bundle)
+        diagnostics.advance("disclosure_admission")
     if not disclosure_eligible(text_bundle, number):
+        if diagnostics is not None and not disclosure_sources_match(text_bundle, number):
+            diagnostics.admission_gap = "source_identity_mismatch"
         return compose(
             text=text_bundle.model_copy(
                 update={"items": [], "answer_slots": [], "text_coverage": "unavailable"}
@@ -509,8 +631,59 @@ async def complete_disclosure(
             claim=claim,
             reason="composite_disclosure_ineligible",
         )
+    requirement = plan.disclosure_requirement
+    baseline_items = text_bundle.items
+    supplemental_ids: set[str] = set()
+    if gap_retrieval_enabled and choose_covered_quotes is not None and diagnostics is not None:
+        diagnostics.advance("disclosure_supplement")
+        try:
+            supplement = await retrieve_disclosure_supplement(
+                text_bundle,
+                requirement,
+                factory=deps.session_factory,
+                authorize_read=deps.authorize_read,
+                original_source=deps.original_source,
+                budget=request_budget,
+                deadline=deadline,
+            )
+        except asyncio.CancelledError:
+            diagnostics.finish(reason="cancelled", complete=False, budget=request_budget)
+            raise
+        except (ForbiddenError, RunStateConflictError):
+            diagnostics.finish(
+                reason="source_or_execution_revoked", complete=False, budget=request_budget
+            )
+            raise
+        diagnostics.observe_supplement(supplement)
+        if supplement.reason in {
+            "source_identity_conflict",
+            "source_unavailable",
+            "request_deadline",
+        }:
+            source_failed = supplement.reason != "request_deadline"
+            if source_failed:
+                numeric = numeric.model_copy(update={"items": [], "answer_slots": []})
+            return compose(
+                claim=None if source_failed else claim,
+                reason="source_identity_unavailable" if source_failed else "request_deadline",
+            )
+        if supplement.items:
+            text_bundle = text_bundle.model_copy(
+                update={"items": [*baseline_items, *supplement.items]}
+            )
+            supplemental_ids = {item.evidence_id for item in supplement.items}
+    if diagnostics is not None:
+        diagnostics.advance("quote_selection")
     try:
-        decision = await choose_quotes(text_bundle)
+        if choose_covered_quotes is not None:
+            decision = await choose_covered_quotes(text_bundle, requirement)
+            if decision.coverage == "complete" and (
+                tuple(aspect.ref for aspect in decision.aspects) != requirement.aspect_refs
+                or any(aspect.status != "covered" for aspect in decision.aspects)
+            ):
+                raise ValueError("缺少全部必需方面的覆盖结果")
+        else:
+            decision = await choose_quotes(text_bundle)
     except (
         ValueError,
         KeyError,
@@ -521,13 +694,34 @@ async def complete_disclosure(
         TimeoutError,
     ):
         decision = QuoteDecision([], "unavailable")
+    if diagnostics is not None:
+        baseline_quotes = (
+            tuple(
+                option.fragment.quote
+                for option in coverage_quote_options(
+                    text_bundle.model_copy(update={"items": baseline_items}), disclosure_only=True
+                )
+            )
+            if supplemental_ids
+            else ()
+        )
+        diagnostics.observe_selection(decision, baseline_quotes=baseline_quotes)
     apply_text_coverage(text_bundle, decision.coverage)
     if decision.coverage != "complete":
+        conflict = any(aspect.reason == "evidence_conflict" for aspect in decision.aspects)
+        if conflict:
+            text_bundle.sufficiency = "conflicting"
         return compose(
-            text=text_bundle,
+            text=text_bundle.model_copy(update={"items": baseline_items})
+            if supplemental_ids
+            else text_bundle,
             claim=claim,
-            reason="composite_disclosure_unavailable",
+            reason="composite_disclosure_conflicting"
+            if conflict
+            else "composite_disclosure_unavailable",
         )
+    profile = manager.file.answer_synthesis.a_share_profile
+    staged = bool(profile and profile.stage_context_enabled)
     disclosure = await synthesize(
         text_bundle,
         render_answer(text_bundle, decision.ids),
@@ -539,9 +733,40 @@ async def complete_disclosure(
         deadline=deadline,
         deterministic_claim=claim,
         numeric_warnings=tuple(numeric.warnings),
+        **({"diagnostics": diagnostics} if diagnostics is not None else {}),
         **({"dispatch_guard": guard} if guard is not None else {}),
         **({"request_budget": request_budget} if request_budget is not None else {}),
+        **(
+            {
+                "original_source": deps.original_source,
+                "numeric_citations": tuple(presentation["citations"]),
+            }
+            if staged
+            else {}
+        ),
     )
+    if staged and disclosure["synthesis"]["reason_code"] == "source_identity_unavailable":
+        numeric = numeric.model_copy(update={"items": [], "answer_slots": []})
+        return compose(disclosure=disclosure, reason="source_identity_unavailable")
+    if disclosure["synthesis"]["reason_code"] == "composite_disclosure_unavailable":
+        apply_text_coverage(text_bundle, "incomplete")
+    if diagnostics is not None and disclosure["synthesis_status"] == "succeeded":
+        diagnostics.advance("joint_validation")
+    if supplemental_ids:
+        delivered = (
+            {source["evidence_id"] for source in disclosure["citations"]}
+            if disclosure["synthesis_status"] == "succeeded"
+            else set()
+        )
+        text_bundle = text_bundle.model_copy(
+            update={
+                "items": [
+                    item
+                    for item in text_bundle.items
+                    if item.evidence_id not in supplemental_ids or item.evidence_id in delivered
+                ]
+            }
+        )
     return compose(
         text=text_bundle,
         presentation=presentation,

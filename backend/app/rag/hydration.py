@@ -46,8 +46,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models.chunks import Chunk
 from app.db.models.ingest import Block, Document, Table, TableCell
 from app.facts.metric_dict import normalize_label
-from app.ingest.normalize import normalize_text
-from app.ingest.statements import consolidated_statement_heading
+from app.ingest.normalize import (
+    chinese_amount_declaration,
+    detect_report_currencies,
+    normalize_text,
+    parse_number,
+)
+from app.ingest.statements import chinese_scoped_statement_title, consolidated_statement_heading
 from app.rag.eps import (
     EPS_PARENT_LABELS,
     eps_metric_for_label,
@@ -57,7 +62,12 @@ from app.rag.eps import (
 )
 from app.rag.facts_scope import ScopedFactView
 from app.rag.original_html import OriginalHtmlRegion, read_html_regions
-from app.rag.original_pdf import OriginalPdfRegion, read_pdf_regions, read_pdf_usd_presentation
+from app.rag.original_pdf import (
+    OriginalPdfRegion,
+    read_pdf_cny_presentation,
+    read_pdf_regions,
+    read_pdf_usd_presentation,
+)
 from app.rag.original_source import OriginalSourceDigestError
 from app.rag.pdf_revenue import (
     RECONCILABLE_REVENUE_LABELS,
@@ -93,6 +103,7 @@ class HydrationFailure(StrEnum):
     HASH_MISMATCH = "hash_mismatch"  # 文档 hash 与探针读到的不一致
     SOURCE_DELETED = "source_deleted"  # 源行（块/格/表/文档）已不存在
     SCOPE_VIOLATION = "scope_violation"  # 来源文档不属于允许集合
+    STATEMENT_BOUNDARY = "statement_boundary"  # 原页标题证实本行属于其他报表
     QUOTE_MISMATCH = "quote_mismatch"  # 引文无法从原块/格组装（chunk 与源漂移）
     DUPLICATE_QUOTE_AMBIGUOUS = "duplicate_quote_ambiguous"  # 重复引文无稳定锚点可消歧
 
@@ -110,6 +121,7 @@ class HydrationContext:
     parser_version: str
     quote_normalization_version: str = QUOTE_NORMALIZATION_VERSION
     locator_version: str = LOCATOR_VERSION
+    a_share_table_proof: bool = False
 
     def __post_init__(self) -> None:
         if not self.allowed_doc_ids:
@@ -421,6 +433,8 @@ async def attach_original_pdf_context(
     snapshot: HydrationSnapshot,
     loader: OriginalSourceLoader | None,
     allowed_doc_ids: Collection[uuid.UUID],
+    *,
+    a_share_table_proof: bool = False,
 ) -> HydrationSnapshot:
     """回读已定位的 PDF 页及 HTML 格/块；摘要或原件不可用时保留缺口。"""
     if loader is None:
@@ -437,6 +451,14 @@ async def attach_original_pdf_context(
             pages = wanted.setdefault(table.doc_id, set())
             if cell.page_no:
                 pages.add(cell.page_no)
+                if (
+                    table.page_no
+                    and cell.value_num is not None
+                    and cell.bbox
+                    and chinese_scoped_statement_title(table.title or "")
+                ):
+                    # A statement can change on an intervening page with no top-ranked row.
+                    pages.update(range(table.page_no, cell.page_no))
     for doc_id, pages in wanted.items():
         pages.update(snapshot.fiscal_note_pages.get(doc_id, ()))
     originals: dict[tuple[uuid.UUID, int], tuple[OriginalPdfRegion, ...]] = {}
@@ -497,6 +519,10 @@ async def attach_original_pdf_context(
             regions = read_pdf_regions(raw, source_sha256=doc.file_hash, pages=frozenset(pages))
             if doc_id in currency_docs:
                 currency_proof = read_pdf_usd_presentation(raw, source_sha256=doc.file_hash)
+                if currency_proof is not None:
+                    pdf_currencies[doc_id] = currency_proof
+            if a_share_table_proof:
+                currency_proof = read_pdf_cny_presentation(raw, source_sha256=doc.file_hash)
                 if currency_proof is not None:
                     pdf_currencies[doc_id] = currency_proof
             if doc_id in revenue_docs:
@@ -718,14 +744,14 @@ def _pdf_eps_parent(
     headers: Sequence[LoadedCell],
     numeric_cells: Sequence[NumericCell],
     metric_code: str,
-) -> SourceFragment | None:
+) -> tuple[SourceFragment, ...]:
     """Read the immediate label hierarchy from the same physical PDF page."""
     page, bbox = label.page_no, label.bbox
     if page is None or not bbox:
-        return None
+        return ()
     header_bottoms = [cell.bbox[3] for cell in headers if cell.page_no == page and cell.bbox]
     if not header_bottoms:
-        return None
+        return ()
     header_bottom = max(header_bottoms)
     leftmost_number = min(
         (c.locator.bbox[0] for c in numeric_cells if c.locator.page_no == page and c.locator.bbox),
@@ -751,26 +777,41 @@ def _pdf_eps_parent(
         and short_eps_metric(previous[0].quote) == "basic_eps"
     ):
         previous = previous[1:]
-    if not previous or normalize_label(previous[0].quote) not in EPS_PARENT_LABELS:
-        return None
-    parent = previous[0]
-    return _fragment(
-        document,
-        context,
-        quote=parent.quote,
-        locators=(SourceLocator(page_no=page, bbox=list(parent.bbox)),),
+    if not previous:
+        return ()
+    if normalize_label(previous[0].quote) in EPS_PARENT_LABELS:
+        parent = previous[:1]
+    elif (
+        len(previous) >= 2
+        and normalize_label(previous[0].quote) == "common shareholders"
+        and re.fullmatch(
+            r"(?:net )?(?:income|earnings) per share attributable to .+",
+            normalize_label(previous[1].quote),
+        )
+        and 0 <= previous[0].bbox[1] - previous[1].bbox[3] <= 6
+    ):
+        parent = previous[1::-1]
+    else:
+        return ()
+    return tuple(
+        _fragment(
+            document,
+            context,
+            quote=source.quote,
+            locators=(SourceLocator(page_no=page, bbox=list(source.bbox)),),
+        )
+        for source in parent
     )
 
 
-def _pdf_numeric_value_locator(
+def _native_numeric_bbox(
     cell: NumericCell, original: Sequence[OriginalPdfRegion]
-) -> SourceLocator:
-    """Prefer the exact native glyph line inside the same persisted cell."""
+) -> tuple[float, float, float, float] | None:
     locator = cell.locator
     bbox = locator.bbox
     text = normalize_quote(cell.raw_text or "")
     if not bbox or not text:
-        return locator
+        return None
     matches = [
         line
         for line in original
@@ -782,9 +823,134 @@ def _pdf_numeric_value_locator(
         and abs((line.bbox[1] + line.bbox[3] - bbox[1] - bbox[3]) / 2) <= 2
     ]
     bounds = {line.bbox for line in matches}
-    if len(bounds) != 1:
-        return locator
-    return replace(locator, bbox=list(bounds.pop()))
+    return bounds.pop() if len(bounds) == 1 else None
+
+
+def _pdf_numeric_value_locator(
+    cell: NumericCell, original: Sequence[OriginalPdfRegion]
+) -> SourceLocator:
+    """Prefer the exact native glyph line inside the same persisted cell."""
+    bbox = _native_numeric_bbox(cell, original)
+    return replace(cell.locator, bbox=list(bbox)) if bbox is not None else cell.locator
+
+
+_CNY_STATEMENT_TITLES = {"合并资产负债表", "合并利润表", "合并损益表", "合并现金流量表"}
+_CNY_UNITS = {1: "元", 1000: "千元", 10000: "万元", 100000000: "亿元"}
+
+
+def _a_share_amount_proof(
+    snapshot: HydrationSnapshot,
+    document: LoadedDocument,
+    context: HydrationContext,
+    table: LoadedTable,
+    headers: Sequence[LoadedCell],
+    cells: Sequence[NumericCell],
+) -> tuple[str, int, tuple[SourceFragment, ...]] | None:
+    title = chinese_scoped_statement_title(table.title or "")
+    page = table.page_no
+    if title not in _CNY_STATEMENT_TITLES or page is None or not cells:
+        return None
+    row_pages = {cell.locator.page_no for cell in cells}
+    if None in row_pages or any(not cell.locator.bbox for cell in cells):
+        return None
+    pages = {number for number in row_pages if number is not None}
+    if (
+        not pages
+        or min(pages) < page
+        or any(
+            not snapshot.original_pages.get((document.doc_id, number))
+            for number in range(page, max(pages) + 1)
+        )
+    ):
+        return None
+    top = [cell.bbox[1] for cell in headers if cell.page_no == page and cell.bbox] + [
+        cell.locator.bbox[1] for cell in cells if cell.locator.page_no == page and cell.locator.bbox
+    ]
+    if not top:
+        return None
+    start = min(top)
+    native = snapshot.original_pages[(document.doc_id, page)]
+    headings = [
+        region
+        for region in native
+        if region.kind == "line"
+        and region.bbox[3] <= start
+        and chinese_scoped_statement_title(region.quote)
+    ]
+    anchor = max(headings, key=lambda region: region.bbox[3], default=None)
+    if anchor is None or chinese_scoped_statement_title(anchor.quote) != title:
+        return None
+    scoped_bottom = min(
+        [start + 70]
+        + [
+            cell.locator.bbox[1]
+            for cell in cells
+            if cell.locator.page_no == page and cell.locator.bbox
+        ]
+        + [
+            region.bbox[1]
+            for region in native
+            if region.kind == "line"
+            and region.bbox[1] >= start
+            and chinese_scoped_statement_title(region.quote)
+        ]
+    )
+    lines = [
+        region
+        for region in native
+        if region.kind == "line"
+        and anchor.bbox[3] <= region.bbox[1]
+        and region.bbox[3] <= scoped_bottom
+    ]
+    for number in range(page + 1, max(pages) + 1):
+        row_top = min(
+            (
+                cell.locator.bbox[1]
+                for cell in cells
+                if cell.locator.page_no == number and cell.locator.bbox
+            ),
+            default=float("inf"),
+        )
+        continuation = [
+            region
+            for region in snapshot.original_pages[(document.doc_id, number)]
+            if region.kind == "line" and region.bbox[3] <= row_top
+        ]
+        if any(
+            (heading := chinese_scoped_statement_title(region.quote)) and heading != title
+            for region in continuation
+        ):
+            return None
+        lines.extend(continuation)
+    declarations = [
+        (region, parsed)
+        for region in lines
+        if (parsed := chinese_amount_declaration(region.quote)) is not None
+    ]
+    currencies = set().union(*(parsed[0] for _, parsed in declarations))
+    scales = set().union(*(parsed[1] for _, parsed in declarations))
+    if len(scales) != 1 or currencies - {"CNY"} or table.currency not in {None, "CNY"}:
+        return None
+    sources = [anchor, *(region for region, _ in declarations)]
+    if not currencies:
+        report = snapshot.original_pdf_currencies.get(document.doc_id)
+        if report is None or detect_report_currencies(report.quote) != {"CNY"}:
+            return None
+        sources.append(report)
+    scale = scales.pop()
+    return (
+        _CNY_UNITS[scale],
+        scale,
+        tuple(
+            _fragment(
+                document,
+                context,
+                quote=source.quote,
+                locators=(SourceLocator(page_no=source.page_no, bbox=list(source.bbox)),),
+            )
+            for source in sources
+        ),
+    )
 
 
 def _pdf_statement_currency(
@@ -1090,6 +1256,27 @@ def _cell_locator(
     )
 
 
+def _crosses_pdf_statement_boundary(
+    snapshot: HydrationSnapshot, table: LoadedTable, locator: SourceLocator
+) -> bool:
+    title = chinese_scoped_statement_title(table.title or "")
+    if not title or table.page_no is None or locator.page_no is None or not locator.bbox:
+        return False
+    for page in range(locator.page_no, table.page_no - 1, -1):
+        regions = snapshot.original_pages.get((table.doc_id, page), ())
+        headings = [
+            (region.bbox[3], heading)
+            for region in regions
+            if region.kind == "line"
+            and (page != locator.page_no or region.bbox[3] <= locator.bbox[1])
+            and (heading := chinese_scoped_statement_title(region.quote))
+        ]
+        if headings:
+            last_y = max(y for y, _ in headings)
+            return {heading for y, heading in headings if abs(y - last_y) <= 1} != {title}
+    return False
+
+
 def _cell_context_fragments(
     cells: Sequence[LoadedCell],
     document: LoadedDocument,
@@ -1259,7 +1446,31 @@ def _hydrate_table_row(
         if roles.get(str(cell.col_idx)) not in {"note_reference", "entity_subset"}
         and not contexts.get(f"{cell.row_idx},{cell.col_idx}", {}).get("dimensions")
     )
+    if any(
+        _crosses_pdf_statement_boundary(snapshot, table, cell.locator) for cell in statement_cells
+    ):
+        return _fail(HydrationFailure.STATEMENT_BOUNDARY, "原件报表标题与逻辑表行的口径不符")
     headers = snapshot.header_cells(table.table_id)
+    a_share_proof = None
+    if context.a_share_table_proof:
+        a_share_proof = _a_share_amount_proof(
+            snapshot,
+            document,
+            context,
+            table,
+            headers,
+            statement_cells,
+        )
+        native_cells = []
+        for cell in statement_cells:
+            native = snapshot.original_pages.get((document.doc_id, cell.locator.page_no or 0), ())
+            if parse_number(cell.raw_text) == cell.value and _native_numeric_bbox(cell, native):
+                native_cells.append(cell)
+        if a_share_proof is None or not native_cells:
+            return _fail(
+                HydrationFailure.QUOTE_MISMATCH, "A 股原表缺合并标题、人民币单位或原生金额"
+            )
+        statement_cells = tuple(native_cells)
     currency_proof = _pdf_statement_currency(
         snapshot, document, context, table, headers, statement_cells
     )
@@ -1276,7 +1487,7 @@ def _hydrate_table_row(
         snapshot.original_pdf_revenues.get(document.doc_id, ()),
     )
     eps_metric = eps_metric_for_label(label)
-    parent = None
+    parent: tuple[SourceFragment, ...] = ()
     if eps_metric is None and (short_metric := short_eps_metric(label)):
         parent = _pdf_eps_parent(
             snapshot,
@@ -1287,7 +1498,7 @@ def _hydrate_table_row(
             statement_cells,
             short_metric,
         )
-        if parent is not None:
+        if parent:
             eps_metric = short_metric
     eps_units: tuple[SourceFragment, ...] = ()
     if eps_metric is not None:
@@ -1307,7 +1518,8 @@ def _hydrate_table_row(
         for cell in statement_cells
         if cell.locator.page_no is not None
         and (
-            eps_units
+            a_share_proof
+            or eps_units
             or consolidated_statement_heading(table.title or "")
             in {"income", "balance", "cash_flow"}
         )
@@ -1345,9 +1557,9 @@ def _hydrate_table_row(
             total_revenue_proven=revenue_proof is not None,
             numeric_cells=numeric_cells,
             period_headers=_period_headers([c for c in cells if c.value_num is not None]),
-            unit=table.unit,
-            scale=table.scale,
-            currency="USD" if currency_proof else table.currency,
+            unit=a_share_proof[0] if a_share_proof else table.unit,
+            scale=a_share_proof[1] if a_share_proof else table.scale,
+            currency="CNY" if a_share_proof else "USD" if currency_proof else table.currency,
             source_row_pages=pages,
             source_row_bboxes=bboxes,
             source_row_origin=origin,
@@ -1365,9 +1577,10 @@ def _hydrate_table_row(
                 context,
                 table_anchor=table_anchor,
             )
-            + ((parent,) if parent else ())
+            + parent
             + eps_units
             + ((currency_proof,) if currency_proof else ())
+            + (a_share_proof[2] if a_share_proof else ())
             + ((revenue_proof,) if revenue_proof else ())
             + _original_context_fragments(
                 snapshot,
@@ -1532,6 +1745,9 @@ def hydrate_fact(
             HydrationFailure.QUOTE_MISMATCH,
             f"源表序号不一致：table={table.ordinal} vs fact={source.table_ordinal}",
         )
+    locator = _cell_locator(cell, table)
+    if _crosses_pdf_statement_boundary(snapshot, table, locator):
+        return _fail(HydrationFailure.STATEMENT_BOUNDARY, "原件报表标题与事实源格的口径不符")
     quote = (cell.raw_text or cell.norm_text or "").strip()
     if not quote:
         return _fail(HydrationFailure.QUOTE_MISMATCH, f"源格 {cell.cell_id} 无原文可引")
@@ -1539,7 +1755,7 @@ def hydrate_fact(
         document,
         context,
         quote=quote,
-        locators=(_cell_locator(cell, table),),
+        locators=(locator,),
     )
     row_cells = snapshot.row_cells(table.table_id, cell.row_idx)
     label = next((one.norm_text for one in row_cells if (one.norm_text or "").strip()), None)

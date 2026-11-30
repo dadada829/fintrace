@@ -17,6 +17,7 @@ import pytest
 from app.rag.evaluation import SourceType, _retrieval_items
 from app.rag.hydration import (
     HydrationContext,
+    HydrationFailure,
     HydrationSnapshot,
     LoadedBlock,
     LoadedCell,
@@ -63,16 +64,24 @@ def test_original_native_text_preserves_actual_page_and_coordinates():
         ("Our reporting currency, the U.S. Dollar.", True),
         ("We received money in U.S. Dollars.", False),
         ("Our reporting currency is USD. Our reporting currency is Canadian dollars.", False),
+        (
+            "Foreign Currency Translation - Assets and liabilities of our foreign subsidiaries "
+            "are translated to U.S. dollars at exchange rates prevailing at the balance sheet "
+            "date, while income and expenses are translated at average rates for each month.",
+            True,
+        ),
+        ("Our reporting currency is USD. All amounts in this report are expressed in HKD.", False),
     ],
 )
 def test_pdf_currency_requires_native_presentation_evidence(text, expected):
     with pymupdf.open() as pdf:
-        pdf.new_page().insert_text((50, 80), text)
+        page = pdf.new_page()
+        assert page.insert_textbox((50, 60, 545, 180), text) >= 0
         data = pdf.tobytes()
     region = read_pdf_usd_presentation(data, source_sha256=content_sha256(data))
     assert (region is not None) is expected
     if region is not None:
-        assert region.page_no == 1 and region.quote == text
+        assert region.page_no == 1 and " ".join(region.quote.split()) == text
 
 
 @pytest.mark.parametrize("fault", ["hash", "invalid_digest", "wrong_page", "zero_page"])
@@ -98,6 +107,170 @@ def context_snapshot():
     return HydrationSnapshot(
         {}, (block,), (), {}, {DOC: LoadedDocument(DOC, data["fixture_pdf_sha256"], 1)}, {}
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("physical_page", "row_top", "expected_failure"),
+    [
+        (2, 100, None),
+        (2, 320, HydrationFailure.STATEMENT_BOUNDARY),
+        (3, 100, HydrationFailure.STATEMENT_BOUNDARY),
+    ],
+)
+async def test_statement_rows_follow_native_heading_boundaries(
+    physical_page, row_top, expected_failure
+):
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text((150, 80), "合并资产负债表", fontname="china-s")
+        pdf.new_page().insert_text((150, 300), "母公司资产负债表", fontname="china-s")
+        pdf.new_page().insert_text((150, 80), "母公司资产负债表附注", fontname="china-s")
+        raw = pdf.tobytes()
+
+    digest = content_sha256(raw)
+    chunk_id, table_id = uuid.uuid4(), uuid.uuid4()
+    row_id = 1
+    chunk = LoadedChunk(chunk_id, DOC, table_id, "row", "资产总计", row_id, None, None)
+    cells = tuple(
+        LoadedCell(
+            uuid.uuid4(),
+            table_id,
+            row_id,
+            col,
+            text,
+            text,
+            value,
+            (),
+            [x, row_top, x + 80, row_top + 10],
+            physical_page,
+            False,
+        )
+        for col, x, text, value in ((0, 70, "资产总计", None), (1, 330, "100", Decimal(100)))
+    )
+    snapshot = HydrationSnapshot(
+        {chunk_id: chunk},
+        (),
+        cells,
+        {table_id: LoadedTable(table_id, DOC, 1, "合并资产负债表", "元", 1, "CNY", 1, None)},
+        {DOC: LoadedDocument(DOC, digest, 1)},
+        {},
+    )
+
+    async def load_original(doc_id, file_hash):
+        assert (doc_id, file_hash) == (DOC, digest)
+        return raw
+
+    context = HydrationContext(frozenset({DOC}), "test-parser")
+    snapshot = await attach_original_pdf_context(snapshot, load_original, context.allowed_doc_ids)
+    result = hydrate_table_chunk(chunk, RankedItem(chunk_id, chunk.text, 1, 1), snapshot, context)
+    assert result.failure is expected_failure
+    assert (result.item is None) is (expected_failure is not None)
+
+
+@pytest.mark.parametrize(
+    ("unit", "report_note", "original_value", "expected_scale", "continuation"),
+    [
+        ("单位：人民币万元", "", "123.45", 10000, None),
+        ("单位：元", "本合并财务报表以人民币列报。", "123.45", 1, None),
+        ("单位：元", "公司收到了人民币款项。", "123.45", None, None),
+        ("单位：元", "", "123.45", None, None),
+        ("单位：美元", "本合并财务报表以人民币列报。", "123.45", None, None),
+        ("单位：元 币种：日元", "本合并财务报表以人民币列报。", "123.45", None, None),
+        ("单位：人民币亿元 币种：美元", "", "123.45", None, None),
+        ("单位：人民币万元", "", "125.45", None, None),
+        ("单位：人民币万元", "", "123.45", 10000, "接上页"),
+        ("单位：人民币万元", "", "123.45", None, "币种：美元"),
+        ("单位：人民币万元", "", "123.45", None, "母公司资产负债表"),
+    ],
+)
+async def test_a_share_table_requires_native_currency_scale_and_value(
+    unit,
+    report_note,
+    original_value,
+    expected_scale,
+    continuation,
+):
+    row_page = 3 if continuation else 1
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((150, 80), "合并资产负债表", fontname="china-s")
+        page.insert_text((150, 110), unit, fontname="china-s")
+        page.insert_text((330, 140), "2025年12月31日", fontname="china-s")
+        if continuation:
+            pdf.new_page().insert_text((70, 90), continuation, fontname="china-s")
+            page = pdf.new_page()
+        page.insert_text((70, 170), "资产总计", fontname="china-s")
+        page.insert_text((330, 170), original_value)
+        if report_note:
+            pdf.new_page().insert_text((70, 90), report_note, fontname="china-s")
+        raw = pdf.tobytes()
+
+    digest = content_sha256(raw)
+    regions = read_pdf_regions(raw, source_sha256=digest, pages=frozenset({1, row_page}))
+    bounds = {r.quote: list(r.bbox) for r in regions if r.kind == "line"}
+    chunk_id, table_id = uuid.uuid4(), uuid.uuid4()
+    cells = tuple(
+        LoadedCell(
+            uuid.uuid4(),
+            table_id,
+            row,
+            col,
+            text,
+            text,
+            amount,
+            ("2025年12月31日",) if amount is not None else (),
+            bounds[original],
+            1 if row == 0 else row_page,
+            row == 0,
+        )
+        for row, col, text, original, amount in (
+            (0, 1, "2025年12月31日", "2025年12月31日", None),
+            (1, 0, "资产总计", "资产总计", None),
+            (1, 1, "123.45", original_value, Decimal("123.45")),
+        )
+    )
+    chunk = LoadedChunk(chunk_id, DOC, table_id, "row", "资产总计", 1, None, None)
+    snapshot = HydrationSnapshot(
+        {chunk_id: chunk},
+        (),
+        cells,
+        {
+            table_id: LoadedTable(
+                table_id,
+                DOC,
+                1,
+                "合并资产负债表",
+                None,
+                None,
+                None,
+                1,
+                None,
+                "balance_sheet",
+            )
+        },
+        {DOC: LoadedDocument(DOC, digest, 1)},
+        {},
+    )
+
+    async def load_original(_doc_id, _file_hash):
+        return raw
+
+    context = HydrationContext(frozenset({DOC}), "test-parser", a_share_table_proof=True)
+    snapshot = await attach_original_pdf_context(
+        snapshot,
+        load_original,
+        context.allowed_doc_ids,
+        a_share_table_proof=True,
+    )
+    result = hydrate_table_chunk(chunk, RankedItem(chunk_id, chunk.text, 1, 1), snapshot, context)
+    if expected_scale is None:
+        assert result.item is None
+        return
+    assert result.item is not None
+    assert result.item.scale == expected_scale and result.item.currency == "CNY"
+    assert any(f.quote == unit for f in result.item.context_fragments)
+    if report_note:
+        assert any(f.quote == report_note for f in result.item.context_fragments)
 
 
 @pytest.mark.asyncio

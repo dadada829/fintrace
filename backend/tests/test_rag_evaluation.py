@@ -2075,6 +2075,7 @@ async def test_direct_fact_checks_authorized_statement_rows(
                 )
             },
             chunks={} if source == "row_missing" else {CHUNK_1: SimpleNamespace(text="source row")},
+            tables={},
             cells=[SimpleNamespace(page_no=3, bbox=[1, 2, 3, 4], value_num=source_cell.value)]
             if native_pdf
             else [],

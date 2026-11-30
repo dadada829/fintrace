@@ -85,6 +85,26 @@ def _view(
     return ScopedFactView(fact=view, doc_id=_DOC, file_hash="a" * 64)
 
 
+@pytest.mark.parametrize(
+    ("prior_start", "expected_rate"),
+    [(date(2023, 10, 1), Decimal("0.25")), (date(2023, 9, 24), None)],
+)
+def test_week_based_yoy_binds_and_compares_the_same_fiscal_period(
+    prior_start: date, expected_rate: Decimal | None
+) -> None:
+    query = analyze(
+        "2024-09-29 至 2025-09-27合并营业收入同比增长率是多少",
+        explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, metric_code="total_revenue"),
+    )
+    assert query.comparison is not None
+    base = query.comparison.base_period
+    assert base is not None
+    assert (base.period_start, base.period_end) == (date(2023, 10, 1), date(2024, 9, 28))
+    current = _view(period_start=date(2024, 9, 29), period_end=date(2025, 9, 27))
+    prior = _view(period_start=prior_start, period_end=date(2024, 9, 28), value=Decimal("80"))
+    assert compute_growth(current, prior, ComparisonKind.YOY).rate == expected_rate
+
+
 def _parsed(
     intent: Intent,
     *,
@@ -805,6 +825,24 @@ class TestSubAnnualNaturalLanguage:
         assert outcome.numeric is not None
         # Q2 60 → Q1 40：正确环比 0.5；问句曾被全年默认吞掉算成 0.2
         assert outcome.numeric.value == Decimal("0.5")
+
+    @pytest.mark.asyncio
+    async def test_adjacent_thirteen_week_quarters_use_the_exact_prior_window(self, monkeypatch):
+        views = [
+            _view(period_start=date(2024, 6, 2), period_end=date(2024, 8, 31), value=Decimal("60")),
+            _view(period_start=date(2024, 3, 3), period_end=date(2024, 6, 1), value=Decimal("40")),
+            _view(period_start=date(2024, 3, 2), period_end=date(2024, 6, 1), value=Decimal("10")),
+        ]
+        monkeypatch.setattr(
+            structured_module, "query_facts_scoped", self._dimension_filtering_query(views)
+        )
+        parsed = analyze(
+            "2024-06-02 至 2024-08-31营业收入环比增长率是多少",
+            explicit=ExplicitConstraints(allowed_doc_ids={_DOC}, entity_id=_ENTITY),
+        )
+        outcome = await run_structured(session=None, parsed=parsed)  # type: ignore[arg-type]
+        assert outcome.reason is ProbeReason.CALCULATED
+        assert outcome.numeric is not None and outcome.numeric.value == Decimal("0.5")
 
     @pytest.mark.asyncio
     async def test_natural_h1_yoy_uses_prior_h1(self, monkeypatch) -> None:

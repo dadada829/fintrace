@@ -75,6 +75,7 @@ from app.embed.client import (
     reset_embedding,
 )
 from app.embed.jobs import IndexRuntime
+from app.errors import ConfigError
 from app.facts.issuer import IssuerCatalog
 from app.facts.official_reference import OfficialReferenceManifest
 from app.facts.production import FactProductionRuntime
@@ -135,6 +136,8 @@ def create_app(
         manager = config
         set_config(manager)
     manager.lock_static_settings()
+    if settings.env == "prod" and manager.file.answer_synthesis.a_share_profile is not None:
+        raise ConfigError("A_SHARE_V1 仍处于隔离验证阶段，生产环境不可启用")
 
     # ---- 2. 日志 ----
     if configure_logging:

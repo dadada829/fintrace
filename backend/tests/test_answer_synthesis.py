@@ -17,7 +17,12 @@ from pydantic import ValidationError
 from app.answer import generation, service
 from app.answer.contracts import ClaimDraft, Verification
 from app.answer.grounding import GroundingUnavailableError, build_grounding
-from app.answer.validation import DraftRejectedError, validate_draft, validate_verification
+from app.answer.validation import (
+    DraftRejectedError,
+    _has_numeric_expression,
+    validate_draft,
+    validate_verification,
+)
 from app.api.product_budget import BudgetSender
 from app.api.product_quotes import coverage_quote_options, parse_quote_decision
 from app.api.routers import retrieve, upload_product
@@ -328,6 +333,30 @@ async def test_non_numeric_chinese_words_can_be_semantically_verified(monkeypatc
 
 
 @pytest.mark.parametrize(
+    ("text", "numeric"),
+    [
+        ("从一个第三方配送中心运至另一第三方配送中心。", False),
+        ("使用完工百分比衡量履约进度。", False),
+        ("合同存续期间任一时点按已发生成本比例计量进度。", False),
+        ("任意一时点均适用该披露的确认政策。", False),
+        ("折扣在销售发生的同一期间冲减净销售额。", False),
+        ("抵减额应在同一报告期间记录。", False),
+        ("同一会计期间返还十万美元。", True),
+        ("任一时点累计收入为百分之四十。", True),
+        ("第一时点适用该确认政策。", True),
+        ("归属于三个第三方配送中心。", True),
+        ("只有一个第三方配送中心承担退货。", True),
+        ("第三方合计有十家公司。", True),
+        ("使用完工百分比百分之五。", True),
+        ("完工百分比为百分之一百。", True),
+        ("完工百分比为１００％。", True),
+    ],
+)
+def test_disclosure_terms_preserve_the_numeric_boundary(text, numeric):
+    assert _has_numeric_expression(text, disclosure_only=True) is numeric
+
+
+@pytest.mark.parametrize(
     "text",
     [
         "一般摊销四年。",
@@ -501,11 +530,11 @@ async def test_answers_route_uses_one_deadline_and_closed_flag_restores_baseline
     manager.file.answer_presentation.enabled = False
     deadlines = []
 
-    async def retrieval_call(deps, *, body, deadline):
+    async def retrieval_call(deps, *, body, deadline, parsed=None):
         deadlines.append(deadline)
         return object()
 
-    async def selection(request, model, principal, *, deadline, request_budget):
+    async def selection(request, model, principal, *, deadline, request_budget, guard=None):
         assert deadline == deadlines[0]
         assert request_budget.deadline == deadline
         return decision

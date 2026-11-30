@@ -26,6 +26,7 @@ from app.conversations.repository import ConversationRepository
 from app.conversations.resolver import (
     RESOLVER_VERSION,
     AmbiguousQuestion,
+    Resolution,
     ResolvedQuestion,
     SelectedDocument,
     UnsupportedQuestion,
@@ -70,6 +71,9 @@ class Admission:
     @property
     def sources(self) -> frozenset[SourceIdentity]:
         return frozenset(doc.source for doc in self.documents)
+
+
+PrepareResolution = Callable[[Admission, float, DispatchGuard], Awaitable[Resolution]]
 
 
 def _snapshot_sources(turn: ConversationTurn) -> frozenset[SourceIdentity] | None:
@@ -416,6 +420,8 @@ class ConversationTurns:
                 }
                 if resolution.r06:
                     turn.parsed_question["rule"] = "R06"
+                if resolution.disclosure_query is not None:
+                    turn.parsed_question["disclosure_query"] = resolution.disclosure_query
                 if resolution.growth_requirement is not None:
                     requirement = resolution.growth_requirement
                     turn.parsed_question["growth"] = {
@@ -434,7 +440,7 @@ class ConversationTurns:
                 turn.evidence_snapshot = bundle.model_dump(mode="json")
                 turn.evidence_bundle_id = bundle.bundle_id
             turn.finished_at = now
-            row.context = context.model_dump(mode="json", exclude_none=True)
+            row.context = context.model_dump(mode="json")
             row.last_turn_seq = turn.seq
             row.context_version += 1
             row.active_turn_id = None
@@ -457,6 +463,7 @@ class ConversationTurns:
         *,
         budget_seconds: float,
         execute: Executor,
+        prepare: PrepareResolution | None = None,
     ) -> TurnView:
         admitted = await self._admit(session_id, body, budget_seconds=budget_seconds)
         if admitted is None:
@@ -467,19 +474,21 @@ class ConversationTurns:
         try:
             async with asyncio.timeout_at(deadline):
                 await self._claim(session_id, admitted)
-                result = resolve_question(
-                    body.question,
-                    turn_id=admitted.turn_id,
-                    context=admitted.context,
-                    documents=admitted.documents,
-                    scope_revision=admitted.scope_revision,
-                    reply=body.clarification,
-                )
+                guard = self._guard(session_id, admitted)
+                if prepare is None:
+                    result = resolve_question(
+                        body.question,
+                        turn_id=admitted.turn_id,
+                        context=admitted.context,
+                        documents=admitted.documents,
+                        scope_revision=admitted.scope_revision,
+                        reply=body.clarification,
+                    )
+                else:
+                    result = await prepare(admitted, deadline, guard)
                 answer = None
                 if isinstance(result, ResolvedQuestion):
-                    answer = await execute(
-                        result, admitted.question_id, deadline, self._guard(session_id, admitted)
-                    )
+                    answer = await execute(result, admitted.question_id, deadline, guard)
                 await self._publish(session_id, admitted, result, answer)
         except asyncio.CancelledError:
             await self._interrupt(session_id, admitted.turn_id, "interrupted")

@@ -374,13 +374,16 @@ def test_disclosure_coverage_includes_table_original_page_context():
     assert len(coverage_quote_options(source, disclosure_only=True)) == 1
 
 
-async def test_model_sees_complete_later_fragment_and_render_uses_exact_same_quote(monkeypatch):
+@pytest.mark.parametrize("disclosure_only", [False, True])
+async def test_model_sees_complete_later_fragment_and_render_uses_exact_same_quote(
+    monkeypatch, disclosure_only
+):
     source = multiple_hits()
     source.items[1].source_fragments[0].quote += " full original paragraph" * 200
     captured = []
 
     class Sender:
-        def __init__(self, *args):
+        def __init__(self, *args, **kwargs):
             pass
 
         def bind(self, endpoint, body):
@@ -422,11 +425,14 @@ async def test_model_sees_complete_later_fragment_and_render_uses_exact_same_quo
             state=SimpleNamespace(config=config, ingest=SimpleNamespace(factory=None))
         )
     )
-    selected = await select_quotes(request, source, "fixture")
+    selected = await select_quotes(request, source, "fixture", disclosure_only=disclosure_only)
     assert selected.ids == ["quote-1-0"] and selected.coverage == "complete"
     import json
 
     sent = json.loads(captured[0]["messages"][1]["content"])["evidence"]
+    prompt = captured[0]["messages"][0]["content"]
+    assert ("同题问确认时点及计量方法时" in prompt) is disclosure_only
+    assert captured[0].get("temperature") == (0 if disclosure_only else None)
     assert len(sent) == 2
     expected = source.items[1].source_fragments[0].quote
     assert len(expected) > 2500 and sent[1]["quote"] == expected
@@ -452,7 +458,7 @@ async def test_control_encoded_source_is_preserved_but_never_sent_to_model(
     calls = []
 
     class Sender:
-        def __init__(self, *args):
+        def __init__(self, *args, **kwargs):
             pass
 
         def bind(self, endpoint, body):
@@ -523,7 +529,7 @@ async def test_quote_capacity_keeps_whole_ranked_fragments_or_skips_model(
     calls = []
 
     class Sender:
-        def __init__(self, *args):
+        def __init__(self, *args, **kwargs):
             pass
 
         def bind(self, endpoint, body):

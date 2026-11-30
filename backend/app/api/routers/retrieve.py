@@ -37,7 +37,7 @@ from __future__ import annotations
 
 import time
 import uuid
-from collections.abc import Collection, Mapping
+from collections.abc import Awaitable, Callable, Collection, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -75,7 +75,13 @@ from app.rag.evaluation import (
     bundle_exit,
     evaluate,
 )
-from app.rag.fanout import DEFAULT_LIMITS, FanoutResult, run_four_channels
+from app.rag.fanout import (
+    DEFAULT_LIMITS,
+    ChannelRun,
+    FanoutResult,
+    run_four_channels,
+    run_table_lexical,
+)
 from app.rag.hydration import (
     HydrationContext,
     OriginalSourceLoader,
@@ -94,7 +100,13 @@ from app.rag.models import (
     RouteChannel,
     StructuredOutcome,
 )
-from app.rag.query_analysis import ExplicitConstraints, analyze, lexical_query, retrieval_query
+from app.rag.query_analysis import (
+    ExplicitConstraints,
+    a_share_lexical_query,
+    analyze,
+    lexical_query,
+    retrieval_query,
+)
 from app.rag.report_cutoff import resolve_report_cutoff
 from app.rag.rerank_stage import (
     RankingChain,
@@ -144,6 +156,12 @@ class RetrievalDeps:
     calibrations: CalibrationRegistry | None = None
     calibration_config: Mapping[str, object] = field(default_factory=dict)
     official_references: OfficialReferenceManifest | None = None
+    authorize_read: Callable[[AsyncSession], Awaitable[None]] | None = None
+    a_share_adaptive: bool = False
+    a_share_rewrite: bool = False
+    observe_ranking: (
+        Callable[[RankingChain | None, dict[str, ChannelRun], RankingHydration | None], None] | None
+    ) = None
 
 
 def _deps(request: Request) -> RetrievalDeps:
@@ -282,6 +300,51 @@ async def _run_retrieval_chain(
         metric = by_code(parsed.constraints.metric_code)
         if metric is not None and not metric.is_computed:
             statement_metric = metric
+    table_only = deps.a_share_adaptive and route is RouteChannel.TABLE_FALLBACK
+    rewrite = deps.a_share_rewrite and (table_only or parsed.intent is Intent.TEXT_EVIDENCE)
+    lexical = (
+        a_share_lexical_query(parsed, table_only=table_only) if rewrite else lexical_query(parsed)
+    )
+    if table_only:
+        if statement_metric is None:
+            # No safe statement lookup outside the registered direct-amount shape.
+            return _RetrievalOutcome()
+        fanout = await run_table_lexical(
+            deps.session_factory,
+            query=lexical,
+            allowed_doc_ids=allowed,
+            metric=statement_metric,
+        )
+        _guard_channel_failures(fanout)
+        rrf = fuse_channels(fanout.ok_channels())
+        chain = build_ranking_chain(
+            rrf,
+            query=query,
+            rerank_items=None,
+            reason_code="table_lexical_by_policy",
+        )
+        chain = replace(
+            chain,
+            config_ref={
+                **chain.config_ref,
+                "retrieval_policy": (
+                    "a-share-table-lexical-rewrite-v1" if rewrite else "a-share-table-lexical-v1"
+                ),
+            },
+        )
+        ranked = await _hydrate_ranking(
+            deps,
+            parsed,
+            chain,
+            parser_version,
+            a_share_table_proof=True,
+        )
+        return _RetrievalOutcome(
+            fanout=fanout,
+            rrf=rrf,
+            ranking_hydration=ranked,
+            rerank=RerankStageResult(chain, True, 0, 0, None),
+        )
 
     # embedding 子预算（F-08）：与 rerank 同一切分口径，约束共享查询嵌入，
     # 到期只降级向量两路——健康的词法路必须已经在跑。
@@ -296,7 +359,7 @@ async def _run_retrieval_chain(
     fanout = await run_four_channels(
         deps.session_factory,
         query=query,
-        lexical_query=lexical_query(parsed),
+        lexical_query=lexical,
         query_vector=None,
         model=model,
         allowed_doc_ids=allowed,
@@ -319,7 +382,12 @@ async def _run_retrieval_chain(
         else fuse_channels(channels)
     )
     rerank = await _run_rerank(deps, rrf, query, deadline=deadline)
-    chain: RankingChain = rerank.chain
+    chain = rerank.chain
+    if rewrite:
+        chain = replace(
+            chain, config_ref={**chain.config_ref, "retrieval_policy": "a-share-hybrid-rewrite-v1"}
+        )
+        rerank = replace(rerank, chain=chain)
 
     period = parsed.constraints.period
     include_fiscal_notes = (
@@ -429,6 +497,7 @@ async def _hydrate_ranking(
     parser_version: str,
     *,
     include_fiscal_notes: bool = False,
+    a_share_table_proof: bool = False,
 ) -> RankingHydration:
     """排名链 hydration（补足来源 = effective_top 全部候选的 chunk_id）。"""
     async with deps.session_factory() as session:
@@ -438,12 +507,21 @@ async def _hydrate_ranking(
             doc_ids=parsed.constraints.allowed_doc_ids,
             include_fiscal_notes=include_fiscal_notes,
         )
-    snapshot = await attach_original_pdf_context(
-        snapshot, deps.original_source, parsed.constraints.allowed_doc_ids
-    )
+    if a_share_table_proof:
+        snapshot = await attach_original_pdf_context(
+            snapshot,
+            deps.original_source,
+            parsed.constraints.allowed_doc_ids,
+            a_share_table_proof=True,
+        )
+    else:
+        snapshot = await attach_original_pdf_context(
+            snapshot, deps.original_source, parsed.constraints.allowed_doc_ids
+        )
     context = HydrationContext(
         allowed_doc_ids=parsed.constraints.allowed_doc_ids,
         parser_version=parser_version,
+        a_share_table_proof=a_share_table_proof,
     )
     return hydrate_ranking_chain(snapshot, chain, context)
 
@@ -517,6 +595,8 @@ async def run_evidence_retrieval(
             parsed, constraints=replace(parsed.constraints, historical_fact_revisions=())
         )
     async with deps.session_factory() as session:
+        if deps.authorize_read is not None:
+            await deps.authorize_read(session)
         missing = await _missing_documents(session, parsed.constraints.allowed_doc_ids)
         cutoff = (
             await resolve_report_cutoff(session, parsed.constraints.allowed_doc_ids, body.as_of)
@@ -545,6 +625,18 @@ async def run_evidence_retrieval(
                 ),
             )
         outcome = await _run_structured_probe(deps.session_factory, parsed, deadline=deadline)
+    if (
+        deps.a_share_adaptive
+        and not structured_only
+        and outcome.channel is RouteChannel.TABLE_FALLBACK
+        and parsed.intent is Intent.FACT_QUERY
+        and len(parsed.constraints.allowed_doc_ids) != 1
+    ):
+        outcome = StructuredOutcome(
+            RouteChannel.CLARIFY,
+            ProbeReason.AMBIGUOUS_IDENTITY,
+            reason_detail="原表回退需要指定一份已审核的报告",
+        )
     source_loader = deps.original_source
     if source_loader is not None and outcome.channel in {
         RouteChannel.FACTS,
@@ -635,7 +727,20 @@ async def run_evidence_retrieval(
     }
 
     chain = retrieval.rerank.chain if retrieval.rerank is not None else None
-    if chain is not None and deps.calibrations is not None and deps.calibrations.all():
+    calibrations = deps.calibrations
+    retrieval_policy = chain.config_ref.get("retrieval_policy") if chain is not None else None
+    if retrieval_policy:
+        manifest_ref["retrieval_policy"] = retrieval_policy
+        # Registry lookup is a subset comparison. Explicitly exclude older scores
+        # calibrated for different channels or a different lexical projection.
+        calibrations = CalibrationRegistry()
+        for entry in deps.calibrations.all() if deps.calibrations is not None else ():
+            if entry.config_ref.get("retrieval_policy") == retrieval_policy:
+                calibrations.register(entry)
+    if chain is not None and (
+        (calibrations is not None and calibrations.all())
+        or (retrieval_policy and deps.observe_ranking is not None)
+    ):
         async with deps.session_factory() as session:
             corpus_sha256 = await corpus_digest(session)
         chain = replace(
@@ -651,6 +756,8 @@ async def run_evidence_retrieval(
         )
     rerank_result = retrieval.rerank
     channel_runs = retrieval.fanout.by_channel() if retrieval.fanout is not None else {}
+    if deps.observe_ranking is not None:
+        deps.observe_ranking(chain, channel_runs, retrieval.ranking_hydration)
     return evaluate(
         EvaluationInput(
             parsed=parsed,
@@ -661,7 +768,7 @@ async def run_evidence_retrieval(
             esef_conflicts=esef_conflicts,
             official_references=deps.official_references,
             chain=chain,
-            calibrations=deps.calibrations,
+            calibrations=calibrations,
             channel_runs=channel_runs,
             rrf_total=retrieval.rrf.total_before_truncation if retrieval.rrf else 0,
             rrf_truncated=retrieval.rrf.truncated if retrieval.rrf else 0,

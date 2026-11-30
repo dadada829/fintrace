@@ -34,6 +34,7 @@ from app.rag.models import (
     PeriodWindow,
     QueryConstraints,
     ResolutionSource,
+    is_week_based_annual_duration,
 )
 from app.rag.numeric_requests import parse_numeric_request
 
@@ -316,6 +317,7 @@ def yoy_base_dates(
 ) -> tuple[date | None, date]:
     """同比基期的 `(period_start, period_end)`（确定性推导）。
 
+    - 52/53-week fiscal duration: use the immediately preceding equally long window.
     - **时点指标/缺起点的期间**：`(None, 上一年的同月日)`；
     - **完整自然月期间**：起点整年前移、期末对齐到上一年同月月末；
     - **其他期间指标**：`(起点整年前移, 期末整年前移)`。
@@ -330,6 +332,13 @@ def yoy_base_dates(
     )
     if point_in_time or period_start is None:
         return None, shift_year(period_end)
+    if period_type == PeriodType.DURATION and is_week_based_annual_duration(
+        period_start, period_end
+    ):
+        # A differing week count is not comparable. Require the immediately preceding
+        # window of the same length, with exact Facts checked by the caller.
+        prior_end = period_start - timedelta(days=1)
+        return prior_end - (period_end - period_start), prior_end
     if period_start.day == 1 and period_end.day == last_day_of_month(
         period_end.year, period_end.month
     ):
@@ -360,6 +369,12 @@ def sequential_base_dates(
         return None, _shift_months(period_end, -3)
     if period_start is None:
         return None
+    if (period_end - period_start).days == 13 * 7 - 1 and (
+        period_start.day != 1
+        or period_end.day != last_day_of_month(period_end.year, period_end.month)
+    ):
+        # Preserve the weekday boundary of a 13-week fiscal quarter.
+        return period_start - timedelta(weeks=13), period_start - timedelta(days=1)
     return (
         _shift_months(period_start, -_window_months(period_start, period_end)),
         period_start - timedelta(days=1),
@@ -548,6 +563,8 @@ def _parse_period(
             PeriodWindow(PeriodType.DURATION, date(end.year, 1, 1), end, PeriodPrecision.EXACT),
             end.year,
         )
+    if len(set(_YEAR_RE.findall(text))) > 1:
+        return None, None
     fy = _FY_RE.search(text)
     year_match = _YEAR_RE.search(text)
     if has_sub_annual_period(text) or has_month_range_period(text):
@@ -798,6 +815,7 @@ def analyze(
             or _DATE_RE.search(period_text)
             or _DATE_LIKE_RE.search(period_text)
             or explicit.period_start is not None
+            or len(set(_YEAR_RE.findall(period_text))) > 1
             else ResolutionSource.MISSING
         )
         if explicit.period_start is not None and period is not None:
@@ -959,6 +977,25 @@ def lexical_query(parsed: ParsedQuery) -> str:
         if pattern.search(query)
         for term in aliases.split()
         if not re.search(rf"\b{re.escape(term)}\b", query, re.IGNORECASE)
+    )
+    return " ".join((query, *terms))
+
+
+def a_share_lexical_query(parsed: ParsedQuery, *, table_only: bool) -> str:
+    """A reversible search-term projection for the reviewed A-share slice."""
+    if table_only and (metric := by_code(parsed.constraints.metric_code or "")):
+        return metric.name_cn
+    query = lexical_query(parsed)
+    if parsed.intent is not Intent.TEXT_EVIDENCE:
+        return query
+    extra = (
+        ("何时确认", "确认时点"),
+        ("什么时候确认", "确认时点"),
+        ("如何计量", "计量方法"),
+        ("怎么计量", "计量方法"),
+    )
+    terms = tuple(
+        dict.fromkeys(term for cue, term in extra if cue in parsed.query and term not in query)
     )
     return " ".join((query, *terms))
 

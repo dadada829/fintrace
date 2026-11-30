@@ -10,6 +10,23 @@ from app.api.schemas.retrieve import EvidenceBundleModel, SourceFragmentModel
 from app.rag.disclosure_recall import selector_cues
 
 CoverageStatus = Literal["complete", "incomplete", "unavailable"]
+QUOTE_ITEM_LIMIT = 10
+AspectGap = Literal[
+    "missing_witness",
+    "topic_mismatch",
+    "scope_mismatch",
+    "granularity_mismatch",
+    "evidence_conflict",
+    "semantic_unknown",
+    "candidate_context_limited",
+]
+_ASPECT_MISSING_REASONS = {
+    "missing_witness",
+    "topic_mismatch",
+    "scope_mismatch",
+    "granularity_mismatch",
+    "evidence_conflict",
+}
 _HAN = r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]"
 _HAN_LINE_WRAP = re.compile(rf"(?<={_HAN})[ \t]*\r?\n[ \t]*(?={_HAN})")
 _EXPLICIT_OMISSION = re.compile(r" *…{1,2} *| \.{3} ")
@@ -24,11 +41,54 @@ _PDF_SPACE = re.compile(
 
 
 @dataclass(frozen=True)
+class AspectCoverage:
+    ref: str
+    status: Literal["covered", "missing", "unknown"]
+    reason: AspectGap | None
+    witnesses: tuple[tuple[str, str], ...]
+
+
+@dataclass(frozen=True)
 class QuoteDecision:
     ids: list[str]
     coverage: CoverageStatus
     sent_options: tuple[QuoteOption, ...] = ()
     witnesses: tuple[tuple[str, str], ...] = ()
+    aspects: tuple[AspectCoverage, ...] = ()
+
+
+def _aspect_coverage(
+    payload: dict,
+    required: tuple[str, ...],
+    citations: dict[str, list[tuple[str, str]]],
+) -> tuple[AspectCoverage, ...]:
+    verdicts = payload["aspects"]
+    if not isinstance(verdicts, list):
+        raise ValueError("覆盖结果缺少必要方面")
+    results = {}
+    for verdict in verdicts:
+        ref, status, reason = (verdict[key] for key in ("ref", "status", "reason"))
+        if not isinstance(ref, str) or ref not in required or ref in results:
+            raise ValueError("覆盖结果包含未知或重复方面")
+        witnesses = tuple(citations.get(ref, ()))
+        if (
+            (status == "covered" and (not witnesses or reason is not None))
+            or (
+                status == "missing"
+                and (
+                    witnesses
+                    or not isinstance(reason, str)
+                    or reason not in _ASPECT_MISSING_REASONS
+                )
+            )
+            or (status == "unknown" and (witnesses or reason != "semantic_unknown"))
+            or status not in ("covered", "missing", "unknown")
+        ):
+            raise ValueError("方面结论与原文见证不一致")
+        results[ref] = AspectCoverage(ref, status, reason, witnesses)
+    if results.keys() != set(required):
+        raise ValueError("覆盖结果缺少必要方面")
+    return tuple(results[ref] for ref in required)
 
 
 def _ordered_excerpt_match(span: str, remaining: str) -> bool:
@@ -93,6 +153,7 @@ def parse_quote_decision(
     *,
     sent_options: tuple[QuoteOption, ...] = (),
     allow_table_separators: bool = False,
+    required_aspects: tuple[str, ...] = (),
 ) -> QuoteDecision:
     """Verify each witness against the original text of its selected fragment."""
     ids, complete, missing, support = (
@@ -109,6 +170,7 @@ def parse_quote_decision(
     ):
         raise ValueError("原文覆盖结果不符合协议")
     witnesses = []
+    aspect_witnesses: dict[str, list[tuple[str, str]]] = {}
     for witness in support:
         key, span = witness["id"], witness["quote"]
         if key not in ids or not isinstance(span, str) or not span.strip():
@@ -124,6 +186,16 @@ def parse_quote_decision(
                 raise ValueError("支撑片段无法回查到所选原文")
             span = recovered
         witnesses.append((key, span))
+        if required_aspects:
+            ref = witness["aspect"]
+            if not isinstance(ref, str) or ref not in required_aspects:
+                raise ValueError("见证包含未知方面")
+            aspect_witnesses.setdefault(ref, []).append((key, span))
+    aspects = (
+        _aspect_coverage(payload, required_aspects, aspect_witnesses) if required_aspects else ()
+    )
+    if aspects and complete != all(aspect.status == "covered" for aspect in aspects):
+        raise ValueError("整体覆盖与必要方面结论不一致")
     if complete:
         if missing or not ids or {key for key, _ in witnesses} != set(ids):
             raise ValueError("完整覆盖缺少逐条原文支撑或仍有缺口")
@@ -134,13 +206,19 @@ def parse_quote_decision(
                 QuoteOption(o.option_id, o.evidence_id, o.fragment.model_copy(deep=True))
                 for o in sent_options
             ),
-            tuple(witnesses),
+            tuple(dict.fromkeys(witnesses)) if required_aspects else tuple(witnesses),
+            aspects,
         )
     if not missing:
         raise ValueError("证据不足时需要明确缺失内容")
     # An explicit gap remains valid when the provider over-selects context.
     # Validate every ID and witness first; only limit the displayed references.
-    return QuoteDecision(ids[:3], "incomplete", sent_options, tuple(witnesses))
+    status: CoverageStatus = (
+        "unavailable"
+        if aspects and not any(a.status == "missing" for a in aspects)
+        else "incomplete"
+    )
+    return QuoteDecision(ids[:3], status, sent_options, tuple(witnesses), aspects)
 
 
 def apply_text_coverage(bundle: EvidenceBundleModel, status: CoverageStatus) -> None:
@@ -173,7 +251,7 @@ class QuoteOption:
 def quote_options(bundle: EvidenceBundleModel) -> list[QuoteOption]:
     return [
         QuoteOption(f"quote-{item_index}-{fragment_index}", item.evidence_id, fragment)
-        for item_index, item in enumerate(bundle.items[:10])
+        for item_index, item in enumerate(bundle.items[:QUOTE_ITEM_LIMIT])
         for fragment_index, fragment in enumerate(item.source_fragments)
         if fragment.quote.strip() and fragment.locators
     ]
@@ -190,7 +268,7 @@ def coverage_quote_options(
     matches = []
     narrative_context = []
     table_page_context = []
-    for item_index, item in enumerate(bundle.items[:10]):
+    for item_index, item in enumerate(bundle.items[:QUOTE_ITEM_LIMIT]):
         if not item.source_fragments:
             continue
         primary, *additional = item.source_fragments

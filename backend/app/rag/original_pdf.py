@@ -2,20 +2,25 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 from functools import lru_cache
 
 import pymupdf
 
-from app.ingest.normalize import normalize_text
+from app.ingest.normalize import (
+    FOREIGN_SUBSIDIARY_PRESENTATION,
+    detect_report_currencies,
+    normalize_text,
+)
 from app.rag.original_source import require_source_digest
 
 _DOLLAR = r"(?:U\.?S\.?\s+dollars?|United States dollars?|USD)"
 _PRESENTATION = re.compile(
     r"\b(?:our reporting currency(?:\s+is\s+|,\s*)|"
     r"(?:the )?consolidated financial statements are presented in\s+)"
-    rf"(?:the\s+)?(?P<currency>{_DOLLAR}|[A-Za-z]+(?:[ -]+[A-Za-z]+){{0,3}})(?=[.,;\s])",
+    rf"(?:the\s+)?(?P<currency>{_DOLLAR}|[A-Za-z]+(?:[ -]+[A-Za-z]+){{0,3}})(?=$|[.,;\s])",
     re.I,
 )
 _FX_TO_USD = re.compile(
@@ -38,9 +43,38 @@ class OriginalPdfRegion:
     text_block: int | None = None
 
 
+def read_pdf_boxes(
+    data: bytes,
+    *,
+    source_sha256: str,
+    locations: tuple[tuple[int, tuple[float, float, float, float]], ...],
+) -> tuple[str, ...]:
+    """Read only the cited boxes on the digest-verified native PDF."""
+    require_source_digest(data, source_sha256)
+    if not data.startswith(b"%PDF-"):
+        raise ValueError("original_source_not_pdf")
+    pieces = []
+    with pymupdf.open(stream=data, filetype="pdf") as pdf:
+        for page_no, bbox in locations:
+            if not all(math.isfinite(value) for value in bbox):
+                raise ValueError("original_source_locator_invalid")
+            region = pymupdf.Rect(bbox)
+            if not 1 <= page_no <= len(pdf) or region.is_empty or region.is_infinite:
+                raise ValueError("original_source_locator_invalid")
+            page = pdf[page_no - 1]
+            if region not in page.rect:
+                raise ValueError("original_source_locator_outside_page")
+            pieces.append(page.get_textbox(region).strip())
+    return tuple(pieces)
+
+
 @lru_cache(maxsize=64)
 def read_pdf_regions(
-    data: bytes, *, source_sha256: str, pages: frozenset[int]
+    data: bytes,
+    *,
+    source_sha256: str,
+    pages: frozenset[int],
+    include_neighbors: bool = False,
 ) -> tuple[OriginalPdfRegion, ...]:
     """内容摘要、页码和字形均来自原件；不接收问句、Gold 或候选答案。
 
@@ -54,6 +88,13 @@ def read_pdf_regions(
     with pymupdf.open(stream=data, filetype="pdf") as pdf:
         if any(p < 1 or p > len(pdf) for p in pages):
             raise ValueError("original_source_page_out_of_range")
+        if include_neighbors:
+            pages = frozenset(
+                neighbor
+                for page in pages
+                for neighbor in (page - 1, page, page + 1)
+                if 1 <= neighbor <= len(pdf)
+            )
         for page_no in sorted(pages):
             page = pdf[page_no - 1]
             quote = page.get_text("text").strip()
@@ -91,9 +132,34 @@ def read_pdf_usd_presentation(data: bytes, *, source_sha256: str) -> OriginalPdf
                     continue
                 quote = block[4].strip()
                 text = normalize_text(quote)
-                for match in (*_PRESENTATION.finditer(text), *_FX_TO_USD.finditer(text)):
+                if detect_report_currencies(text) - {"USD"}:
+                    return None
+                for match in (
+                    *_PRESENTATION.finditer(text),
+                    *_FX_TO_USD.finditer(text),
+                    *FOREIGN_SUBSIDIARY_PRESENTATION.finditer(text),
+                ):
                     if not _USD.fullmatch(match["currency"].strip()):
                         return None
                     if proof is None:
                         proof = OriginalPdfRegion(page_no, tuple(block[:4]), quote, "currency")
+    return proof
+
+
+@lru_cache(maxsize=32)
+def read_pdf_cny_presentation(data: bytes, *, source_sha256: str) -> OriginalPdfRegion | None:
+    """Read a unique native report-level currency declaration and its bounding box."""
+    require_source_digest(data, source_sha256)
+    proof = None
+    with pymupdf.open(stream=data, filetype="pdf") as pdf:
+        for page_no, page in enumerate(pdf, 1):
+            for block in page.get_text("blocks"):
+                if block[6] != 0:
+                    continue
+                quote = block[4].strip()
+                currencies = detect_report_currencies(quote)
+                if currencies - {"CNY"}:
+                    return None
+                if proof is None and currencies:
+                    proof = OriginalPdfRegion(page_no, tuple(block[:4]), quote, "currency")
     return proof

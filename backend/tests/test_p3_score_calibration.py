@@ -1,15 +1,47 @@
 """经验阈值的方向、严格并列、固定分母与 Train/Dev 隔离。"""
 
 import copy
+import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from scripts.answer_m3_calibration import completed_training
+from scripts.export_score_calibration import sha
 from scripts.p3_adopted_protocol import ROOT, load_adopted
 from scripts.p3_score_calibration import PATHS, fit_train, validate_dev, validate_rows
+
+
+def test_resume_keeps_completed_training_on_the_same_candidate(tmp_path):
+    cases = tmp_path / "cases.json"
+    cases.write_text('{"cases": []}', encoding="utf-8")
+    (tmp_path / "run.json").write_text(
+        json.dumps(
+            {
+                "cases_sha256": sha(cases),
+                "corpus_sha256": "corpus",
+                "pipeline_sha256": "pipeline",
+                "live": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+    rows = [
+        {"query_id": "completed", "status": "executed"},
+        {"query_id": "needs_recovery", "status": "failed"},
+    ]
+    (tmp_path / "train-scores.json").write_text(json.dumps(rows), encoding="utf-8")
+    args = SimpleNamespace(cases=cases, resume_train_from=tmp_path)
+    assert completed_training(args, "corpus", "pipeline") == {"completed": rows[0]}
+    with pytest.raises(ValueError, match="frozen candidate and corpus"):
+        completed_training(args, "corpus", "new-pipeline")
+    cases.write_text('{"cases": [{}]}', encoding="utf-8")
+    with pytest.raises(ValueError, match="frozen candidate and corpus"):
+        completed_training(args, "corpus", "pipeline")
 
 
 def policy():

@@ -222,6 +222,25 @@ async def _run_lexical(
     )
 
 
+async def run_table_lexical(
+    session_factory: async_sessionmaker,
+    *,
+    query: str,
+    allowed_doc_ids: frozenset[uuid.UUID],
+    metric: MetricDef,
+) -> FanoutResult:
+    """Use the existing statement-aware lexical channel without model calls."""
+    run = await _run_lexical(
+        session_factory,
+        query=query,
+        allowed_doc_ids=allowed_doc_ids,
+        space=EvidenceSpace.TABLE,
+        limit=DEFAULT_LIMITS[TABLE_LEXICAL],
+        statement_metric=metric,
+    )
+    return FanoutResult(runs=(run,), embedding_shared=False)
+
+
 async def _run_vector(
     session_factory: async_sessionmaker,
     *,

@@ -189,6 +189,14 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
             return denied("产品实例尚未就绪", 503)
         docs = await allowed_documents(runtime.factory, entry)
         request.state.allowed_doc_ids = docs
+
+        async def current_documents(db: AsyncSession) -> set[uuid.UUID]:
+            current_entry = self.registry.authenticate(token)
+            if current_entry is None or current_entry.principal != entry.principal:
+                return set()
+            return await allowed_documents(runtime.factory, current_entry, db=db)
+
+        request.state.current_product_documents = current_documents
         if (
             len(route) == 3
             and route[0] == "product-documents"
@@ -224,13 +232,6 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
             ):
                 return denied("此产品实例未开放该会话接口")
 
-            async def current_documents(db: AsyncSession) -> set[uuid.UUID]:
-                current_entry = self.registry.authenticate(token)
-                if current_entry is None or current_entry.principal != entry.principal:
-                    return set()
-                return await allowed_documents(runtime.factory, current_entry, db=db)
-
-            request.state.current_product_documents = current_documents
             conversation_response = await call_next(request)
             conversation_response.headers["Cache-Control"] = "no-store"
             return conversation_response

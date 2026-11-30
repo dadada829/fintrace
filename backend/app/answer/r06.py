@@ -2,7 +2,8 @@
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from dataclasses import asdict, replace
+from dataclasses import replace
+from datetime import timedelta
 from decimal import localcontext
 from typing import Any
 from uuid import UUID, uuid4
@@ -10,9 +11,9 @@ from uuid import UUID, uuid4
 from app.answer.composite import bind_composite_number
 from app.answer.execution import _require_authorized_sources, render_answer
 from app.answer.formatting import exact_value, is_currency_amount
-from app.answer.planner import Operation, Output, Step, validate_steps
+from app.answer.planner import R06_INPUT_REFS, R06Plan, plan_r06
 from app.answer.service import present_answer
-from app.api.schemas.retrieve import EvidenceBundleModel, RequirementModel
+from app.api.schemas.retrieve import EvidenceBundleModel, EvidenceItemModel, RequirementModel
 from app.config.models import AnswerR06Policy
 from app.diligence.contracts import AnalysisPeriod, DecimalPolicy, FormulaInput, RuleOutcome
 from app.embed.jobs import Factory, digest
@@ -29,7 +30,7 @@ from app.rules.engine import (
 )
 from app.rules.equations import decimal_context
 
-_ROLES = ("current_revenue", "prior_revenue", "current_cfo", "prior_cfo")
+_ROLES = R06_INPUT_REFS
 _REVENUE_LABELS = {
     "营业收入": "total_revenue",
     "总收入": "total_revenue",
@@ -39,11 +40,6 @@ _REVENUE_LABELS = {
 }
 _DECIMAL = DecimalPolicy(
     precision=28, rounding="ROUND_HALF_EVEN", version="p5-decimal-v1-p2-default-context"
-)
-_STEPS = (
-    Step("facts", Operation.FACT, (), Output.FACTS, "committed-facts-v1", ("R06",)),
-    Step("rule", Operation.RULE_CHECK, ("facts",), Output.RULE_RESULT, "R06:2", ("R06",)),
-    Step("verify", Operation.VERIFY, ("rule", "facts"), Output.VERIFIED_CLAIMS, "r06-v1", ("R06",)),
 )
 
 
@@ -58,6 +54,8 @@ def _periods(question: ParsedQuery, policy: AnswerR06Policy) -> tuple[AnalysisPe
         or (question.comparison is not None and question.comparison.kind != ComparisonKind.YOY)
     ):
         raise InputUnavailableError("period_incomparable", "请指定一个可用于同比的完整期间")
+    if window.has_annual_week_length and policy.max_period_day_difference >= 7:
+        raise InputUnavailableError("period_incomparable", "比较政策允许两个财年长度，基期尚未明确")
     start, end = yoy_base_dates(
         period_type=window.period_type,
         period_start=window.period_start,
@@ -159,19 +157,27 @@ async def execute_r06(
         return _unassessed(
             question, "revenue_basis_mismatch", "所问收入口径与当前 R06 政策不一致。"
         )
-    validate_steps(_STEPS)
+    plan = None
     try:
         current, prior = _periods(question, policy)
+        plan = plan_r06(
+            question.constraints,
+            policy.revenue_metric,
+            current,
+            prior,
+            digest({**policy.model_dump(mode="json"), "decimal": _DECIMAL.model_dump(mode="json")}),
+        )
         async with asyncio.timeout_at(deadline):
-            return await _evaluate(
-                question, policy, current, prior, docs, factory, fetch, plan_receipt
-            )
+            result = await _evaluate(question, policy, current, prior, docs, factory, fetch, plan)
     except InputUnavailableError as exc:
-        return _unassessed(question, exc.reason, exc.detail)
+        result = _unassessed(question, exc.reason, exc.detail)
     except TimeoutError:
-        return _unassessed(
+        result = _unassessed(
             question, "request_deadline", "未能在截止时间前核对全部输入。", health="failed"
         )
+    if plan_receipt and plan is not None:
+        result["analysis"]["plan"] = plan.receipt()
+    return result
 
 
 async def _evaluate(
@@ -182,11 +188,11 @@ async def _evaluate(
     docs: set[UUID],
     factory: Factory,
     fetch: Callable[[ParsedQuery], Awaitable[EvidenceBundleModel]],
-    plan_receipt: bool,
+    plan: R06Plan,
 ) -> dict[str, Any]:
     bundle = _bundle(question)
-    metrics = (policy.revenue_metric, policy.revenue_metric, "cfo_operating", "cfo_operating")
-    for role, metric, period in zip(_ROLES, metrics, (current, prior, current, prior), strict=True):
+
+    async def fetch_period(metric: str, period: AnalysisPeriod) -> EvidenceBundleModel:
         window = PeriodWindow(period.kind, period.start, period.end, PeriodPrecision.EXACT)
         query = replace(
             question,
@@ -197,6 +203,15 @@ async def _evaluate(
         )
         result = await fetch(query)
         _require_authorized_sources(result, docs)
+        return result
+
+    for requirement in plan.inputs:
+        role, metric, period = (
+            requirement.requirement_ref,
+            requirement.metric_code,
+            requirement.period,
+        )
+        result = await fetch_period(metric, period)
         if result.retrieval_health == "failed":
             return _unassessed(question, "retrieval_failed", f"{role} 检索失败。", health="failed")
         if result.sufficiency in {"conflicting", "ambiguous"}:
@@ -209,28 +224,39 @@ async def _evaluate(
             )
         number = bind_composite_number(result) if result.route == "facts" else None
         if number is None:
+            # An adjacent fiscal year with the other week count can explain a missing
+            # equal-length base. It can never be used as an input to this rule.
+            window = question.constraints.period
+            if (
+                role in {"prior_revenue", "prior_cfo"}
+                and window is not None
+                and window.has_annual_week_length
+                and prior.start is not None
+            ):
+                days = (prior.end - prior.start).days + 1
+                other_weeks = 53 if days == 52 * 7 else 52
+                alternative = prior.model_copy(
+                    update={"start": prior.end - timedelta(days=other_weeks * 7 - 1)}
+                )
+                other = await fetch_period(metric, alternative)
+                other_number = bind_composite_number(other) if other.route == "facts" else None
+                current_item = bundle.items[-1]
+                if (
+                    other_number is not None
+                    and _input_matches(other_number.current, metric, alternative, question)
+                    and _fact_identity(other_number.current) == _fact_identity(current_item)
+                ):
+                    require_adjacent_periods(current, alternative, policy.max_period_day_difference)
             raise InputUnavailableError("missing_input", f"{role} 缺少合格且可回查的已提交 Fact。")
         item = number.current
-        if (
-            item.metric_code != metric
-            or item.period_type != period.kind
-            or period.start is None
-            or item.period_start != period.start.isoformat()
-            or item.period_end != period.end.isoformat()
-            or (
-                question.constraints.entity_id
-                and item.entity_id != str(question.constraints.entity_id)
-            )
-            or (question.constraints.scope and item.scope != question.constraints.scope)
-            or (question.constraints.currency and item.currency != question.constraints.currency)
-        ):
+        if not _input_matches(item, metric, period, question):
             raise InputUnavailableError("identity_mismatch", f"{role} 与所需 Fact 身份不一致。")
         bundle.items.append(item.model_copy(update={"evidence_id": role}))
         bundle.answer_slots.append(result.answer_slots[0].model_copy(update={"evidence_id": role}))
         if result.retrieval_health == "degraded":
             bundle.retrieval_health = "degraded"
 
-    identities = {(fact.entity_id, fact.scope, fact.currency) for fact in bundle.items}
+    identities = {_fact_identity(fact) for fact in bundle.items}
     if (
         len(identities) != 1
         or any(
@@ -269,9 +295,7 @@ async def _evaluate(
         code="R06",
         period=current,
         input_sha256=digest([fact.model_dump(mode="json") for fact in bundle.items]),
-        policy_sha256=digest(
-            {**policy.model_dump(mode="json"), "decimal": _DECIMAL.model_dump(mode="json")}
-        ),
+        policy_sha256=plan.policy_sha256,
         outcome=RuleOutcome.TRIGGERED if triggered else RuleOutcome.CLEAR,
         reason=None,
         explanation=message,
@@ -298,11 +322,29 @@ async def _evaluate(
             "policy": policy.model_dump(mode="json"),
         },
     }
-    if plan_receipt:
-        analysis["plan"] = {"version": "m3a-r06-v1", "steps": [asdict(step) for step in _STEPS]}
     return {
         **presentation,
         "answer": f"{message}\n{presentation['answer']}",
         "segments": [finding, *presentation["segments"]],
         "analysis": analysis,
     }
+
+
+def _fact_identity(item: EvidenceItemModel) -> tuple[str | None, str | None, str | None]:
+    return item.entity_id, item.scope, item.currency
+
+
+def _input_matches(
+    item: EvidenceItemModel, metric: str, period: AnalysisPeriod, question: ParsedQuery
+) -> bool:
+    constraints = question.constraints
+    return (
+        item.metric_code == metric
+        and item.period_type == period.kind
+        and period.start is not None
+        and item.period_start == period.start.isoformat()
+        and item.period_end == period.end.isoformat()
+        and (constraints.entity_id is None or item.entity_id == str(constraints.entity_id))
+        and (constraints.scope is None or item.scope == constraints.scope)
+        and (constraints.currency is None or item.currency == constraints.currency)
+    )

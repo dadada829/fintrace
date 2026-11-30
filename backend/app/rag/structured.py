@@ -172,9 +172,7 @@ def _comparable(
         if (prior.period_start, prior.period_end) != expected:
             return ProbeReason.PERIOD_INCOMPARABLE
         return None
-    # 同比：基期必须正是本期的整年前移窗（与装载层同一把尺子，R-06）。
-    # 不能用两年完整日期相减判"闰日容忍"——2024-02-29 的合法基期是
-    # 2023-02-28，完整日期相差 366 天，绝对天数判断必然误拒。
+    # Match the same calendar or fiscal-week window selected by the loader.
     expected = yoy_base_dates(
         period_type=current.fact.period_type,
         period_start=current.period_start,

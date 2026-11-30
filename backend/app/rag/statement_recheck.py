@@ -18,7 +18,7 @@ from app.facts.models import PeriodPrecision, PeriodType, Scope
 from app.facts.official_reference import OfficialReferenceManifest
 from app.ingest.html_authority import layout_heading_text
 from app.ingest.models import Extractor, StatementKind
-from app.ingest.statements import consolidated_statement_heading
+from app.ingest.statements import chinese_scoped_statement_title, consolidated_statement_heading
 from app.rag.evaluation import (
     StatementRecheck,
     comparable_unit,
@@ -27,6 +27,7 @@ from app.rag.evaluation import (
 )
 from app.rag.hydration import (
     HydrationContext,
+    HydrationFailure,
     OriginalSourceLoader,
     SourceFragment,
     SourceLocator,
@@ -257,7 +258,11 @@ async def recheck_statement_rows(
                         if cell.value_num is not None
                     )
                 )
-                if read_pdf or (pending_variants and original_source is not None):
+                scoped_pdf = original_source is not None and any(
+                    table.page_no is not None and chinese_scoped_statement_title(table.title or "")
+                    for table in snapshot.tables.values()
+                )
+                if read_pdf or scoped_pdf or (pending_variants and original_source is not None):
                     snapshot = await attach_original_pdf_context(
                         snapshot, original_source, context.allowed_doc_ids
                     )
@@ -282,6 +287,8 @@ async def recheck_statement_rows(
                         chunk, RankedItem(chunk_id, chunk.text, rank, 0), snapshot, context
                     )
                     if hydrated.item is None:
+                        if hydrated.failure is HydrationFailure.STATEMENT_BOUNDARY:
+                            continue
                         incomplete = "SOURCE_CELL_MISSING：候选源表行无法回查"
                         continue
                     row = hydrated.item

@@ -16,7 +16,7 @@ from pydantic import (
 )
 
 from app.errors import RunStateConflictError
-from app.facts.models import Scope
+from app.facts.models import PeriodType, Scope
 from app.rag.models import Comparison, ComparisonKind, PeriodWindow
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
@@ -186,6 +186,24 @@ class ConversationContext(BaseModel):
         """Read the stored shape before executing a turn."""
         if schema_version != CONTEXT_SCHEMA_VERSION:
             raise RunStateConflictError("会话上下文版本不受支持，请重置上下文")
+        # Earlier writers omitted nulls recursively. Point-in-time windows
+        # still require a period_start key when the dataclass is validated.
+        if isinstance(payload, dict) and isinstance(focus := payload.get("focus"), dict):
+            focus = dict(focus)
+            for key in ("period", "comparison"):
+                field = focus.get(key)
+                if not isinstance(field, dict) or not isinstance(value := field.get("value"), dict):
+                    continue
+                window = value if key == "period" else value.get("base_period")
+                if (
+                    isinstance(window, dict)
+                    and window.get("period_type") == PeriodType.POINT_IN_TIME
+                    and "period_start" not in window
+                ):
+                    window = {**window, "period_start": None}
+                    updated = window if key == "period" else {**value, "base_period": window}
+                    focus[key] = {**field, "value": updated}
+            payload = {**payload, "focus": focus}
         return cls.model_validate(payload)
 
 

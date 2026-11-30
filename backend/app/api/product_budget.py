@@ -7,7 +7,7 @@ import time
 import uuid
 from collections.abc import Awaitable, Callable, Mapping
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 from sqlalchemy import func, select, text
@@ -19,7 +19,7 @@ from app.embed.jobs import Factory, digest
 from app.errors import RunStateConflictError
 
 LLM_MAX_MESSAGE_BYTES = 64000
-DispatchGuard = Callable[[AsyncSession, str], Awaitable[tuple[uuid.UUID, str]]]
+DispatchGuard = Callable[[AsyncSession, str], Awaitable[tuple[uuid.UUID, str] | None]]
 _ANSWER_MODEL_ROLES = frozenset(
     {"embedding", "rerank", "llm", "answer_generation", "answer_verification"}
 )
@@ -28,12 +28,18 @@ _ANSWER_MODEL_ROLES = frozenset(
 class RequestModelBudget:
     """One admitted answer's model ceiling, with one attempt per registered role."""
 
-    def __init__(self, deadline: float, limit_cny: Decimal | None) -> None:
+    def __init__(
+        self, deadline: float, limit_cny: Decimal | None, *, intent_parsing: bool = False
+    ) -> None:
         self.deadline = deadline
         self.limit_cny = limit_cny
         self._reservations: dict[str, Decimal] = {}
         self._overrun = False
+        self._disclosure_supplements = 0
         self.denial_reason: str | None = None
+        self.roles = (
+            _ANSWER_MODEL_ROLES | {"intent_parsing"} if intent_parsing else _ANSWER_MODEL_ROLES
+        )
 
     def check_dispatch(self) -> None:
         if time.monotonic() >= self.deadline:
@@ -43,7 +49,7 @@ class RequestModelBudget:
 
     def reserve(self, role: str, amount: Decimal) -> None:
         self.check_dispatch()
-        if role not in _ANSWER_MODEL_ROLES or role in self._reservations:
+        if role not in self.roles or role in self._reservations:
             self.denial_reason = "request_model_calls"
             raise RunStateConflictError(
                 "本次问答的模型步骤未登记或已经预留", details={"reason": self.denial_reason}
@@ -64,13 +70,33 @@ class RequestModelBudget:
     def reserved_for(self, *roles: str) -> Decimal:
         return sum((self._reservations.get(role, Decimal(0)) for role in roles), Decimal(0))
 
+    def reserve_disclosure_supplement(
+        self,
+    ) -> Literal["request_deadline", "request_budget", "attempt_limit"] | None:
+        if time.monotonic() >= self.deadline:
+            return "request_deadline"
+        if self._overrun or (
+            self.limit_cny is not None
+            and sum(self._reservations.values(), Decimal(0)) >= self.limit_cny
+        ):
+            return "request_budget"
+        if self._disclosure_supplements:
+            return "attempt_limit"
+        self._disclosure_supplements += 1
+        return None
+
     def receipt(self) -> dict[str, Any]:
         return {
             "limit_cny": str(self.limit_cny) if self.limit_cny is not None else None,
             "reserved_or_known_cny": str(sum(self._reservations.values(), Decimal(0))),
-            "max_model_calls": len(_ANSWER_MODEL_ROLES),
+            "max_model_calls": len(self.roles),
             "reserved_roles": list(self._reservations),
             "denial_reason": self.denial_reason,
+            **(
+                {"disclosure_supplements": self._disclosure_supplements}
+                if self._disclosure_supplements
+                else {}
+            ),
         }
 
 
@@ -193,9 +219,8 @@ class BudgetSender:
             call_id = uuid.uuid4()
             async with self.factory() as session:
                 await session.execute(text("SELECT pg_advisory_xact_lock(730271001)"))
-                turn_id = step = None
-                if self.guard is not None:
-                    turn_id, step = await self.guard(session, self.step)
+                identity = await self.guard(session, self.step) if self.guard is not None else None
+                turn_id, step = identity if identity is not None else (None, None)
                 if await spent(session) + reserved > self.config.indexing_total_budget:
                     raise RunStateConflictError("共同费用上限已达到，模型调用暂停")
                 if budget is not None:

@@ -1,16 +1,25 @@
 """ADR-0073 M3 的联合证据、子需求映射及原子回退。"""
 
 import json
+import logging
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from uuid import UUID, uuid4
 
+import httpx
 import pytest
 
 from app.answer.composite import bind_composite_number
-from app.answer.planner import Output, plan_disclosure, validate_steps
+from app.answer.execution import LLM_MAX_MESSAGE_BYTES
+from app.answer.planner import (
+    DisclosureAspect,
+    Output,
+    plan_disclosure,
+    split_joint_question,
+    validate_steps,
+)
 from app.api.product_quotes import QuoteDecision, coverage_quote_options, parse_quote_decision
 from app.api.routers import retrieve, upload_product
 from app.api.routers.upload_product import ProductAnswerRequest
@@ -18,8 +27,16 @@ from app.config.models import AnswerSynthesisSection
 from app.errors import ValidationError
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY, COVERAGE_POLICY
 from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
+from app.rag.hydration import normalize_quote, quote_hash
+from tests.test_answer_a_share import _scope
 from tests.test_answer_presentation import _case
-from tests.test_answer_synthesis import fake_provider, manager_for, text_case, verification_payload
+from tests.test_answer_synthesis import (
+    draft_payload,
+    fake_provider,
+    manager_for,
+    text_case,
+    verification_payload,
+)
 from tests.test_upload_product_contracts import bundle
 
 _DISCLOSURE = "公司如何确认收入？"
@@ -78,7 +95,9 @@ def _numeric_case(*, formula=None):
     return bundle(**fields)
 
 
-def _case_request(monkeypatch, *, formula=None, calibration=COMPOSITE_COVERAGE_POLICY):
+def _case_request(
+    monkeypatch, *, formula=None, calibration=COMPOSITE_COVERAGE_POLICY, disclosure=_DISCLOSURE
+):
     numeric = _numeric_case(formula=formula)
     current = numeric.items[0]
     anchor = current.source_fragments[0]
@@ -123,20 +142,20 @@ def _case_request(monkeypatch, *, formula=None, calibration=COMPOSITE_COVERAGE_P
     )
     calls = []
 
-    async def retrieve_bundle(deps, *, body, deadline, structured_only=False):
+    async def retrieve_bundle(deps, *, body, deadline, structured_only=False, parsed=None):
         calls.append(("numeric" if structured_only else "disclosure", deadline))
         if structured_only:
-            assert body.query == numeric.query
+            assert body.query.rstrip("？") == numeric.query.rstrip("？")
             return numeric
-        assert body.query == _DISCLOSURE
+        assert body.query == disclosure
         assert body.allowed_doc_ids == [doc_id]
         assert str(body.entity_id) == current.entity_id
         assert body.manifest.parser_version == anchor.parser_version
         assert deps.calibration_config["coverage_policy"] == COMPOSITE_COVERAGE_POLICY
-        return text
+        return text.model_copy(deep=True)
 
     async def select_quotes(
-        request, model, principal, *, deadline, disclosure_only, request_budget
+        request, model, principal, *, deadline, disclosure_only, request_budget, guard=None
     ):
         assert disclosure_only
         assert request_budget.deadline == deadline
@@ -158,14 +177,16 @@ def _case_request(monkeypatch, *, formula=None, calibration=COMPOSITE_COVERAGE_P
     monkeypatch.setattr(
         retrieve,
         "_deps",
-        lambda _: retrieve.RetrievalDeps(factory, None, None, calibrations=registry),
+        lambda request: retrieve.RetrievalDeps(
+            request.app.state.ingest.factory, None, None, calibrations=registry
+        ),
     )
     monkeypatch.setattr(retrieve, "run_evidence_retrieval", retrieve_bundle)
     monkeypatch.setattr(retrieve, "bundle_to_model", lambda model: model)
     monkeypatch.setattr(upload_product, "select_quotes", select_quotes)
     body = ProductAnswerRequest(
         query=numeric.query,
-        disclosure_query=_DISCLOSURE,
+        disclosure_query=disclosure,
         allowed_doc_ids=sorted(request.state.allowed_doc_ids),
         entity_id=current.entity_id,
     )
@@ -241,6 +262,9 @@ async def test_joint_answer_binds_subrequirements_and_verifies_the_final_renderi
     assert set(number["source_refs"]) | set(disclosure["source_refs"]) == source_refs
     generation = json.loads(model_calls[0][1]["messages"][1]["content"])
     verification = json.loads(model_calls[1][1]["messages"][1]["content"])
+    for (_, body), payload in zip(model_calls, (generation, verification), strict=True):
+        assert body["temperature"] == 0
+        assert payload["context"]["requirements"] == [["R01", case.body.disclosure_query]]
     assert "deterministic_claim" not in generation
     assert verification["rendered_answer"] == result["answer"]
     assert verification["deterministic_claim"] == number
@@ -278,6 +302,324 @@ def test_disclosure_plan_rejects_unauthorized_report_and_invalid_dependencies():
     )
 
 
+def test_plan_rejects_forged_refs_dropped_aspects_and_version_changes():
+    numeric = _numeric_case(formula="current - base")
+    number = bind_composite_number(numeric)
+    assert number is not None
+    current_source = number.current.source_fragments[0]
+    sources = {UUID(fragment.doc_id) for fact in number.facts for fragment in fact.source_fragments}
+    with pytest.raises(ValueError, match="outside authorized"):
+        plan_disclosure(number, _DISCLOSURE, {UUID(current_source.doc_id)})
+    plan = plan_disclosure(number, "安装合同的确认时点和计量方法是什么？", sources)
+    facts, computation, disclosure = plan.requirements
+    for malformed in (
+        (facts, disclosure),
+        (facts, replace(computation, dependencies=("R01",)), disclosure),
+        (facts, computation, replace(disclosure, locator_version="new-locator")),
+        (facts, computation, replace(disclosure, aspects=(DisclosureAspect.TOPIC,))),
+        (facts, computation, replace(disclosure, activation="always")),
+    ):
+        with pytest.raises(ValueError):
+            replace(plan, requirements=malformed)
+    with pytest.raises(ValueError, match="steps do not cover"):
+        replace(plan, steps=(*plan.steps[:-1], replace(plan.steps[-1], requirement_refs=("R02",))))
+
+
+@pytest.mark.parametrize("separator", ["？", "；再请", "，并请"])
+def test_joint_question_keeps_full_disclosure_and_parts(separator):
+    topic = "同一份年报中安装合同的收入确认时点、计量方法及适用条件是什么"
+    question = f"2025年合并营业收入是多少{separator}{topic}？"
+    result = split_joint_question(question)
+    assert result.numeric_query == "2025年合并营业收入是多少"
+    assert result.disclosure.query == topic
+    assert result.disclosure.aspects == (
+        DisclosureAspect.TOPIC,
+        DisclosureAspect.RECOGNITION_TIMING,
+        DisclosureAspect.MEASUREMENT_METHOD,
+        DisclosureAspect.APPLICABILITY,
+    )
+    assert split_joint_question(question + "另外给出另外两家公司的收入") is None
+    assert split_joint_question(question.replace("同一份年报", "另一份年报")) is None
+
+
+async def test_profile_answers_split_question_before_retrieval(monkeypatch):
+    topic = "同一份报告内安装合同的收入确认时点和计量方法是什么"
+    case = _case_request(monkeypatch, disclosure=topic)
+    case.text.query = topic
+    profile, _ = _scope()
+    case.manager.file.answer_synthesis.a_share_profile = profile.model_copy(
+        update={"metric_codes": profile.metric_codes | {"total_revenue"}}
+    )
+    case.manager.file.answer_synthesis.m3a_plan_receipt_enabled = True
+    parsed = retrieve._parse(case.body)
+
+    async def guard(_session, _step):
+        return None
+
+    prepare = AsyncMock(return_value=(parsed, guard))
+    monkeypatch.setattr(upload_product, "_profile_query", prepare)
+    models = fake_provider(monkeypatch)
+    request = case.body.model_copy(
+        update={"query": f"{case.numeric.query}并请{topic}？", "disclosure_query": None}
+    )
+    result = await upload_product.product_answer(case.request, request)
+    assert prepare.await_args.args[1].query == case.numeric.query.rstrip("？")
+    assert result["analysis"]["complete"]
+    requirements = result["analysis"]["plan"]["requirements"]
+    assert [requirement["requirement_ref"] for requirement in requirements] == ["V01", "R01"]
+    assert requirements[-1]["aspects"] == ("topic", "recognition_timing", "measurement_method")
+    assert [role for role, _ in models] == ["answer_generation", "answer_verification"]
+
+
+@pytest.mark.parametrize(
+    "case_kind",
+    [
+        "complete",
+        "wrong_scope",
+        "unknown",
+        "context_limited",
+        "wrong_granularity",
+        "near_topic",
+        "source_version",
+        "missing_ref",
+        "wrong_claim_quote",
+        "unverified_output",
+    ],
+)
+async def test_a_share_requirement_coverage_end_to_end(monkeypatch, caplog, case_kind):
+    topic = "同一份报告内安装合同的收入确认时点和计量方法是什么"
+    real_selector = upload_product.select_quotes
+    case = _case_request(monkeypatch, disclosure=topic)
+    case.text.query = topic
+    profile, _ = _scope()
+    case.manager.file.answer_synthesis.a_share_profile = profile.model_copy(
+        update={
+            "metric_codes": profile.metric_codes | {"total_revenue"},
+            "requirement_coverage_enabled": True,
+        },
+    )
+    parsed = retrieve._parse(case.body)
+    monkeypatch.setattr(upload_product, "_profile_query", AsyncMock(return_value=(parsed, None)))
+    monkeypatch.setattr(upload_product, "select_quotes", real_selector)
+    caplog.set_level(logging.INFO, logger="app.answer.requirement_diagnostics")
+
+    quotes = (
+        "安装合同在客户验收时确认收入。",
+        "公司根据合同约定履行服务。",
+        "安装合同按合同约定的交易价格计量。",
+    )
+    if case_kind == "context_limited":
+        quotes = (*quotes[:2], quotes[2] + "计量" * LLM_MAX_MESSAGE_BYTES)
+    template = case.text.items[0]
+    case.text.items = []
+    for index, quote in enumerate(quotes):
+        normalized = normalize_quote(quote)
+        fragment = template.source_fragments[0].model_copy(
+            update={
+                "quote": quote,
+                "quote_normalized": normalized,
+                "quote_hash": quote_hash(normalized),
+            }
+        )
+        case.text.items.append(
+            template.model_copy(
+                update={
+                    "evidence_id": f"text-{index}",
+                    "source_fragments": [fragment],
+                }
+            )
+        )
+    if case_kind == "source_version":
+        case.text.items[2].source_fragments[0].source_version += 1
+
+    topic_ref, timing, method = "R01.topic", "R01.recognition_timing", "R01.measurement_method"
+    refs = (topic_ref, timing, method)
+    support = [
+        {"id": "quote-0-0", "quote": quotes[0], "aspect": topic_ref},
+        {"id": "quote-0-0", "quote": quotes[0], "aspect": timing},
+        {"id": "quote-2-0", "quote": quotes[2], "aspect": method},
+    ]
+    selector = {
+        "ids": ["quote-0-0", "quote-2-0"],
+        "complete": True,
+        "missing": [],
+        "support": support,
+        "aspects": [{"ref": ref, "status": "covered", "reason": None} for ref in refs],
+    }
+    gaps = {
+        "wrong_scope": ("missing", "scope_mismatch"),
+        "wrong_granularity": ("missing", "granularity_mismatch"),
+        "near_topic": ("missing", "topic_mismatch"),
+        "unknown": ("unknown", "semantic_unknown"),
+        "context_limited": ("missing", "missing_witness"),
+    }
+    if case_kind in gaps:
+        status, gap = gaps[case_kind]
+        selector.update(ids=["quote-0-0"], complete=False, missing=[gap])
+        selector["aspects"][-1].update(status=status, reason=gap)
+        support.pop()
+    elif case_kind == "missing_ref":
+        selector["aspects"].pop()
+
+    calls = []
+
+    class SelectionSender(upload_product.BudgetSender):
+        def bind(self, url, body):
+            async def send(client, *, headers):
+                self.request_budget.reserve(self.role, self.bound(body)[0])
+                calls.append(json.loads(body["messages"][1]["content"]))
+                return httpx.Response(
+                    200,
+                    request=httpx.Request("POST", url),
+                    json={
+                        "choices": [
+                            {"finish_reason": "stop", "message": {"content": json.dumps(selector)}}
+                        ]
+                    },
+                )
+
+            return send
+
+    monkeypatch.setattr(upload_product, "BudgetSender", SelectionSender)
+    first = draft_payload()["claims"][0]
+    first.update(text_template=quotes[0], requirement_refs=[topic_ref, timing])
+    second = {
+        **first,
+        "id": "C02",
+        "text_template": quotes[2],
+        "requirement_refs": [method],
+        "quote_refs": ["quote-0-0" if case_kind == "wrong_claim_quote" else "quote-2-0"],
+    }
+    verdict = verification_payload()
+    verdict["claims"].append({"claim_id": "C02", "status": "supported"})
+    verdict["requirements"] = [
+        {"requirement_ref": ref, "claim_ids": [claim], "status": "complete"}
+        for ref, claim in zip(refs, ("C01", "C01", "C02"), strict=True)
+    ]
+    if case_kind == "unverified_output":
+        verdict["requirements"][-1].update(status="incomplete", claim_ids=[])
+    models = fake_provider(monkeypatch, draft={"claims": [first, second]}, verdict=verdict)
+    result = await upload_product.product_answer(case.request, case.body)
+    (receipt,) = [
+        record.requirement_diagnostics
+        for record in caplog.records
+        if record.name == "app.answer.requirement_diagnostics"
+    ]
+    assert result["analysis"]["complete"] is (case_kind == "complete")
+    if case_kind == "source_version":
+        assert not calls
+        assert receipt["results"][-1]["reason"] == "source_identity_mismatch"
+    else:
+        assert len(calls) == 1
+        assert tuple(calls[0]["required_aspects"]) == refs
+        expected = (
+            ["quote-0-0"]
+            if case_kind == "context_limited"
+            else [
+                "quote-0-0",
+                "quote-2-0",
+                "quote-1-0",
+            ]
+        )
+        assert [option["id"] for option in calls[0]["evidence"]] == expected
+    if case_kind in gaps:
+        expected_gap = (
+            "candidate_context_limited" if case_kind == "context_limited" else gaps[case_kind][1]
+        )
+        assert receipt["selection"]["aspects"][-1]["reason"] == expected_gap
+    if case_kind in {"complete", "unverified_output"}:
+        assert [role for role, _ in models] == ["answer_generation", "answer_verification"]
+        generation = json.loads(models[0][1]["messages"][1]["content"])
+        assert [ref for ref, _ in generation["context"]["aspect_witnesses"]] == list(refs)
+        assert len(receipt["output_coverage"]) == 3
+    elif case_kind == "wrong_claim_quote":
+        assert [role for role, _ in models] == ["answer_generation"]
+        assert result["synthesis"]["reason_code"] == "claim_aspect_witness_missing"
+    else:
+        assert not models
+    if case_kind == "complete":
+        assert [claim["requirement_refs"] for claim in result["segments"][1:]] == [["R01"], ["R01"]]
+        assert result["analysis"]["requirements"][-1]["claim_ids"] == ["C01", "C02"]
+    else:
+        assert not result["segments"][0].get("claim_id")
+
+
+async def test_missing_numeric_keeps_disclosure_unassessed_in_trace(monkeypatch, caplog):
+    case = _case_request(monkeypatch, disclosure="收入确认时点是什么？")
+    case.manager.file.answer_synthesis.rag_requirement_diagnostics_enabled = True
+    case.numeric.answer_slots.clear()
+    caplog.set_level(logging.INFO, logger="app.answer.requirement_diagnostics")
+
+    result = await upload_product.product_answer(case.request, case.body)
+
+    assert result["analysis"]["reason_code"] == "composite_numeric_unavailable"
+    assert [step for step, _ in case.calls] == ["numeric"]
+    (receipt,) = [
+        record.requirement_diagnostics
+        for record in caplog.records
+        if record.name == "app.answer.requirement_diagnostics"
+    ]
+    numeric, disclosure = receipt["results"]
+    assert numeric["status"] == disclosure["status"] == "unassessed"
+    assert disclosure["requirement_ref"] == "R01"
+    assert disclosure["reason"] == "numeric_dependency_unavailable"
+    assert disclosure["unassessed_aspects"] == ("topic", "recognition_timing")
+
+
+@pytest.mark.parametrize("selector_complete", [True, False])
+async def test_requirement_diagnostics_leave_answer_and_outbound_payloads_unchanged(
+    monkeypatch, caplog, selector_complete
+):
+    question = "公司对安装合同的收入确认时点、计量方法和适用条件是什么？"
+    caplog.set_level(logging.INFO, logger="app.answer.requirement_diagnostics")
+    case = _case_request(monkeypatch, disclosure=question)
+    case.manager.file.answer_synthesis.m3a_plan_receipt_enabled = True
+    choose_quotes = upload_product.select_quotes
+    if not selector_complete:
+
+        async def incomplete(*args, **kwargs):
+            decision = await choose_quotes(*args, **kwargs)
+            return replace(decision, coverage="incomplete", witnesses=())
+
+        monkeypatch.setattr(upload_product, "select_quotes", incomplete)
+    responses = []
+    dispatches = []
+    for enabled in (False, True):
+        case.manager.file.answer_synthesis.rag_requirement_diagnostics_enabled = enabled
+        case.calls.clear()
+        model_calls = fake_provider(monkeypatch)
+        result = await upload_product.product_answer(case.request, case.body)
+        result["evidence"].pop("bundle_id")
+        if "synthesis" in result:
+            result["synthesis"].pop("bundle_id")
+            for call in result["synthesis"]["calls"]:
+                call.pop("elapsed_ms")
+        responses.append(result)
+        dispatches.append(([step for step, _ in case.calls], model_calls))
+    assert responses[0] == responses[1]
+    assert dispatches[0] == dispatches[1]
+    (receipt,) = [
+        record.requirement_diagnostics
+        for record in caplog.records
+        if record.name == "app.answer.requirement_diagnostics"
+    ]
+    assert receipt["joint_complete"] is selector_complete
+    assert receipt["stage"] == ("joint_validation" if selector_complete else "quote_selection")
+    number, disclosure = receipt["results"]
+    assert number["witness_refs"] == ("current",)
+    assert disclosure["status"] == ("verified" if selector_complete else "incomplete")
+    assert disclosure["attempt_ref"] == "disclosure"
+    assert set(disclosure["unassessed_aspects"]) == {
+        "topic",
+        "recognition_timing",
+        "measurement_method",
+        "applicability",
+    }
+    serialized = json.dumps(receipt, ensure_ascii=False)
+    assert question not in serialized
+    assert case.text.items[0].source_fragments[0].quote not in serialized
+
+
 @pytest.mark.parametrize(
     ("defect", "expected_steps", "reason"),
     [
@@ -287,6 +629,7 @@ def test_disclosure_plan_rejects_unauthorized_report_and_invalid_dependencies():
         ("text_only_calibration", ["numeric"], "composite_calibration_unavailable"),
         ("wrong_scoring_policy", ["numeric", "disclosure"], "composite_disclosure_ineligible"),
         ("other_version", ["numeric", "disclosure"], "composite_disclosure_ineligible"),
+        ("other_locator", ["numeric", "disclosure"], "composite_disclosure_ineligible"),
         ("other_period", ["numeric", "disclosure"], "composite_disclosure_ineligible"),
         ("incomplete", ["numeric", "disclosure"], "composite_disclosure_unavailable"),
     ],
@@ -311,6 +654,8 @@ async def test_unmet_inputs_do_not_generate_or_return_a_partial_analysis(
         case.text.ranking.config_ref["coverage_policy"] = COVERAGE_POLICY
     elif defect == "other_version":
         case.text.items[0].source_fragments[0].source_version = 2
+    elif defect == "other_locator":
+        case.text.items[0].source_fragments[0].locator_version = "other-locator"
     elif defect == "other_period":
         case.text.constraints["period_end"] = "2023-12-31"
     elif defect == "incomplete":
@@ -346,6 +691,48 @@ async def test_semantic_rejection_does_not_publish_either_claim(monkeypatch):
     assert result["citations"] == result["sources"] == result["evidence"]["answer_slots"] == []
     assert "12.5" not in result["answer"]
     assert all(not entry["claim_ids"] for entry in result["analysis"]["requirements"])
+
+
+@pytest.mark.parametrize(
+    ("claim_ids", "status", "reason"),
+    [
+        ([], "incomplete", "composite_disclosure_unavailable"),
+        (["C01"], "incomplete", "composite_disclosure_unavailable"),
+        (["C02"], "incomplete", "semantic_support_rejected"),
+        (["C99"], "incomplete", "output_coverage_rejected"),
+        ([], "complete", "output_coverage_rejected"),
+    ],
+)
+async def test_verified_disclosure_gap_survives_an_unsupported_claim(
+    monkeypatch, claim_ids, status, reason
+):
+    from tests.test_answer_synthesis import draft_payload
+
+    case = _case_request(monkeypatch)
+    draft = draft_payload()
+    draft["claims"].append(
+        {**draft["claims"][0], "id": "C02", "text_template": "报告列有逐合同履约进度。"}
+    )
+    verdict = verification_payload()
+    verdict["claims"].append({"claim_id": "C02", "status": "unsupported"})
+    verdict["requirements"][0].update(status=status, claim_ids=claim_ids)
+    model_calls = fake_provider(monkeypatch, draft=draft, verdict=verdict)
+
+    result = await upload_product.product_answer(case.request, case.body)
+
+    assert [role for role, _ in model_calls] == ["answer_generation", "answer_verification"]
+    assert result["analysis"]["reason_code"] == reason
+    assert result["answer_mode"] == "fallback" and not result["analysis"]["complete"]
+    assert result["citations"] == result["sources"] == result["evidence"]["answer_slots"] == []
+    assert not any(segment.get("claim_id") for segment in result["segments"])
+    if reason == "composite_disclosure_unavailable":
+        assert result["synthesis_status"] == "skipped_evidence"
+        assert result["sufficiency"] == "insufficient"
+        assert result["evidence"]["text_coverage"] == "incomplete"
+        assert not result["analysis"]["requirements"][-1]["satisfied"]
+        assert any("未完整覆盖" in gap for gap in result["gaps"])
+    else:
+        assert result["synthesis_status"] == "failed"
 
 
 async def test_composite_can_be_disabled_independently_of_text_generation(monkeypatch):

@@ -87,6 +87,7 @@ class ResolvedQuestion:
     growth_requirement: GrowthRequirement | None = None
     status: Literal["resolved"] = "resolved"
     r06: bool = False
+    disclosure_query: str | None = None
 
 
 @dataclass(frozen=True)

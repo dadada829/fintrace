@@ -18,7 +18,7 @@ from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
 
 SHA256 = r"^[0-9a-f]{64}$"
 COVERAGE_POLICY = "selected-quote-coverage-v1"
-COMPOSITE_COVERAGE_POLICY = "composite-disclosure-coverage-v16"
+COMPOSITE_COVERAGE_POLICY = "composite-disclosure-coverage-v17"
 
 
 class _ModelCalibrationBinding(BaseModel):
@@ -49,6 +49,7 @@ class _ModelCalibrationBinding(BaseModel):
         "composite-disclosure-coverage-v14",
         "composite-disclosure-coverage-v15",
         "composite-disclosure-coverage-v16",
+        "composite-disclosure-coverage-v17",
     ]
     coverage_model: str = Field(min_length=1)
     coverage_provider: str = Field(min_length=1)
@@ -61,6 +62,7 @@ class _ModelCalibrationBinding(BaseModel):
 class CalibrationBinding(_ModelCalibrationBinding):
     intent: Literal["text_evidence"]
     route: Literal["text_retrieval"]
+    retrieval_policy: Literal["a-share-hybrid-rewrite-v1"] | None = None
 
 
 class TableRerankBinding(_ModelCalibrationBinding):
@@ -101,6 +103,9 @@ class TableLexicalBinding(BaseModel):
     parser_version: str = Field(min_length=1)
     intent: Literal["fact_query"]
     route: Literal["table_fallback"]
+    retrieval_policy: (
+        Literal["a-share-table-lexical-v1", "a-share-table-lexical-rewrite-v1"] | None
+    ) = None
     rrf_k: int = Field(gt=0)
     rrf_top_n: int = Field(gt=0)
     rerank_top_n: int = Field(gt=0)
@@ -160,7 +165,7 @@ def load_calibrations(path: str | None, expected_sha256: str | None) -> Calibrat
             ScoreCalibration(
                 scoring_path=entry.scoring_path,
                 model=entry.model,
-                config_ref=entry.config_ref.model_dump(),
+                config_ref=entry.config_ref.model_dump(exclude_none=True),
                 trained_on=f"{entry.trained_on}@{actual}",
                 min_relevant_score=entry.threshold,
             )
@@ -189,6 +194,7 @@ def pipeline_digest() -> str:
         app / "ingest/html_authority.py",
         app / "ingest/normalize.py",
         app / "ingest/parser.py",
+        app / "ingest/pdf_context.py",
         app / "ingest/statements.py",
         app / "embed/client.py",
         app / "embed/store.py",

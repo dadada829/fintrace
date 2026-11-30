@@ -1,15 +1,61 @@
 """只冻结实际参与覆盖核验的选段；不新增检索或扩展来源集合。"""
 
 import json
+from collections import defaultdict
 from typing import Any
+from uuid import UUID
 
 from app.answer.contracts import GroundingContext, GroundingQuote
 from app.api.product_quotes import QuoteDecision, _matches_witness, coverage_quote_options
 from app.api.schemas.retrieve import EvidenceBundleModel
+from app.rag.hydration import OriginalSourceLoader, normalize_quote, quote_hash
+from app.rag.original_pdf import read_pdf_boxes
 
 
 class GroundingUnavailableError(ValueError):
     """生成所需的请求内见证或来源身份不完整。"""
+
+
+def check_pdf_citations(raw: bytes, source_sha256: str, citations: list[dict[str, Any]]) -> bool:
+    """Read the exact physical locations, retaining the complete surrounding wording."""
+    locations = []
+    for citation in citations:
+        if not citation["locators"]:
+            return False
+        for locator in citation["locators"]:
+            page, bbox = locator.get("page_no"), locator.get("bbox")
+            if type(page) is not int or not bbox or len(bbox) != 4:
+                return False
+            locations.append((page, (bbox[0], bbox[1], bbox[2], bbox[3])))
+    try:
+        pieces = iter(read_pdf_boxes(raw, source_sha256=source_sha256, locations=tuple(locations)))
+    except (ValueError, RuntimeError):
+        return False
+    for citation in citations:
+        blocks = [next(pieces) for _ in citation["locators"]]
+        expected = normalize_quote(citation["quote"])
+        actual = normalize_quote("\n".join(blocks))
+        if (
+            not all(blocks)
+            or expected != citation["quote_normalized"]
+            or quote_hash(expected) != citation["quote_hash"]
+            or not (_matches_witness(expected, actual) and _matches_witness(actual, expected))
+        ):
+            return False
+    return bool(citations)
+
+
+async def verify_native_citations(
+    citations: list[dict[str, Any]], loader: OriginalSourceLoader
+) -> bool:
+    by_document: dict[tuple[UUID, str], list[dict[str, Any]]] = defaultdict(list)
+    for citation in citations:
+        by_document[UUID(citation["doc_id"]), citation["document_hash"]].append(citation)
+    for (doc_id, sha256), entries in by_document.items():
+        raw = await loader(doc_id, sha256)
+        if raw is None or not check_pdf_citations(raw, sha256, entries):
+            return False
+    return bool(by_document)
 
 
 def build_grounding(
@@ -76,6 +122,17 @@ def build_grounding(
         )
     if used_sources != {source["source_ref"] for source in sources}:
         raise GroundingUnavailableError("生成来源集合与覆盖选段不一致")
+    aspect_witnesses = tuple((aspect.ref, aspect.witnesses) for aspect in decision.aspects)
+    if aspect_witnesses and (
+        not disclosure_only
+        or any(
+            aspect.status != "covered"
+            or not aspect.witnesses
+            or not set(aspect.witnesses) <= set(decision.witnesses)
+            for aspect in decision.aspects
+        )
+    ):
+        raise GroundingUnavailableError("必需方面与逐字见证不一致")
     limitations = list(dict.fromkeys(bundle.warnings))
     if bundle.retrieval_health == "degraded":
         limitations.append("本次检索存在降级，回答仅依据当前已核验原文。")
@@ -83,7 +140,12 @@ def build_grounding(
         bundle.bundle_id,
         bundle.query,
         json.dumps(bundle.constraints, ensure_ascii=False, sort_keys=True),
-        tuple((f"R{index:02}", r.detail) for index, r in enumerate(bundle.requirements, 1)),
+        tuple((ref, ref.split(".", 1)[1]) for ref, _ in aspect_witnesses)
+        or tuple(
+            (f"R{index:02}", bundle.query if disclosure_only else r.detail)
+            for index, r in enumerate(bundle.requirements, 1)
+        ),
         tuple(quotes),
         tuple((f"L{index:02}", text) for index, text in enumerate(limitations, 1)),
+        aspect_witnesses,
     )

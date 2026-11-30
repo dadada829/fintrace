@@ -26,6 +26,21 @@ _DOC2 = uuid.uuid4()
 @pytest.mark.parametrize(
     "query",
     [
+        "Was consolidated gross profit measured in fiscal 2024 or fiscal 2025?",
+        "合并毛利润是多少？手上有 2024 年和 2025 年两列。",
+    ],
+)
+def test_multiple_years_without_comparison_require_clarification(query):
+    from app.rag.structured import decide_route
+
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={_DOC}))
+    assert parsed.constraints.period is None
+    assert decide_route(parsed, ()).channel is RouteChannel.CLARIFY
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
         "Snap-on 对产品和服务销售收入的确认条件及计量依据是什么？",
         "Snap-on 境外子公司的资产负债与收支分别按什么汇率折算，折算差额列在哪里？",
         "Dover 如何区分保证类保修和服务类保修，是否各自构成独立履约义务？",

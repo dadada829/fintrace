@@ -1,12 +1,14 @@
 """在检索与覆盖判定之后，为产品问答生成可追溯的展示内容。"""
 
+from __future__ import annotations
+
 import asyncio
 import logging
 import time
 import uuid
 from dataclasses import asdict, replace
 from decimal import Decimal, DecimalException
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import select
 
@@ -19,8 +21,9 @@ from app.answer.generation import (
     registered_synthesis_model,
     synthesis_identity,
 )
-from app.answer.grounding import GroundingUnavailableError, build_grounding
+from app.answer.grounding import GroundingUnavailableError, build_grounding, verify_native_citations
 from app.answer.validation import (
+    DisclosureCoverageGapError,
     DraftRejectedError,
     render_claims,
     validate_draft,
@@ -35,6 +38,10 @@ from app.embed.jobs import Factory, digest
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY
 from app.rag.evaluation import LEGAL_VALUE_PAIRS
 from app.rag.hydration import normalize_quote, quote_hash
+
+if TYPE_CHECKING:
+    from app.answer.requirement_diagnostics import DisclosureDiagnostics
+    from app.rag.hydration import OriginalSourceLoader
 
 _NUMERIC_ROUTES = {"facts": "fact", "calculation": "calc", "table_fallback": "table"}
 logger = logging.getLogger(__name__)
@@ -261,6 +268,9 @@ async def synthesize_answer(
     numeric_warnings: tuple[str, ...] = (),
     dispatch_guard: DispatchGuard | None = None,
     request_budget: RequestModelBudget | None = None,
+    diagnostics: DisclosureDiagnostics | None = None,
+    original_source: OriginalSourceLoader | None = None,
+    numeric_citations: tuple[dict[str, Any], ...] = (),
 ) -> dict[str, Any]:
     """冻结最终裁决；任一步拒绝都原子回退，不改变证据状态或检索健康。"""
     config = manager.file.answer_synthesis
@@ -301,6 +311,8 @@ async def synthesize_answer(
         audit["reason_code"] = "deterministic_answer"
         return result
     composite = deterministic_claim is not None
+    profile = config.a_share_profile
+    stage_context = bool(composite and profile and profile.stage_context_enabled)
     generation_enabled = config.composite_enabled if composite else config.text_evidence_enabled
     if not generation_enabled or not manager.file.ingest.product_models_enabled:
         result["synthesis_status"] = "disabled"
@@ -339,15 +351,36 @@ async def synthesize_answer(
         deadline,
         dispatch_guard=dispatch_guard,
         request_budget=request_budget,
+        stage_context=stage_context,
     )
     try:
         if time.monotonic() >= deadline:
             raise SynthesisUnavailableError("skipped_deadline", "request_deadline")
         async with asyncio.timeout_at(deadline):
+            if diagnostics is not None:
+                diagnostics.advance("disclosure_source")
             sources = await _resolve_sources(factory, baseline["citations"], allowed)
+            if stage_context:
+                audit["context_policy"] = "a-share-stage-context-v1"
+                if dispatch_guard is not None:
+                    async with factory() as session:
+                        await dispatch_guard(session, "profile_read")
+                if (
+                    not decision.aspects
+                    or original_source is None
+                    or not await verify_native_citations(
+                        [*numeric_citations, *baseline["citations"]], original_source
+                    )
+                ):
+                    raise PresentationUnavailableError("所选数值和披露无法在同版 PDF 原件复核")
+            if diagnostics is not None:
+                diagnostics.advance("grounding")
             context = build_grounding(
                 bundle, decision, baseline["citations"], sources, disclosure_only=composite
             )
+            if diagnostics is not None:
+                diagnostics.grounding_refs = tuple(quote.quote_ref for quote in context.quotes)
+                diagnostics.advance("generation")
             if composite:
                 limitations = dict.fromkeys(
                     (*dict(context.limitations).values(), *numeric_warnings)
@@ -367,6 +400,8 @@ async def synthesize_answer(
             else:
                 audit["context_sha256"] = digest(asdict(context))
                 draft = await runner.generate(context)
+            if diagnostics is not None:
+                diagnostics.advance("draft_validation")
             validate_draft(
                 draft,
                 context,
@@ -391,34 +426,69 @@ async def synthesize_answer(
                         segment["text"] = f"公司披露：{segment['text']}"
                 segments.insert(0, deterministic_claim)
             answer = "\n".join(segment["text"] for segment in segments)
+            if diagnostics is not None:
+                diagnostics.advance("semantic_verification")
             verification = (
                 await runner.verify(context, draft, answer, deterministic_claim=deterministic_claim)
                 if composite
                 else await runner.verify(context, draft, answer)
             )
-            validate_verification(draft, context, verification)
+            audit["verification_sha256"] = digest(verification.model_dump(mode="json"))
+            if diagnostics is not None and context.aspect_witnesses:
+                diagnostics.observe_verification(verification, draft)
+            validate_verification(draft, context, verification, disclosure_only=composite)
+            citations = baseline["citations"]
+            if stage_context:
+                used = {ref for segment in segments for ref in segment.get("source_refs", ())}
+                published = [
+                    (citation, source)
+                    for citation, source in zip(citations, sources, strict=True)
+                    if source["source_ref"] in used
+                ]
+                citations = [citation for citation, _ in published]
+                sources = [source for _, source in published]
+                if dispatch_guard is not None:
+                    async with factory() as session:
+                        await dispatch_guard(session, "profile_read")
+                if original_source is None or not await verify_native_citations(
+                    [*numeric_citations, *citations], original_source
+                ):
+                    raise PresentationUnavailableError("发布引用无法回查同版 PDF 原件")
             if time.monotonic() >= deadline:
                 raise SynthesisUnavailableError("failed", "request_deadline")
-            audit.update(
-                validated=True,
-                reason_code="verified",
-                verification_sha256=digest(verification.model_dump(mode="json")),
-            )
+            audit.update(validated=True, reason_code="verified")
+            if context.aspect_witnesses:
+                for segment in segments:
+                    if segment.get("quote_refs"):
+                        segment["requirement_refs"] = ["R01"]
             quote_refs = {quote.source_ref: quote.quote_ref for quote in context.quotes}
             result.update(
                 answer=answer,
                 answer_mode="grounded_generation",
                 synthesis_status="succeeded",
                 segments=segments,
+                citations=citations,
                 sources=[
                     {**source, "quote_ref": quote_refs[source["source_ref"]]} for source in sources
                 ],
             )
             if composite:
-                result["verified_disclosure_requirements"] = {
-                    verdict.requirement_ref: verdict.claim_ids
-                    for verdict in verification.requirements
-                }
+                result["verified_disclosure_requirements"] = (
+                    {
+                        "R01": list(
+                            dict.fromkeys(
+                                claim_id
+                                for verdict in verification.requirements
+                                for claim_id in verdict.claim_ids
+                            )
+                        )
+                    }
+                    if context.aspect_witnesses
+                    else {
+                        verdict.requirement_ref: verdict.claim_ids
+                        for verdict in verification.requirements
+                    }
+                )
     except PresentationUnavailableError:
         # 版本或原文身份失效时，不能再次交付同一非法来源的原文回退。
         result.update(
@@ -431,6 +501,9 @@ async def synthesize_answer(
         audit["reason_code"] = "source_identity_unavailable"
     except GroundingUnavailableError:
         audit["reason_code"] = "grounding_unavailable"
+    except DisclosureCoverageGapError as exc:
+        result["synthesis_status"] = "skipped_evidence"
+        audit["reason_code"] = str(exc)
     except DraftRejectedError as exc:
         result["synthesis_status"] = "failed"
         audit["reason_code"] = str(exc)

@@ -12,14 +12,17 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
+from unittest.mock import AsyncMock
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.api.routers import retrieve as retrieve_router
 from app.facts.query import FactSource, FactView
+from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
 from app.rag.facts_scope import ScopedFactView
 from app.rag.fanout import ChannelRun, FanoutResult
 from app.rag.hydration import (
@@ -40,6 +43,7 @@ from app.rag.models import (
 from app.rag.rerank_stage import RerankStageResult, build_ranking_chain
 from app.rag.rrf import RankedCandidate, fuse_channels
 from tests.conftest import build_app, make_registry
+from tests.test_rag_evaluation import _table_row_hydrated
 
 DOC = uuid.UUID(int=0xD0C)
 FACT_A = uuid.UUID(int=0xF1)
@@ -287,6 +291,156 @@ def _body(**overrides: object) -> dict[str, object]:
     }
     base.update(overrides)
     return base
+
+
+@pytest.mark.parametrize("matching_calibration", [False, True])
+def test_a_share_table_route_uses_only_table_lexical_and_its_own_calibration(
+    client, monkeypatch, matching_calibration
+):
+    row = replace(
+        _table_row_hydrated(),
+        channel_scores={"table_lexical": 0.9},
+        scoring_source="rrf",
+        rerank_score=None,
+    )
+    structured = StructuredHydration(items=(), dropped=(), requested=0)
+    _install_stubs(
+        monkeypatch,
+        outcome=StructuredOutcome(RouteChannel.TABLE_FALLBACK, ProbeReason.FACT_ABSENT),
+        structured=structured,
+    )
+    registry = CalibrationRegistry()
+    policy = "a-share-table-lexical-rewrite-v1"
+    registry.register(
+        ScoreCalibration(
+            "lexical",
+            min_relevant_score=0.8,
+            config_ref={"retrieval_policy": policy} if matching_calibration else {},
+        )
+    )
+    monkeypatch.setattr(
+        retrieve_router,
+        "_deps",
+        lambda _: replace(
+            _fake_deps(),
+            a_share_adaptive=True,
+            a_share_rewrite=True,
+            calibrations=registry,
+        ),
+    )
+    monkeypatch.setattr(retrieve_router, "corpus_digest", AsyncMock(return_value="a" * 64))
+    table = AsyncMock(
+        return_value=FanoutResult(
+            runs=(
+                ChannelRun(
+                    "table_lexical",
+                    "ok",
+                    (RankedCandidate(row.chunk_id, row.text, 0.9, "table_lexical"),),
+                ),
+            ),
+            embedding_shared=False,
+        )
+    )
+    legacy = AsyncMock(side_effect=AssertionError("unexpected hybrid recall"))
+    rerank = AsyncMock(side_effect=AssertionError("unexpected rerank"))
+    hydrate = AsyncMock(return_value=RankingHydration((row,), (), 1, False))
+    monkeypatch.setattr(retrieve_router, "run_table_lexical", table)
+    monkeypatch.setattr(retrieve_router, "run_four_channels", legacy)
+    monkeypatch.setattr(retrieve_router, "_run_rerank", rerank)
+    monkeypatch.setattr(retrieve_router, "_hydrate_ranking", hydrate)
+
+    response = client.post(URL, json=_body(scope="consolidated", currency="CNY"))
+
+    assert response.status_code == 200, response.text
+    bundle = response.json()["data"]
+    assert bundle["manifest_ref"]["retrieval_policy"] == policy
+    assert table.await_args.kwargs["query"] == "营业收入"
+    assert table.await_args.kwargs["allowed_doc_ids"] == {DOC}
+    assert hydrate.await_args.kwargs["a_share_table_proof"] is True
+    assert legacy.await_count == rerank.await_count == 0
+    assert bool(bundle["answer_slots"]) == matching_calibration
+    if not matching_calibration:
+        assert "score_uncalibrated" in bundle["reason_codes"]
+
+
+def test_a_share_unique_fact_skips_recall_but_keeps_statement_recheck(client, monkeypatch):
+    outcome = _fact_outcome()
+    _install_stubs(monkeypatch, outcome=outcome)
+    monkeypatch.setattr(
+        retrieve_router,
+        "_deps",
+        lambda _: replace(_fake_deps(), a_share_adaptive=True, a_share_rewrite=True),
+    )
+    recheck = AsyncMock(return_value=None)
+    table = AsyncMock(side_effect=AssertionError("unexpected table recall"))
+    hybrid = AsyncMock(side_effect=AssertionError("unexpected hybrid recall"))
+    rerank = AsyncMock(side_effect=AssertionError("unexpected rerank"))
+    monkeypatch.setattr(retrieve_router, "recheck_statement_rows", recheck)
+    monkeypatch.setattr(retrieve_router, "run_table_lexical", table)
+    monkeypatch.setattr(retrieve_router, "run_four_channels", hybrid)
+    monkeypatch.setattr(retrieve_router, "_run_rerank", rerank)
+
+    response = client.post(URL, json=_body(scope="consolidated", currency="CNY"))
+
+    assert response.status_code == 200, response.text
+    assert response.json()["data"]["answer_slots"]
+    recheck.assert_awaited_once()
+    assert recheck.await_args.args[2] is outcome
+    assert table.await_count == hybrid.await_count == rerank.await_count == 0
+
+
+def test_a_share_table_route_requires_one_report(client, monkeypatch):
+    _install_stubs(
+        monkeypatch,
+        outcome=StructuredOutcome(RouteChannel.TABLE_FALLBACK, ProbeReason.FACT_ABSENT),
+        structured=StructuredHydration(items=(), dropped=(), requested=0),
+    )
+    monkeypatch.setattr(
+        retrieve_router,
+        "_deps",
+        lambda _: replace(_fake_deps(), a_share_adaptive=True),
+    )
+    recall = AsyncMock(side_effect=AssertionError("unexpected recall"))
+    monkeypatch.setattr(retrieve_router, "_run_retrieval_chain", recall)
+    response = client.post(
+        URL,
+        json=_body(
+            scope="consolidated",
+            currency="CNY",
+            allowed_doc_ids=[str(DOC), str(uuid.UUID(int=2))],
+        ),
+    )
+
+    assert response.status_code == 200, response.text
+    assert "identity_ambiguous" in response.json()["data"]["reason_codes"]
+    assert response.json()["data"]["answer_slots"] == []
+    recall.assert_not_awaited()
+
+
+def test_a_share_hybrid_rewrite_preserves_the_original_query_and_allowed_scope(client, monkeypatch):
+    _install_stubs(
+        monkeypatch,
+        outcome=_text_outcome(),
+        structured=StructuredHydration(items=(), dropped=(), requested=0),
+    )
+    monkeypatch.setattr(
+        retrieve_router,
+        "_deps",
+        lambda _: replace(
+            _fake_deps(),
+            a_share_adaptive=True,
+            a_share_rewrite=True,
+        ),
+    )
+    hybrid = AsyncMock(return_value=_ok_fanout())
+    monkeypatch.setattr(retrieve_router, "run_four_channels", hybrid)
+    query = "收入何时确认"
+    response = client.post(URL, json=_body(query=query))
+    assert response.status_code == 200, response.text
+    assert response.json()["data"]["query"] == query
+    assert hybrid.await_args.kwargs["allowed_doc_ids"] == {DOC}
+    assert hybrid.await_args.kwargs["query"] == query
+    assert "确认时点" in hybrid.await_args.kwargs["lexical_query"]
 
 
 # ---------------------------------------------------------------------------

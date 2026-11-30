@@ -101,8 +101,13 @@ class ResolutionSource(StrEnum):
     EXPLICIT = "explicit"  # 调用方显式输入
     RULE = "rule"  # 确定性规则解析
     DOC_METADATA = "doc_metadata"  # 已验证的文档元数据
+    MODEL_CANDIDATE = "model_candidate"  # 通过服务端白名单复核的意图候选
     MISSING = "missing"
     AMBIGUOUS = "ambiguous"
+
+
+def is_week_based_annual_duration(period_start: date, period_end: date) -> bool:
+    return (period_end - period_start).days in {52 * 7 - 1, 53 * 7 - 1}
 
 
 @dataclass(frozen=True)
@@ -124,7 +129,7 @@ class PeriodWindow:
         return (
             self.period_type is PeriodType.DURATION
             and self.period_start is not None
-            and (self.period_end - self.period_start).days in {52 * 7 - 1, 53 * 7 - 1}
+            and is_week_based_annual_duration(self.period_start, self.period_end)
         )
 
 

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -399,7 +400,7 @@ class PreparationSection(_Section):
     handoff_public_key_b64: str | None = None
 
     @model_validator(mode="after")
-    def catalog_pair(self):
+    def catalog_pair(self) -> PreparationSection:
         if (self.catalog_file is None) != (self.catalog_sha256 is None):
             raise ValueError("准备目录文件与摘要须同时登记")
         if self.enabled and self.catalog_file is None:
@@ -443,6 +444,76 @@ class AnswerR06Policy(_Section):
     divergence_threshold: Decimal = Field(ge=0, allow_inf_nan=False)
 
 
+class AShareReport(_Section):
+    """Server-reviewed Chinese annual PDF for the A_SHARE_V1 experiment."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    doc_id: UUID
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_version: int = Field(ge=1)
+    parser_version: str = Field(min_length=1)
+    locator_version: str = Field(min_length=1)
+    entity_id: UUID
+    exchange_namespace: Literal["cn-sse", "cn-szse", "cn-bse"]
+    ticker: str = Field(pattern=r"^[0-9]{6}$")
+    fiscal_year: int = Field(ge=1990, le=2099)
+    official_report_ref: str = Field(min_length=1)
+    nonfinancial_industry_ref: str = Field(min_length=1)
+
+
+class AShareProfile(_Section):
+    """Opt-in manifest of reviewed reports and signed-off capabilities."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    policy_version: str = Field(min_length=1)
+    reports: tuple[AShareReport, ...] = Field(min_length=1)
+    metric_codes: frozenset[str] = Field(min_length=1)
+    hybrid_intent_enabled: bool = False
+    adaptive_retrieval_enabled: bool = False
+    lexical_rewrite_enabled: bool = False
+    requirement_coverage_enabled: bool = False
+    gap_retrieval_enabled: bool = False
+    stage_context_enabled: bool = False
+
+    @model_validator(mode="after")
+    def check_manifest(self) -> AShareProfile:
+        if self.gap_retrieval_enabled and not self.requirement_coverage_enabled:
+            raise ValueError("A_SHARE_V1 同报告补证需要启用需求级覆盖")
+        if self.stage_context_enabled and not self.requirement_coverage_enabled:
+            raise ValueError("A_SHARE_V1 阶段上下文需要启用需求级覆盖")
+        if len({report.doc_id for report in self.reports}) != len(self.reports):
+            raise ValueError("A_SHARE_V1 审核清单中文档身份重复")
+        from app.facts.metric_dict import by_code
+
+        core = {
+            "total_assets",
+            "total_current_assets",
+            "cash_and_equivalents",
+            "accounts_receivable_net",
+            "inventories",
+            "total_liabilities",
+            "total_current_liabilities",
+            "accounts_payable",
+            "total_equity",
+            "total_liabilities_and_equity",
+            "total_revenue",
+            "cost_of_revenue",
+            "operating_income",
+            "income_before_tax",
+            "net_income",
+            "net_income_attributable_parent",
+            "cfo_operating",
+            "cfi_investing",
+            "cff_financing",
+            "cash_at_end_of_period",
+        }
+        if not self.metric_codes <= core or any(
+            by_code(code) is None for code in self.metric_codes
+        ):
+            raise ValueError("A_SHARE_V1 清单超出核心指标范围")
+        return self
+
+
 class AnswerSynthesisSection(_Section):
     """文本与联合分析独立开关；费用政策绑定实际模型和端点。"""
 
@@ -450,6 +521,8 @@ class AnswerSynthesisSection(_Section):
     text_evidence_enabled: bool = True
     composite_enabled: bool = True
     m3a_plan_receipt_enabled: bool = False
+    rag_requirement_diagnostics_enabled: bool = False
+    a_share_profile: AShareProfile | None = None
     r06_policy: AnswerR06Policy | None = None
     max_output_tokens: Literal[1024] = 1024
     max_generation_calls: Literal[1] = 1

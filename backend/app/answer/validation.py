@@ -10,13 +10,26 @@ class DraftRejectedError(ValueError):
     """供应商草稿不能作为已验证答案交付。"""
 
 
+class DisclosureCoverageGapError(DraftRejectedError):
+    """A well-formed verification found an unmet disclosure requirement."""
+
+
 def _has_numeric_expression(text: str, *, disclosure_only: bool = False) -> bool:
     if disclosure_only:
         # Relative references and pronouns do not state a financial value.
         # The verifier still checks what they refer to and the reporting period.
         text = re.sub(
             r"(?<![零〇一二三四五六七八九十百千万亿两第])"
-            r"(?:两者|二者|上一财年|前一期|同一资产负债表日|二手(?=设备|车辆|商品|市场))",
+            r"(?:两者|二者|上一财年|前一期|任(?:意)?一时点|同一(?:会计|报告)?期间|"
+            r"同一资产负债表日|二手(?=设备|车辆|商品|市场))",
+            "",
+            text,
+        )
+        # Qualitative disclosure can identify a counterparty role or the name of a measure.
+        # Keep adjacent quantities and actual percentages subject to the regular check.
+        text = re.sub(r"(?<=[从由往至])另?一(?:个)?(?=第三方配送中心)", "", text)
+        text = re.sub(
+            r"(?<![零〇一二三四五六七八九十百千万亿两第\d])第三方|百分比",
             "",
             text,
         )
@@ -86,6 +99,9 @@ def validate_draft(
         raise DraftRejectedError("claim_identity")
     quotes = {quote.quote_ref for quote in context.quotes}
     requirements = dict(context.requirements)
+    aspect_quotes = {
+        ref: {quote for quote, _ in witnesses} for ref, witnesses in context.aspect_witnesses
+    }
     limitations = dict(context.limitations)
     covered = set()
     for claim in draft.claims:
@@ -110,6 +126,14 @@ def validate_draft(
         else:
             if not claim.quote_refs or claim.limitation_ref is not None:
                 raise DraftRejectedError("claim_source")
+            if aspect_quotes and (
+                not claim.requirement_refs
+                or any(
+                    not aspect_quotes[ref].intersection(claim.quote_refs)
+                    for ref in claim.requirement_refs
+                )
+            ):
+                raise DraftRejectedError("claim_aspect_witness_missing")
             # M2 没有合法数值槽；包括年份、中文数词和比例在内的数值不自由转述。
             # Unicode numeric 覆盖全角、上标、罗马数字等；遇到数值表达整次退回原文。
             if _has_numeric_expression(text, disclosure_only=disclosure_only):
@@ -120,15 +144,20 @@ def validate_draft(
 
 
 def validate_verification(
-    draft: ClaimDraft, context: GroundingContext, verification: Verification
+    draft: ClaimDraft,
+    context: GroundingContext,
+    verification: Verification,
+    *,
+    disclosure_only: bool = False,
 ) -> None:
     by_id = {claim.id: claim for claim in draft.claims}
     verdicts = {v.claim_id: v.status for v in verification.claims}
+    all_supported = all(status == "supported" for status in verdicts.values())
     if (
         len(verdicts) != len(verification.claims)
         or verdicts.keys() != by_id.keys()
-        or any(status != "supported" for status in verdicts.values())
         or not verification.limitations_preserved
+        or (not disclosure_only and not all_supported)
     ):
         raise DraftRejectedError("semantic_support_rejected")
     checked = {r.requirement_ref for r in verification.requirements}
@@ -139,7 +168,7 @@ def validate_verification(
         raise DraftRejectedError("output_coverage_missing")
     for requirement in verification.requirements:
         if (
-            requirement.status != "complete"
+            (requirement.status == "complete" and not requirement.claim_ids)
             or len(set(requirement.claim_ids)) != len(requirement.claim_ids)
             or not set(requirement.claim_ids) <= by_id.keys()
             or any(
@@ -149,3 +178,19 @@ def validate_verification(
             )
         ):
             raise DraftRejectedError("output_coverage_rejected")
+    statuses = {r.status for r in verification.requirements}
+    if (
+        disclosure_only
+        and "incomplete" in statuses
+        and "unknown" not in statuses
+        and all(
+            verdicts[claim_id] == "supported"
+            for requirement in verification.requirements
+            for claim_id in requirement.claim_ids
+        )
+    ):
+        raise DisclosureCoverageGapError("composite_disclosure_unavailable")
+    if not all_supported:
+        raise DraftRejectedError("semantic_support_rejected")
+    if statuses != {"complete"}:
+        raise DraftRejectedError("output_coverage_rejected")

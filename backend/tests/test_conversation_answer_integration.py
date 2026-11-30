@@ -1,6 +1,7 @@
 """Exercise the product turn route against PostgreSQL and the existing fact pipeline."""
 
 import asyncio
+import logging
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from json import dumps
@@ -12,14 +13,17 @@ import pytest
 import pytest_asyncio
 from sqlalchemy import MetaData, func, select, text
 
+from app import __version__
 from app.api.product_budget import BudgetSender
 from app.api.routers import conversations, retrieve, upload_product
-from app.config.models import AnswerSynthesisSection
+from app.config.models import AnswerR06Policy, AnswerSynthesisSection, AShareProfile, AShareReport
 from app.db.models import Base
 from app.db.models.conversations import ConversationSession, ConversationTurn
+from app.db.models.fact_jobs import EntityIdentifier, FactProductionJob
 from app.db.models.index_jobs import IndexBatch, ProductModelCall, ProductQuestion
 from app.db.models.ingest import Block, Document
 from app.errors import RunStateConflictError
+from app.ingest.models import SourceKind
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY, runtime_config
 from app.rag.evaluation import (
     CalibrationRegistry,
@@ -31,8 +35,9 @@ from app.rag.evaluation import (
     SourceType,
     _constraints_view,
 )
-from app.rag.hydration import SourceLocator, normalize_quote, quote_hash
-from app.rag.models import Intent, RouteChannel
+from app.rag.hydration import LOCATOR_VERSION, SourceLocator, normalize_quote, quote_hash
+from app.rag.models import Intent, ResolutionSource, RouteChannel
+from tests.test_answer_a_share import EXPRESSION
 from tests.test_answer_synthesis import draft_payload, verification_payload
 from tests.test_conversation_api_integration import ALICE, BOB, COLLECTION, build_app
 from tests.test_conversation_repository import conversation_factory  # noqa: F401
@@ -40,6 +45,12 @@ from tests.test_upload_facts_integration import annual, upload
 
 pytestmark = pytest.mark.integration
 DISCLOSURE = "Revenue increased primarily due to stronger demand for existing products."
+OPERATING_CASH_FLOW = (
+    "<h2>CONSOLIDATED STATEMENTS OF CASH FLOWS</h2><p>(in millions)</p>"
+    "<table><tr><th>USD in millions</th><th>Year Ended December 31, 2025</th>"
+    "<th>Year Ended December 31, 2024</th></tr>"
+    "<tr><td>Net cash provided by operating activities</td><td>20</td><td>20</td></tr></table>"
+)
 
 
 async def install_numeric_schema(factory):
@@ -78,14 +89,15 @@ async def install_numeric_schema(factory):
 
 
 @pytest_asyncio.fixture
-async def product(conversation_factory, monkeypatch):  # noqa: F811
+async def product(conversation_factory, monkeypatch, request):  # noqa: F811
     fixture = conversation_factory
     app, visible = build_app(monkeypatch, factory=fixture)
     engine = fixture.kw["bind"]
     await install_numeric_schema(fixture)
-    ingest, facts, document_job, result = await upload(
-        fixture, annual(extra=f"<h2>Management discussion</h2><p>{DISCLOSURE}</p>")
-    )
+    extra = f"<h2>Management discussion</h2><p>{DISCLOSURE}</p>"
+    if getattr(request, "param", None) == "r06":
+        extra = OPERATING_CASH_FLOW + extra
+    ingest, facts, document_job, result = await upload(fixture, annual(extra=extra))
     try:
         assert result.status == "succeeded", result.reason
         visible["alice"].add(document_job.doc_id)
@@ -114,6 +126,39 @@ def intent(query, *, version=0):
         "expected_context_version": version,
         "question": query,
     }
+
+
+@pytest.mark.parametrize("product", ["r06"], indirect=True)
+async def test_r06_reads_persisted_facts_and_replays_the_verified_conversation(product):
+    client, factory, path, doc_id, visible, app = product
+    app.state.config.file.answer_synthesis.r06_policy = AnswerR06Policy(
+        revenue_metric="total_revenue", max_period_day_difference=1, divergence_threshold="0.05"
+    )
+    question = "Upload Test Inc. 2025年合并营业收入与经营现金流增速是否背离？"
+    request = {"query": question, "allowed_doc_ids": [str(doc_id)]}
+    stateless_response = await client.post("/api/v1/answers", json=request)
+    assert stateless_response.status_code == 200, stateless_response.text
+
+    response = await client.post(f"{path}/turns", json=intent(question))
+    assert response.status_code == 200, response.text
+    turn = response.json()["data"]
+    answer = turn["answer"]
+    rule = answer["analysis"]["rule"]
+    assert answer["sufficiency"] == "sufficient", answer
+    assert rule["outcome"] == "triggered"
+    assert len(rule["inputs"]) == 4
+    assert rule == stateless_response.json()["data"]["analysis"]["rule"]
+    assert {item["doc_id"] for item in answer["sources"]} == {str(doc_id)}
+    assert len(answer["evidence"]["answer_slots"]) == 4
+
+    url = f"{path}/turns/{turn['turn_id']}"
+    saved = (await client.get(url)).json()["data"]
+    assert saved["answer"] == answer
+    async with factory() as db:
+        assert await db.scalar(select(func.count()).select_from(ProductModelCall)) == 0
+    visible["alice"].remove(doc_id)
+    after_revocation = (await client.get(url)).json()["data"]
+    assert after_revocation["content_hidden"] and after_revocation["answer"] is None
 
 
 async def test_real_retrieval_followups_replay_and_revoke(product):
@@ -246,7 +291,7 @@ async def test_interrupted_dispatch_is_durable_and_never_sent_again(product, mon
         sent.append(request.url)
         raise httpx.ReadTimeout("provider response lost")
 
-    async def dispatch(_, resolution, question_id, deadline, guard):
+    async def dispatch(_, resolution, question_id, deadline, guard, request_budget=None):
         sender = BudgetSender(factory, config, "alice", "llm", guard=guard, step="quote_selection")
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as provider:
             await sender.bind("https://fixture.invalid", {"model": "fixture", "messages": []})(
@@ -361,7 +406,10 @@ async def test_growth_rechecks_direction_and_shares_legacy_question_limit(produc
 
 
 @pytest.mark.parametrize("decision", ["supported", "unknown", "stale_calibration"])
-async def test_growth_disclosure_publication_and_replay(product, monkeypatch, decision):
+@pytest.mark.parametrize("diagnostics_enabled", [False, True])
+async def test_growth_disclosure_publication_and_replay(
+    product, monkeypatch, caplog, decision, diagnostics_enabled
+):
     client, factory, path, doc_id, _, app = product
     manager = app.state.config
     config = manager.file.ingest
@@ -370,9 +418,11 @@ async def test_growth_disclosure_publication_and_replay(product, monkeypatch, de
     config.product_llm_input_price_per_million = 1
     config.product_llm_output_price_per_million = 1
     config.indexing_total_budget = 1
+    caplog.set_level(logging.INFO, logger="app.answer.requirement_diagnostics")
     manager.file.answer_synthesis = AnswerSynthesisSection(
         enabled=True,
         composite_enabled=True,
+        rag_requirement_diagnostics_enabled=diagnostics_enabled,
         model=manager.llm_model,
         provider=manager.llm_base_url,
         billing_reference="fixture",
@@ -519,6 +569,27 @@ async def test_growth_disclosure_publication_and_replay(product, monkeypatch, de
         assert turn["answer"]["reason"] == "growth_disclosure_unqualified"
         assert "需求走强" not in turn["answer"]["answer"]
 
+    traces = [
+        record.requirement_diagnostics
+        for record in caplog.records
+        if record.name == "app.answer.requirement_diagnostics"
+    ]
+    if diagnostics_enabled:
+        (receipt,) = traces
+        assert (
+            receipt["stage"]
+            == {
+                "supported": "joint_validation",
+                "unknown": "semantic_verification",
+                "stale_calibration": "disclosure_setup",
+            }[decision]
+        )
+        assert receipt["joint_complete"] == (decision == "supported")
+        assert DISCLOSURE not in dumps(receipt)
+    else:
+        assert not traces
+    assert "requirement_diagnostics" not in dumps(turn)
+
     async with factory() as db:
         recorded = list(await db.scalars(select(ProductModelCall)))
     if decision == "stale_calibration":
@@ -535,6 +606,128 @@ async def test_growth_disclosure_publication_and_replay(product, monkeypatch, de
             and call.state == "provider_succeeded"
             for call in recorded
         )
+
+
+async def test_a_share_profile_uses_one_metered_intent_per_entry_and_rechecks_scope(
+    product, monkeypatch
+):
+    client, factory, path, doc_id, visible, app = product
+    manager = app.state.config
+    async with factory() as db, db.begin():
+        # Synthetic profile metadata for this wiring test. Keep the original USD
+        # facts, so a qualified intent must still fail CNY evidence admission.
+        document = await db.get(Document, doc_id)
+        document.source_kind = SourceKind.NATIVE_PDF
+        job = await db.scalar(select(FactProductionJob).where(FactProductionJob.doc_id == doc_id))
+        db.add(EntityIdentifier(namespace="cn-szse", value="000001", entity_id=job.entity_id))
+        await db.flush()
+        job.entity_namespace, job.entity_value = "cn-szse", "000001"
+        profile = AShareProfile(
+            policy_version="fixture",
+            hybrid_intent_enabled=True,
+            metric_codes={"total_assets"},
+            reports=(
+                AShareReport(
+                    doc_id=doc_id,
+                    sha256=document.file_hash,
+                    source_version=document.version,
+                    parser_version=__version__,
+                    locator_version=LOCATOR_VERSION,
+                    entity_id=job.entity_id,
+                    exchange_namespace="cn-szse",
+                    ticker="000001",
+                    fiscal_year=2025,
+                    official_report_ref="test-annual",
+                    nonfinancial_industry_ref="test-industry",
+                ),
+            ),
+        )
+
+    config = manager.file.ingest
+    config.product_models_enabled = True
+    config.product_billing_reference = "fixture"
+    config.product_llm_input_price_per_million = 1
+    config.product_llm_output_price_per_million = 1
+    config.indexing_total_budget = 1
+    manager.file.answer_synthesis = AnswerSynthesisSection(
+        model=manager.llm_model,
+        provider=manager.llm_base_url,
+        billing_reference="fixture",
+        request_budget_cny="0.25",
+        a_share_profile=profile,
+    )
+    observed = []
+    run_retrieval = retrieve.run_evidence_retrieval
+
+    async def retrieval(deps, *, parsed=None, **kwargs):
+        assert parsed.sources["metric_code"] is ResolutionSource.MODEL_CANDIDATE
+        assert parsed.constraints.currency == "CNY"
+        assert parsed.constraints.allowed_doc_ids == {doc_id}
+        kwargs["structured_only"] = True
+        return await run_retrieval(deps, parsed=parsed, **kwargs)
+
+    monkeypatch.setattr(retrieve, "run_evidence_retrieval", retrieval)
+    original_post = httpx.AsyncClient.post
+
+    async def post(sender, url, **kwargs):
+        if url == manager.llm_base_url.rstrip("/") + "/chat/completions":
+            observed.append(kwargs["json"]["messages"][1]["content"])
+            return httpx.Response(
+                200,
+                request=httpx.Request("POST", url),
+                json={
+                    "choices": [
+                        {"finish_reason": "stop", "message": {"content": '{"candidate":"M1"}'}}
+                    ],
+                    "usage": {"prompt_tokens": 30, "completion_tokens": 10},
+                },
+            )
+        assert url.startswith("/"), f"Unexpected provider call {url}"
+        return await original_post(sender, url, **kwargs)
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+    question = EXPRESSION.replace("2024", "2025")
+    body = {"query": question, "allowed_doc_ids": [str(doc_id)]}
+    answer = await client.post("/api/v1/answers", json=body)
+    assert answer.status_code == 200, answer.text
+    assert not answer.json()["data"]["evidence"]["answer_slots"]
+    turns = f"{path}/turns"
+    payload = intent(question)
+    result = await client.post(turns, json=payload)
+    assert result.status_code == 200, result.text
+    assert result.json()["data"]["sufficiency"] == "insufficient"
+    repeated = await client.post(turns, json=payload)
+    assert repeated.json() == result.json()
+
+    joint = intent(
+        f"{question}？并请同一份年报中说明资产计量方法和适用条件",
+        version=1,
+    )
+    joined = await client.post(turns, json=joint)
+    assert joined.status_code == 200, joined.text
+    assert (
+        joined.json()["data"]["answer"]["analysis"]["reason_code"]
+        == "composite_numeric_unavailable"
+    )
+
+    async with factory() as db, db.begin():
+        await db.execute(
+            text("UPDATE conversation_sessions SET context = jsonb_strip_nulls(context)")
+        )
+    out_of_scope = intent("2025年第一季度资产总计是多少", version=2)
+    rejected = await client.post(turns, json=out_of_scope)
+    assert rejected.status_code == 200, rejected.text
+    assert rejected.json()["data"]["reason"] == "unsupported_profile"
+    visible["alice"].clear()
+    assert (await client.post("/api/v1/answers", json=body)).status_code == 403
+    assert len(observed) == 3
+    async with factory() as db:
+        calls = list(
+            await db.scalars(select(ProductModelCall).order_by(ProductModelCall.created_at))
+        )
+    assert [call.role for call in calls] == ["intent_parsing"] * 3
+    assert [call.conversation_step for call in calls] == [None, "intent_parsing", "intent_parsing"]
+    assert all(call.state == "provider_succeeded" for call in calls)
 
 
 async def test_oversized_snapshot_is_never_published(product):

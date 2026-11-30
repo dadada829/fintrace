@@ -51,12 +51,12 @@ async def test_composite_five_roles_share_paid_admission(monkeypatch, cap):
     rows = _meter_calls(case.session)
     retrieve_fixture = retrieve.run_evidence_retrieval
 
-    async def retrieve_with_models(deps, *, body, deadline, structured_only=False):
+    async def retrieve_with_models(deps, *, body, deadline, structured_only=False, parsed=None):
         if not structured_only:
             await deps.embedding.embed_query(body.query)
             await deps.rerank.rerank(body.query, ["同一报告的披露"])
         return await retrieve_fixture(
-            deps, body=body, deadline=deadline, structured_only=structured_only
+            deps, body=body, deadline=deadline, structured_only=structured_only, parsed=parsed
         )
 
     monkeypatch.setattr(retrieve, "run_evidence_retrieval", retrieve_with_models)

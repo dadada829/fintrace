@@ -150,8 +150,29 @@ def bind_composite_number(bundle: EvidenceBundleModel) -> CompositeNumber | None
     return CompositeNumber(facts, formula)
 
 
-def disclosure_eligible(text: EvidenceBundleModel, number: CompositeNumber) -> bool:
+def disclosure_sources_match(text: EvidenceBundleModel, number: CompositeNumber) -> bool:
     anchor = number.current.source_fragments[0]
+    return all(
+        (
+            fragment.doc_id,
+            fragment.document_hash,
+            fragment.source_version,
+            fragment.parser_version,
+            fragment.locator_version,
+        )
+        == (
+            anchor.doc_id,
+            anchor.document_hash,
+            anchor.source_version,
+            anchor.parser_version,
+            anchor.locator_version,
+        )
+        for item in text.items
+        for fragment in item.source_fragments
+    )
+
+
+def disclosure_eligible(text: EvidenceBundleModel, number: CompositeNumber) -> bool:
     return (
         text.route == "text_retrieval"
         and text.intent == "text_evidence"
@@ -171,17 +192,7 @@ def disclosure_eligible(text: EvidenceBundleModel, number: CompositeNumber) -> b
         and text.constraints.get("period_end") in {None, number.current.period_end}
         and text.constraints.get("period_start") in {None, number.current.period_start}
         and text.constraints.get("period_type") in {None, number.current.period_type}
-        and all(
-            (
-                fragment.doc_id,
-                fragment.document_hash,
-                fragment.source_version,
-                fragment.parser_version,
-            )
-            == (anchor.doc_id, anchor.document_hash, anchor.source_version, anchor.parser_version)
-            for item in text.items
-            for fragment in item.source_fragments
-        )
+        and disclosure_sources_match(text, number)
     )
 
 

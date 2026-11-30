@@ -24,6 +24,7 @@ class GroundingContext:
     requirements: tuple[tuple[str, str], ...]
     quotes: tuple[GroundingQuote, ...]
     limitations: tuple[tuple[str, str], ...]
+    aspect_witnesses: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = ()
 
 
 class _StrictModel(BaseModel):
@@ -52,7 +53,7 @@ class ClaimVerdict(_StrictModel):
 
 class RequirementVerdict(_StrictModel):
     requirement_ref: str
-    claim_ids: list[str] = Field(min_length=1, max_length=8)
+    claim_ids: list[str] = Field(max_length=8)
     status: Literal["complete", "incomplete", "unknown"]
 
 
