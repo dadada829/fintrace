@@ -4,6 +4,11 @@ import re
 
 from app.ingest.normalize import normalize_text
 
+_CN_STATEMENT_TITLE = (
+    r"(?:合并(?:及(?:母公司|公司))?|母公司|银行|公司)"
+    r"(?:年初(?:到|至)(?:本)?报告期末)?(?:资产负债表|利润表|损益表|现金流量表)"
+)
+
 # 全项目唯一一份报表标题正则：解析（parse_html_filing 的附近标题、PDF 的
 # annotate_pdf_context）、报表分类（quality.match_anchors）与事实权威度
 # （facts.authority）共用。2026-10-03 首次正式验收实测：pdf_context 曾另存
@@ -11,22 +16,37 @@ from app.ingest.normalize import normalize_text
 # "公司资产负债表"，母公司报表因此被缝进合并表）与英文复数/紧凑形态。两份合并
 # 时以覆盖并集为准，新增形态必须来自真实样本并附回归测试。
 STATEMENT_TITLE = re.compile(
-    r"(?:consolidated\s+(?:balance\s+sheets?|statements?\s+of\s+"
-    r"(?:(?:comprehensive\s+)?income|operations|earnings|cash\s+flows?|financial\s+position)))"
+    r"(?:(?:condensed\s+)?consolidated\s+(?:condensed\s+)?(?:balance\s+sheets?|"
+    r"income\s+statements?|statements?\s+of\s+"
+    r"(?:(?:income|operations|earnings)(?:\s+and\s+comprehensive\s+(?:income|loss))?"
+    r"|comprehensive\s+income|cash\s+flows?|financial\s+position)))"
     r"|(?:(?:consolidated\s+)?(?:balance\s+sheets?|income\s+statement|"
     r"statement\s+of\s+financial\s+position|statements?\s+of\s+cash\s+flows?))"
-    r"|(?:(?:合并(?:及(?:母公司|公司))?|母公司|银行|公司)"
-    r"(?:年初(?:到|至)(?:本)?报告期末)?"
-    r"(?:资产负债表|利润表|损益表|现金流量表))",
+    rf"|(?:{_CN_STATEMENT_TITLE})",
     re.I,
 )
 
 _PARENTHETICAL = re.compile(r"[（(][^（）()]*[）)]")
+_CN_SCOPED_STATEMENT = re.compile(_CN_STATEMENT_TITLE)
+
+
+def chinese_scoped_statement_title(text: str) -> str | None:
+    """Identify a standalone statement boundary in the native Chinese text layer."""
+    compact = re.sub(r"\s+", "", normalize_text(text))
+    match = _CN_SCOPED_STATEMENT.search(compact)
+    return match[0] if match and is_statement_title_line(compact, match[0]) else None
 
 
 def consolidated_statement_heading(text: str) -> str | None:
     """独立集团报表标题容忍单词内部排版空白，不接受正文或附加限定。"""
     compact = re.sub(r"\s+", "", normalize_text(text)).casefold().rstrip(".:")
+    compact = re.sub(r"^(?:condensedconsolidated|consolidatedcondensed)", "consolidated", compact)
+    # Retain the income section of a combined primary statement.
+    compact = re.sub(
+        r"(income|operations|earnings)andcomprehensive(?:income|loss)(?:\((?:income|loss)\))?$",
+        r"\1",
+        compact,
+    )
     if compact in {
         "consolidatedstatementofincome",
         "consolidatedstatementsofincome",
@@ -42,7 +62,7 @@ def consolidated_statement_heading(text: str) -> str | None:
         "statementsofconsolidatedearnings",
         "consolidatedincomestatement",
         "consolidatedincomestatements",
-        "consolidatedstatementsofoperationsandcomprehensiveincome(loss)",
+        "consolidatedresultsofoperations",
     }:
         return "income"
     if compact in {"consolidatedbalancesheet", "consolidatedbalancesheets"}:
@@ -60,6 +80,15 @@ def consolidated_statement_heading(text: str) -> str | None:
     }:
         return "notes"
     return None
+
+
+def canonical_primary_statement_title(text: str) -> str | None:
+    """Recover the primary title when inline markup has split a word."""
+    return {
+        "income": "Consolidated Statements of Operations",
+        "balance": "Consolidated Balance Sheets",
+        "cash_flow": "Consolidated Statements of Cash Flows",
+    }.get(consolidated_statement_heading(text) or "")
 
 
 def is_statement_title_line(text: str, core: str, *, registrant_name: str | None = None) -> bool:

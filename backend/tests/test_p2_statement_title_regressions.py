@@ -100,3 +100,21 @@ def test_body_reference_is_rejected_even_with_real_issuer_metadata(case):
     assert not is_statement_title_line(
         case["title"], core.group(0), registrant_name=next(iter(names))
     )
+
+
+@pytest.mark.parametrize(
+    "heading",
+    [
+        "Consolidated Income Statements",
+        "Condensed Consolidated Statements of Income",
+        "Consolidated Statements of Operations and Comprehensive Income (Loss)",
+    ],
+)
+def test_primary_income_title_variants_require_a_standalone_heading(heading):
+    case = next(c for c in CASES if c["document_id"] == "jnj-2024")
+    for title, expected in ((heading, heading), ("See the " + heading, None)):
+        table = parse_html_filing(html_entry({**case, "title": title}).encode()).tables[0]
+        assert table.title == expected
+        assert (table.source_authority == "statement") is (expected is not None)
+    parsed = parse_html_filing(html_entry({**case, "title": heading}).encode())
+    assert parsed.tables[0].statement_kind is StatementKind.INCOME_STATEMENT

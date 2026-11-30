@@ -70,6 +70,60 @@ _REVENUE_TABLE: list[list[str | None]] = [
 ]
 
 
+@pytest.mark.parametrize(
+    ("label", "authority", "scope", "expected_codes"),
+    [
+        ("Net Sales", "statement", Scope.CONSOLIDATED, {"total_revenue", "net_sales"}),
+        ("Net Sales", "mda", Scope.CONSOLIDATED, {"total_revenue"}),
+        ("Net Sales", "statement", Scope.PARENT, {"total_revenue"}),
+        ("Total Revenue", "statement", Scope.CONSOLIDATED, {"total_revenue"}),
+    ],
+)
+def test_generic_xbrl_revenues_preserves_explicit_primary_net_sales(
+    label, authority, scope, expected_codes
+):
+    table = _table([["USD in millions", "2024"], [label, "100"]])
+    table.currency = "USD"
+    table.source_authority = authority
+    table.cell_currencies[(1, 1)] = "USD"
+    table.cell_concepts[(1, 1)] = "Revenues"
+    table.cell_periods[(1, 1)] = ("2024-12-31", "2024-01-01")
+
+    facts = extract_table(table, scope=scope).candidates
+    assert {fact.metric_code for fact in facts} == expected_codes
+    assert {fact.source_cell for fact in facts} == {(1, 1)}
+    assert {fact.period_start for fact in facts} == {date(2024, 1, 1)}
+
+
+@pytest.mark.parametrize(
+    ("label", "authority", "prior_amount_row", "eligible"),
+    [
+        ("Revenues", "statement", False, True),
+        ("Contract revenues", "statement", False, True),
+        ("Contract revenues", "mda", False, False),
+        ("Contract revenues", "statement", True, False),
+    ],
+)
+def test_shared_revenue_concept_requires_the_explicit_primary_top_line(
+    label, authority, prior_amount_row, eligible
+):
+    rows = [["", "2024"]]
+    if prior_amount_row:
+        rows.append(["Other information", "5"])
+    rows.append([label, "100"])
+    table = _table(rows)
+    table.title = "Consolidated Statements of Operations"
+    table.currency = "USD"
+    table.source_authority = authority
+    position = len(rows) - 1, 1
+    table.cell_currencies[position] = "USD"
+    table.cell_concepts[position] = "RevenueFromContractWithCustomerExcludingAssessedTax"
+    table.cell_periods[position] = ("2024-12-31", "2024-01-01")
+
+    codes = {f.metric_code for f in extract_table(table).candidates if f.source_cell == position}
+    assert codes == ({"total_revenue"} if eligible else set())
+
+
 class TestMonthParsing:
     def test_full_month_names(self):
         assert _month_day_of("June 30,") == (6, 30)

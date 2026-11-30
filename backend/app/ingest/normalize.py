@@ -163,6 +163,15 @@ _FX_PRESENTATION_CURRENCY_RE = re.compile(
     r"Revenues and expenses are translated at average currency exchange rates during the period\.",
     re.I,
 )
+FOREIGN_SUBSIDIARY_PRESENTATION = re.compile(
+    r"\bForeign Currency Translation\s*[-–—:]\s*"
+    r"Assets and liabilities of our foreign subsidiaries are translated (?:in)?to "
+    r"(?P<currency>U\.?S\.?\s+dollars?|United States dollars?|USD|"
+    r"(?!U\.?S\.?\b)[A-Za-z]+(?:[ -]+[A-Za-z]+){0,3}) "
+    r"at exchange rates prevailing at the balance sheet date, while income and expenses "
+    r"are translated at average rates for each month\.",
+    re.I,
+)
 _STATEMENT_PRESENTATION_CURRENCY_RE = re.compile(
     r"\b(?:the )?consolidated financial statements are presented in "
     r"(?P<currency>Australian dollars?|AUD)\b",
@@ -360,6 +369,33 @@ def detect_explicit_currency(text: str | None) -> str | None:
     return None
 
 
+def chinese_amount_declaration(text: str) -> tuple[frozenset[str], frozenset[int]] | None:
+    """Read standalone Chinese statement currency and monetary-unit fields."""
+    compact = re.sub(r"\s+", "", normalize_text(text)).strip("。;；")
+    name = r"(?:人民币|RMB|CNY|美元|USD|港元|港币|HKD|欧元|EUR)"
+    unit = rf"(?:(?:{name})?(?:亿元|万元|千元|元)|(?:千|万|亿)?{name})"
+    if not re.fullmatch(
+        rf"(?:单位[:：]{unit}|币种[:：]{name})(?:[、，,;；]?(?:单位[:：]{unit}|币种[:：]{name}))?"
+        rf"|{name}(?:亿元|万元|千元|元)",
+        compact,
+        re.I,
+    ):
+        # An unregistered explicit currency can never inherit CNY from the report.
+        if re.match(r"(?:币种|单位[:：].+币种)[:：]", compact):
+            return frozenset({"unknown"}), frozenset()
+        return None
+    currencies = frozenset(
+        currency
+        for match in re.finditer(name, compact, re.I)
+        if (currency := detect_explicit_currency(match[0])) is not None
+    )
+    scales = {
+        {"元": 1, "千元": 1000, "万元": 10000, "亿元": 100000000}[match[1]]
+        for match in re.finditer(r"(亿?元|万元|千元)(?=$|[、，,;；]|币种|单位)", compact)
+    }
+    return currencies, frozenset(scales)
+
+
 def detect_report_currency(text: str | None) -> str | None:
     """只接受明确声明整份年报金额币种的句式，不从一般正文猜报告口径。"""
     currencies = detect_report_currencies(text)
@@ -380,6 +416,7 @@ def detect_report_currencies(text: str | None) -> frozenset[str]:
             _CN_GLOSSARY_CURRENCY_RE,
             _REPORTING_CURRENCY_RE,
             _FX_PRESENTATION_CURRENCY_RE,
+            FOREIGN_SUBSIDIARY_PRESENTATION,
             _STATEMENT_PRESENTATION_CURRENCY_RE,
         )
         for match in pattern.finditer(normalized)

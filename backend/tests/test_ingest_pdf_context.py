@@ -58,6 +58,73 @@ def test_statement_context_recognizes_combined_and_company_titles(title: str) ->
     assert STATEMENT_TITLE.search(title) is not None
 
 
+@pytest.mark.parametrize(("title_y", "crosses_boundary"), [(85, False), (145, True)])
+def test_pdf_table_cannot_continue_through_an_embedded_statement(title_y, crosses_boundary):
+    table = TableData(
+        grid=[["负债总计", "10,000"], ["资产总计", "20,000"]],
+        table_bbox=BBox(60, 70, 480, 230),
+        cell_bboxes={(0, 1): BBox(350, 110, 450, 122), (1, 1): BBox(350, 190, 450, 202)},
+    )
+    page = {
+        "blocks": [
+            {
+                "lines": [
+                    {
+                        "spans": [{"text": "母公司资产负债表"}],
+                        "bbox": [210, title_y, 350, title_y + 10],
+                    }
+                ]
+            }
+        ]
+    }
+    annotate_pdf_context(table, page)
+    assert bool(table.context_error) is crosses_boundary
+    assert table.title == (None if crosses_boundary else "母公司资产负债表")
+
+
+def test_chinese_statement_rejects_a_scope_change_between_small_values():
+    table = TableData(
+        grid=[["负债总计", "10"], ["资产总计", "20"]],
+        table_bbox=BBox(60, 70, 480, 230),
+        cell_bboxes={(0, 1): BBox(350, 110, 450, 122), (1, 1): BBox(350, 190, 450, 202)},
+    )
+    page = {
+        "blocks": [
+            {"lines": [{"spans": [{"text": "母公司资产负债表"}], "bbox": [210, 145, 350, 155]}]}
+        ]
+    }
+    annotate_pdf_context(table, page)
+    assert table.context_error
+
+
+@pytest.mark.parametrize("local_currency", ["", "币种：人民币", "币种：人民币 单位：美元"])
+def test_chinese_table_cannot_borrow_currency_before_its_title(local_currency):
+    table = TableData(
+        grid=[["项目", "期末余额"], ["资产总计", "2,000"]],
+        table_bbox=BBox(60, 135, 480, 230),
+        cell_bboxes={(1, 1): BBox(350, 190, 450, 202)},
+    )
+    page = {
+        "blocks": [
+            {
+                "lines": [
+                    {"spans": [{"text": text}], "bbox": [210, y, 350, y + 8]}
+                    for y, text in [
+                        (75, "单位：美元"),
+                        (94, "合并资产负债表"),
+                        (108, "单位：元"),
+                        (119, local_currency),
+                    ]
+                ]
+            }
+        ]
+    }
+    annotate_pdf_context(table, page)
+    assert table.title == "合并资产负债表"
+    assert (table.currency is None) == (local_currency == "")
+    assert bool(table.context_error) == ("美元" in local_currency)
+
+
 @pytest.mark.parametrize(
     ("title", "expected"),
     [

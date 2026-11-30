@@ -661,6 +661,7 @@ _METRICS: tuple[MetricDef, ...] = (
         _DUR,
         (
             "net cash provided by operating activities",
+            "net cash flows provided by operating activities",
             "net cash provided by (used in) operating activities",
             "net cash from operating activities",
             "net cash - operating activities",

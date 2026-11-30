@@ -55,7 +55,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 
@@ -532,13 +532,14 @@ def resolve_column_scopes(table: TableData, scope: Scope | None) -> dict[int, Sc
 
 
 def _is_primary_html_revenue(table: TableData, row: int, columns: tuple[int, ...]) -> bool:
-    """主表首个金额行的裸 Revenue 才能消歧收入/净销售额共用概念。"""
+    """Use an explicit revenue label on the consolidated statement's first amount row."""
     if (
         table.extractor is not Extractor.HTML_TABLE
         or table.statement_kind is not StatementKind.INCOME_STATEMENT
         or table.source_authority != "statement"
         or detect_scope(table.title) is not Scope.CONSOLIDATED
-        or canonical_label(_row_label(table.grid[row], table.label_column)) != "revenue"
+        or canonical_label(_row_label(table.grid[row], table.label_column))
+        not in {"revenue", "revenues", "contract revenue", "contract revenues"}
         or table.currency is None
         or any(table.cell_currencies.get((row, col)) != table.currency for col in columns)
     ):
@@ -580,7 +581,7 @@ def _inline_metric(
         and codes == {"total_revenue", "net_sales"}
         and _is_primary_html_revenue(table, row, column_numbers)
     ):
-        # 概念相同不代表指标可任意选；这里同时具备明确主表、裸 Revenue 及货币源格。
+        # The explicit top-line label supports total revenue when the concept is shared.
         return by_code("total_revenue"), True
     return label_metric, False
 
@@ -808,35 +809,38 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                 if period.precision == PRECISION_EXACT
                 else PeriodPrecision.YEAR
             )
-            candidates.append(
-                (
-                    FactCandidate(
-                        metric_code=metric.code,
-                        value=value,
-                        source_table_ordinal=table.ordinal,
-                        source_cell=(row_idx, col),
-                        label=candidate_label,
-                        period_end=period.period_end,
-                        period_start=period.period_start,
-                        period_type=metric.period_type if inline_bound else period_type,
-                        period_precision=precision,
-                        scope=cell_scope,
-                        unit="per_share"
-                        if metric.code in {"basic_eps", "diluted_eps"}
-                        else table.unit,
-                        scale=1 if metric.code in {"basic_eps", "diluted_eps"} else table.scale,
-                        currency=table.cell_currencies.get((row_idx, col), table.currency),
-                        source_authority=source_authority,
-                        source_format=table.extractor.value,
-                        source_concept=table.cell_concepts.get((row_idx, col)),
-                        unit_source=unit_source,
-                        confidence=Decimal("0.9")
-                        if period.precision == "exact"
-                        else Decimal("0.7"),
-                    ),
-                    label,
-                )
+            candidate = FactCandidate(
+                metric_code=metric.code,
+                value=value,
+                source_table_ordinal=table.ordinal,
+                source_cell=(row_idx, col),
+                label=candidate_label,
+                period_end=period.period_end,
+                period_start=period.period_start,
+                period_type=metric.period_type if inline_bound else period_type,
+                period_precision=precision,
+                scope=cell_scope,
+                unit="per_share" if metric.code in {"basic_eps", "diluted_eps"} else table.unit,
+                scale=1 if metric.code in {"basic_eps", "diluted_eps"} else table.scale,
+                currency=table.cell_currencies.get((row_idx, col), table.currency),
+                source_authority=source_authority,
+                source_format=table.extractor.value,
+                source_concept=table.cell_concepts.get((row_idx, col)),
+                unit_source=unit_source,
+                confidence=Decimal("0.9") if period.precision == "exact" else Decimal("0.7"),
             )
+            candidates.append((candidate, label))
+            # The generic Revenues concept still supports existing revenue lookups.
+            # The explicit net-sales row in the consolidated statement proves the narrower metric.
+            if (
+                candidate.metric_code == "total_revenue"
+                and candidate.source_concept == "Revenues"
+                and cell_period is not None
+                and cell_scope is Scope.CONSOLIDATED
+                and source_authority == "statement"
+                and canonical_label(label) in {"net sales", "total net sales"}
+            ):
+                candidates.append((replace(candidate, metric_code="net_sales"), label))
 
     kept = _prefer_own_total_rows(candidates, gaps, table_ordinal=table.ordinal)
     return ExtractionResult(table.ordinal, kind, tuple(kept), tuple(gaps))

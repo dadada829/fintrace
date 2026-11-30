@@ -274,6 +274,7 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
         section_authority,
     )
     from app.ingest.statements import STATEMENT_TITLE as _STATEMENT
+    from app.ingest.statements import canonical_primary_statement_title
     from app.ingest.statements import is_statement_title_line as _is_title_line
 
     table_index = 0
@@ -285,7 +286,16 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
     nearby_title: str | None = None
     statement_currency: str | None = None
     current_authority = "unknown"
-    chapter_starts = financial_statement_starts(blocks, layout_tables=[*tables, *layout_tables])
+    chapter_starts = financial_statement_starts(
+        blocks, layout_tables=[*tables, *layout_tables], registrant_name=registrant_name
+    )
+
+    def primary_title(text: str) -> str | None:
+        match = _STATEMENT.search(text)
+        if match and _is_title_line(text, match.group(0), registrant_name=registrant_name):
+            return text
+        return canonical_primary_statement_title(text)
+
     for block_index, block in enumerate(blocks):
         if block_index in chapter_starts:
             current_authority = "unknown"
@@ -315,23 +325,19 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
                     }
                     if len(authorities) == 1:
                         current_authority = next(iter(authorities))
+            if (
+                section_table is not None
+                and current_authority != "mda"
+                and (heading := layout_heading(section_table, registrant_name=registrant_name))
+                and len(heading) < 140
+                and (title := primary_title(heading))
+            ):
+                # Discarded layout tables can still provide the next data table's title.
+                nearby_title = title
+                statement_currency = None
+                table_index += 1
+                continue
             if context_table is not None:
-                # 真实 SEC 排版表可单独承载整行报表标题（Intel 2024 表121），
-                # 下一张表才是数值主表。只传递唯一、独立的标题，不将正文引用、
-                # 附注分类或包含数据的普通表当标题；MD&A 状态仍优先。
-                if current_authority != "mda" and (heading := layout_heading(context_table)):
-                    heading_match = _STATEMENT.search(heading)
-                    if (
-                        heading_match
-                        and len(heading) < 140
-                        and _is_title_line(
-                            heading, heading_match.group(0), registrant_name=registrant_name
-                        )
-                    ):
-                        nearby_title = heading
-                        statement_currency = None
-                        table_index += 1
-                        continue
                 if current_authority == "mda":
                     context_table.source_authority = "mda"
                 elif nearby_title:
@@ -352,13 +358,8 @@ def parse_html_filing(data: bytes, *, filename: str | None = None) -> ParseResul
             text = (block.text or "").strip()
             if (declared_authority := section_authority(text)) is not None:
                 current_authority = declared_authority
-            match = _STATEMENT.search(text)
-            if (
-                match
-                and len(text) < 140
-                and _is_title_line(text, match.group(0), registrant_name=registrant_name)
-            ):
-                nearby_title = text
+            if len(text) < 140 and (title := primary_title(text)):
+                nearby_title = title
                 statement_currency = None
             elif (
                 nearby_title

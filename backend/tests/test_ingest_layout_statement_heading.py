@@ -39,6 +39,23 @@ def test_original_intel_layout_heading_binds_next_income_statement() -> None:
     assert tables[1].grid[18][7] == "(4.38)"
 
 
+@pytest.mark.parametrize("tag", ["p", "table"])
+@pytest.mark.parametrize(
+    "heading", ["Con solidated Statem ents of Operations", "Consolidated Results of Operations"]
+)
+def test_standalone_heading_variants_bind_the_statement(tag, heading):
+    raw = FIXTURE.read_text(encoding="utf-8")
+    if tag == "p":
+        stop = raw.index("</table>") + len("</table>")
+        start = raw.index("<table")
+        raw = raw[:start] + f"<p>{heading}</p>" + raw[stop:]
+    else:
+        raw = raw.replace("Consolidated Statements of Operations", heading)
+    statement = parse(raw).tables[-1]
+    assert statement.title == "Consolidated Statements of Operations"
+    assert table_authority(statement) == "statement"
+
+
 def test_layout_units_and_navigation_do_not_hide_the_statement_heading() -> None:
     raw = FIXTURE.read_text(encoding="utf-8").replace(
         "</table>",
@@ -65,8 +82,12 @@ def test_note_classification_does_not_become_a_primary_statement() -> None:
     assert table_authority(parse(raw).tables[1]) == "unknown"
 
 
-def test_management_section_still_overrides_layout_heading() -> None:
+@pytest.mark.parametrize(
+    "heading", ["Consolidated Statements of Operations", "Consolidated Results of Operations"]
+)
+def test_management_section_still_overrides_layout_heading(heading) -> None:
     raw = FIXTURE.read_text(encoding="utf-8")
+    raw = raw.replace("Consolidated Statements of Operations", heading)
     raw = raw.replace("<body>", "<body><p>Management's Discussion and Analysis</p>")
     assert table_authority(parse(raw).tables[1]) == "mda"
 
@@ -84,3 +105,26 @@ def test_layout_heading_is_consumed_once() -> None:
     tables = parse(raw).tables
     assert table_authority(tables[1]) == "statement"
     assert table_authority(tables[2]) == "unknown"
+
+
+@pytest.mark.parametrize(
+    ("registrant", "expected"),
+    [
+        ("Example Corporation", True),
+        ("Example Corp/DE/", True),
+        ("Another Example Corp/DE/", False),
+    ],
+)
+def test_layout_title_may_share_a_table_with_the_registered_issuer(registrant, expected):
+    raw = FIXTURE.read_text(encoding="utf-8")
+    data_table = raw[raw.index("</table>") + len("</table>") :]
+    header = (
+        "<html><body><ix:nonnumeric name='dei:EntityRegistrantName'>"
+        + registrant
+        + "</ix:nonnumeric>"
+        "<table><tr><td>Example Corporation and Subsidiaries</td></tr>"
+        "<tr><td>Consolidated Statements of Operations</td></tr></table>"
+    )
+    table = parse(header + data_table).tables[-1]
+    assert (table.title == "Consolidated Statements of Operations") is expected
+    assert (table.source_authority == "statement") is expected

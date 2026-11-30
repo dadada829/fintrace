@@ -26,11 +26,22 @@ _LAYOUT_DECORATION = re.compile(
 )
 
 
-def layout_heading(table: TableData) -> str | None:
-    """Read a standalone layout heading after removing exact navigation and unit captions."""
+def _registrant_heading_key(text: str) -> str:
+    name = " ".join(text.casefold().split()).removesuffix(" and subsidiaries").rstrip(".")
+    return re.sub(r"\b(?:corporation|corp\.?(?:/[a-z]{2}/)?)$", "corp", name)
+
+
+def layout_heading(table: TableData, *, registrant_name: str | None = None) -> str | None:
+    """Read a standalone layout heading, allowing a verified issuer on its own row."""
     if table.inline_source_evidence and table.inline_source_evidence.cells:
         return None
-    return layout_heading_text(cell for row in table.grid for cell in row if cell)
+    verified_issuer = _registrant_heading_key(registrant_name) if registrant_name else None
+    return layout_heading_text(
+        cell
+        for row in table.grid
+        for cell in row
+        if cell and (verified_issuer is None or _registrant_heading_key(cell) != verified_issuer)
+    )
 
 
 def layout_heading_text(cells: Iterable[str]) -> str | None:
@@ -53,7 +64,10 @@ def section_authority(text: str) -> str | None:
 
 
 def financial_statement_starts(
-    blocks: list[BlockData], *, layout_tables: list[TableData] | None = None
+    blocks: list[BlockData],
+    *,
+    layout_tables: list[TableData] | None = None,
+    registrant_name: str | None = None,
 ) -> set[int]:
     """完整利润/余额/现金流及附注标题序列证明新的财务报表章，单个标题不能。"""
     starts = set()
@@ -65,7 +79,7 @@ def financial_statement_starts(
         # 纯排版的独立附注标题与段落标题具有相同章节作用，目录或多行内容不充当标题。
         if block.block_type.value == "table" and block.source_table_ordinal in layout:
             table = layout[block.source_table_ordinal]
-            text = layout_heading(table) or text
+            text = layout_heading(table, registrant_name=registrant_name) or text
         heading = consolidated_statement_heading(text)
         if heading == "income":
             first, seen = index, {heading}

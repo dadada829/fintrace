@@ -11,12 +11,17 @@ from typing import Any
 from app.ingest.html_authority import section_authority
 from app.ingest.models import BBox, StatementKind, TableData
 from app.ingest.normalize import (
+    chinese_amount_declaration,
     detect_explicit_currency,
     detect_unit_scale,
     normalize_text,
     parse_number,
 )
-from app.ingest.statements import STATEMENT_TITLE, is_statement_title_line
+from app.ingest.statements import (
+    STATEMENT_TITLE,
+    chinese_scoped_statement_title,
+    is_statement_title_line,
+)
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.ingest")
@@ -200,6 +205,7 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
     if bbox is None:
         return
     annual_year: str | None = None
+    statement_top: float | None = None
     titles = [
         (text, box)
         for text, box in lines
@@ -219,10 +225,38 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
         for text, box in titles
         if bbox.y0 <= box.y0 <= bbox.y1 and (match := STATEMENT_TITLE.search(text)) is not None
     }
-    if len(enclosed) > 1:
+    scoped_boundaries = [
+        box
+        for text, box in lines
+        if bbox.y0 < box.y0 < bbox.y1 and chinese_scoped_statement_title(text)
+    ]
+    crosses_scoped_heading = False
+    first_scoped_amount = bbox.y1
+    if scoped_boundaries:
+        amount_boxes = [
+            box
+            for (row, col), box in table.cell_bboxes.items()
+            if col > table.label_column
+            and parse_number(table.grid[row][col]) is not None
+            and table.grid[row][table.label_column]
+            and parse_number(table.grid[row][table.label_column]) is None
+            and not _YEAR_TOKEN.fullmatch((table.grid[row][col] or "").strip())
+        ]
+        first_scoped_amount = min((box.y0 for box in amount_boxes), default=bbox.y1)
+        crosses_scoped_heading = any(
+            any(amount.y1 <= heading.y0 for amount in amount_boxes)
+            and any(amount.y0 >= heading.y1 for amount in amount_boxes)
+            for heading in scoped_boundaries
+        )
+    if len(enclosed) > 1 or crosses_scoped_heading:
         table.context_error = "PDF 表格区域包含不同报表标题，不能确认主体/报表边界"
     else:
-        preceding = [(text, box) for text, box in titles if box.y0 <= bbox.y0 + 160]
+        preceding = [
+            (text, box)
+            for text, box in titles
+            if box.y0 <= bbox.y0 + 160
+            and (not chinese_scoped_statement_title(text) or box.y1 <= first_scoped_amount)
+        ]
         if preceding:
             text, title_box = max(preceding, key=lambda item: item[1].y0)
             if bbox.y0 - title_box.y1 <= 180:
@@ -230,6 +264,8 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
                 if match is not None:
                     if is_statement_title_line(text, match.group(0)):
                         table.title = match.group(0)
+                        if chinese_scoped_statement_title(text):
+                            statement_top = title_box.y1
                         if re.fullmatch(
                             r"(?:合并|母公司|银行|公司)(?:利润表|损益表|现金流量表)", table.title
                         ):
@@ -339,7 +375,8 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
     for col, label in verified_inline_dates.items():
         if col not in table.period_labels or _YEAR_TOKEN.fullmatch(table.period_labels[col]):
             table.period_labels[col] = label
-    hint_lines = [text for text, box in lines if bbox.y0 - 90 <= box.y0 < data_top]
+    hint_top = max(bbox.y0 - 90, statement_top) if statement_top is not None else bbox.y0 - 90
+    hint_lines = [text for text, box in lines if hint_top <= box.y0 < data_top]
     if _PERCENTAGE_TABLE.search(" ".join(hint_lines)) or any(
         _PERCENTAGE_UNIT.fullmatch(text) for text in hint_lines
     ):
@@ -364,7 +401,7 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
     currency_hints = [
         (box.y0, currency)
         for text, box in lines
-        if bbox.y0 - 90 <= box.y0 < data_top
+        if hint_top <= box.y0 < data_top
         if (currency := detect_explicit_currency(text)) is not None
     ]
     if currency_hints:
@@ -373,3 +410,13 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
             currency for y0, currency in currency_hints if abs(y0 - nearest_y) <= 3
         }
         table.currency = next(iter(nearest_currencies)) if len(nearest_currencies) == 1 else None
+    if statement_top is not None:
+        declarations = [
+            declaration
+            for text in hint_lines
+            if (declaration := chinese_amount_declaration(text)) is not None
+        ]
+        currencies = set().union(*(item[0] for item in declarations))
+        scales = set().union(*(item[1] for item in declarations))
+        if "unknown" in currencies or len(currencies) > 1 or len(scales) > 1:
+            table.context_error = table.context_error or "PDF 主表币种或金额倍率无法唯一绑定"
