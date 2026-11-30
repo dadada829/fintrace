@@ -56,6 +56,20 @@
 
 ## 当前状态与推进顺序
 
+**V1.0 产品下一步（2026-11-30）**：[V0b 公告版本筛查和三表导航](docs/evaluation/fintrace-v1-v0b-preregistration.md#3-公告复核与标注导航)已交接，尚未封存独立语料。先完成正文、行业及曝光签收、独立 Gold 与计算政策签收、基线及资源冻结，再进行 PDF/Fact 修复。以下历史任务及未结资格保留。
+
+**Agentic RAG V1 子轨**：[AR-M1 隔离工程检查通过](docs/plans/2026-11-30-fintrace-v1-implementation.md#36-ar-m1-隔离候选)。正式配对仍待 V0b 的审核清单、独立 Gold、模型及资源签收。后续需求规划按[分阶段协议](docs/plans/2026-11-30-fintrace-v1-implementation.md#34-实施阶段和验收协议)执行。
+
+**AR-M2 类型化联合计划**：[首批隔离检查通过](docs/plans/2026-11-30-fintrace-v1-implementation.md#37-ar-m2-类型化联合计划)。补充独立结构标签与正式配对，A 股新增比较和趋势按既定数值政策接入。
+
+**AR-M3 自适应检索**：[隔离候选已实现](docs/plans/2026-11-30-fintrace-v1-implementation.md#38-ar-m3-自适应检索与原表核验)。V0b 签收后登记自然 Fact 缺失题，单独校准新路由和改写策略，按 G1/G2 执行配对。
+
+**AR-M4 需求覆盖**：[隔离候选已验证](docs/plans/2026-11-30-fintrace-v1-implementation.md#39-ar-m4-需求级证据覆盖)。G3 需冻结同报告披露题的方面、限定及可替代原文，按同候选开关执行配对。
+
+**AR-M5 缺口补证**：[隔离候选已实现](docs/plans/2026-11-30-fintrace-v1-implementation.md#310-ar-m5-同报告缺口补证)。冻结可补与不可补的独立题、原件见证和资源上限后，按 G3 验证净增正确完整回答。
+
+**AR-M6**：[同步候选及离线汇总已实现](docs/plans/2026-11-30-fintrace-v1-implementation.md#311-ar-m6-同步上下文可信发布与离线配对)。签收独立 Gold 与两组归档后判分，问题 Run 在 M3b 闭合后执行 G5。
+
 **前阶段进展（2026-10-26）**：R10 已完成 [Okta／CrowdStrike 四命题业务／成本意见绑定](docs/implementation/2026-10-26-p5-r10-business-review.md)：1 项实际答复、4 个具体命题、2 家公司，11 项检查通过；两案对应业务／成本待复核项已关闭，完整画像和最终控制仍待核验。[旁及曝光解析](docs/implementation/2026-10-26-p5-r10-exposure-resolution.md)明确解析 10 主体、5 名称继续保守排除，5 项检查通过；Salesforce（CRM／1108524）与 P3 保护名册有主体交集，已排除后续未见资格，原密封名单保留，正式评测前须由合格资料保管角色处理。
 
 **当前下一步（2026-10-30）**：按总推进方案 W0 登记代码/来源基线和独立候选，接续 PDF 正文/续表与 other 三类规则修复。P5 复用 CRWD/OKTA 已签收完整画像，继续 S/RBRK 成本依据、已签收新标签运行绑定及独立样本准备，不重复旧签收。

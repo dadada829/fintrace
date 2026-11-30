@@ -50,6 +50,9 @@ PDF 正文恢复的实施依据：[0059 低质量 PDF 表转正文](./0059-p3-pd
 
 | 编号 | 决策 | 状态 | 关联阶段 |
 |---|---|---|---|
+| [0081](./0081-v1-release-support-profile.md) | FinTrace V1.0 Support Profile：A 股非金融、中文自然年度 PDF、人民币合并主表，20+8 指标与独立发布门 | 细则草案，未冻结或验收 | V1.0 产品发布，不改历史资格 |
+| [0080](./0080-evidence-driven-agentic-rag-v2.md) | 证据驱动型 Agentic RAG V2：从“数值＋同报告披露”验证需求、原文见证和覆盖，再验证有界补证；持久执行待 ADR-0078 M3b | 提议，待采纳 | P3/P4/P7，承接 ADR-0078 |
+| [0079](./0079-memory-v2-hybrid-layered-memory.md) | 会话记忆 V2：混合智能解析（确定性/召回/LLM 三路径）与来源感知的四层记忆（工作/情景/长期/任务），新增三张表、受控合并与独立评测 | 提议，待采纳 | 衔接 ADR-0077，P3/P4/P7/P8 |
 | [0078](./0078-unified-answer-v2-trustworthy-analysis.md) | 智能问答 V2：统一问答工作台与授权原文高亮、数值证据准入与跨来源冲突、受控多步骤规划与 Claim 校验；三阶段一条产品迭代 | M1 隔离工程验收通过，[M2 截止时点下的历史 Fact](../implementation/2026-11-24-adr0078-m2-historical-facts.md) | P1/P2/P3/P5/P7/P8 |
 | [0077](./0077-conversation-memory-v1.md) | 会话记忆 V1：PostgreSQL 会话持久化 + 确定性上下文解析 + 受控记忆提交；复用现有 /answers 执行链路；每轮重算授权 | 已采纳，PR-4 页面及真实财报数值用例 5 家 23 轮通过；归因工程验证通过，待同候选校准和独立验收 | P3/P4/P7，衔接 P2/P5/P8 |
 | [0076](./0076-report-material-readiness-and-safe-reuse.md) | 年报材料按用途判定就绪与安全复用；共用于问答和尽调准备 | 提议，待采纳 | P1/P2/P3/P4/P5/P6/P7 |

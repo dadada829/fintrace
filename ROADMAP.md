@@ -1,5 +1,19 @@
 # FinTrace 路线图
 
+**V1.0 产品轨（2026-11-30）**：范围收敛为 A 股非金融中文年报；按 [Support Profile](docs/adr/0081-v1-release-support-profile.md)、[版本验收](docs/evaluation/fintrace-v1-acceptance.md) 和 [实施计划](docs/plans/2026-11-30-fintrace-v1-implementation.md) 推进。细则、语料和资源尚待冻结。下列跨市场工程路线与历史门槛保留，不作为新产品版本的分母。
+
+**Agentic RAG V1**：AR-M0 已交付；AR-M1 的共用 A_SHARE_V1 受理和混合解析通过隔离工程检查，G3 独立验收开放。见[实施与验收](docs/plans/2026-11-30-fintrace-v1-implementation.md#36-ar-m1-隔离候选)。
+
+**AR-M2**：数值＋同报告披露的类型化计划及 R06 前置需求通过首批隔离工程检查。见[计划契约与验收](docs/plans/2026-11-30-fintrace-v1-implementation.md#37-ar-m2-类型化联合计划)。
+
+**AR-M3**：已实现默认关闭的 Fact / Table / Hybrid 路由、词法改写及 A 股原表核验。见[开发复跑与独立验收条件](docs/plans/2026-11-30-fintrace-v1-implementation.md#38-ar-m3-自适应检索与原表核验)。
+
+**AR-M4**：同报告披露的方面级选段、见证与声明核验通过隔离工程验证。见[覆盖契约及 G3 配对](docs/plans/2026-11-30-fintrace-v1-implementation.md#39-ar-m4-需求级证据覆盖)。
+
+**AR-M5**：默认关闭的同报告有界补证已实现。见[原件回查、退出条件与 G3 配对](docs/plans/2026-11-30-fintrace-v1-implementation.md#310-ar-m5-同报告缺口补证)。
+
+**AR-M6**：同步阶段上下文、发布前 PDF 回查及离线配对工具已实现。问题 Run 等待 ADR-0078 M3b 闭合。见[实现和验收状态](docs/plans/2026-11-30-fintrace-v1-implementation.md#311-ar-m6-同步上下文可信发布与离线配对)。
+
 截至 2026-11-08，**other 的 B2、B3 整体验收关闭（用户确认），B4 首批三类现金支付验收通过**。**B5.1 贷款与存款、B5.2 净利息的独立与隔离真库验收通过**。手续费的表格及原文金额回查已接通，开发正例与独立覆盖仍有缺口；收入、支出和净额独立覆盖仍为 0/2、1/2、0/2 家。WR/F-03、正式评测与生产启用单列。见[B5 当前记录](docs/implementation/2026-11-07-other-table-b5.md)。
 
 **当前总排期（2026-10-30，用户已确认）**：以[当前总推进方案](docs/plans/2026-10-30-project-integrated-implementation-plan.md)为统一入口：先 PDF/other 修复，再专项验证、受影响数据生效与校准，P3 总体验收后置。other 规则验证与实际补缺价值分开交付；PDF 必要时可先独立生效。P5 隔离分支已完成 ADR-0068 开发闭环，118 条标签＝48 正／70 负、记录缺额 26 正／21 负；业务阈值和正式资格仍开放。供应商计量单列，只约束相关付费实验与费用门。下列带历史日期的进展保留当时口径。
