@@ -1,0 +1,16 @@
+{
+  "schema_version": "adr0078-m3a-r06-acceptance-policy-v1",
+  "frozen_on": "2026-11-29",
+  "scope": "formal_m3a_evaluation",
+  "rule_code": "R06",
+  "rule_version": "2",
+  "answer_synthesis": {
+    "r06_policy": {
+      "revenue_metric": "net_sales",
+      "max_period_day_difference": 1,
+      "divergence_threshold": "0.05"
+    }
+  },
+  "trigger_semantics": "revenue_growth - operating_cash_flow_growth > 0.05",
+  "threshold_basis": "验收选用 5 个百分点作为明显背离的筛查线，避免微小差值触发。选择在候选作答及本批参考结果复算前登记，仅用于本轮 M3a 验收。"
+}

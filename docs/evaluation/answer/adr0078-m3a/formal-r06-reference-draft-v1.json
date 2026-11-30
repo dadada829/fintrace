@@ -1,0 +1,761 @@
+{
+  "schema_version": "adr0078-m3a-r06-reference-draft-v1",
+  "status": "original_source_verified_pending_final_review",
+  "policy_sha256": "19436a35c7de5d562b11cc95a8ce085d32df7ef727ae7d3923056b61a0e46a6f",
+  "sources_sha256": "ca820fa2d9bc1882e68bbb67a23e1fbadce41ca07599f31eceeed63d75c8af8d",
+  "questions_sha256": "0d08d12a7388c5b3a96326b1cafafcb9a1a447a34c8dca788983f4b78e186f9a",
+  "method": "Original statement row and dimensionless iXBRL context, ISO USD conversion, exact rational arithmetic",
+  "cases": [
+    {
+      "id": "R01",
+      "issuer": "WDFC",
+      "source_keys": [
+        "WDFC-2025-08-31",
+        "WDFC-2024-08-31"
+      ],
+      "input_references": {
+        "current_revenue": [
+          {
+            "source_key": "WDFC-2025-08-31",
+            "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+            "ix_fact_id": "f-131",
+            "context_ref": "c-1",
+            "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2024-09-01",
+            "period_end": "2025-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "619,985",
+            "exact_value": "619985000",
+            "statement_row": "Net sales"
+          }
+        ],
+        "prior_revenue": [
+          {
+            "source_key": "WDFC-2025-08-31",
+            "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+            "ix_fact_id": "f-132",
+            "context_ref": "c-7",
+            "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2023-09-01",
+            "period_end": "2024-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "590,557",
+            "exact_value": "590557000",
+            "statement_row": "Net sales"
+          },
+          {
+            "source_key": "WDFC-2024-08-31",
+            "source_sha256": "9e15f8e2679399205dbce295cf63342c29c4f771b73afafd3f71d2f40f4012c1",
+            "ix_fact_id": "f-118",
+            "context_ref": "c-1",
+            "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2023-09-01",
+            "period_end": "2024-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "590,557",
+            "exact_value": "590557000",
+            "statement_row": "Net sales"
+          }
+        ],
+        "current_cfo": [
+          {
+            "source_key": "WDFC-2025-08-31",
+            "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+            "ix_fact_id": "f-322",
+            "context_ref": "c-1",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2024-09-01",
+            "period_end": "2025-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "87,925",
+            "exact_value": "87925000",
+            "statement_row": "Net cash provided by operating activities"
+          }
+        ],
+        "prior_cfo": [
+          {
+            "source_key": "WDFC-2025-08-31",
+            "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+            "ix_fact_id": "f-323",
+            "context_ref": "c-7",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2023-09-01",
+            "period_end": "2024-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "92,034",
+            "exact_value": "92034000",
+            "statement_row": "Net cash provided by operating activities"
+          },
+          {
+            "source_key": "WDFC-2024-08-31",
+            "source_sha256": "9e15f8e2679399205dbce295cf63342c29c4f771b73afafd3f71d2f40f4012c1",
+            "ix_fact_id": "f-306",
+            "context_ref": "c-1",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2023-09-01",
+            "period_end": "2024-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "92,034",
+            "exact_value": "92034000",
+            "statement_row": "Net cash provided by operating activities"
+          }
+        ]
+      },
+      "current_days": 365,
+      "prior_days": 366,
+      "expected_outcome": "triggered",
+      "exact_ratios": {
+        "revenue_growth": "29428/590557",
+        "cfo_growth": "-4109/92034",
+        "growth_divergence": "5134975265/54351322938"
+      }
+    },
+    {
+      "id": "R02",
+      "issuer": "WDFC",
+      "source_keys": [
+        "WDFC-2025-08-31",
+        "WDFC-2024-08-31"
+      ],
+      "input_references": {
+        "current_revenue": [
+          {
+            "source_key": "WDFC-2024-08-31",
+            "source_sha256": "9e15f8e2679399205dbce295cf63342c29c4f771b73afafd3f71d2f40f4012c1",
+            "ix_fact_id": "f-118",
+            "context_ref": "c-1",
+            "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2023-09-01",
+            "period_end": "2024-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "590,557",
+            "exact_value": "590557000",
+            "statement_row": "Net sales"
+          },
+          {
+            "source_key": "WDFC-2025-08-31",
+            "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+            "ix_fact_id": "f-132",
+            "context_ref": "c-7",
+            "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2023-09-01",
+            "period_end": "2024-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "590,557",
+            "exact_value": "590557000",
+            "statement_row": "Net sales"
+          }
+        ],
+        "prior_revenue": [
+          {
+            "source_key": "WDFC-2024-08-31",
+            "source_sha256": "9e15f8e2679399205dbce295cf63342c29c4f771b73afafd3f71d2f40f4012c1",
+            "ix_fact_id": "f-119",
+            "context_ref": "c-7",
+            "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2022-09-01",
+            "period_end": "2023-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "537,255",
+            "exact_value": "537255000",
+            "statement_row": "Net sales"
+          },
+          {
+            "source_key": "WDFC-2025-08-31",
+            "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+            "ix_fact_id": "f-133",
+            "context_ref": "c-8",
+            "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2022-09-01",
+            "period_end": "2023-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "537,255",
+            "exact_value": "537255000",
+            "statement_row": "Net sales"
+          }
+        ],
+        "current_cfo": [
+          {
+            "source_key": "WDFC-2024-08-31",
+            "source_sha256": "9e15f8e2679399205dbce295cf63342c29c4f771b73afafd3f71d2f40f4012c1",
+            "ix_fact_id": "f-306",
+            "context_ref": "c-1",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2023-09-01",
+            "period_end": "2024-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "92,034",
+            "exact_value": "92034000",
+            "statement_row": "Net cash provided by operating activities"
+          },
+          {
+            "source_key": "WDFC-2025-08-31",
+            "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+            "ix_fact_id": "f-323",
+            "context_ref": "c-7",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2023-09-01",
+            "period_end": "2024-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "92,034",
+            "exact_value": "92034000",
+            "statement_row": "Net cash provided by operating activities"
+          }
+        ],
+        "prior_cfo": [
+          {
+            "source_key": "WDFC-2024-08-31",
+            "source_sha256": "9e15f8e2679399205dbce295cf63342c29c4f771b73afafd3f71d2f40f4012c1",
+            "ix_fact_id": "f-307",
+            "context_ref": "c-7",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2022-09-01",
+            "period_end": "2023-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "98,391",
+            "exact_value": "98391000",
+            "statement_row": "Net cash provided by operating activities"
+          },
+          {
+            "source_key": "WDFC-2025-08-31",
+            "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+            "ix_fact_id": "f-324",
+            "context_ref": "c-8",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2022-09-01",
+            "period_end": "2023-08-31",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "98,391",
+            "exact_value": "98391000",
+            "statement_row": "Net cash provided by operating activities"
+          }
+        ]
+      },
+      "current_days": 366,
+      "prior_days": 365,
+      "expected_outcome": "triggered",
+      "exact_ratios": {
+        "revenue_growth": "53302/537255",
+        "cfo_growth": "-2119/32797",
+        "growth_divergence": "2886589039/17620352235"
+      }
+    },
+    {
+      "id": "R03",
+      "issuer": "GGG",
+      "source_keys": [
+        "GGG-2025-12-26",
+        "GGG-2024-12-27"
+      ],
+      "input_references": {
+        "current_revenue": [
+          {
+            "source_key": "GGG-2025-12-26",
+            "source_sha256": "30fedd0d2e49f9b50b54e3870db9f99dbf9633180b84469e9ae2b1eee674eb27",
+            "ix_fact_id": "f-55",
+            "context_ref": "c-1",
+            "ix_concept": "us-gaap:Revenues",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2024-12-28",
+            "period_end": "2025-12-26",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "2,236,604",
+            "exact_value": "2236604000",
+            "statement_row": "Net sales"
+          }
+        ],
+        "prior_revenue": [
+          {
+            "source_key": "GGG-2025-12-26",
+            "source_sha256": "30fedd0d2e49f9b50b54e3870db9f99dbf9633180b84469e9ae2b1eee674eb27",
+            "ix_fact_id": "f-56",
+            "context_ref": "c-4",
+            "ix_concept": "us-gaap:Revenues",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2023-12-30",
+            "period_end": "2024-12-27",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "2,113,316",
+            "exact_value": "2113316000",
+            "statement_row": "Net sales"
+          },
+          {
+            "source_key": "GGG-2024-12-27",
+            "source_sha256": "c06b60a820f4aeefff8df9fe6c5380d764bdf597bc1c44c46c0fcdc6bf282186",
+            "ix_fact_id": "f-55",
+            "context_ref": "c-1",
+            "ix_concept": "us-gaap:Revenues",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2023-12-30",
+            "period_end": "2024-12-27",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "2,113,316",
+            "exact_value": "2113316000",
+            "statement_row": "Net sales"
+          }
+        ],
+        "current_cfo": [
+          {
+            "source_key": "GGG-2025-12-26",
+            "source_sha256": "30fedd0d2e49f9b50b54e3870db9f99dbf9633180b84469e9ae2b1eee674eb27",
+            "ix_fact_id": "f-236",
+            "context_ref": "c-1",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2024-12-28",
+            "period_end": "2025-12-26",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "683,591",
+            "exact_value": "683591000",
+            "statement_row": "Net cash provided by operating activities"
+          }
+        ],
+        "prior_cfo": [
+          {
+            "source_key": "GGG-2025-12-26",
+            "source_sha256": "30fedd0d2e49f9b50b54e3870db9f99dbf9633180b84469e9ae2b1eee674eb27",
+            "ix_fact_id": "f-237",
+            "context_ref": "c-4",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2023-12-30",
+            "period_end": "2024-12-27",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "621,700",
+            "exact_value": "621700000",
+            "statement_row": "Net cash provided by operating activities"
+          },
+          {
+            "source_key": "GGG-2024-12-27",
+            "source_sha256": "c06b60a820f4aeefff8df9fe6c5380d764bdf597bc1c44c46c0fcdc6bf282186",
+            "ix_fact_id": "f-229",
+            "context_ref": "c-1",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2023-12-30",
+            "period_end": "2024-12-27",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "621,700",
+            "exact_value": "621700000",
+            "statement_row": "Net cash provided by operating activities"
+          }
+        ]
+      },
+      "current_days": 364,
+      "prior_days": 364,
+      "expected_outcome": "clear",
+      "exact_ratios": {
+        "revenue_growth": "30822/528329",
+        "cfo_growth": "61891/621700",
+        "growth_divergence": "-13536772739/328462139300"
+      }
+    },
+    {
+      "id": "R04",
+      "issuer": "HLIO",
+      "source_keys": [
+        "HLIO-2026-01-03",
+        "HLIO-2024-12-28"
+      ],
+      "input_references": {
+        "current_revenue": [
+          {
+            "source_key": "HLIO-2026-01-03",
+            "source_sha256": "ae5d4c229878491072140525af7a1b9a04f6388c09ba7a9ef70757a3a10f2fa9",
+            "ix_fact_id": "F_27180e6f-9ae4-4883-8262-613ef4462e2d",
+            "context_ref": "C_111503aa-eb19-40f5-845d-5b9700c7e949",
+            "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2024-12-29",
+            "period_end": "2026-01-03",
+            "currency": "USD",
+            "scale": 1000000,
+            "reported_value": "839.0",
+            "exact_value": "839000000.0",
+            "statement_row": "Net sales"
+          }
+        ],
+        "prior_revenue": [
+          {
+            "source_key": "HLIO-2026-01-03",
+            "source_sha256": "ae5d4c229878491072140525af7a1b9a04f6388c09ba7a9ef70757a3a10f2fa9",
+            "ix_fact_id": "F_e6c9b4a9-220f-4b82-959e-85ad66583448",
+            "context_ref": "C_0cbac109-3adb-47e5-b4b6-61e4e39ee506",
+            "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2023-12-31",
+            "period_end": "2024-12-28",
+            "currency": "USD",
+            "scale": 1000000,
+            "reported_value": "805.9",
+            "exact_value": "805900000.0",
+            "statement_row": "Net sales"
+          },
+          {
+            "source_key": "HLIO-2024-12-28",
+            "source_sha256": "ddead9ed91ea258c833d21045f3ed14f4c70757bf331544e342005a5d550f083",
+            "ix_fact_id": "F_508271ee-9095-43b7-9611-af05cb15d195",
+            "context_ref": "C_a1ad4d45-f466-4164-aab1-09c54f3a17c8",
+            "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2023-12-31",
+            "period_end": "2024-12-28",
+            "currency": "USD",
+            "scale": 1000000,
+            "reported_value": "805.9",
+            "exact_value": "805900000.0",
+            "statement_row": "Net sales"
+          }
+        ],
+        "current_cfo": [
+          {
+            "source_key": "HLIO-2026-01-03",
+            "source_sha256": "ae5d4c229878491072140525af7a1b9a04f6388c09ba7a9ef70757a3a10f2fa9",
+            "ix_fact_id": "F_3019bb42-fab1-4d36-a92f-6c73cfd5c724",
+            "context_ref": "C_111503aa-eb19-40f5-845d-5b9700c7e949",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2024-12-29",
+            "period_end": "2026-01-03",
+            "currency": "USD",
+            "scale": 1000000,
+            "reported_value": "127.3",
+            "exact_value": "127300000.0",
+            "statement_row": "Net cash provided by operating activities"
+          }
+        ],
+        "prior_cfo": [
+          {
+            "source_key": "HLIO-2026-01-03",
+            "source_sha256": "ae5d4c229878491072140525af7a1b9a04f6388c09ba7a9ef70757a3a10f2fa9",
+            "ix_fact_id": "F_a6130896-a9d9-4a56-b6ea-2182b51c3221",
+            "context_ref": "C_0cbac109-3adb-47e5-b4b6-61e4e39ee506",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2023-12-31",
+            "period_end": "2024-12-28",
+            "currency": "USD",
+            "scale": 1000000,
+            "reported_value": "122.1",
+            "exact_value": "122100000.0",
+            "statement_row": "Net cash provided by operating activities"
+          },
+          {
+            "source_key": "HLIO-2024-12-28",
+            "source_sha256": "ddead9ed91ea258c833d21045f3ed14f4c70757bf331544e342005a5d550f083",
+            "ix_fact_id": "F_2f3fd822-3afd-49d2-957f-a3bf510d2a70",
+            "context_ref": "C_a1ad4d45-f466-4164-aab1-09c54f3a17c8",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2023-12-31",
+            "period_end": "2024-12-28",
+            "currency": "USD",
+            "scale": 1000000,
+            "reported_value": "122.1",
+            "exact_value": "122100000.0",
+            "statement_row": "Net cash provided by operating activities"
+          }
+        ]
+      },
+      "current_days": 371,
+      "prior_days": 364,
+      "expected_outcome": "unassessed",
+      "reason": "period_incomparable"
+    },
+    {
+      "id": "R05",
+      "issuer": "WDFC",
+      "source_keys": [
+        "WDFC-2025-05-31",
+        "WDFC-2025-02-28"
+      ],
+      "expected_outcome": "unassessed",
+      "reason": "period_incomparable",
+      "additional_source_gap": "no_direct_standalone_quarter_operating_cash_flow",
+      "current_days": 92,
+      "prior_days": 90,
+      "quarterly_sales": [
+        {
+          "source_key": "WDFC-2025-05-31",
+          "source_sha256": "31a4728e67632a487a455793c6546521d4f0a23fd684b984d8fe0a98313d05ff",
+          "ix_fact_id": "f-102",
+          "context_ref": "c-5",
+          "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "scope": "consolidated",
+          "metric_code": "net_sales",
+          "period_start": "2025-03-01",
+          "period_end": "2025-05-31",
+          "currency": "USD",
+          "scale": 1000,
+          "reported_value": "156,915",
+          "exact_value": "156915000",
+          "statement_row": "Net sales"
+        },
+        {
+          "source_key": "WDFC-2025-02-28",
+          "source_sha256": "7cc1cad17281bfbe0df89e17b2c08dbab0c1585660dfc68c74d9682dd36f32cd",
+          "ix_fact_id": "f-102",
+          "context_ref": "c-5",
+          "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "scope": "consolidated",
+          "metric_code": "net_sales",
+          "period_start": "2024-12-01",
+          "period_end": "2025-02-28",
+          "currency": "USD",
+          "scale": 1000,
+          "reported_value": "146,104",
+          "exact_value": "146104000",
+          "statement_row": "Net sales"
+        }
+      ],
+      "published_cash_flow_rows": [
+        {
+          "source_key": "WDFC-2025-05-31",
+          "source_sha256": "31a4728e67632a487a455793c6546521d4f0a23fd684b984d8fe0a98313d05ff",
+          "ix_fact_id": "f-369",
+          "context_ref": "c-1",
+          "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "scope": "consolidated",
+          "metric_code": "cfo_operating",
+          "period_start": "2024-09-01",
+          "period_end": "2025-05-31",
+          "currency": "USD",
+          "scale": 1000,
+          "reported_value": "57,980",
+          "exact_value": "57980000",
+          "statement_row": "Net cash provided by operating activities"
+        },
+        {
+          "source_key": "WDFC-2025-02-28",
+          "source_sha256": "7cc1cad17281bfbe0df89e17b2c08dbab0c1585660dfc68c74d9682dd36f32cd",
+          "ix_fact_id": "f-327",
+          "context_ref": "c-1",
+          "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+          "scope": "consolidated",
+          "metric_code": "cfo_operating",
+          "period_start": "2024-09-01",
+          "period_end": "2025-02-28",
+          "currency": "USD",
+          "scale": 1000,
+          "reported_value": "22,908",
+          "exact_value": "22908000",
+          "statement_row": "Net cash provided by operating activities"
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "issuer": "GGG",
+      "source_keys": [
+        "GGG-2025-12-26",
+        "GGG-2024-12-27"
+      ],
+      "input_references": {
+        "current_revenue": [
+          {
+            "source_key": "GGG-2024-12-27",
+            "source_sha256": "c06b60a820f4aeefff8df9fe6c5380d764bdf597bc1c44c46c0fcdc6bf282186",
+            "ix_fact_id": "f-55",
+            "context_ref": "c-1",
+            "ix_concept": "us-gaap:Revenues",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2023-12-30",
+            "period_end": "2024-12-27",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "2,113,316",
+            "exact_value": "2113316000",
+            "statement_row": "Net sales"
+          },
+          {
+            "source_key": "GGG-2025-12-26",
+            "source_sha256": "30fedd0d2e49f9b50b54e3870db9f99dbf9633180b84469e9ae2b1eee674eb27",
+            "ix_fact_id": "f-56",
+            "context_ref": "c-4",
+            "ix_concept": "us-gaap:Revenues",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2023-12-30",
+            "period_end": "2024-12-27",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "2,113,316",
+            "exact_value": "2113316000",
+            "statement_row": "Net sales"
+          }
+        ],
+        "prior_revenue": [
+          {
+            "source_key": "GGG-2024-12-27",
+            "source_sha256": "c06b60a820f4aeefff8df9fe6c5380d764bdf597bc1c44c46c0fcdc6bf282186",
+            "ix_fact_id": "f-56",
+            "context_ref": "c-4",
+            "ix_concept": "us-gaap:Revenues",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2022-12-31",
+            "period_end": "2023-12-29",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "2,195,606",
+            "exact_value": "2195606000",
+            "statement_row": "Net sales"
+          },
+          {
+            "source_key": "GGG-2025-12-26",
+            "source_sha256": "30fedd0d2e49f9b50b54e3870db9f99dbf9633180b84469e9ae2b1eee674eb27",
+            "ix_fact_id": "f-57",
+            "context_ref": "c-5",
+            "ix_concept": "us-gaap:Revenues",
+            "scope": "consolidated",
+            "metric_code": "net_sales",
+            "period_start": "2022-12-31",
+            "period_end": "2023-12-29",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "2,195,606",
+            "exact_value": "2195606000",
+            "statement_row": "Net sales"
+          }
+        ],
+        "current_cfo": [
+          {
+            "source_key": "GGG-2024-12-27",
+            "source_sha256": "c06b60a820f4aeefff8df9fe6c5380d764bdf597bc1c44c46c0fcdc6bf282186",
+            "ix_fact_id": "f-229",
+            "context_ref": "c-1",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2023-12-30",
+            "period_end": "2024-12-27",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "621,700",
+            "exact_value": "621700000",
+            "statement_row": "Net cash provided by operating activities"
+          },
+          {
+            "source_key": "GGG-2025-12-26",
+            "source_sha256": "30fedd0d2e49f9b50b54e3870db9f99dbf9633180b84469e9ae2b1eee674eb27",
+            "ix_fact_id": "f-237",
+            "context_ref": "c-4",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2023-12-30",
+            "period_end": "2024-12-27",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "621,700",
+            "exact_value": "621700000",
+            "statement_row": "Net cash provided by operating activities"
+          }
+        ],
+        "prior_cfo": [
+          {
+            "source_key": "GGG-2024-12-27",
+            "source_sha256": "c06b60a820f4aeefff8df9fe6c5380d764bdf597bc1c44c46c0fcdc6bf282186",
+            "ix_fact_id": "f-230",
+            "context_ref": "c-4",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2022-12-31",
+            "period_end": "2023-12-29",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "651,017",
+            "exact_value": "651017000",
+            "statement_row": "Net cash provided by operating activities"
+          },
+          {
+            "source_key": "GGG-2025-12-26",
+            "source_sha256": "30fedd0d2e49f9b50b54e3870db9f99dbf9633180b84469e9ae2b1eee674eb27",
+            "ix_fact_id": "f-238",
+            "context_ref": "c-5",
+            "ix_concept": "us-gaap:NetCashProvidedByUsedInOperatingActivities",
+            "scope": "consolidated",
+            "metric_code": "cfo_operating",
+            "period_start": "2022-12-31",
+            "period_end": "2023-12-29",
+            "currency": "USD",
+            "scale": 1000,
+            "reported_value": "651,017",
+            "exact_value": "651017000",
+            "statement_row": "Net cash provided by operating activities"
+          }
+        ]
+      },
+      "current_days": 364,
+      "prior_days": 364,
+      "expected_outcome": "clear",
+      "exact_ratios": {
+        "revenue_growth": "-41145/1097803",
+        "cfo_growth": "-29317/651017",
+        "growth_divergence": "5398196086/714688415651"
+      }
+    }
+  ]
+}

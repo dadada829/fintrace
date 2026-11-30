@@ -1,0 +1,248 @@
+{
+  "schema_version": "adr0078-m3a-question-draft-v1",
+  "status": "pending_independent_gold_review",
+  "sources_sha256": "f8da700ff0f0b2cefbf180b42f547fe85bc384191a5394e3906a15f5def5356e",
+  "cases": [
+    {
+      "id": "C01",
+      "issuer": "ENR",
+      "template": "comparison",
+      "source_keys": [
+        "ENR-2025-09-30",
+        "ENR-2024-09-30"
+      ],
+      "request": {
+        "query": "2024-10-01 至 2025-09-30合并销售收入同比增长率是多少？",
+        "metric_code": "net_sales"
+      }
+    },
+    {
+      "id": "C02",
+      "issuer": "SSD",
+      "template": "comparison",
+      "source_keys": [
+        "SSD-2025-06-30",
+        "SSD-2025-03-31"
+      ],
+      "request": {
+        "query": "2025-04-01 至 2025-06-30合并毛利环比增长额是多少？",
+        "metric_code": "gross_profit"
+      }
+    },
+    {
+      "id": "C03",
+      "issuer": "REZI",
+      "template": "comparison",
+      "source_keys": [
+        "REZI-2025-12-31",
+        "REZI-2024-12-31"
+      ],
+      "request": {
+        "query": "2025-01-01 至 2025-12-31合并毛利同比增长率是多少？",
+        "metric_code": "gross_profit"
+      }
+    },
+    {
+      "id": "C04",
+      "issuer": "IBP",
+      "template": "comparison",
+      "source_keys": [
+        "IBP-2025-12-31",
+        "IBP-2024-12-31"
+      ],
+      "request": {
+        "query": "2025-01-01 至 2025-12-31合并毛利同比增长额是多少？",
+        "metric_code": "gross_profit"
+      }
+    },
+    {
+      "id": "C05",
+      "issuer": "SSD",
+      "template": "comparison",
+      "source_keys": [
+        "SSD-2025-06-30",
+        "SSD-2024-12-31"
+      ],
+      "request": {
+        "query": "2025-01-01 至 2025-06-30合并毛利环比增长额是多少？",
+        "metric_code": "gross_profit"
+      }
+    },
+    {
+      "id": "C06",
+      "issuer": "REZI",
+      "template": "comparison",
+      "source_keys": [
+        "REZI-2025-12-31",
+        "REZI-2025-06-28",
+        "REZI-2025-03-29"
+      ],
+      "request": {
+        "query": "2025-07-01 至 2025-12-31合并毛利环比增长额是多少？",
+        "metric_code": "gross_profit"
+      }
+    },
+    {
+      "id": "R01",
+      "issuer": "SSD",
+      "template": "r06",
+      "source_keys": [
+        "SSD-2025-12-31",
+        "SSD-2024-12-31"
+      ],
+      "request": {
+        "query": "2024-01-01 至 2024-12-31合并销售收入与经营现金流增速是否背离？",
+        "metric_code": "net_sales"
+      }
+    },
+    {
+      "id": "R02",
+      "issuer": "SSD",
+      "template": "r06",
+      "source_keys": [
+        "SSD-2025-12-31",
+        "SSD-2024-12-31"
+      ],
+      "request": {
+        "query": "2025-01-01 至 2025-12-31合并销售收入与经营现金流增速是否背离？",
+        "metric_code": "net_sales"
+      }
+    },
+    {
+      "id": "R03",
+      "issuer": "ENR",
+      "template": "r06",
+      "source_keys": [
+        "ENR-2025-09-30",
+        "ENR-2024-09-30"
+      ],
+      "request": {
+        "query": "2024-10-01 至 2025-09-30合并销售收入与经营现金流增速是否背离？",
+        "metric_code": "net_sales"
+      }
+    },
+    {
+      "id": "R04",
+      "issuer": "ENR",
+      "template": "r06",
+      "source_keys": [
+        "ENR-2025-09-30",
+        "ENR-2024-09-30"
+      ],
+      "request": {
+        "query": "2023-10-01 至 2024-09-30合并销售收入与经营现金流增速是否背离？",
+        "metric_code": "net_sales"
+      }
+    },
+    {
+      "id": "R05",
+      "issuer": "SSD",
+      "template": "r06",
+      "source_keys": [
+        "SSD-2025-06-30",
+        "SSD-2025-03-31"
+      ],
+      "request": {
+        "query": "2025-01-01 至 2025-06-30合并销售收入与经营现金流增速是否背离？",
+        "metric_code": "net_sales"
+      }
+    },
+    {
+      "id": "R06",
+      "issuer": "ENR",
+      "template": "r06",
+      "source_keys": [
+        "ENR-2025-09-30",
+        "ENR-2024-09-30"
+      ],
+      "request": {
+        "query": "2024-04-01 至 2024-09-30合并销售收入与经营现金流增速是否背离？",
+        "metric_code": "net_sales"
+      }
+    },
+    {
+      "id": "D01",
+      "issuer": "FIX",
+      "template": "disclosure",
+      "source_keys": [
+        "FIX-2025-12-31",
+        "FIX-2024-12-31"
+      ],
+      "request": {
+        "query": "2025-01-01 至 2025-12-31合并毛利是多少？",
+        "metric_code": "gross_profit",
+        "disclosure_query": "公司何时确认服务收入，固定价格合同如何计量履约进度与收入？"
+      }
+    },
+    {
+      "id": "D02",
+      "issuer": "IBP",
+      "template": "disclosure",
+      "source_keys": [
+        "IBP-2025-12-31",
+        "IBP-2024-12-31"
+      ],
+      "request": {
+        "query": "2025-01-01 至 2025-12-31合并毛利是多少？",
+        "metric_code": "gross_profit",
+        "disclosure_query": "公司何时确认安装业务收入，报告期末尚未完工的合同如何确认收入？"
+      }
+    },
+    {
+      "id": "D03",
+      "issuer": "SSD",
+      "template": "disclosure",
+      "source_keys": [
+        "SSD-2025-12-31",
+        "SSD-2024-12-31"
+      ],
+      "request": {
+        "query": "2025-01-01 至 2025-12-31合并销售收入是多少？",
+        "metric_code": "net_sales",
+        "disclosure_query": "公司在何时确认产品销售收入，客户取得控制权后的运输活动如何处理？"
+      }
+    },
+    {
+      "id": "D04",
+      "issuer": "REZI",
+      "template": "disclosure",
+      "source_keys": [
+        "REZI-2025-12-31",
+        "REZI-2024-12-31"
+      ],
+      "request": {
+        "query": "2025-01-01 至 2025-12-31合并毛利是多少？",
+        "metric_code": "gross_profit",
+        "disclosure_query": "请列出每份客户合同的履约进度及各合同适用的收入确认政策。"
+      }
+    },
+    {
+      "id": "D05",
+      "issuer": "ENR",
+      "template": "disclosure",
+      "source_keys": [
+        "ENR-2025-09-30",
+        "ENR-2024-09-30"
+      ],
+      "request": {
+        "query": "2024-10-01 至 2025-09-30合并销售收入是多少？",
+        "metric_code": "net_sales",
+        "disclosure_query": "公司如何披露销售对价、折扣与促销的会计处理，以及运输和装卸成本的列报政策？"
+      }
+    },
+    {
+      "id": "D06",
+      "issuer": "FIX",
+      "template": "disclosure",
+      "source_keys": [
+        "FIX-2025-12-31",
+        "FIX-2024-12-31"
+      ],
+      "request": {
+        "query": "2025-01-01 至 2025-12-31合并营业收入是多少？",
+        "metric_code": "total_revenue",
+        "disclosure_query": "请列出每份建筑合同的已完成履约进度及各合同适用的收入确认政策。"
+      }
+    }
+  ]
+}

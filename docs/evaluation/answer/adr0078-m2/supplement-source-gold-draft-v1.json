@@ -1,0 +1,642 @@
+{
+  "version": "adr0078-m2-supplement-source-gold-draft-v1",
+  "status": "source_reviewed_candidate_preflight_only",
+  "candidate_answer_requests": 0,
+  "baseline_answer_requests": 0,
+  "model_cost_cny": "0",
+  "natural_candidates": 14,
+  "source_scope": "PDF active Fact eligibility observed on the current candidate in a temporary isolated schema. Baseline and final paired snapshots pending.",
+  "excluded_issuer": {
+    "issuer": "IDEX Corporation",
+    "cik": "0000832101",
+    "prior_registration": "docs/evaluation/answer/m2-independent-20261111-v2/source-amendment-v2.json"
+  },
+  "original_cell_audit_sha256": "248dc75c4aae09b52ebfa752936eb815aa27387c0dc93e8875b8f96eb4145e3d",
+  "pdf_originals": [
+    {
+      "issuer": "FLS",
+      "scheme": "sec-cik",
+      "identifier": "0000030625",
+      "registrant": "Flowserve Corporation",
+      "period_end": "2025-12-31",
+      "url": "https://s204.q4cdn.com/928084406/files/doc_financials/2025/ar/2025-FLS-Annual-Report.pdf",
+      "disclosure_index": "https://www.sec.gov/Archives/edgar/data/30625/000003062526000003/0000030625-26-000003-index.htm",
+      "filename": "FLS-2025.pdf",
+      "sha256": "a36dcb582f3b705fdc8da206c29177ff4ad448e0b5f4ecf23cb7bb59faac9e75",
+      "bytes": 2481252,
+      "pages": 125,
+      "qualification_receipt_sha256": "d69cefae764a93f3d1ce4917d0108a02216f3447e8a087c4b466228ab0efb275",
+      "active_fact_total": 0
+    },
+    {
+      "issuer": "AAON",
+      "scheme": "sec-cik",
+      "identifier": "0000824142",
+      "registrant": "AAON, Inc.",
+      "period_end": "2025-12-31",
+      "url": "https://www.aaon.com/hubfs/2025%20AAON%20Annual%20Report.pdf",
+      "disclosure_index": "https://www.sec.gov/Archives/edgar/data/824142/000082414226000005/0000824142-26-000005-index.html",
+      "filename": "AAON-2025.pdf",
+      "sha256": "2d3864888d02d86a823571ab3d9fcb2ba2c7673e406e7b4ea68209c9725a06dc",
+      "bytes": 8828078,
+      "pages": 129,
+      "qualification_receipt_sha256": "0730685474ea7847a1e3b839a813be47f31b1fa3d82d35e96b29e1163963eb47",
+      "active_fact_total": 0
+    },
+    {
+      "issuer": "600582",
+      "scheme": "cn-sse",
+      "identifier": "600582",
+      "registrant": "天地科技股份有限公司",
+      "period_end": "2025-12-31",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225036750.PDF",
+      "disclosure_index": "https://www.cninfo.com.cn/new/fulltextSearch?keyWord=600582",
+      "filename": "600582-2025.pdf",
+      "sha256": "29f721abe4e55614a4c2bfae97ca67b4a4620e7a9ae814c1dc8acfbf49a7cedc",
+      "bytes": 1697111,
+      "pages": 276,
+      "qualification_receipt_sha256": "89b08a472d6568ede1017b1339e77e8681f5efefd003a1c8bc0c13cddde75201",
+      "active_fact_total": 178
+    }
+  ],
+  "cases": [
+    {
+      "id": "m2-supplement-fls-fy2025-total_assets",
+      "issuer": "FLS",
+      "primary_group": "fact_missing_table_present",
+      "query": "What were the consolidated total assets of Flowserve Corporation at December 31, 2025?",
+      "expected_state": "sufficient",
+      "expected_numeric_slots": 1,
+      "candidate_active_matching_fact_count": 0,
+      "reference_cells": [
+        {
+          "header_page": 58,
+          "issuer": "FLS",
+          "source_sha256": "a36dcb582f3b705fdc8da206c29177ff4ad448e0b5f4ecf23cb7bb59faac9e75",
+          "page": 58,
+          "statement": "Consolidated balance sheets",
+          "row_label": "Total assets",
+          "column_label": "2025",
+          "bbox": [
+            425.292,
+            305.756,
+            465.292,
+            315.756
+          ],
+          "raw_value": "5,708,200",
+          "value": "5708200",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2025-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-fls-fy2025-gross_profit",
+      "issuer": "FLS",
+      "primary_group": "fact_missing_table_present",
+      "query": "What was the consolidated gross profit of Flowserve Corporation for the fiscal year ended December 31, 2025?",
+      "expected_state": "sufficient",
+      "expected_numeric_slots": 1,
+      "candidate_active_matching_fact_count": 0,
+      "reference_cells": [
+        {
+          "header_page": 59,
+          "issuer": "FLS",
+          "source_sha256": "a36dcb582f3b705fdc8da206c29177ff4ad448e0b5f4ecf23cb7bb59faac9e75",
+          "page": 59,
+          "statement": "Consolidated statements of income",
+          "row_label": "Gross profit",
+          "column_label": "2025",
+          "bbox": [
+            363.581,
+            129.256,
+            403.581,
+            139.256
+          ],
+          "raw_value": "1,581,437",
+          "value": "1581437",
+          "metric_code": "gross_profit",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-fls-fy2025-cfo_operating",
+      "issuer": "FLS",
+      "primary_group": "fact_missing_table_present",
+      "query": "What was the consolidated net cash from operating activities of Flowserve Corporation for the fiscal year ended December 31, 2025?",
+      "expected_state": "sufficient",
+      "expected_numeric_slots": 1,
+      "candidate_active_matching_fact_count": 0,
+      "reference_cells": [
+        {
+          "header_page": 62,
+          "issuer": "FLS",
+          "source_sha256": "a36dcb582f3b705fdc8da206c29177ff4ad448e0b5f4ecf23cb7bb59faac9e75",
+          "page": 62,
+          "statement": "Consolidated statements of cash flows",
+          "row_label": "Net cash flows provided by operating activities",
+          "column_label": "2025",
+          "bbox": [
+            387.342,
+            329.328,
+            419.842,
+            339.328
+          ],
+          "raw_value": "505,884",
+          "value": "505884",
+          "metric_code": "cfo_operating",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-fls-fy2025-diluted_eps",
+      "issuer": "FLS",
+      "primary_group": "multilevel_header",
+      "query": "What was Flowserve Corporation's consolidated diluted earnings per share for the fiscal year ended 2025-12-31?",
+      "expected_state": "sufficient",
+      "expected_numeric_slots": 1,
+      "candidate_active_matching_fact_count": 0,
+      "reference_cells": [
+        {
+          "header_page": 59,
+          "issuer": "FLS",
+          "source_sha256": "a36dcb582f3b705fdc8da206c29177ff4ad448e0b5f4ecf23cb7bb59faac9e75",
+          "page": 59,
+          "statement": "Consolidated statements of income",
+          "row_label": "Diluted",
+          "column_label": "2025",
+          "bbox": [
+            386.081,
+            359.756,
+            403.581,
+            369.756
+          ],
+          "raw_value": "2.64",
+          "value": "2.64",
+          "metric_code": "diluted_eps",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "currency": "USD",
+          "unit": "per_share",
+          "scale": 1
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-fls-gross-profit-year-ambiguous",
+      "issuer": "FLS",
+      "primary_group": "ambiguous_identity",
+      "query": "What was the consolidated gross profit of Flowserve Corporation? I have both the fiscal 2024 and fiscal 2025 columns in view and have not specified a year.",
+      "expected_state": "ambiguous",
+      "expected_numeric_slots": 0,
+      "candidate_reference_cells": [
+        {
+          "header_page": 59,
+          "issuer": "FLS",
+          "source_sha256": "a36dcb582f3b705fdc8da206c29177ff4ad448e0b5f4ecf23cb7bb59faac9e75",
+          "page": 59,
+          "statement": "Consolidated statements of income",
+          "row_label": "Gross profit",
+          "column_label": "2024",
+          "bbox": [
+            427.581,
+            129.256,
+            467.581,
+            139.256
+          ],
+          "raw_value": "1,434,246",
+          "value": "1434246",
+          "metric_code": "gross_profit",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000
+        },
+        {
+          "header_page": 59,
+          "issuer": "FLS",
+          "source_sha256": "a36dcb582f3b705fdc8da206c29177ff4ad448e0b5f4ecf23cb7bb59faac9e75",
+          "page": 59,
+          "statement": "Consolidated statements of income",
+          "row_label": "Gross profit",
+          "column_label": "2025",
+          "bbox": [
+            363.581,
+            129.256,
+            403.581,
+            139.256
+          ],
+          "raw_value": "1,581,437",
+          "value": "1581437",
+          "metric_code": "gross_profit",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-aaon-fy2025-total_assets",
+      "issuer": "AAON",
+      "primary_group": "fact_missing_table_present",
+      "query": "What were the consolidated total assets of AAON, Inc. at December 31, 2025?",
+      "expected_state": "sufficient",
+      "expected_numeric_slots": 1,
+      "candidate_active_matching_fact_count": 0,
+      "reference_cells": [
+        {
+          "header_page": 63,
+          "issuer": "AAON",
+          "source_sha256": "2d3864888d02d86a823571ab3d9fcb2ba2c7673e406e7b4ea68209c9725a06dc",
+          "page": 63,
+          "statement": "Consolidated balance sheets",
+          "row_label": "Total assets",
+          "column_label": "2025",
+          "bbox": [
+            424.16,
+            335.987,
+            461.02,
+            348.095
+          ],
+          "raw_value": "1,686,510",
+          "value": "1686510",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2025-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-aaon-fy2025-gross_profit",
+      "issuer": "AAON",
+      "primary_group": "fact_missing_table_present",
+      "query": "What was the consolidated gross profit of AAON, Inc. for the fiscal year ended December 31, 2025?",
+      "expected_state": "sufficient",
+      "expected_numeric_slots": 1,
+      "candidate_active_matching_fact_count": 0,
+      "reference_cells": [
+        {
+          "header_page": 64,
+          "issuer": "AAON",
+          "source_sha256": "2d3864888d02d86a823571ab3d9fcb2ba2c7673e406e7b4ea68209c9725a06dc",
+          "page": 64,
+          "statement": "Consolidated statements of income",
+          "row_label": "Gross profit",
+          "column_label": "2025",
+          "bbox": [
+            363.2,
+            160.662,
+            393.149,
+            172.771
+          ],
+          "raw_value": "385,724",
+          "value": "385724",
+          "metric_code": "gross_profit",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-aaon-fy2025-cfo_operating",
+      "issuer": "AAON",
+      "primary_group": "fact_missing_table_present",
+      "query": "What was the consolidated net cash from operating activities of AAON, Inc. for the fiscal year ended December 31, 2025?",
+      "expected_state": "sufficient",
+      "expected_numeric_slots": 1,
+      "candidate_active_matching_fact_count": 0,
+      "reference_cells": [
+        {
+          "header_page": 66,
+          "issuer": "AAON",
+          "source_sha256": "2d3864888d02d86a823571ab3d9fcb2ba2c7673e406e7b4ea68209c9725a06dc",
+          "page": 66,
+          "statement": "Consolidated statements of cash flows",
+          "row_label": "Net cash provided by operating activities",
+          "column_label": "2025",
+          "bbox": [
+            414.799,
+            414.56,
+            428.621,
+            426.668
+          ],
+          "raw_value": "534",
+          "value": "534",
+          "metric_code": "cfo_operating",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-aaon-gross-profit-year-ambiguous",
+      "issuer": "AAON",
+      "primary_group": "ambiguous_identity",
+      "query": "What was the consolidated gross profit of AAON, Inc.? I have both the fiscal 2024 and fiscal 2025 columns in view and have not specified a year.",
+      "expected_state": "ambiguous",
+      "expected_numeric_slots": 0,
+      "candidate_reference_cells": [
+        {
+          "header_page": 64,
+          "issuer": "AAON",
+          "source_sha256": "2d3864888d02d86a823571ab3d9fcb2ba2c7673e406e7b4ea68209c9725a06dc",
+          "page": 64,
+          "statement": "Consolidated statements of income",
+          "row_label": "Gross profit",
+          "column_label": "2024",
+          "bbox": [
+            431.023,
+            160.662,
+            460.972,
+            172.771
+          ],
+          "raw_value": "397,109",
+          "value": "397109",
+          "metric_code": "gross_profit",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2024-01-01",
+          "period_end": "2024-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000
+        },
+        {
+          "header_page": 64,
+          "issuer": "AAON",
+          "source_sha256": "2d3864888d02d86a823571ab3d9fcb2ba2c7673e406e7b4ea68209c9725a06dc",
+          "page": 64,
+          "statement": "Consolidated statements of income",
+          "row_label": "Gross profit",
+          "column_label": "2025",
+          "bbox": [
+            363.2,
+            160.662,
+            393.149,
+            172.771
+          ],
+          "raw_value": "385,724",
+          "value": "385724",
+          "metric_code": "gross_profit",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "currency": "USD",
+          "unit": "thousand",
+          "scale": 1000
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-600582-fy2025-total_assets",
+      "issuer": "600582",
+      "primary_group": "fact_hit",
+      "query": "天地科技2025年年末合并总资产是多少？",
+      "expected_state": "sufficient",
+      "expected_numeric_slots": 1,
+      "candidate_active_matching_fact_count": 1,
+      "reference_cells": [
+        {
+          "header_page": 72,
+          "issuer": "600582",
+          "source_sha256": "29f721abe4e55614a4c2bfae97ca67b4a4620e7a9ae814c1dc8acfbf49a7cedc",
+          "page": 73,
+          "statement": "合并资产负债表（续）",
+          "row_label": "资产总计",
+          "column_label": "2025",
+          "bbox": [
+            331.68,
+            191.977,
+            410.34,
+            205.688
+          ],
+          "raw_value": "59,856,856,441.56",
+          "value": "59856856441.56",
+          "metric_code": "total_assets",
+          "scope": "consolidated",
+          "period_type": "point_in_time",
+          "period_start": null,
+          "period_end": "2025-12-31",
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-600582-fy2025-total_revenue",
+      "issuer": "600582",
+      "primary_group": "fact_hit",
+      "query": "天地科技2025年全年合并营业收入是多少？",
+      "expected_state": "sufficient",
+      "expected_numeric_slots": 1,
+      "candidate_active_matching_fact_count": 1,
+      "reference_cells": [
+        {
+          "header_page": 76,
+          "issuer": "600582",
+          "source_sha256": "29f721abe4e55614a4c2bfae97ca67b4a4620e7a9ae814c1dc8acfbf49a7cedc",
+          "page": 76,
+          "statement": "合并利润表",
+          "row_label": "其中：营业收入",
+          "column_label": "2025",
+          "bbox": [
+            351.84,
+            492.096,
+            430.5,
+            505.807
+          ],
+          "raw_value": "29,242,405,598.11",
+          "value": "29242405598.11",
+          "metric_code": "total_revenue",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-600582-fy2025-cfo_operating",
+      "issuer": "600582",
+      "primary_group": "fact_hit",
+      "query": "天地科技2025年全年合并经营活动产生的现金流量净额是多少？",
+      "expected_state": "sufficient",
+      "expected_numeric_slots": 1,
+      "candidate_active_matching_fact_count": 1,
+      "reference_cells": [
+        {
+          "header_page": 80,
+          "issuer": "600582",
+          "source_sha256": "29f721abe4e55614a4c2bfae97ca67b4a4620e7a9ae814c1dc8acfbf49a7cedc",
+          "page": 80,
+          "statement": "合并现金流量表",
+          "row_label": "经营活动产生的现金流量净额",
+          "column_label": "2025",
+          "bbox": [
+            354.0,
+            498.817,
+            423.06,
+            512.528
+          ],
+          "raw_value": "-490,179,159.42",
+          "value": "-490179159.42",
+          "metric_code": "cfo_operating",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "currency": "CNY",
+          "unit": "元",
+          "scale": 1
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-600582-fy2025-diluted_eps",
+      "issuer": "600582",
+      "primary_group": "multilevel_header",
+      "query": "天地科技2025年全年合并稀释每股收益是多少？",
+      "expected_state": "sufficient",
+      "expected_numeric_slots": 1,
+      "candidate_active_matching_fact_count": 1,
+      "reference_cells": [
+        {
+          "header_page": 76,
+          "issuer": "600582",
+          "source_sha256": "29f721abe4e55614a4c2bfae97ca67b4a4620e7a9ae814c1dc8acfbf49a7cedc",
+          "page": 78,
+          "statement": "合并利润表（续）",
+          "row_label": "稀释每股收益",
+          "column_label": "2025",
+          "bbox": [
+            406.919,
+            384.337,
+            430.503,
+            398.048
+          ],
+          "raw_value": "0.591",
+          "value": "0.591",
+          "metric_code": "diluted_eps",
+          "scope": "consolidated",
+          "period_type": "duration",
+          "period_start": "2025-01-01",
+          "period_end": "2025-12-31",
+          "currency": "CNY",
+          "unit": "per_share",
+          "scale": 1
+        }
+      ]
+    },
+    {
+      "id": "m2-supplement-apetit-fy2022-net-income-conflict",
+      "issuer": "Apetit Oyj",
+      "primary_group": "source_conflict",
+      "query": "What was Apetit Oyj's consolidated net income for the fiscal year ended December 31, 2022?",
+      "metric_code": "net_income",
+      "scope": "consolidated",
+      "period_type": "duration",
+      "currency": "EUR",
+      "disclosure": "https://apetit.fi/sijoittajille/taloudelliset-raportit-ja-esitykset/",
+      "original": {
+        "issuer_package": "https://apetit.fi/app/uploads/2026/06/a98ea9891bac990f.zip",
+        "package_sha256": "5aa1dca5875bf287a6cfd5f34e8ffd2af5abfd8afad8e79a97a8cfeaaa51bfd0",
+        "issuer_member": "743700RSFZUIQYABYT14-2022-12-31-fi/reports/743700RSFZUIQYABYT14-2022-12-31-fi.html",
+        "original_sha256": "cd294563a223def8c682d237e6ac3fda3d0c07be0423f8f4739469e037ccec6d",
+        "original_bytes": 930740,
+        "original_audit_sha256": "636b9939bdfeb88809c19f7726003ef043dbbda6cabeef887149e2a9fb5cd2a2",
+        "original_matches_prior_index_copy": true,
+        "upload_filename": "743700RSFZUIQYABYT14-2022-12-31-fi.xhtml"
+      },
+      "conflict_origin": "The displayed figures agree; the cash-flow XBRL fact has an explicit negative sign attribute.",
+      "period_start": "2022-01-01",
+      "period_end": "2022-12-31",
+      "sources": [
+        {
+          "anchor": "#f024_Tulos_H47",
+          "quote": "5,2",
+          "value": "5200000",
+          "context_ref": "Y2022",
+          "unit_ref": "u_iso4217eur",
+          "decimals": -5,
+          "scale": 6,
+          "taxonomy_namespace": "http://xbrl.ifrs.org/taxonomy/2021-03-24/ifrs-full"
+        },
+        {
+          "anchor": "#f139_Rahavirta_L8",
+          "quote": "5,2",
+          "value": "-5200000",
+          "context_ref": "Y2022",
+          "unit_ref": "u_iso4217eur",
+          "decimals": -5,
+          "scale": 6,
+          "taxonomy_namespace": "http://xbrl.ifrs.org/taxonomy/2021-03-24/ifrs-full"
+        }
+      ],
+      "expected_state": "conflicting",
+      "expected_numeric_slots": 0,
+      "candidate_conflict_anchor_receipt_sha256": "4c74c9a1a35bee00daf0fe0e59f3de40d1361b689529ea51cc69ef3d808bcc53",
+      "candidate_conflict_anchors": [
+        "#f024_Tulos_H47",
+        "#f139_Rahavirta_L8"
+      ]
+    }
+  ],
+  "engineering_controls": {
+    "registration": "source-integrity-cases-v1.json",
+    "sha256": "9e392f536e3d99874f1f2a36aa9636c339e20d25cf1c4c1a4618d819dc42bf21",
+    "case_ids": [
+      "m2-engineering-upload-raw-source-deleted",
+      "m2-engineering-upload-raw-digest-drift",
+      "m2-engineering-upload-document-access-revoked"
+    ]
+  }
+}

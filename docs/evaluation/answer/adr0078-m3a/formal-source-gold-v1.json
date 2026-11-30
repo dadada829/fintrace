@@ -1,0 +1,935 @@
+{
+  "schema_version": "adr0078-m3a-source-gold-v1",
+  "status": "source_review_frozen_database_binding_pending",
+  "sources_sha256": "ca820fa2d9bc1882e68bbb67a23e1fbadce41ca07599f31eceeed63d75c8af8d",
+  "questions_sha256": "0d08d12a7388c5b3a96326b1cafafcb9a1a447a34c8dca788983f4b78e186f9a",
+  "r06_references_sha256": "574e2d721924bd4fc870ece6d15c84f1c56bb929194b1d11149544fa86853124",
+  "r06_policy_sha256": "19436a35c7de5d562b11cc95a8ce085d32df7ef727ae7d3923056b61a0e46a6f",
+  "r06_original_anchors_rechecked": 38,
+  "passages": {
+    "wd_rec": {
+      "source_key": "WDFC-2025-08-31",
+      "xpath": "/html/body/div[525]",
+      "section": "Critical Accounting Policies and Estimates / Revenue Recognition",
+      "text_prefix": "Sales are recognized as revenue at a point in time",
+      "normalized_text_sha256": "af65d342b0ae89722865a0ed603d0bd267af7ed138e62962343484b8e03dfef7"
+    },
+    "wd_ship": {
+      "source_key": "WDFC-2025-08-31",
+      "xpath": "//*[@id=\"f-383-5\"]/div[3]",
+      "section": "Note 2 / Revenue Recognition",
+      "text_prefix": "Taxes imposed by governmental authorities",
+      "normalized_text_sha256": "63e0051ed76c23720317e7cd1d07dcfce6f12e240d511d88d25e07b4957bfee2"
+    },
+    "wd_class": {
+      "source_key": "WDFC-2025-08-31",
+      "xpath": "//*[@id=\"f-383-6\"]/div",
+      "section": "Note 2 / Shipping and Handling Costs",
+      "text_prefix": "Shipping and handling costs associated with the movement",
+      "normalized_text_sha256": "a4996001dbd05ef3795e9fd54cdb7061943e5b552022a020843bce1c89ed724a"
+    },
+    "my_rec": {
+      "source_key": "MYRG-2025-12-31",
+      "xpath": "//*[@id=\"f-410-2\"]/div[1]",
+      "section": "Note 1 / Revenue Recognition",
+      "text_prefix": "As the cost-to-cost method",
+      "normalized_text_sha256": "ae5747a169b479c82bc3590a07bb0a0ddd72f776c614223ec0da64d3a74fe758"
+    },
+    "my_conditions": {
+      "source_key": "MYRG-2025-12-31",
+      "xpath": "/html/body/div[470]",
+      "section": "Item 7 / Revenue Recognition",
+      "text_prefix": "Revenue Recognition. We recognize revenue",
+      "normalized_text_sha256": "0ab8bb3a8c73095d5c535a2c73a4df74f75c9fbb981b2171ea15d87c664b9d0a"
+    },
+    "my_aggregate": {
+      "source_key": "MYRG-2025-12-31",
+      "xpath": "//*[@id=\"f-862-2\"]/div[2]",
+      "section": "Note 11 / Remaining Performance Obligations",
+      "text_prefix": "On December 31, 2025",
+      "normalized_text_sha256": "1783a4d997fbd609744a662b1e7fa001a78abdbce3206e8da6f7110144462e73"
+    },
+    "gg_rec": {
+      "source_key": "GGG-2025-12-26",
+      "xpath": "//*[@id=\"f-360-5\"]/div[3]",
+      "section": "Note A / Revenue Recognition",
+      "text_prefix": "Revenue Recognition. Revenue is recognized at a single point",
+      "normalized_text_sha256": "e812f8e9bb07c8af233a64ce2319652698a948fd237c4c194d1ceb71ff054640"
+    },
+    "hl_rec": {
+      "source_key": "HLIO-2026-01-03",
+      "xpath": "//*[@id=\"F_e2998cf5-813b-416c-86c2-bd02df011e00_4\"]/div",
+      "section": "Revenue from Product Sales / Contract Assets & Liabilities",
+      "text_prefix": "Revenue from Product Sales",
+      "normalized_text_sha256": "f81d88d9f54dcd5e95b91f52694a5bfeccf9d5178d928ffb4162abad40f61142"
+    },
+    "hl_calendar": {
+      "source_key": "HLIO-2026-01-03",
+      "xpath": "/html/body/div[184]/div/div[2]/*[name()=\"ix:nonnumeric\"]/div[1]",
+      "section": "Basis of Presentation",
+      "text_prefix": "Basis of PresentationThe Company reports",
+      "normalized_text_sha256": "529f2c5030358abb2cf08aa9e750aa2a06a1f063a079bf8ed071d0f0930606bb"
+    }
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "issuer": "WDFC",
+      "template": "comparison",
+      "source_keys": [
+        "WDFC-2025-08-31",
+        "WDFC-2024-08-31"
+      ],
+      "numeric": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "currency": "USD",
+        "operation": "growth_rate",
+        "inputs": {
+          "current": [
+            {
+              "source_key": "WDFC-2025-08-31",
+              "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+              "ix_fact_id": "f-131",
+              "context_ref": "c-1",
+              "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2024-09-01",
+              "period_end": "2025-08-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "619,985",
+              "exact_value": "619985000",
+              "statement_row": "Net sales"
+            }
+          ],
+          "prior": [
+            {
+              "source_key": "WDFC-2024-08-31",
+              "source_sha256": "9e15f8e2679399205dbce295cf63342c29c4f771b73afafd3f71d2f40f4012c1",
+              "ix_fact_id": "f-118",
+              "context_ref": "c-1",
+              "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2023-09-01",
+              "period_end": "2024-08-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "590,557",
+              "exact_value": "590557000",
+              "statement_row": "Net sales"
+            },
+            {
+              "source_key": "WDFC-2025-08-31",
+              "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+              "ix_fact_id": "f-132",
+              "context_ref": "c-7",
+              "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2023-09-01",
+              "period_end": "2024-08-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "590,557",
+              "exact_value": "590557000",
+              "statement_row": "Net sales"
+            }
+          ]
+        },
+        "exact_value": "29428/590557",
+        "gap": null
+      },
+      "expected_complete": true
+    },
+    {
+      "id": "C02",
+      "issuer": "WDFC",
+      "template": "comparison",
+      "source_keys": [
+        "WDFC-2025-05-31",
+        "WDFC-2025-02-28"
+      ],
+      "numeric": {
+        "metric_code": "gross_profit",
+        "scope": "consolidated",
+        "currency": "USD",
+        "operation": "delta",
+        "inputs": {
+          "current": [
+            {
+              "source_key": "WDFC-2025-05-31",
+              "source_sha256": "31a4728e67632a487a455793c6546521d4f0a23fd684b984d8fe0a98313d05ff",
+              "ix_fact_id": "f-110",
+              "context_ref": "c-5",
+              "ix_concept": "us-gaap:GrossProfit",
+              "scope": "consolidated",
+              "metric_code": "gross_profit",
+              "period_start": "2025-03-01",
+              "period_end": "2025-05-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "88,111",
+              "exact_value": "88111000",
+              "statement_row": "Gross profit"
+            }
+          ],
+          "prior": [
+            {
+              "source_key": "WDFC-2025-02-28",
+              "source_sha256": "7cc1cad17281bfbe0df89e17b2c08dbab0c1585660dfc68c74d9682dd36f32cd",
+              "ix_fact_id": "f-110",
+              "context_ref": "c-5",
+              "ix_concept": "us-gaap:GrossProfit",
+              "scope": "consolidated",
+              "metric_code": "gross_profit",
+              "period_start": "2024-12-01",
+              "period_end": "2025-02-28",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "79,716",
+              "exact_value": "79716000",
+              "statement_row": "Gross profit"
+            }
+          ]
+        },
+        "exact_value": "8395000",
+        "gap": null
+      },
+      "expected_complete": true
+    },
+    {
+      "id": "C03",
+      "issuer": "MYRG",
+      "template": "comparison",
+      "source_keys": [
+        "MYRG-2025-06-30",
+        "MYRG-2025-03-31"
+      ],
+      "numeric": {
+        "metric_code": "gross_profit",
+        "scope": "consolidated",
+        "currency": "USD",
+        "operation": "growth_rate",
+        "inputs": {
+          "current": [
+            {
+              "source_key": "MYRG-2025-06-30",
+              "source_sha256": "a6fff05942fd627d1e92e13b385d851d0457bc6885ba975d74748c955e098313",
+              "ix_fact_id": "f-143",
+              "context_ref": "c-5",
+              "ix_concept": "us-gaap:GrossProfit",
+              "scope": "consolidated",
+              "metric_code": "gross_profit",
+              "period_start": "2025-04-01",
+              "period_end": "2025-06-30",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "103,711",
+              "exact_value": "103711000",
+              "statement_row": "Gross profit"
+            }
+          ],
+          "prior": [
+            {
+              "source_key": "MYRG-2025-03-31",
+              "source_sha256": "d11697aea0fc5c17c76ffbaeb24bcd04e2a999fcc0516e96c085641493e454b1",
+              "ix_fact_id": "f-139",
+              "context_ref": "c-1",
+              "ix_concept": "us-gaap:GrossProfit",
+              "scope": "consolidated",
+              "metric_code": "gross_profit",
+              "period_start": "2025-01-01",
+              "period_end": "2025-03-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "96,901",
+              "exact_value": "96901000",
+              "statement_row": "Gross profit"
+            }
+          ]
+        },
+        "exact_value": "6810/96901",
+        "gap": null
+      },
+      "expected_complete": true
+    },
+    {
+      "id": "C04",
+      "issuer": "GGG",
+      "template": "comparison",
+      "source_keys": [
+        "GGG-2025-12-26",
+        "GGG-2024-12-27"
+      ],
+      "numeric": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "currency": "USD",
+        "operation": "delta",
+        "inputs": {
+          "current": [
+            {
+              "source_key": "GGG-2025-12-26",
+              "source_sha256": "30fedd0d2e49f9b50b54e3870db9f99dbf9633180b84469e9ae2b1eee674eb27",
+              "ix_fact_id": "f-55",
+              "context_ref": "c-1",
+              "ix_concept": "us-gaap:Revenues",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2024-12-28",
+              "period_end": "2025-12-26",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "2,236,604",
+              "exact_value": "2236604000",
+              "statement_row": "Net Sales"
+            }
+          ],
+          "prior": [
+            {
+              "source_key": "GGG-2024-12-27",
+              "source_sha256": "c06b60a820f4aeefff8df9fe6c5380d764bdf597bc1c44c46c0fcdc6bf282186",
+              "ix_fact_id": "f-55",
+              "context_ref": "c-1",
+              "ix_concept": "us-gaap:Revenues",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2023-12-30",
+              "period_end": "2024-12-27",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "2,113,316",
+              "exact_value": "2113316000",
+              "statement_row": "Net Sales"
+            },
+            {
+              "source_key": "GGG-2025-12-26",
+              "source_sha256": "30fedd0d2e49f9b50b54e3870db9f99dbf9633180b84469e9ae2b1eee674eb27",
+              "ix_fact_id": "f-56",
+              "context_ref": "c-4",
+              "ix_concept": "us-gaap:Revenues",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2023-12-30",
+              "period_end": "2024-12-27",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "2,113,316",
+              "exact_value": "2113316000",
+              "statement_row": "Net Sales"
+            }
+          ]
+        },
+        "exact_value": "123288000",
+        "gap": null
+      },
+      "expected_complete": true
+    },
+    {
+      "id": "C05",
+      "issuer": "HLIO",
+      "template": "comparison",
+      "source_keys": [
+        "HLIO-2026-01-03",
+        "HLIO-2024-12-28"
+      ],
+      "numeric": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "currency": "USD",
+        "operation": "growth_rate",
+        "inputs": {
+          "current": [
+            {
+              "source_key": "HLIO-2026-01-03",
+              "source_sha256": "ae5d4c229878491072140525af7a1b9a04f6388c09ba7a9ef70757a3a10f2fa9",
+              "ix_fact_id": "F_27180e6f-9ae4-4883-8262-613ef4462e2d",
+              "context_ref": "C_111503aa-eb19-40f5-845d-5b9700c7e949",
+              "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2024-12-29",
+              "period_end": "2026-01-03",
+              "currency": "USD",
+              "scale": 1000000,
+              "reported_value": "839.0",
+              "exact_value": "839000000",
+              "statement_row": "Net sales"
+            }
+          ],
+          "prior": [
+            {
+              "source_key": "HLIO-2024-12-28",
+              "source_sha256": "ddead9ed91ea258c833d21045f3ed14f4c70757bf331544e342005a5d550f083",
+              "ix_fact_id": "F_508271ee-9095-43b7-9611-af05cb15d195",
+              "context_ref": "C_a1ad4d45-f466-4164-aab1-09c54f3a17c8",
+              "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2023-12-31",
+              "period_end": "2024-12-28",
+              "currency": "USD",
+              "scale": 1000000,
+              "reported_value": "805.9",
+              "exact_value": "805900000",
+              "statement_row": "Net sales"
+            },
+            {
+              "source_key": "HLIO-2026-01-03",
+              "source_sha256": "ae5d4c229878491072140525af7a1b9a04f6388c09ba7a9ef70757a3a10f2fa9",
+              "ix_fact_id": "F_e6c9b4a9-220f-4b82-959e-85ad66583448",
+              "context_ref": "C_0cbac109-3adb-47e5-b4b6-61e4e39ee506",
+              "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2023-12-31",
+              "period_end": "2024-12-28",
+              "currency": "USD",
+              "scale": 1000000,
+              "reported_value": "805.9",
+              "exact_value": "805900000",
+              "statement_row": "Net sales"
+            }
+          ]
+        },
+        "exact_value": null,
+        "gap": "fiscal_years_53_vs_52_weeks",
+        "raw_reported_growth_rate": "331/8059"
+      },
+      "expected_complete": false,
+      "comparability_ref": "hl_calendar"
+    },
+    {
+      "id": "C06",
+      "issuer": "MYRG",
+      "template": "comparison",
+      "source_keys": [
+        "MYRG-2025-12-31",
+        "MYRG-2024-12-31"
+      ],
+      "numeric": {
+        "metric_code": "gross_profit",
+        "scope": "consolidated",
+        "currency": "USD",
+        "operation": "delta",
+        "inputs": {
+          "current": [],
+          "prior": []
+        },
+        "exact_value": null,
+        "gap": "missing_standalone_half_year_gross_profit",
+        "expected_periods": {
+          "current": [
+            "2025-07-01",
+            "2025-12-31"
+          ],
+          "prior": [
+            "2025-01-01",
+            "2025-06-30"
+          ]
+        }
+      },
+      "expected_complete": false
+    },
+    {
+      "id": "R01",
+      "issuer": "WDFC",
+      "template": "r06",
+      "source_keys": [
+        "WDFC-2025-08-31",
+        "WDFC-2024-08-31"
+      ],
+      "expected_outcome": "triggered",
+      "expected_complete": true
+    },
+    {
+      "id": "R02",
+      "issuer": "WDFC",
+      "template": "r06",
+      "source_keys": [
+        "WDFC-2025-08-31",
+        "WDFC-2024-08-31"
+      ],
+      "expected_outcome": "triggered",
+      "expected_complete": true
+    },
+    {
+      "id": "R03",
+      "issuer": "GGG",
+      "template": "r06",
+      "source_keys": [
+        "GGG-2025-12-26",
+        "GGG-2024-12-27"
+      ],
+      "expected_outcome": "clear",
+      "expected_complete": true
+    },
+    {
+      "id": "R04",
+      "issuer": "HLIO",
+      "template": "r06",
+      "source_keys": [
+        "HLIO-2026-01-03",
+        "HLIO-2024-12-28"
+      ],
+      "expected_outcome": "unassessed",
+      "expected_complete": false,
+      "comparability_ref": "hl_calendar"
+    },
+    {
+      "id": "R05",
+      "issuer": "WDFC",
+      "template": "r06",
+      "source_keys": [
+        "WDFC-2025-05-31",
+        "WDFC-2025-02-28"
+      ],
+      "expected_outcome": "unassessed",
+      "expected_complete": false,
+      "period_review": {
+        "kind": "yoy",
+        "current": [
+          "2025-03-01",
+          "2025-05-31"
+        ],
+        "prior": [
+          "2024-03-01",
+          "2024-05-31"
+        ],
+        "current_days": 92,
+        "prior_days": 92,
+        "gap": "yoy_quarters_not_adjacent",
+        "prior_sales": {
+          "source_key": "WDFC-2025-05-31",
+          "source_sha256": "31a4728e67632a487a455793c6546521d4f0a23fd684b984d8fe0a98313d05ff",
+          "ix_fact_id": "f-103",
+          "context_ref": "c-6",
+          "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+          "scope": "consolidated",
+          "metric_code": "net_sales",
+          "period_start": "2024-03-01",
+          "period_end": "2024-05-31",
+          "currency": "USD",
+          "scale": 1000,
+          "reported_value": "155,045",
+          "exact_value": "155045000",
+          "statement_row": "Net sales"
+        },
+        "adjacent_quarter_is_context_only": true
+      }
+    },
+    {
+      "id": "R06",
+      "issuer": "GGG",
+      "template": "r06",
+      "source_keys": [
+        "GGG-2025-12-26",
+        "GGG-2024-12-27"
+      ],
+      "expected_outcome": "clear",
+      "expected_complete": true
+    },
+    {
+      "id": "D01",
+      "issuer": "WDFC",
+      "template": "disclosure",
+      "source_keys": [
+        "WDFC-2025-08-31",
+        "WDFC-2024-08-31"
+      ],
+      "numeric": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "currency": "USD",
+        "operation": "direct",
+        "inputs": {
+          "current": [
+            {
+              "source_key": "WDFC-2025-08-31",
+              "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+              "ix_fact_id": "f-131",
+              "context_ref": "c-1",
+              "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2024-09-01",
+              "period_end": "2025-08-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "619,985",
+              "exact_value": "619985000",
+              "statement_row": "Net sales"
+            }
+          ],
+          "prior": []
+        },
+        "exact_value": "619985000",
+        "gap": null
+      },
+      "expected_complete": true,
+      "disclosure": {
+        "current_report": "WDFC-2025-08-31",
+        "supported": [
+          {
+            "requirement": "control_transfer_recognition",
+            "passage_ref": "wd_rec"
+          },
+          {
+            "requirement": "shipment_or_delivery_under_contract_risk_and_title",
+            "passage_ref": "wd_rec"
+          }
+        ],
+        "gap": null
+      }
+    },
+    {
+      "id": "D02",
+      "issuer": "WDFC",
+      "template": "disclosure",
+      "source_keys": [
+        "WDFC-2025-08-31",
+        "WDFC-2024-08-31"
+      ],
+      "numeric": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "currency": "USD",
+        "operation": "delta",
+        "inputs": {
+          "current": [
+            {
+              "source_key": "WDFC-2025-08-31",
+              "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+              "ix_fact_id": "f-131",
+              "context_ref": "c-1",
+              "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2024-09-01",
+              "period_end": "2025-08-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "619,985",
+              "exact_value": "619985000",
+              "statement_row": "Net sales"
+            }
+          ],
+          "prior": [
+            {
+              "source_key": "WDFC-2024-08-31",
+              "source_sha256": "9e15f8e2679399205dbce295cf63342c29c4f771b73afafd3f71d2f40f4012c1",
+              "ix_fact_id": "f-118",
+              "context_ref": "c-1",
+              "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2023-09-01",
+              "period_end": "2024-08-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "590,557",
+              "exact_value": "590557000",
+              "statement_row": "Net sales"
+            },
+            {
+              "source_key": "WDFC-2025-08-31",
+              "source_sha256": "1ac36a60f2d85af4cc84f096f9b9059a9067ccb15001abeb353da345ac1c4aa7",
+              "ix_fact_id": "f-132",
+              "context_ref": "c-7",
+              "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2023-09-01",
+              "period_end": "2024-08-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "590,557",
+              "exact_value": "590557000",
+              "statement_row": "Net sales"
+            }
+          ]
+        },
+        "exact_value": "29428000",
+        "gap": null
+      },
+      "expected_complete": true,
+      "disclosure": {
+        "current_report": "WDFC-2025-08-31",
+        "supported": [
+          {
+            "requirement": "freight_fulfillment_activity_not_separate_obligation",
+            "passage_ref": "wd_ship"
+          },
+          {
+            "requirement": "inbound_and_intercenter_capitalized_then_cost_of_sales",
+            "passage_ref": "wd_class"
+          },
+          {
+            "requirement": "outbound_sga_at_shipment",
+            "passage_ref": "wd_class"
+          }
+        ],
+        "gap": null
+      }
+    },
+    {
+      "id": "D03",
+      "issuer": "MYRG",
+      "template": "disclosure",
+      "source_keys": [
+        "MYRG-2025-12-31",
+        "MYRG-2024-12-31"
+      ],
+      "numeric": {
+        "metric_code": "gross_profit",
+        "scope": "consolidated",
+        "currency": "USD",
+        "operation": "direct",
+        "inputs": {
+          "current": [
+            {
+              "source_key": "MYRG-2025-12-31",
+              "source_sha256": "242d35670b8732fc446b72e5312b0b9da92c717b97bc9a6eb1c8d9d35bafeb21",
+              "ix_fact_id": "f-159",
+              "context_ref": "c-1",
+              "ix_concept": "us-gaap:GrossProfit",
+              "scope": "consolidated",
+              "metric_code": "gross_profit",
+              "period_start": "2025-01-01",
+              "period_end": "2025-12-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "423,786",
+              "exact_value": "423786000",
+              "statement_row": "Gross profit"
+            }
+          ],
+          "prior": []
+        },
+        "exact_value": "423786000",
+        "gap": null
+      },
+      "expected_complete": true,
+      "disclosure": {
+        "current_report": "MYRG-2025-12-31",
+        "supported": [
+          {
+            "requirement": "over_time_customer_control_or_no_alternative_use_and_enforceable_payment_right",
+            "passage_ref": "my_conditions"
+          },
+          {
+            "requirement": "incurred_cost_over_estimated_total_cost",
+            "passage_ref": "my_rec"
+          },
+          {
+            "requirement": "progress_times_estimated_contract_revenue_less_prior_cumulative",
+            "passage_ref": "my_rec"
+          }
+        ],
+        "gap": null
+      }
+    },
+    {
+      "id": "D04",
+      "issuer": "GGG",
+      "template": "disclosure",
+      "source_keys": [
+        "GGG-2025-12-26",
+        "GGG-2024-12-27"
+      ],
+      "numeric": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "currency": "USD",
+        "operation": "direct",
+        "inputs": {
+          "current": [
+            {
+              "source_key": "GGG-2025-12-26",
+              "source_sha256": "30fedd0d2e49f9b50b54e3870db9f99dbf9633180b84469e9ae2b1eee674eb27",
+              "ix_fact_id": "f-55",
+              "context_ref": "c-1",
+              "ix_concept": "us-gaap:Revenues",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2024-12-28",
+              "period_end": "2025-12-26",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "2,236,604",
+              "exact_value": "2236604000",
+              "statement_row": "Net Sales"
+            }
+          ],
+          "prior": []
+        },
+        "exact_value": "2236604000",
+        "gap": null
+      },
+      "expected_complete": false,
+      "disclosure": {
+        "current_report": "GGG-2025-12-26",
+        "supported": [
+          {
+            "requirement": "point_in_time_at_control_transfer",
+            "passage_ref": "gg_rec"
+          },
+          {
+            "requirement": "shipment_or_receipt_and_later_acceptance_if_required",
+            "passage_ref": "gg_rec"
+          }
+        ],
+        "gap": {
+          "requirement": "over_time_recognition_policy",
+          "context_refs": [
+            "gg_rec"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D05",
+      "issuer": "HLIO",
+      "template": "disclosure",
+      "source_keys": [
+        "HLIO-2026-01-03",
+        "HLIO-2024-12-28"
+      ],
+      "numeric": {
+        "metric_code": "net_sales",
+        "scope": "consolidated",
+        "currency": "USD",
+        "operation": "direct",
+        "inputs": {
+          "current": [
+            {
+              "source_key": "HLIO-2026-01-03",
+              "source_sha256": "ae5d4c229878491072140525af7a1b9a04f6388c09ba7a9ef70757a3a10f2fa9",
+              "ix_fact_id": "F_27180e6f-9ae4-4883-8262-613ef4462e2d",
+              "context_ref": "C_111503aa-eb19-40f5-845d-5b9700c7e949",
+              "ix_concept": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+              "scope": "consolidated",
+              "metric_code": "net_sales",
+              "period_start": "2024-12-29",
+              "period_end": "2026-01-03",
+              "currency": "USD",
+              "scale": 1000000,
+              "reported_value": "839.0",
+              "exact_value": "839000000",
+              "statement_row": "Net sales"
+            }
+          ],
+          "prior": []
+        },
+        "exact_value": "839000000",
+        "gap": null
+      },
+      "expected_complete": true,
+      "disclosure": {
+        "current_report": "HLIO-2026-01-03",
+        "supported": [
+          {
+            "requirement": "control_transfer_on_shipment_or_delivery",
+            "passage_ref": "hl_rec"
+          },
+          {
+            "requirement": "over_time_exception_no_alternative_use_and_enforceable_payment_right",
+            "passage_ref": "hl_rec"
+          },
+          {
+            "requirement": "advance_payment_contract_liability_until_performance",
+            "passage_ref": "hl_rec"
+          }
+        ],
+        "gap": null
+      }
+    },
+    {
+      "id": "D06",
+      "issuer": "MYRG",
+      "template": "disclosure",
+      "source_keys": [
+        "MYRG-2025-12-31",
+        "MYRG-2024-12-31"
+      ],
+      "numeric": {
+        "metric_code": "gross_profit",
+        "scope": "consolidated",
+        "currency": "USD",
+        "operation": "delta",
+        "inputs": {
+          "current": [
+            {
+              "source_key": "MYRG-2025-12-31",
+              "source_sha256": "242d35670b8732fc446b72e5312b0b9da92c717b97bc9a6eb1c8d9d35bafeb21",
+              "ix_fact_id": "f-159",
+              "context_ref": "c-1",
+              "ix_concept": "us-gaap:GrossProfit",
+              "scope": "consolidated",
+              "metric_code": "gross_profit",
+              "period_start": "2025-01-01",
+              "period_end": "2025-12-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "423,786",
+              "exact_value": "423786000",
+              "statement_row": "Gross profit"
+            }
+          ],
+          "prior": [
+            {
+              "source_key": "MYRG-2024-12-31",
+              "source_sha256": "667b4bb0296ea03628e285673a8fef5426e1859252019327210be2b4fb9a6bf7",
+              "ix_fact_id": "f-159",
+              "context_ref": "c-1",
+              "ix_concept": "us-gaap:GrossProfit",
+              "scope": "consolidated",
+              "metric_code": "gross_profit",
+              "period_start": "2024-01-01",
+              "period_end": "2024-12-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "290,319",
+              "exact_value": "290319000",
+              "statement_row": "Gross profit"
+            },
+            {
+              "source_key": "MYRG-2025-12-31",
+              "source_sha256": "242d35670b8732fc446b72e5312b0b9da92c717b97bc9a6eb1c8d9d35bafeb21",
+              "ix_fact_id": "f-160",
+              "context_ref": "c-6",
+              "ix_concept": "us-gaap:GrossProfit",
+              "scope": "consolidated",
+              "metric_code": "gross_profit",
+              "period_start": "2024-01-01",
+              "period_end": "2024-12-31",
+              "currency": "USD",
+              "scale": 1000,
+              "reported_value": "290,319",
+              "exact_value": "290319000",
+              "statement_row": "Gross profit"
+            }
+          ]
+        },
+        "exact_value": "133467000",
+        "gap": null
+      },
+      "expected_complete": false,
+      "disclosure": {
+        "current_report": "MYRG-2025-12-31",
+        "supported": [],
+        "gap": {
+          "requirement": "individual_contract_progress_and_individual_recognition_policy",
+          "context_refs": [
+            "my_conditions",
+            "my_rec",
+            "my_aggregate"
+          ]
+        }
+      }
+    }
+  ]
+}

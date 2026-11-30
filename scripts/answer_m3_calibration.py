@@ -14,6 +14,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import httpx
+from sqlalchemy import select
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
@@ -27,6 +28,7 @@ from app.api.schemas.retrieve import RetrieveRequest
 from app.config.manager import ConfigManager
 from app.config.models import IngestSection
 from app.config.settings import EnvSettings
+from app.db.models.index_jobs import ProductModelCall
 from app.embed.client import EmbeddingClient
 from app.errors import AppError
 from app.rag.calibration import (
@@ -157,12 +159,13 @@ async def measure(request, body, factory, registry):
 
 
 @asynccontextmanager
-async def isolated_engine(resources):
+async def isolated_engine(resources, *, read_only=False):
     resource = load(resources)
     url = make_url(resource["admin_url"]).set(drivername="postgresql+asyncpg")
     if url.database != resource["database"] or not url.database.startswith("fintrace_answer_m3_"):
         raise ValueError("requires the isolated M3 database")
-    engine = create_async_engine(url, hide_parameters=True)
+    connect_args = {"server_settings": {"default_transaction_read_only": "on"}} if read_only else {}
+    engine = create_async_engine(url, hide_parameters=True, connect_args=connect_args)
     try:
         yield engine
     finally:
@@ -170,7 +173,7 @@ async def isolated_engine(resources):
 
 
 async def run(args):
-    async with isolated_engine(args.resources) as engine:
+    async with isolated_engine(args.resources, read_only=not args.live) as engine:
         return await measure_corpus(args, engine)
 
 
@@ -213,34 +216,61 @@ async def measure_corpus(args, engine):
         raise ValueError("frozen cases must include train, dev and regression")
     args.output.mkdir()
     async with factory() as session:
+        if args.live:
+            await session.execute(select(ProductModelCall).limit(0))
         corpus = await corpus_digest(session)
         before = await spent(session)
     if corpus != inputs["corpus_sha256"]:
         raise ValueError("frozen corpus does not match")
-    if before > Decimal(args.shared_cap):
+    if args.live and before > Decimal(args.shared_cap):
         raise ValueError("ledger already exceeds the run cap")
     return await measure_splits(args, factory, request, registry, inputs, corpus, before)
+
+
+def completed_training(args, corpus, pipeline):
+    if args.resume_train_from is None:
+        return {}
+    previous = load(args.resume_train_from / "run.json")
+    if (
+        previous["cases_sha256"] != sha(args.cases)
+        or previous["corpus_sha256"] != corpus
+        or previous["pipeline_sha256"] != pipeline
+        or not previous["live"]
+    ):
+        raise ValueError("prior training rows do not match the frozen candidate and corpus")
+    return {
+        row["query_id"]: row
+        for row in load(args.resume_train_from / "train-scores.json")
+        if row["status"] == "executed"
+    }
 
 
 async def measure_splits(args, factory, request, registry, inputs, corpus, before):
     manager = request.app.state.config
     cases = inputs["cases"]
+    qualify = args.live or args.qualify_replay
+    pipeline = runtime_config(manager)["pipeline_sha256"]
+    resumed_train = completed_training(args, corpus, pipeline)
     save(
         args.output / "run.json",
         {
             "cases_sha256": sha(args.cases),
             "runner_sha256": sha(Path(__file__)),
             "corpus_sha256": corpus,
-            "pipeline_sha256": runtime_config(manager)["pipeline_sha256"],
+            "pipeline_sha256": pipeline,
             "live": args.live,
+            "qualify_replay": args.qualify_replay,
             "before_cny": str(before),
             "shared_cap_cny": args.shared_cap,
+            "resumed_train_scores_sha256": (
+                sha(args.resume_train_from / "train-scores.json") if resumed_train else None
+            ),
         },
     )
     binding = None
     failed = 0
     for stage in STAGES:
-        if args.live and stage == "regression" and not (args.output / "calibration.json").exists():
+        if qualify and stage == "regression" and not (args.output / "calibration.json").exists():
             break
         rows = []
         for case in (case for case in cases if case["split"] == stage):
@@ -251,6 +281,19 @@ async def measure_splits(args, factory, request, registry, inputs, corpus, befor
             prior.extend((root, f"{key}-") for root in args.receipts)
             row = {name: case[name] for name in ("query_id", "issuer_group", "support_label")}
             row.update(path="rerank", split=stage, score=None, actual_path=None)
+            if stage == "train" and key in resumed_train:
+                resumed = resumed_train[key]
+                observed = {name: resumed[name] for name in ("model", "config_ref")}
+                if binding is None:
+                    binding = observed
+                if observed != binding or any(
+                    resumed[name] != case[name] for name in ("issuer_group", "support_label")
+                ):
+                    raise ValueError("resumed training row changed identity or runtime binding")
+                rows.append(resumed)
+                save(directory / "row.json", resumed)
+                print(stage, key, "reused", flush=True)
+                continue
             try:
                 with patch.object(
                     BudgetSender, "bind", provider_capture(directory, prior, args.live)
@@ -263,7 +306,11 @@ async def measure_splits(args, factory, request, registry, inputs, corpus, befor
                     )
                     save(directory / "evidence.json", bundle.model_dump(mode="json"))
                     coverage = await upload_product.select_quotes(
-                        request, bundle, PRINCIPAL, deadline=deadline, disclosure_only=True
+                        request,
+                        bundle,
+                        PRINCIPAL,
+                        deadline=deadline,
+                        disclosure_only=True,
                     )
                 if observed["config_ref"]["corpus_sha256"] != corpus:
                     raise ValueError("corpus changed during measurement")
@@ -271,7 +318,7 @@ async def measure_splits(args, factory, request, registry, inputs, corpus, befor
                     binding = observed
                 if observed != binding:
                     raise ValueError("runtime binding changed during measurement")
-                if args.live and (stage == "regression") != bool(bundle.ranking.calibration_ref):
+                if qualify and (stage == "regression") != bool(bundle.ranking.calibration_ref):
                     raise ValueError("unexpected threshold registration")
                 row.update(
                     **binding,
@@ -308,7 +355,7 @@ async def measure_splits(args, factory, request, registry, inputs, corpus, befor
             print(stage, key, row["status"], flush=True)
         scores = args.output / f"{stage}-scores.json"
         save(scores, rows)
-        if not args.live:
+        if not qualify:
             continue
         if failed:
             break
@@ -337,6 +384,8 @@ async def measure_splits(args, factory, request, registry, inputs, corpus, befor
         after = await spent(session)
         if await corpus_digest(session) != corpus:
             raise ValueError("corpus changed during measurement")
+    if not args.live and after != before:
+        raise ValueError("the provider ledger changed during offline calibration")
     qualified = (
         not failed
         and (args.output / "calibration.json").exists()
@@ -357,8 +406,15 @@ def main() -> int:
     parser.add_argument("--shared-cap", required=True)
     parser.add_argument("--authorization", type=Path)
     parser.add_argument("--execution-plan", type=Path)
-    parser.add_argument(
+    parser.add_argument("--resume-train-from", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--live", action="store_true", help="Send exact cache misses via BudgetSender"
+    )
+    mode.add_argument(
+        "--qualify-replay",
+        action="store_true",
+        help="Fit and validate from exact provider receipts without sending cache misses",
     )
     return asyncio.run(run(parser.parse_args()))
 

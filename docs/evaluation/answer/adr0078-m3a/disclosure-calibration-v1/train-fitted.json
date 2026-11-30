@@ -1,0 +1,888 @@
+{
+  "schema_version": "score-calibration-train-v1",
+  "path": "rerank",
+  "binding": {
+    "model": "Qwen/Qwen3-Reranker-8B",
+    "config_ref": {
+      "pipeline_sha256": "f40e69ed2aeb6a53cb65f9f31113979a04945bc205ed396ffd3b0a4f473e5b5f",
+      "corpus_sha256": "0d616acc102c8ee4f9002dbbcfb34d2ee7239635cb5f281197f4bf245d199ff9",
+      "parser_version": "0.1.0",
+      "embedding_model": "BAAI/bge-m3",
+      "embedding_dim": 1024,
+      "embedding_provider": "https://api.siliconflow.cn/v1",
+      "rerank_provider": "https://api.siliconflow.cn/v1",
+      "coverage_policy": "composite-disclosure-coverage-v16",
+      "coverage_model": "deepseek-flash",
+      "coverage_provider": "https://tokenflux.dev/v1",
+      "rrf_k": 60,
+      "rrf_top_n": 100,
+      "rerank_top_n": 10,
+      "deliver_top_n": 8,
+      "intent": "text_evidence",
+      "route": "text_retrieval"
+    }
+  },
+  "dataset_id": "adr0073-m3-expanded-development-v1",
+  "rows_sha256": "68ac4a99361da1a1af83e38dd03e9b9fda559a19793614204d1cc1d00fda857c",
+  "issuer_groups": [
+    "CVX",
+    "OKTA",
+    "UFPT",
+    "WMT"
+  ],
+  "query_ids": [
+    "m3-development-UFPT-N03",
+    "m3-development-UFPT-N04",
+    "m3-development-UFPT-N05",
+    "m3-development-UFPT-P01",
+    "m3-development-UFPT-P02",
+    "m3-development-UFPT-P03",
+    "m3-development-UFPT-P04",
+    "m3-development-UFPT-P05",
+    "upload-calibration-train-CVX-001",
+    "upload-calibration-train-CVX-002",
+    "upload-calibration-train-CVX-003",
+    "upload-calibration-train-CVX-004",
+    "upload-calibration-train-CVX-005",
+    "upload-calibration-train-CVX-006",
+    "upload-calibration-train-CVX-007",
+    "upload-calibration-train-CVX-033",
+    "upload-calibration-train-CVX-034",
+    "upload-calibration-train-CVX-035",
+    "upload-calibration-train-CVX-036",
+    "upload-calibration-train-CVX-037",
+    "upload-calibration-train-CVX-038",
+    "upload-calibration-train-CVX-039",
+    "upload-calibration-train-OKTA-015",
+    "upload-calibration-train-OKTA-016",
+    "upload-calibration-train-OKTA-017",
+    "upload-calibration-train-OKTA-018",
+    "upload-calibration-train-OKTA-019",
+    "upload-calibration-train-OKTA-020",
+    "upload-calibration-train-OKTA-047",
+    "upload-calibration-train-OKTA-048",
+    "upload-calibration-train-OKTA-049",
+    "upload-calibration-train-OKTA-050",
+    "upload-calibration-train-OKTA-051",
+    "upload-calibration-train-OKTA-052",
+    "upload-calibration-train-WMT-008",
+    "upload-calibration-train-WMT-009",
+    "upload-calibration-train-WMT-010",
+    "upload-calibration-train-WMT-011",
+    "upload-calibration-train-WMT-012",
+    "upload-calibration-train-WMT-013",
+    "upload-calibration-train-WMT-014",
+    "upload-calibration-train-WMT-040",
+    "upload-calibration-train-WMT-041",
+    "upload-calibration-train-WMT-042",
+    "upload-calibration-train-WMT-043",
+    "upload-calibration-train-WMT-044",
+    "upload-calibration-train-WMT-045",
+    "upload-calibration-train-WMT-046"
+  ],
+  "frozen": {
+    "paths": {
+      "rerank": {
+        "path": "rerank",
+        "scored_counts": {
+          "positive": 25,
+          "negative": 23
+        },
+        "registered": 48,
+        "fitted": true,
+        "threshold": 0.7080820202827454,
+        "dev_used_for_selection": false,
+        "status": "train_threshold_frozen",
+        "reject_all": false,
+        "train_metrics": {
+          "registered": 48,
+          "positive": 25,
+          "negative": 23,
+          "unlabeled": 0,
+          "failed": 0,
+          "true_positive": 24,
+          "false_positive": 0,
+          "true_positive_rate": 0.96,
+          "false_positive_rate": 0.0,
+          "denominator_preserved": true
+        },
+        "grid": [
+          {
+            "threshold": null,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 0,
+              "false_positive": 0,
+              "true_positive_rate": 0.0,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 1.5431320207426324e-05,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 1.6363808754249476e-05,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 1.783942207111977e-05,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 2.3862057787482627e-05,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 3.11985204461962e-05,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 3.56782584276516e-05,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.03205644339323044,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.033996183425188065,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.0718812569975853,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.1074051782488823,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.20079219341278076,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.24217435717582703,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.2870084345340729,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.28756746649742126,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.4837089776992798,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.5219799876213074,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.530550479888916,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.5869389772415161,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.6066864728927612,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.6366586685180664,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.6681602001190186,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.7080820202827454,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 24,
+              "false_positive": 0,
+              "true_positive_rate": 0.96,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.816428542137146,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 23,
+              "false_positive": 0,
+              "true_positive_rate": 0.92,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.8433454632759094,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 23,
+              "false_positive": 0,
+              "true_positive_rate": 0.92,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.8611867427825928,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 22,
+              "false_positive": 0,
+              "true_positive_rate": 0.88,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.8913183808326721,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 22,
+              "false_positive": 0,
+              "true_positive_rate": 0.88,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9584392309188843,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 21,
+              "false_positive": 0,
+              "true_positive_rate": 0.84,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9785269498825073,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 20,
+              "false_positive": 0,
+              "true_positive_rate": 0.8,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9853377342224121,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 19,
+              "false_positive": 0,
+              "true_positive_rate": 0.76,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9863885045051575,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 18,
+              "false_positive": 0,
+              "true_positive_rate": 0.72,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9886006712913513,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 18,
+              "false_positive": 0,
+              "true_positive_rate": 0.72,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9951220154762268,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 17,
+              "false_positive": 0,
+              "true_positive_rate": 0.68,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9971842169761658,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 16,
+              "false_positive": 0,
+              "true_positive_rate": 0.64,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9972286820411682,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 15,
+              "false_positive": 0,
+              "true_positive_rate": 0.6,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.997317373752594,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 14,
+              "false_positive": 0,
+              "true_positive_rate": 0.56,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9979629516601562,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 13,
+              "false_positive": 0,
+              "true_positive_rate": 0.52,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9982361793518066,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 12,
+              "false_positive": 0,
+              "true_positive_rate": 0.48,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9982582926750183,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 11,
+              "false_positive": 0,
+              "true_positive_rate": 0.44,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9986674785614014,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 10,
+              "false_positive": 0,
+              "true_positive_rate": 0.4,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9986971020698547,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 9,
+              "false_positive": 0,
+              "true_positive_rate": 0.36,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9987885355949402,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 8,
+              "false_positive": 0,
+              "true_positive_rate": 0.32,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.998908281326294,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 7,
+              "false_positive": 0,
+              "true_positive_rate": 0.28,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9989350438117981,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 6,
+              "false_positive": 0,
+              "true_positive_rate": 0.24,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9990938901901245,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 5,
+              "false_positive": 0,
+              "true_positive_rate": 0.2,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9991214871406555,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 4,
+              "false_positive": 0,
+              "true_positive_rate": 0.16,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9991501569747925,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 3,
+              "false_positive": 0,
+              "true_positive_rate": 0.12,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9993402361869812,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 2,
+              "false_positive": 0,
+              "true_positive_rate": 0.08,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          },
+          {
+            "threshold": 0.9996292591094971,
+            "metrics": {
+              "registered": 48,
+              "positive": 25,
+              "negative": 23,
+              "unlabeled": 0,
+              "failed": 0,
+              "true_positive": 1,
+              "false_positive": 0,
+              "true_positive_rate": 0.04,
+              "false_positive_rate": 0.0,
+              "denominator_preserved": true
+            }
+          }
+        ]
+      },
+      "rrf": {
+        "path": "rrf",
+        "scored_counts": {
+          "positive": 0,
+          "negative": 0
+        },
+        "registered": 0,
+        "fitted": false,
+        "threshold": null,
+        "dev_used_for_selection": false,
+        "status": "insufficient_or_invalid_train_samples"
+      },
+      "lexical": {
+        "path": "lexical",
+        "scored_counts": {
+          "positive": 0,
+          "negative": 0
+        },
+        "registered": 0,
+        "fitted": false,
+        "threshold": null,
+        "dev_used_for_selection": false,
+        "status": "insufficient_or_invalid_train_samples"
+      },
+      "vector": {
+        "path": "vector",
+        "scored_counts": {
+          "positive": 0,
+          "negative": 0
+        },
+        "registered": 0,
+        "fitted": false,
+        "threshold": null,
+        "dev_used_for_selection": false,
+        "status": "insufficient_or_invalid_train_samples"
+      }
+    },
+    "fit_split": "train",
+    "dev_used_for_selection": false,
+    "fitted_paths": 1
+  }
+}

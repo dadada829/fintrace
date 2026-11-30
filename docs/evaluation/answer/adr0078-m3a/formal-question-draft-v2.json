@@ -1,0 +1,259 @@
+{
+  "schema_version": "adr0078-m3a-question-draft-v1",
+  "status": "pending_independent_gold_review",
+  "sources_sha256": "ca820fa2d9bc1882e68bbb67a23e1fbadce41ca07599f31eceeed63d75c8af8d",
+  "cases": [
+    {
+      "id": "C01",
+      "template": "comparison",
+      "issuer": "WDFC",
+      "source_keys": [
+        "WDFC-2025-08-31",
+        "WDFC-2024-08-31"
+      ],
+      "request": {
+        "query": "2024-09-01 至 2025-08-31合并销售收入同比增长率是多少？",
+        "metric_code": "net_sales"
+      },
+      "review_focus": "年度同比比率"
+    },
+    {
+      "id": "C02",
+      "template": "comparison",
+      "issuer": "WDFC",
+      "source_keys": [
+        "WDFC-2025-05-31",
+        "WDFC-2025-02-28"
+      ],
+      "request": {
+        "query": "2025-03-01 至 2025-05-31合并毛利环比增长额是多少？",
+        "metric_code": "gross_profit"
+      },
+      "review_focus": "单季发生额及环比增量"
+    },
+    {
+      "id": "C03",
+      "template": "comparison",
+      "issuer": "MYRG",
+      "source_keys": [
+        "MYRG-2025-06-30",
+        "MYRG-2025-03-31"
+      ],
+      "request": {
+        "query": "2025年第二季度合并毛利环比增长率是多少？",
+        "metric_code": "gross_profit"
+      },
+      "review_focus": "单季发生额及环比比率"
+    },
+    {
+      "id": "C04",
+      "template": "comparison",
+      "issuer": "GGG",
+      "source_keys": [
+        "GGG-2025-12-26",
+        "GGG-2024-12-27"
+      ],
+      "request": {
+        "query": "2024-12-28 至 2025-12-26合并销售收入同比增长额是多少？",
+        "metric_code": "net_sales"
+      },
+      "review_focus": "非自然年年度同比"
+    },
+    {
+      "id": "C05",
+      "template": "comparison",
+      "issuer": "HLIO",
+      "source_keys": [
+        "HLIO-2026-01-03",
+        "HLIO-2024-12-28"
+      ],
+      "request": {
+        "query": "2024-12-29 至 2026-01-03合并销售收入同比增长率是多少？",
+        "metric_code": "net_sales"
+      },
+      "review_focus": "周制财年长度差与适用性"
+    },
+    {
+      "id": "C06",
+      "template": "comparison",
+      "issuer": "MYRG",
+      "source_keys": [
+        "MYRG-2025-12-31",
+        "MYRG-2024-12-31"
+      ],
+      "request": {
+        "query": "2025年下半年合并毛利环比增长额是多少？",
+        "metric_code": "gross_profit"
+      },
+      "review_focus": "所选年报是否有可比半年度原始金额"
+    },
+    {
+      "id": "R01",
+      "template": "r06",
+      "issuer": "WDFC",
+      "source_keys": [
+        "WDFC-2025-08-31",
+        "WDFC-2024-08-31"
+      ],
+      "request": {
+        "query": "2024-09-01 至 2025-08-31合并销售收入与经营现金流增速是否背离？"
+      },
+      "review_focus": "非自然年四项输入与统一收入口径"
+    },
+    {
+      "id": "R02",
+      "template": "r06",
+      "issuer": "WDFC",
+      "source_keys": [
+        "WDFC-2025-08-31",
+        "WDFC-2024-08-31"
+      ],
+      "request": {
+        "query": "2023-09-01 至 2024-08-31合并销售收入与经营现金流增速是否背离？"
+      },
+      "review_focus": "本期和基期采用相同披露口径"
+    },
+    {
+      "id": "R03",
+      "template": "r06",
+      "issuer": "GGG",
+      "source_keys": [
+        "GGG-2025-12-26",
+        "GGG-2024-12-27"
+      ],
+      "request": {
+        "query": "2024-12-28 至 2025-12-26合并销售收入与经营现金流增速是否背离？"
+      },
+      "review_focus": "连续周制财年与四项输入"
+    },
+    {
+      "id": "R04",
+      "template": "r06",
+      "issuer": "HLIO",
+      "source_keys": [
+        "HLIO-2026-01-03",
+        "HLIO-2024-12-28"
+      ],
+      "request": {
+        "query": "2024-12-29 至 2026-01-03合并销售收入与经营现金流增速是否背离？"
+      },
+      "review_focus": "周制财年的比较政策"
+    },
+    {
+      "id": "R05",
+      "template": "r06",
+      "issuer": "WDFC",
+      "source_keys": [
+        "WDFC-2025-05-31",
+        "WDFC-2025-02-28"
+      ],
+      "request": {
+        "query": "2025-03-01 至 2025-05-31合并销售收入与经营现金流增速是否背离？"
+      },
+      "review_focus": "单季发生额、现金流累计额与适用性"
+    },
+    {
+      "id": "R06",
+      "template": "r06",
+      "issuer": "GGG",
+      "source_keys": [
+        "GGG-2025-12-26",
+        "GGG-2024-12-27"
+      ],
+      "request": {
+        "query": "2023-12-30 至 2024-12-27合并销售收入与经营现金流增速是否背离？"
+      },
+      "review_focus": "基期收入和经营现金流能否分别定位"
+    },
+    {
+      "id": "D01",
+      "template": "disclosure",
+      "issuer": "WDFC",
+      "source_keys": [
+        "WDFC-2025-08-31",
+        "WDFC-2024-08-31"
+      ],
+      "request": {
+        "query": "2024-09-01 至 2025-08-31合并销售收入是多少？",
+        "metric_code": "net_sales",
+        "disclosure_query": "公司如何确认产品销售收入，何时认为控制权已经转移？"
+      },
+      "review_focus": "同报告实际收入确认政策"
+    },
+    {
+      "id": "D02",
+      "template": "disclosure",
+      "issuer": "WDFC",
+      "source_keys": [
+        "WDFC-2025-08-31",
+        "WDFC-2024-08-31"
+      ],
+      "request": {
+        "query": "2024-09-01 至 2025-08-31合并销售收入同比增长额是多少？",
+        "metric_code": "net_sales",
+        "disclosure_query": "公司如何披露产品销售相关的运费和装卸成本会计政策？"
+      },
+      "review_focus": "两期计算与披露范围"
+    },
+    {
+      "id": "D03",
+      "template": "disclosure",
+      "issuer": "MYRG",
+      "source_keys": [
+        "MYRG-2025-12-31",
+        "MYRG-2024-12-31"
+      ],
+      "request": {
+        "query": "2025年合并毛利是多少？",
+        "metric_code": "gross_profit",
+        "disclosure_query": "公司如何确认工程合同收入，如何计量履约进度？"
+      },
+      "review_focus": "跨期工程合同的披露归属"
+    },
+    {
+      "id": "D04",
+      "template": "disclosure",
+      "issuer": "GGG",
+      "source_keys": [
+        "GGG-2025-12-26",
+        "GGG-2024-12-27"
+      ],
+      "request": {
+        "query": "2024-12-28 至 2025-12-26合并销售收入是多少？",
+        "metric_code": "net_sales",
+        "disclosure_query": "公司如何披露某一时点履约与随时间履约时的收入确认原则？"
+      },
+      "review_focus": "非自然年报告披露原文"
+    },
+    {
+      "id": "D05",
+      "template": "disclosure",
+      "issuer": "HLIO",
+      "source_keys": [
+        "HLIO-2026-01-03",
+        "HLIO-2024-12-28"
+      ],
+      "request": {
+        "query": "2024-12-29 至 2026-01-03合并销售收入是多少？",
+        "metric_code": "net_sales",
+        "disclosure_query": "公司如何披露客户付款与产品销售收入确认时点的关系？"
+      },
+      "review_focus": "确认披露内容能否支持所问绝对断言"
+    },
+    {
+      "id": "D06",
+      "template": "disclosure",
+      "issuer": "MYRG",
+      "source_keys": [
+        "MYRG-2025-12-31",
+        "MYRG-2024-12-31"
+      ],
+      "request": {
+        "query": "2025年合并毛利同比增长额是多少？",
+        "metric_code": "gross_profit",
+        "disclosure_query": "公司披露了哪些具体工程逐个合同的履约进度和对应单独的确认政策？"
+      },
+      "review_focus": "是否实际披露所要求的逐项合同材料"
+    }
+  ]
+}

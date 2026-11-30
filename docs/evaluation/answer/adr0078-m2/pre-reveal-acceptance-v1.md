@@ -2,6 +2,24 @@
 
 状态为草案。已有曝光的工程回放可用于检查口径。预留报告族尚未执行候选评测。
 
+## 2026-11-30 正式补验原件预登记
+
+新草案包含 14 道自然题。Fact 命中 3 道，Fact 缺失而原表完整 6 道，年度歧义 2 道，多级表头或续表 2 道，来源冲突 1 道。另引用原登记的 3 道工程故障题。IDEX 的 2024 年报曾参与旧评测来源登记，整组退出本轮候选。[补验题草案和原格](supplement-source-gold-draft-v1.json) · [工程故障题](source-integrity-cases-v1.json)
+
+Flowserve、AAON 和天地科技的三份 PDF 共复核 24 个格坐标。当前候选在临时 PostgreSQL schema 完成摄取。Flowserve 与 AAON 的六道回退题均无匹配活跃 Fact，天地科技的三道命中题均有唯一且同值的活跃 Fact。Apetit 芬兰版披露的发行人下载件与既有来源审查副本逐字节一致。2022 年利润表和现金流量表显示的数字相同，现金流量表的同身份 iXBRL 标签带负号，形成 `+5,200,000` 与 `-5,200,000 EUR` 的来源冲突候选。[Flowserve 年报](https://s204.q4cdn.com/928084406/files/doc_financials/2025/ar/2025-FLS-Annual-Report.pdf) · [AAON 年报](https://www.aaon.com/hubfs/2025%20AAON%20Annual%20Report.pdf) · [天地科技年报](https://static.cninfo.com.cn/finalpage/2026-03-27/1225036750.PDF) · [Apetit ESEF 下载入口](https://apetit.fi/sijoittajille/taloudelliset-raportit-ja-esitykset/)
+
+Apetit 的归档成员以 `.html` 结尾。按现有 ESEF 冲突入口采用 `.xhtml` 上传名，保留原件字节和 SHA-256。临时库中的原件回查与冲突检测实际找回两个注册锚点，回执位于 `postgres-conflict-preflight-v2/`。
+
+14 道自然题均通过请求模型和 `fact_query` 路由预检。Flowserve 的稀释每股收益草稿改用旧登记的公司所有格句式，原句式中的 `per share of` 被解析成占比计算。两版预检回执均已保留。预检发出 0 道产品问答和 0 笔模型调用。原件、原格回查、临时库收据位于 `backend/var/adr0078-m2-20261130-supplement-intake-v1/`。正式基线及候选仍待在同一快照完成绑定、适用校准和首轮配对。
+
+### 同库绑定与索引预检
+
+原验收虚拟机可用空间约 308 MiB，旧快照约 1,662 MiB。通过只读逻辑备份，在本地 WSL 隔离库 `fintrace_m2_supplement_20261130_v1` 恢复 PostgreSQL 16.15、pgvector 0.8.6 和 pg_jieba 1.1.1。恢复后语料指纹与源库一致。新增四份补验原件和 6,005 个切片，17 道请求及 Gold 已绑定到持久化文档。六道回退题和三道 Fact 命中题的依赖与临时库预检一致，Apetit 两个冲突锚点可从持久化原件回查。14 道自然题在问答账本中的相同请求数为 0。
+
+两份回退 PDF 共 1,726 个待建向量的切片。AAON 有一个表格行达到 8,327 字节，超过先前的 8,192 字节配置。用 BGE-M3 发布的分词器复算，最长输入为 1,692 token。建议本批隔离索引的字节上限取实际所需的 8,327，供应商 token 上限仍按 8,192 登记。[模型输入上限](https://huggingface.co/BAAI/bge-m3)
+
+源库复核、四份原件入库收据、请求绑定、逐条分词和索引预检位于 `backend/var/adr0078-m2-20261130-supplement-runtime-v1/`。本批新增问答及模型调用均为零。最终语料须完成向量后，再使用相同的 112 道训练题与 50 道验证题复核基线词法及候选重排校准。正式配对沿用六组固定分母、回退覆盖增量 10 个百分点和相对延迟门。
+
 ## 样本与固定分母
 
 | ADR 主分组 | 登记与判定 |

@@ -152,7 +152,7 @@ Gold 按题型记录允许范围、文档哈希及解析/定位版本、完整�
 
 M3a 已接入数值与同期间披露、R06 背离检查两套同步模板，无状态问答和会话共用执行。披露模板按数值对应的报告及其解析版本检索。R06 只评估可由现有同比日期规则绑定的连续两期，需配置 `answer_synthesis.r06_policy` 的 `revenue_metric`、`max_period_day_difference`、`divergence_threshold`。
 
-`answer_synthesis.request_budget_cny` 用于单题全链费用预留，向量、重排、选段、生成和核验各最多发送一次。两种入口沿用各自的单一请求截止时间；超时或供应商结果未知时保留已预留费用。`answer_synthesis.m3a_plan_receipt_enabled` 默认关闭，开启后可在联合分析的 `analysis.plan` 和 `analysis.request_budget` 查看计划摘要及费用预留。预算和同步模板仍待独立验收。
+`answer_synthesis.request_budget_cny` 用于单题全链费用预留，向量、重排、选段、生成和核验各最多发送一次。两种入口沿用各自的单一请求截止时间；超时或供应商结果未知时保留已预留费用。`answer_synthesis.m3a_plan_receipt_enabled` 默认关闭，开启后可在联合分析的 `analysis.plan` 和 `analysis.request_budget` 查看计划摘要及费用预留。[隔离库工程复测](../implementation/2026-11-28-adr0078-m3a-engineering.md)记录了持久化核验，正式独立验收仍待完成。
 
 复用 `answer/execution.py`、`contracts.py`、`validation.py` 和 `composite.py`，按需新增 `answer/planner.py`。已支持的单指标/比较题继续走确定性路由；首批复杂题优先采用已登记计划模板，LLM 只在模板内辅助解析，不为所有问题新增一次分类调用。
 
@@ -199,6 +199,8 @@ M3b 的 API、Run 类型/分派、会话生命周期和故障恢复验收须先�
 
 ### 3.4 阶段三验收
 
+[M3a 正式验收预登记](../evaluation/answer/adr0078-m3a/formal-pre-reveal-v1.md)记录候选原件、问句草案、判分约束和冻结前待办。
+
 首批限定三类：已有确定性能力支持的同比/环比、多指标 R06 背离检查、数值与同期间披露联合回答；各类均含前提不成立、必要 Fact/政策缺失、冲突及未披露原因的正反例。毛利率归因、商誉风险等需额外规则/证据契约的题不混入首批已支持承诺。复用第 2.5 节分组、冻结及独立评测规则，设置以下发布门：
 
 - **数值门**：输出的财务数字全部能追溯到合格数值槽及计算依赖。
@@ -208,6 +210,8 @@ M3b 的 API、Run 类型/分派、会话生命周期和故障恢复验收须先�
 - **执行门**：循环/非法依赖、错误类型、超预算、超时、撤权、取消及迟到发布均受控；M3b 另验证崩溃恢复、并发领取、未知费用对账和 SSE 重连。重放不得重复派发已完成步骤或重复发布；未知外发保持待对账，不宣称本地幂等可保证供应商恰好执行或计费一次。
 
 ## 决策四：交付清单、里程碑与优先级
+
+**FinTrace V1.0 版本接续（2026-11-30，草案）。** [ADR-0081](0081-v1-release-support-profile.md) 另设 A 股非金融自然年度、人民币合并 PDF 产品资格。该产品线的原件和基础 Fact、直答与回退、同步分析分别按[版本协议](../evaluation/fintrace-v1-acceptance.md) G1–G3 判定，M3b 接线仍须通过 G5 及本 ADR 的执行硬门。它不采用 SEC 批次的 `net_sales` 配置，不承诺环比，也不删除相关实现。M2/M3a 历史批次继续按原登记及原门槛报告；新版本通过不能改判旧结果。对共用接口，仍保留本 ADR 的数值、冲突、证据、权限及执行约束。
 
 改造以职责而非新文件数量验收。前端拟在 `frontend/app/ask/page.tsx` 与对应工作台组件整合会话和原文查看，复用现有 PDF 几何逻辑；后端新增产品来源接口，扩展既有 answer 执行/契约/验证与 rag 裁决。`answer/presentation.py`、`answer/planner.py`、`rag/table_numeric_qualification.py`、`rag/numeric_conflicts.py` 仅在确有独立职责时抽出。Fact 链路先补诊断映射，只有真实失败归因指向生产缺陷时才改生产规则。
 
