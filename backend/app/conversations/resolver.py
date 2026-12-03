@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, replace
+from datetime import date
 from typing import Literal, TypeVar
 from uuid import UUID
 
@@ -44,17 +45,20 @@ _YEAR = r"(?:19|20)\d{2}(?!\d)"
 _DATE = rf"{_YEAR}(?:-\d{{1,2}}-\d{{1,2}}|年\d{{1,2}}月\d{{1,2}}日)"
 _PERIOD = re.compile(
     rf"(?:{_DATE}\s*(?:至|到|—|~)\s*{_DATE}|{_DATE}|"
-    rf"{_YEAR}\s*年(?:第?[一二三四1-4]季度|[上下]半年|度|全年)?|FY\s*{_YEAR}|{_YEAR})",
+    rf"{_YEAR}\s*年(?:第?[一二三四1-4]季度|[上下]半年|度|全年|年末|末|年底|底)?|FY\s*{_YEAR}|{_YEAR})",
     re.IGNORECASE,
 )
 _ANNUAL = re.compile(rf"(?:FY\s*)?({_YEAR})(?:年度|年全年|年)?", re.IGNORECASE)
+_YEAR_END = re.compile(rf"({_YEAR})年(?:年)?(?:末|底)")
 _SCOPE = re.compile(r"(合并|母公司|单体)(?:口径|报表)?")
 _CURRENCY = re.compile(r"(人民币|美元|港元|欧元)(?:计价|口径)")
 _CURRENCIES = {"人民币": "CNY", "美元": "USD", "港元": "HKD", "欧元": "EUR"}
-_COMPARISON = re.compile(r"(同比|环比)(?:增长|增幅|变化)?(增长额|增量|差额|额|率|幅度)?$")
+_COMPARISON = re.compile(
+    r"(同比|环比)(?:增长了|下降了|增长|下降|增幅|降幅|变化)?(增长额|增量|差额|额|率|幅度)?$"
+)
 _VALUE_SUFFIX = re.compile(r"(是多少|有多少|多少|是什么)$")
 _GROWTH = {"为什么增长": "increase", "为何增长": "increase", "为什么下降": "decrease"}
-_METRIC_ALIASES = {"经营现金流": "cfo_operating"}
+_METRIC_ALIASES = {"经营现金流": "cfo_operating", "总资产": "total_assets"}
 _HISTORY_METRIC_ALIASES = {**_METRIC_ALIASES, "营收": "total_revenue"}
 T = TypeVar("T")
 
@@ -91,6 +95,7 @@ class ResolvedQuestion:
     status: Literal["resolved"] = "resolved"
     r06: bool = False
     disclosure_query: str | None = None
+    transient_preference: bool = False
 
 
 @dataclass(frozen=True)
@@ -278,6 +283,18 @@ def _period_for(
     text = re.sub(r"(?<=\d)\s+(?=年)", "", text)
     annual = _ANNUAL.fullmatch(text)
     calendars = {doc.calendar_year_end for doc in documents if doc.calendar_year_end is not None}
+    if year_end := _YEAR_END.fullmatch(text):
+        if period_type != PeriodType.POINT_IN_TIME or calendars != {True}:
+            return None, ()
+        return (
+            PeriodWindow(
+                PeriodType.POINT_IN_TIME,
+                None,
+                date(int(year_end[1]), 12, 31),
+                PeriodPrecision.EXACT,
+            ),
+            _scope_sources(tuple(doc for doc in documents if doc.calendar_year_end is True)),
+        )
     if annual:
         year = int(annual[1])
         bindings = [

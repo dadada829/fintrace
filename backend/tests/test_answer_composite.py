@@ -4,15 +4,19 @@ import json
 import logging
 from contextlib import asynccontextmanager
 from dataclasses import replace
+from datetime import date
+from hashlib import sha256
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from uuid import UUID, uuid4
 
 import httpx
+import pymupdf
 import pytest
 
 from app.answer.composite import bind_composite_number
 from app.answer.execution import LLM_MAX_MESSAGE_BYTES
+from app.answer.grounding import _same_pdf_text, check_pdf_citations
 from app.answer.planner import (
     DisclosureAspect,
     Output,
@@ -24,10 +28,24 @@ from app.api.product_quotes import QuoteDecision, coverage_quote_options, parse_
 from app.api.routers import retrieve, upload_product
 from app.api.routers.upload_product import ProductAnswerRequest
 from app.config.models import AnswerSynthesisSection
+from app.conversations.resolver import ResolvedQuestion
+from app.conversations.schemas import Focus, SourceIdentity
+from app.conversations.turns import _evidence
 from app.errors import ValidationError
+from app.facts.metric_dict import ANNUAL_COMPARISON_CODES
+from app.facts.models import PeriodPrecision, PeriodType, Scope
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY, COVERAGE_POLICY
 from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
 from app.rag.hydration import normalize_quote, quote_hash
+from app.rag.models import (
+    ANNUAL_YOY_FORMULA,
+    Comparison,
+    ComparisonKind,
+    Intent,
+    ParsedQuery,
+    PeriodWindow,
+    QueryConstraints,
+)
 from tests.test_answer_a_share import _scope
 from tests.test_answer_presentation import _case
 from tests.test_answer_synthesis import (
@@ -40,6 +58,76 @@ from tests.test_answer_synthesis import (
 from tests.test_upload_product_contracts import bundle
 
 _DISCLOSURE = "公司如何确认收入？"
+
+
+@pytest.mark.parametrize(
+    ("left", "right", "equivalent"),
+    [
+        ("委员会核 准后确认。", "委员会核准后确认。", True),
+        ("第 14 号 -- 收入", "第14号——收入", True),
+        (
+            '相关资产 (简称“合同成本” )采用相同基础。',
+            '相关资产 (简称“合同成本”)采用相同基础。',
+            True,
+        ),
+        ('产品标签("ABC" DEF)', '产品标签("ABC"DEF)', False),
+        ("另见五、11 .金融工具。", "另见五、11.金融工具。", True),
+        ("报告数值11 .2元。", "报告数值11.2元。", False),
+        ("公司不确认收入。", "公司确认收入。", False),
+        ("报告金额12 34元", "报告金额1234元", False),
+        ("指标ABC DEF", "指标ABCDEF", False),
+    ],
+)
+def test_native_disclosure_keeps_semantic_characters_and_number_boundaries(left, right, equivalent):
+    assert _same_pdf_text(normalize_quote(left), normalize_quote(right)) is equivalent
+
+
+@pytest.mark.parametrize(
+    ("native", "equivalent"),
+    [
+        ("按照合同确认。\n\uf06c\n 采用规定的折现率。", True),
+        ("按照合同确认。\n\uf06d\n 采用规定的折现率。", False),
+        ("按照合同确认。采用\uf06c规定的折现率。", False),
+        ("按照合同确认。\n\uf06c\n 采用不同的折现率。", False),
+    ],
+)
+def test_native_check_ignores_known_pdf_list_glyph_only_at_line_start(
+    monkeypatch, native, equivalent
+):
+    monkeypatch.setattr("app.answer.grounding.read_pdf_boxes", lambda *args, **kwargs: (native,))
+    quote = "按照合同确认。采用规定的折现率。"
+    citation = {
+        "quote": quote,
+        "quote_normalized": normalize_quote(quote),
+        "quote_hash": quote_hash(normalize_quote(quote)),
+        "locators": [{"page_no": 1, "bbox": [0, 0, 10, 10]}],
+    }
+    assert check_pdf_citations(b"%PDF", "digest", [citation]) is equivalent
+
+
+def test_native_amount_uses_cell_word_centers_when_a_neighbour_touches_its_box():
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((60, 40), "8,901.23")
+        page.insert_text((60, 53), "1,234.58")
+        prior, target = page.get_text("words")
+        area = [target[0] - 2, prior[3] - 0.1, max(prior[2], target[2]) + 2, target[3] + 1]
+        assert page.get_textbox(pymupdf.Rect(area)).splitlines() == ["8,901.23", "1,234.58"]
+        data = pdf.tobytes()
+    digest = sha256(data).hexdigest()
+
+    def citation(quote, bbox):
+        return {
+            "quote": quote,
+            "quote_normalized": quote,
+            "quote_hash": quote_hash(quote),
+            "locators": [{"page_no": 1, "bbox": bbox, "col_idx": 2}],
+        }
+
+    assert check_pdf_citations(data, digest, [citation("1,234.58", area)])
+    assert not check_pdf_citations(data, digest, [citation("8,901.23", area)])
+    both = [area[0], prior[1] - 1, area[2], area[3]]
+    assert not check_pdf_citations(data, digest, [citation("1,234.58", both)])
 
 
 def _numeric_case(*, formula=None):
@@ -65,7 +153,7 @@ def _numeric_case(*, formula=None):
             period_end="2024-12-31",
         )
         prior["source_fragments"][0]["document_hash"] = "b" * 64
-        rate = formula == "current / base - 1"
+        rate = formula in {"current / base - 1", ANNUAL_YOY_FORMULA}
         slot = {
             "evidence_id": "calculated",
             "source_type": "calc",
@@ -93,6 +181,65 @@ def _numeric_case(*, formula=None):
             ],
         )
     return bundle(**fields)
+
+
+@pytest.mark.parametrize("defect", [None, "wrong_metric", "reversed_columns", "other_report"])
+def test_conversation_publishes_same_report_annual_comparison(defect):
+    numeric = _numeric_case(formula=ANNUAL_YOY_FORMULA)
+    current, prior, calc = numeric.items
+    metric = "total_revenue"
+    current.metric_code, prior.metric_code = ANNUAL_COMPARISON_CODES[metric]
+    current.period_type = prior.period_type = PeriodType.DURATION
+    prior_source = current.source_fragments[0].model_copy(deep=True)
+    prior_source.locators[0].col_idx = 3
+    if defect == "wrong_metric":
+        prior.metric_code = ANNUAL_COMPARISON_CODES["operating_income"][1]
+    elif defect == "reversed_columns":
+        current.metric_code, prior.metric_code = prior.metric_code, current.metric_code
+    elif defect == "other_report":
+        prior_source.doc_id = str(uuid4())
+    prior.source_fragments = [prior_source]
+    calc.source_fragments = [*current.source_fragments, prior_source]
+    sources = frozenset(
+        SourceIdentity.model_validate(
+            fragment.model_dump(include=set(SourceIdentity.model_fields))
+        )
+        for fragment in calc.source_fragments
+    )
+    period = PeriodWindow(
+        PeriodType.DURATION, date(2025, 1, 1), date(2025, 12, 31), PeriodPrecision.EXACT
+    )
+    base = replace(period, period_start=date(2024, 1, 1), period_end=date(2024, 12, 31))
+    assert current.entity_id is not None
+    resolved = ResolvedQuestion(
+        ParsedQuery(
+            "那同比下降了多少？",
+            Intent.COMPUTE,
+            QueryConstraints(
+                frozenset(source.doc_id for source in sources),
+                entity_id=UUID(current.entity_id),
+                metric_code=metric,
+                period=period,
+            ),
+            Comparison(ComparisonKind.YOY, base),
+            a_share_annual_yoy=True,
+        ),
+        Focus(),
+    )
+    answer = {"evidence": numeric.model_dump(), "sufficiency": "sufficient"}
+    assert bind_composite_number(numeric) is None
+    if defect is not None:
+        with pytest.raises(ValidationError, match="比较答案缺少可确认的基期证据"):
+            _evidence(answer, resolved, sources)
+        return
+    _, proof = _evidence(answer, resolved, sources)
+    assert proof is not None
+    assert (proof.metric, proof.period, proof.scope, proof.currency) == (
+        metric,
+        period,
+        Scope.CONSOLIDATED,
+        "CNY",
+    )
 
 
 def _case_request(
@@ -387,9 +534,16 @@ async def test_profile_answers_split_question_before_retrieval(monkeypatch):
     ],
 )
 async def test_a_share_requirement_coverage_end_to_end(monkeypatch, caplog, case_kind):
+    monkeypatch.setattr("app.answer.service.verify_native_citations", AsyncMock(return_value=True))
     topic = "同一份报告内安装合同的收入确认时点和计量方法是什么"
     real_selector = upload_product.select_quotes
     case = _case_request(monkeypatch, disclosure=topic)
+    fixture_deps = retrieve._deps
+    monkeypatch.setattr(
+        retrieve,
+        "_deps",
+        lambda request: replace(fixture_deps(request), original_source=AsyncMock()),
+    )
     case.text.query = topic
     profile, _ = _scope()
     case.manager.file.answer_synthesis.a_share_profile = profile.model_copy(
@@ -408,6 +562,9 @@ async def test_a_share_requirement_coverage_end_to_end(monkeypatch, caplog, case
         "公司根据合同约定履行服务。",
         "安装合同按合同约定的交易价格计量。",
     )
+    if case_kind == "complete":
+        case.text.constraints["metric_code"] = "total_revenue"
+        quotes = (*quotes, "营业收入主要来自商品销售。")
     if case_kind == "context_limited":
         quotes = (*quotes[:2], quotes[2] + "计量" * LLM_MAX_MESSAGE_BYTES)
     template = case.text.items[0]
@@ -521,12 +678,19 @@ async def test_a_share_requirement_coverage_end_to_end(monkeypatch, caplog, case
                 "quote-1-0",
             ]
         )
+        if case_kind == "complete":
+            expected.append("quote-3-0")
         assert [option["id"] for option in calls[0]["evidence"]] == expected
     if case_kind in gaps:
         expected_gap = (
             "candidate_context_limited" if case_kind == "context_limited" else gaps[case_kind][1]
         )
         assert receipt["selection"]["aspects"][-1]["reason"] == expected_gap
+        disclosed = result["analysis"]["disclosure_aspects"][-1]
+        assert disclosed["ref"] == method and disclosed["reason"] == expected_gap
+        if disclosed["selection_status"] == "missing":
+            assert "同报告原文未能支持计量方法。" in result["gaps"]
+            assert result["answer"].endswith("计量方法。")
     if case_kind in {"complete", "unverified_output"}:
         assert [role for role, _ in models] == ["answer_generation", "answer_verification"]
         generation = json.loads(models[0][1]["messages"][1]["content"])

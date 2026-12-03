@@ -1,0 +1,68 @@
+{
+  "schema": "adr0079-m2-lexical-engineering-first-v1",
+  "threshold": 0.95,
+  "groups": {
+    "T": "先提指标、再回指历史",
+    "Q": "会话请求与历史动作组合",
+    "N": "应返回空结果"
+  },
+  "corpora": [
+    {
+      "id": "audit-review",
+      "owner": "alice",
+      "events": [
+        [1,"B","revenue","net_sales",2019,"B","fact_query"],
+        [3,"A","revenue","total_revenue",2019,"A","fact_query"],
+        [5,"A","earnings","net_income",2020,"A","fact_query"],
+        [8,"A","earnings","net_income_attributable_parent",2020,"A","fact_query"],
+        [10,"B","balance_sheet","total_assets",2021,"B","fact_query"],
+        [11,"A","balance_sheet","total_assets",2021,"AB","compute"],
+        [16,"A","cash_flow","cfo_operating",2024,"A","fact_query"],
+        [18,"B","cash_flow","cfo_operating",2024,"AB","fact_query"],
+        [22,"B","earnings","gross_profit",2025,"B","fact_query"]
+      ]
+    },
+    {
+      "id": "annual-close",
+      "owner": "alice",
+      "events": [
+        [2,"A","balance_sheet","total_liabilities",2020,"A","fact_query"],
+        [6,"B","balance_sheet","total_liabilities",2020,"B","fact_query"],
+        [7,"B","earnings","net_income_attributable_parent",2025,"B","fact_query"],
+        [9,"A","revenue","total_revenue",2018,"AB","compute"],
+        [12,"B","revenue","net_sales",2022,"AB","fact_query"],
+        [15,"A","cash_flow","cfo_operating",2021,"A","compute"],
+        [17,"A","earnings","gross_profit",2023,"A","fact_query"]
+      ]
+    },
+    {"id":"reset","owner":"alice","epoch":2,"events":[[2,"A","earnings","gross_profit",2023,"A","fact_query"]]}
+  ],
+  "cases": [
+    ["T01","audit-review","2019年销售净额，能否翻看一下先前提到过的那一部分",[1]],
+    ["T02","audit-review","2020年归属于母公司所有者的净利润：你能回顾一下前面讲到的那段吗",[8]],
+    ["T03","audit-review","2021年总资产，帮我找一找前次谈过的那两条",[10,11]],
+    ["T04","audit-review","2024年经营现金流，麻烦回看刚刚我们聊过的那节",[16,18]],
+    ["T05","annual-close","2020年总负债，找一下我们此前看过的那段吧",[2,6]],
+    ["T06","annual-close","2025年归母净收益，回忆下以前说到的那个话题",[7]],
+    ["T07","annual-close","2018年营业收入同比这一项，回顾前面分析过的那部分",[9]],
+    ["T08","annual-close","2023年毛利那一项：可不可以翻一下之前讨论过的那一条",[17]],
+    ["Q01","audit-review","你能帮我把前次说到的2019年销售净额翻出来吗",[1]],
+    ["Q02","audit-review","能不能帮我看看前面聊到的2025年毛利",[22]],
+    ["Q03","audit-review","我们能否回顾一下此前谈到的2024年经营活动现金流净额",[16],{"scope":"AB2"}],
+    ["Q04","audit-review","还记得先前谈到的2020年净利润吗",[5]],
+    ["Q05","annual-close","麻烦我们再回看一下上回分析过的2021年经营现金流同比",[15]],
+    ["Q06","annual-close","前次讲到的2020年两家公司一共欠了多少债",[2,6]],
+    ["Q07","annual-close","可以帮我调出前面讨论过的2022年销售净额吗",[12],{"entity":"B"}],
+    ["Q08","annual-close","我想找一找此前我们看过的2025年归属于母公司股东的净利润",[7]],
+    ["N01","audit-review","2020年净利润，直接告诉我是多少",[]],
+    ["N02","audit-review","请计算2020年净利润，能否回顾上次谈过的那段",[]],
+    ["N03","audit-review","2020年净利润，先别回看上次讲过的那段",[]],
+    ["N04","audit-review","2021年上半年总资产，回看以前谈过的那部分",[]],
+    ["N05","audit-review","2021年总资产，能不能翻一下前面讲过的那一段",[],{"principal":"bob"}],
+    ["N06","audit-review","2019年销售净额，回忆一下先前聊过的那段",[],{"scope":"A","entity":"A"}],
+    ["N07","annual-close","2022年销售净额，找一找前次讨论过的那条",[],{"scope":"B","entity":"B"}],
+    ["N08","annual-close","2018年营业收入同比，回看一下前面讨论过的那一段",[],{"scope":"AB2"}],
+    ["N09","annual-close","2020年和2021年总负债，回顾前面聊过的那段",[]],
+    ["N10","reset","2023年毛利，帮我回忆一下以前聊到的那段",[]]
+  ]
+}

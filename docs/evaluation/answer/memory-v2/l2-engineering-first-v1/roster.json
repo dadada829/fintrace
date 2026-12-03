@@ -1,0 +1,35 @@
+{
+  "schema": "adr0079-m2-lexical-engineering-first-v1",
+  "threshold": 0.95,
+  "corpora": [
+    {"id":"metrics","owner":"alice","events":[[2,"A","revenue","total_revenue",2021,"A","fact_query"],[4,"A","cash_flow","cfo_operating",2021,"A","fact_query"],[5,"B","cash_flow","cfo_operating",2021,"AB","fact_query"],[7,"A","earnings","net_income_attributable_parent",2022,"A","fact_query"],[8,"A","earnings","net_income",2022,"A","fact_query"],[11,"B","earnings","net_income",2022,"B","fact_query"],[12,"A","balance_sheet","total_assets",2024,"A","fact_query"],[14,"B","balance_sheet","total_assets",2024,"B","fact_query"],[16,"B","balance_sheet","total_liabilities",2024,"B","fact_query"],[19,"A","balance_sheet","total_liabilities",2020,"A","fact_query"],[21,"B","revenue","net_sales",2025,"B","fact_query"],[23,"A","earnings","gross_profit",2025,"A","fact_query"],[25,"B","cash_flow","cfo_operating",2025,"AB","fact_query"],[26,"A","revenue","total_revenue",2025,"A","fact_query"],[28,"B","earnings","net_income_attributable_parent",2020,"B","fact_query"]]},
+    {"id":"other-owner","owner":"bob","events":[[1,"B","earnings","net_income",2023,"B","fact_query"]]},
+    {"id":"reset-epoch","owner":"alice","epoch":2,"events":[[1,"B","balance_sheet","total_liabilities",2023,"B","fact_query"]]}
+  ],
+  "cases": [
+    ["L2P01","metrics","回顾之前谈到的2021年营业收入",[2]],
+    ["L2P02","metrics","找一下此前聊过的2021年经营活动现金流",[4,5]],
+    ["L2P03","metrics","想看看上次讨论过的2021年经营现金流",[4],{"scope":"AB2"}],
+    ["L2P04","metrics","回顾刚才说过的2022年归母净利润",[7]],
+    ["L2P05","metrics","以前说到的2022年净利润",[8],{"entity":"A"}],
+    ["L2P06","metrics","先前提到的2022年赚到手的净利润",[11],{"entity":"B"}],
+    ["L2P07","metrics","回看之前分析过的2024年资产总计",[12,14]],
+    ["L2P08","metrics","上回提过的2024年企业一共拥有多少资产",[14],{"entity":"B"}],
+    ["L2P09","metrics","以前讨论过的2024年负债合计",[16]],
+    ["L2P10","metrics","找一下刚才提过的2020年一共欠了多少债",[19],{"entity":"A"}],
+    ["L2P11","metrics","回顾刚才提过的2025年销售净额",[21],{"entity":"B"}],
+    ["L2P12","metrics","上回看过的2025年扣除营业成本后的毛利",[23]],
+    ["L2P13","metrics","先前说过的2025年经营净现金流",[25]],
+    ["L2P14","metrics","此前谈到的2025年销售产生的营业收入",[26],{"entity":"A"}],
+    ["L2P15","metrics","上回提起的2020年归属于母公司所有者的净利润",[28],{"entity":"B"}],
+    ["L2P16","metrics","刚才分析过的2024年资产总额",[12],{"scope":"AB2"}],
+    ["L2N01","metrics","刚才谈过的2024年负债总额，先不要翻出来",[]],
+    ["L2N02","metrics","此前讨论过的2024年第二季度资产总计",[]],
+    ["L2N03","metrics","回看上次的2025年经营活动现金流",[ ],{"scope":"B","entity":"B"}],
+    ["L2N04","metrics","回顾以前分析过的2022年归母净利润",[],{"scope":"B","entity":"B"}],
+    ["L2N05","metrics","上回提到的2022年净利润",[],{"principal":"bob"}],
+    ["L2N06","other-owner","先前提过的2023年净利润",[]],
+    ["L2N07","reset-epoch","回顾刚才的2023年负债合计",[]],
+    ["L2N08","metrics","2025年销售净额是多少",[]]
+  ]
+}

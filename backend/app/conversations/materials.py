@@ -1,10 +1,11 @@
 """Read current document identity and verified resolver metadata from selected documents."""
 
+import re
 from collections import defaultdict
 from datetime import timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import __version__
@@ -12,20 +13,78 @@ from app.conversations.resolver import AnnualPeriod, SelectedDocument
 from app.conversations.schemas import SourceIdentity
 from app.db.models.fact_jobs import FactProductionJob
 from app.db.models.facts import Entity, Fact
-from app.db.models.ingest import Document, Table, TableCell
+from app.db.models.ingest import Block, Document, Page, Table, TableCell
 from app.errors import RunStateConflictError
 from app.facts.models import PeriodPrecision, PeriodType
+from app.ingest.models import BlockKind, SourceKind
 from app.rag.hydration import LOCATOR_VERSION
 from app.rag.models import PeriodWindow
 from app.rag.query_analysis import shift_year
 
+_A_SHARE_NAME_STEM = re.compile(
+    r"([\u3400-\u9fff]{4,}?)(?:股份有限公司|股份公司|有限责任公司|有限公司)"
+)
+_A_SHARE_MARKETS = {"cn-sse", "cn-szse", "cn-bse"}
+_STOCK_SHORT_NAME_ROW = re.compile(
+    r"(?:股票|证券)简称\s*[:：]?\s*(\*?ST\s*)?"
+    r"([\u3400-\u9fff][\u3400-\u9fffA-Za-z0-9]{1,19})\s+"
+    r"(?:股票|证券)代码\s*[:：]?\s*([0-9]{6})",
+    re.IGNORECASE,
+)
 
-async def current_sources(db: AsyncSession, doc_ids: set[UUID]) -> frozenset[SourceIdentity]:
-    result = await db.execute(
-        select(Document.doc_id, Document.file_hash, Document.version).where(
-            Document.doc_id.in_(doc_ids)
+
+def _a_share_name_stem(name: str) -> str:
+    match = _A_SHARE_NAME_STEM.fullmatch(name)
+    return match[1] if match else ""
+
+
+def _stock_short_name(text: str, code: str) -> str | None:
+    # Accept a complete issuer declaration row. A short-name field alone does
+    # not establish which security the disclosure describes.
+    match = _STOCK_SHORT_NAME_ROW.fullmatch(" ".join(text.split()))
+    if match is None or match[3] != code:
+        return None
+    return (match[1] or "").strip() + match[2]
+
+
+async def _declared_stock_short_names(
+    db: AsyncSession, codes: dict[UUID, set[str]]
+) -> dict[UUID, str]:
+    verified = {doc_id: next(iter(values)) for doc_id, values in codes.items() if len(values) == 1}
+    if not verified:
+        return {}
+    rows = await db.execute(
+        select(Block.doc_id, Block.text)
+        .join(Page, and_(Page.doc_id == Block.doc_id, Page.page_no == Block.page_no))
+        .join(Document, Document.doc_id == Block.doc_id)
+        .where(
+            Block.doc_id.in_(verified),
+            Block.page_no.between(1, 12),
+            Block.block_type == BlockKind.PARA,
+            Block.bbox.is_not(None),
+            Document.source_kind == SourceKind.NATIVE_PDF,
+            Page.text_layer_ok.is_(True),
+            or_(Block.text.startswith("股票简称"), Block.text.startswith("证券简称")),
         )
     )
+    candidates: dict[UUID, set[str]] = defaultdict(set)
+    for doc_id, text in rows:
+        if text and (alias := _stock_short_name(text, verified[doc_id])):
+            candidates[doc_id].add(alias)
+    return {
+        doc_id: next(iter(aliases)) for doc_id, aliases in candidates.items() if len(aliases) == 1
+    }
+
+
+async def current_sources(
+    db: AsyncSession, doc_ids: set[UUID], *, lock: bool = False
+) -> frozenset[SourceIdentity]:
+    query = select(Document.doc_id, Document.file_hash, Document.version).where(
+        Document.doc_id.in_(doc_ids)
+    )
+    if lock:
+        query = query.order_by(Document.doc_id).with_for_update(read=True, of=Document)
+    result = await db.execute(query)
     # Match the current P3 hydration identity. Document does not store parser version.
     return frozenset(
         SourceIdentity(
@@ -49,6 +108,7 @@ async def load_selected(
             Entity.entity_id,
             Entity.name,
             Entity.ticker,
+            FactProductionJob.entity_namespace,
             FactProductionJob.entity_value,
             FactProductionJob.issuer_evidence,
         )
@@ -61,13 +121,24 @@ async def load_selected(
         )
     )
     bindings: dict[UUID, dict[UUID, set[str]]] = defaultdict(lambda: defaultdict(set))
-    for doc_id, entity_id, name, ticker, identifier, evidence in jobs:
+    codes: dict[UUID, set[str]] = defaultdict(set)
+    for doc_id, entity_id, name, ticker, namespace, identifier, evidence in jobs:
         reported = (evidence.get("identity") or {}).get("name")
+        stem = (
+            _a_share_name_stem(name)
+            if namespace in _A_SHARE_MARKETS and isinstance(name, str)
+            else ""
+        )
         bindings[doc_id][entity_id].update(
             value
-            for value in (name, ticker, identifier, reported)
+            for value in (name, ticker, identifier, reported, stem)
             if isinstance(value, str) and value
         )
+        if namespace in _A_SHARE_MARKETS and identifier:
+            codes[doc_id].add(identifier)
+    for doc_id, short_name in (await _declared_stock_short_names(db, codes)).items():
+        if len(bindings[doc_id]) == 1:
+            next(iter(bindings[doc_id].values())).add(short_name)
     periods = await db.execute(
         select(Table.doc_id, Fact.entity_id, Fact.period_start, Fact.period_end)
         .join(TableCell, TableCell.table_id == Table.table_id)

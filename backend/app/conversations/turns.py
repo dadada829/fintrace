@@ -6,7 +6,7 @@ import asyncio
 import json
 import time
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal, Protocol, cast
 from uuid import UUID, uuid4
@@ -50,9 +50,11 @@ from app.errors import (
     ValidationError,
 )
 from app.facts.models import Scope
-from app.rag.models import ParsedQuery, PeriodWindow
+from app.rag.models import ANNUAL_YOY_FORMULA, ParsedQuery, PeriodWindow
 
 Authorizer = Callable[[AsyncSession], Awaitable[set[UUID]]]
+AdmissionGuard = Callable[[AsyncSession], Awaitable[None]]
+PublicationAuthorizer = Callable[[AsyncSession, set[UUID]], Awaitable[set[UUID]]]
 Executor = Callable[[ResolvedQuestion, UUID, float, DispatchGuard], Awaitable[dict[str, Any]]]
 Sufficiency = Literal["sufficient", "insufficient", "conflicting", "ambiguous"]
 _PARSED = TypeAdapter(ParsedQuery)
@@ -74,6 +76,7 @@ class Admission:
 
 
 PrepareResolution = Callable[[Admission, float, DispatchGuard], Awaitable[Resolution]]
+PublicationCheck = Callable[[AsyncSession, UUID], Awaitable[None]]
 
 
 class TurnMemoryWrites(Protocol):
@@ -188,35 +191,43 @@ def _evidence(
     if len(items) != 1:
         raise ValidationError("答案槽未绑定唯一证据")
     item = items[0]
+    metric_code = item.metric_code
+    constraints = resolution.parsed.constraints
     comparison = resolution.parsed.comparison
     if comparison is not None:
-        pair = bind_composite_number(bundle)
-        formula = "current - base" if comparison.output == "delta" else "current / base - 1"
+        annual_yoy = resolution.parsed.a_share_annual_yoy
+        annual_metric = constraints.metric_code if annual_yoy else None
+        pair = bind_composite_number(bundle, annual_metric=annual_metric)
+        if comparison.output == "delta":
+            formula = "current - base"
+        else:
+            formula = ANNUAL_YOY_FORMULA if annual_yoy else "current / base - 1"
         if (
             pair is None
             or pair.formula != formula
+            or (annual_yoy and len(refs) != 1)
             or comparison.base_period is None
             or not _matches_window(pair.facts[1], comparison.base_period)
         ):
             raise ValidationError("比较答案缺少可确认的基期证据")
         item = pair.current
+        metric_code = annual_metric or item.metric_code
     elif item.source_type == "calc":
         # Formula outputs may have no direct entity/period carrier. Their numeric
         # provenance is already validated by P3, and they do not confirm new memory fields.
         return bundle, None
-    constraints = resolution.parsed.constraints
     period = constraints.period
     if (
         item.entity_id != str(constraints.entity_id)
-        or item.metric_code != constraints.metric_code
+        or metric_code != constraints.metric_code
         or not item.source_fragments
-        or not (period and item.scope and item.metric_code and constraints.entity_id)
+        or not (period and item.scope and metric_code and constraints.entity_id)
         or not _matches_window(item, period)
     ):
         raise ValidationError("证据身份与已解析约束不一致")
     return bundle, VerifiedAnswerIdentity(
         constraints.entity_id,
-        item.metric_code,
+        metric_code,
         period,
         Scope(item.scope),
         item.currency,
@@ -241,14 +252,18 @@ class ConversationTurns:
         authorize: Authorizer,
         execution_enabled: Callable[[], bool] | None = None,
         *,
+        admission_guard: AdmissionGuard | None = None,
         memory_writes: TurnMemoryWrites | None = None,
+        publication_authorize: PublicationAuthorizer | None = None,
     ):
         self.factory = factory
         self.principal = principal
         self.config = config
         self.authorize = authorize
         self.execution_enabled = execution_enabled
+        self._admission_guard = admission_guard
         self._memory_writes = memory_writes
+        self._publication_authorize = publication_authorize
 
     def _require_execution_enabled(self) -> None:
         if self.execution_enabled is not None and not self.execution_enabled():
@@ -277,6 +292,8 @@ class ConversationTurns:
             # Recover first, and commit the recovery even if the new request carries an old version.
             if await repo.expire_active_turn(row, now=datetime.now(UTC)):
                 return None
+            if self._admission_guard is not None:
+                await self._admission_guard(db)
             if row.context_version != body.expected_context_version or row.active_turn_id:
                 raise RunStateConflictError("会话上下文已变化或有轮次正在执行")
             if row.last_admitted_turn_seq >= self.config.conversations.max_turns_per_session:
@@ -357,10 +374,20 @@ class ConversationTurns:
             raise RunStateConflictError("轮次执行资格已失效")
         return row, turn
 
-    async def _check_sources(self, db: AsyncSession, admitted: Admission) -> None:
-        visible = await self._visible(db, {source.doc_id for source in admitted.sources})
-        if admitted.sources != visible:
-            raise ForbiddenError("所选文档权限或版本已变化")
+    async def _check_sources(
+        self, db: AsyncSession, admitted: Admission, *, publishing: bool = False
+    ) -> None:
+        doc_ids = {source.doc_id for source in admitted.sources}
+        if publishing and self._publication_authorize is not None:
+            # Hold the identity and grant rows through the same commit as the answer and memory.
+            identities = await current_sources(db, doc_ids, lock=True)
+            if admitted.sources == identities and doc_ids <= await self._publication_authorize(
+                db, doc_ids
+            ):
+                return
+        elif admitted.sources == await self._visible(db, doc_ids):
+            return
+        raise ForbiddenError("所选文档权限或版本已变化")
 
     async def _claim(self, session_id: UUID, admitted: Admission) -> None:
         self._require_execution_enabled()
@@ -389,6 +416,7 @@ class ConversationTurns:
         admitted: Admission,
         resolution: ResolvedQuestion | AmbiguousQuestion | UnsupportedQuestion,
         answer: dict[str, Any] | None,
+        publication_check: PublicationCheck | None = None,
     ) -> None:
         proof = None
         bundle = None
@@ -423,10 +451,23 @@ class ConversationTurns:
         )
         if context.blocked_reason == "evidence_identity_mismatch":
             raise ValidationError("答案身份与已解析约束不一致")
+        preference_used = (
+            isinstance(resolution, ResolvedQuestion) and resolution.transient_preference
+        )
+        if preference_used and isinstance(resolution, ResolvedQuestion):
+            if publication_check is None:
+                raise RunStateConflictError("长期偏好缺少发布复核")
+            if sufficiency == "sufficient" and (
+                proof is None or proof.scope != resolution.parsed.constraints.scope
+            ):
+                raise ValidationError("答案证据与本轮偏好口径不一致")
+            context = ConversationContext(blocked_reason="temporary_preference_used")
         async with self.factory() as db, db.begin():
             repo = ConversationRepository(db, self.principal)
             row, turn = await self._matching(repo, session_id, admitted.turn_id, status="running")
-            await self._check_sources(db, admitted)
+            await self._check_sources(db, admitted, publishing=True)
+            if publication_check is not None:
+                await publication_check(db, turn.turn_id)
             now = datetime.now(UTC)
             turn.execution_status = "completed"
             turn.resolution_status = resolution.status
@@ -436,9 +477,12 @@ class ConversationTurns:
             # derived constraints and clarification candidates, not only visible citations.
             turn.source_dependencies = turn.frozen_scope["sources"]
             if isinstance(resolution, ResolvedQuestion):
-                turn.parsed_question = {
-                    "query": _PARSED.dump_python(resolution.parsed, mode="json")
-                }
+                parsed = resolution.parsed
+                if preference_used:
+                    parsed = replace(parsed, constraints=replace(parsed.constraints, scope=None))
+                turn.parsed_question = {"query": _PARSED.dump_python(parsed, mode="json")}
+                if preference_used:
+                    turn.parsed_question["temporary_preference_used"] = True
                 if resolution.r06:
                     turn.parsed_question["rule"] = "R06"
                 if resolution.disclosure_query is not None:
@@ -466,7 +510,7 @@ class ConversationTurns:
             row.context_version += 1
             row.active_turn_id = None
             row.updated_at = now
-            if self._memory_writes is not None:
+            if self._memory_writes is not None and not preference_used:
                 await self._memory_writes.publish(db, row, turn, context)
 
     async def _interrupt(self, session_id: UUID, turn_id: UUID, reason: str) -> None:
@@ -487,6 +531,7 @@ class ConversationTurns:
         budget_seconds: float,
         execute: Executor,
         prepare: PrepareResolution | None = None,
+        publication_check: PublicationCheck | None = None,
     ) -> TurnView:
         admitted = await self._admit(session_id, body, budget_seconds=budget_seconds)
         if admitted is None:
@@ -512,7 +557,7 @@ class ConversationTurns:
                 answer = None
                 if isinstance(result, ResolvedQuestion):
                     answer = await execute(result, admitted.question_id, deadline, guard)
-                await self._publish(session_id, admitted, result, answer)
+                await self._publish(session_id, admitted, result, answer, publication_check)
         except asyncio.CancelledError:
             await self._interrupt(session_id, admitted.turn_id, "interrupted")
             raise

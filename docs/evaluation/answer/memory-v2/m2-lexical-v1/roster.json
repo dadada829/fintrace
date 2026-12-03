@@ -1,0 +1,38 @@
+{
+  "schema": "adr0079-m2-lexical-probe-v1",
+  "threshold": 0.95,
+  "corpora": [
+    {"id":"main","owner":"alice","events":[[1,"A","revenue","total_revenue",2023,"A","fact_query"],[2,"B","revenue","net_sales",2024,"AB","fact_query"],[3,"A","earnings","net_income",2024,"A","fact_query"],[4,"B","cash_flow","cfo_operating",2024,"B","fact_query"],[5,"A","balance_sheet","total_assets",2024,"A","fact_query"],[6,"A","risk",null,2024,"A","diagnostic"],[7,"B","risk",null,2024,"AB","diagnostic"],[8,"A","revenue","total_revenue",2024,"A","compute"],[9,"B","earnings","net_income",2022,"B","fact_query"],[10,"A","earnings","gross_profit",2024,"A","fact_query"],[11,"A","balance_sheet","total_liabilities",2024,"A","fact_query"],[12,"A","cash_flow","cfo_operating",2023,"A","fact_query"],[13,"B","revenue","total_revenue",2025,"B","fact_query"],[14,"A","revenue","total_operating_revenue",2025,"A","fact_query"],[15,"B","cash_flow","cfo_operating",2024,"AB","compute"]]},
+    {"id":"foreign","owner":"bob","events":[[1,"A","revenue","total_revenue",2024,"A","fact_query"]]},
+    {"id":"reset","owner":"alice","epoch":2,"events":[[1,"A","risk",null,2024,"A","diagnostic"]]}
+  ],
+  "cases": [
+    ["Q01","main","之前说过的2024年营收同比",[8]],
+    ["Q02","main","刚才讨论的销售收入",[2]],
+    ["Q03","main","上次分析过的2025年营业总收入",[14]],
+    ["Q04","main","之前说的2024年净利润",[3]],
+    ["Q05","main","请问先前聊过的毛利",[10]],
+    ["Q06","main","上次提到的2022年盈利",[9]],
+    ["Q07","main","刚才聊过的2024年经营活动现金流",[4,15]],
+    ["Q08","main","之前分析过哪些现金流问题",[4,12,15]],
+    ["Q09","main","上次讨论的2024年总资产",[5]],
+    ["Q10","main","先前分析过的2024年负债合计",[11]],
+    ["Q11","main","刚才分析过哪些风险",[6,7]],
+    ["Q12","main","之前说过的2024年收入质量",[6,7,8,2]],
+    ["Q13","main","之前说过的现金流",[4],{"scope":"B"}],
+    ["Q14","main","上次聊过的2024年收入",[8],{"scope":"A"}],
+    ["Q15","main","之前分析过的2024年风险",[6],{"scope":"AB2"}],
+    ["Q16","main","上次说过的营收",[1,8,14],{"entity":"A"}],
+    ["Q17","main","刚才讨论过的现金创造能力",[4,12,15]],
+    ["Q18","main","先前提到的2024年归母净收益",[3],{"entity":"A"}],
+    ["N01","main","上次分析过的风险",[],{"scope":"B"}],
+    ["N02","main","刚才聊过的2021年净利润",[]],
+    ["N03","foreign","之前说过的营收",[]],
+    ["N04","main","之前说过的营收",[],{"principal":"bob"}],
+    ["N05","reset","之前分析过的风险",[]],
+    ["N06","main","那同比呢",[]],
+    ["N07","main","第一家公司2024年营收",[]],
+    ["N08","main","之前提到过的收入",[],{"scope":""}],
+    ["N09","main","上次说过的2023年和2024年营收",[]]
+  ]
+}

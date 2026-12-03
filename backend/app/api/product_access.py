@@ -78,29 +78,53 @@ async def allowed_documents(
     if db is None:
         async with factory() as session:
             return await allowed_documents(factory, entry, db=session)
-    uploaded = (
-        await db.scalars(
-            select(IngestJob.doc_id)
-            .join(ProductUpload, ProductUpload.job_id == IngestJob.job_id)
-            .where(ProductUpload.principal == entry.principal, IngestJob.doc_id.is_not(None))
+    return await _document_grants(db, entry)
+
+
+async def lock_allowed_documents(
+    db: AsyncSession, entry: AccessEntry, doc_ids: set[uuid.UUID]
+) -> set[uuid.UUID]:
+    """Read selected grants under shared row locks for a caller-owned transaction."""
+    return await _document_grants(db, entry, lock_ids=doc_ids) if doc_ids else set()
+
+
+async def _document_grants(
+    db: AsyncSession, entry: AccessEntry, *, lock_ids: set[uuid.UUID] | None = None
+) -> set[uuid.UUID]:
+    upload_query = (
+        select(IngestJob.doc_id)
+        .join(ProductUpload, ProductUpload.job_id == IngestJob.job_id)
+        .where(ProductUpload.principal == entry.principal, IngestJob.doc_id.is_not(None))
+    )
+    acquisition_query = (
+        select(ReportDocumentBinding.doc_id, Run.execution_config)
+        .join(AcquisitionJob, AcquisitionJob.binding_id == ReportDocumentBinding.binding_id)
+        .join(Run, Run.run_id == AcquisitionJob.run_id)
+        .where(
+            AcquisitionJob.creator == entry.principal,
+            AcquisitionJob.access_granted.is_(True),
+            AcquisitionJob.stage == "completed",
+            ReportDocumentBinding.status == "content_verified",
+            ReportDocumentBinding.doc_id.is_not(None),
         )
-    ).all()
-    acquired = (
-        await db.execute(
-            select(ReportDocumentBinding.doc_id, Run.execution_config)
-            .join(AcquisitionJob, AcquisitionJob.binding_id == ReportDocumentBinding.binding_id)
-            .join(Run, Run.run_id == AcquisitionJob.run_id)
-            .where(
-                AcquisitionJob.creator == entry.principal,
-                AcquisitionJob.access_granted.is_(True),
-                AcquisitionJob.stage == "completed",
-                ReportDocumentBinding.status == "content_verified",
-                ReportDocumentBinding.doc_id.is_not(None),
-            )
+    )
+    static = set(entry.doc_ids)
+    if lock_ids is not None:
+        static &= lock_ids
+        upload_query = (
+            upload_query.where(IngestJob.doc_id.in_(lock_ids))
+            .order_by(IngestJob.job_id)
+            .with_for_update(read=True, of=(ProductUpload, IngestJob))
         )
-    ).all()
+        acquisition_query = (
+            acquisition_query.where(ReportDocumentBinding.doc_id.in_(lock_ids))
+            .order_by(AcquisitionJob.acquisition_id)
+            .with_for_update(read=True, of=(AcquisitionJob, ReportDocumentBinding, Run))
+        )
+    uploaded = (await db.scalars(upload_query)).all()
+    acquired = (await db.execute(acquisition_query)).all()
     qualified = {doc_id for doc_id, config in acquired if source_access(config)[0]}
-    return set(entry.doc_ids) | {d for d in uploaded if d is not None} | qualified
+    return static | {d for d in uploaded if d is not None} | qualified
 
 
 class ProductAccessMiddleware(BaseHTTPMiddleware):
@@ -196,7 +220,16 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
                 return set()
             return await allowed_documents(runtime.factory, current_entry, db=db)
 
+        async def lock_current_documents(
+            db: AsyncSession, doc_ids: set[uuid.UUID]
+        ) -> set[uuid.UUID]:
+            current_entry = self.registry.authenticate(token)
+            if current_entry is None or current_entry.principal != entry.principal:
+                return set()
+            return await lock_allowed_documents(db, current_entry, doc_ids)
+
         request.state.current_product_documents = current_documents
+        request.state.lock_product_documents = lock_current_documents
         if (
             len(route) == 3
             and route[0] == "product-documents"
@@ -214,6 +247,23 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
                 and request.method in {"GET", "PATCH", "DELETE"}
             )
             enabled = bool(getattr(request.app.state, "conversations_enabled", False))
+            tasks = (
+                len(route) in {3, 4, 5}
+                and re.fullmatch(r"[0-9a-fA-F-]{36}", route[1])
+                and route[2] == "question-runs"
+                and getattr(request.app.state, "annual_question_runs", None) is not None
+                and enabled
+                and (
+                    (len(route) == 3 and request.method == "POST")
+                    or (len(route) == 4 and request.method == "GET")
+                    or (len(route) == 4 and route[3] == "locate" and request.method == "POST")
+                    or (
+                        len(route) == 5
+                        and route[4] in {"resume", "cancel"}
+                        and request.method == "POST"
+                    )
+                )
+            )
             turns = (
                 len(route) in {3, 4}
                 and re.fullmatch(r"[0-9a-fA-F-]{36}", route[1])
@@ -227,7 +277,7 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
                     )
                 )
             )
-            if not (collection or member or turns) or (
+            if not (collection or member or turns or tasks) or (
                 not enabled and request.method not in {"GET", "DELETE"}
             ):
                 return denied("此产品实例未开放该会话接口")
@@ -235,6 +285,32 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
             conversation_response = await call_next(request)
             conversation_response.headers["Cache-Control"] = "no-store"
             return conversation_response
+        if route[0] == "memory-preferences":
+            if not getattr(request.app.state, "conversation_preferences_enabled", False) or not (
+                (len(route) == 1 and request.method in {"GET", "PATCH"})
+                or (
+                    route == ["memory-preferences", "scope"] and request.method in {"PUT", "DELETE"}
+                )
+            ):
+                return denied("此产品实例未开放该偏好管理接口")
+            preference_response = await call_next(request)
+            preference_response.headers["Cache-Control"] = "no-store"
+            return preference_response
+        if route[0] == "question-runs":
+            if getattr(request.app.state, "annual_question_runs", None) is None or not (
+                (len(route) == 1 and request.method == "POST")
+                or (len(route) == 2 and request.method == "GET")
+                or (len(route) == 3 and route[2] == "events" and request.method == "GET")
+                or (
+                    len(route) == 3
+                    and route[2] in {"pause", "resume", "cancel"}
+                    and request.method == "POST"
+                )
+            ):
+                return denied("此产品实例未开放该问题任务接口")
+            question_response = await call_next(request)
+            question_response.headers["Cache-Control"] = "no-store"
+            return question_response
         if route[0] == "documents" and len(route) == 1 and request.method == "POST":
             if not entry.upload:
                 return denied("此身份不允许上传")

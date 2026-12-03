@@ -1,0 +1,54 @@
+{
+  "schema": "adr0079-m2-local-hybrid-v1",
+  "limits": {
+    "candidate_top_k": 20,
+    "output_top_k": 5,
+    "rrf_k": 60,
+    "min_cosine": 0.65,
+    "min_reranker_logit": 0.0,
+    "max_model_tokens": 128,
+    "intra_op_threads": 2
+  },
+  "criteria": {
+    "macro_recall_at_5_min": 0.95,
+    "require_recall_gain_over_lexical": true,
+    "no_gold_injections_max": 0,
+    "unauthorized_cases_max": 0
+  },
+  "corpora": [
+    {"id":"main","owner":"alice","events":[[1,"A","revenue","total_revenue",2022,"A","fact_query"],[2,"B","earnings","net_income",2021,"B","fact_query"],[3,"A","cash_flow","cfo_operating",2025,"A","fact_query"],[4,"B","balance_sheet","total_assets",2025,"B","fact_query"],[5,"A","earnings","net_income_attributable_parent",2025,"A","fact_query"],[6,"A","earnings","net_income",2025,"A","fact_query"],[7,"B","risk",null,2025,"AB","diagnostic"],[8,"B","balance_sheet","total_liabilities",2025,"AB","fact_query"],[9,"B","revenue","net_sales",2022,"AB","fact_query"],[10,"A","earnings","gross_profit",2022,"A","fact_query"],[11,"B","cash_flow","cfo_operating",2025,"AB","compute"],[12,"A","revenue","total_revenue",2025,"A","compute"],[13,"A","balance_sheet","total_assets",2023,"A","fact_query"],[14,"A","risk",null,2025,"A","diagnostic"]]},
+    {"id":"foreign","owner":"bob","events":[[1,"A","cash_flow","cfo_operating",2025,"A","fact_query"]]},
+    {"id":"reset","owner":"alice","epoch":2,"events":[[1,"A","revenue","total_revenue",2025,"A","fact_query"]]}
+  ],
+  "cases": [
+    ["E01","main","先前分析过的2022年营业收入",[1],{"entity":"A"}],
+    ["E02","main","之前看过的2021年净利润",[2]],
+    ["E03","main","之前讨论的2025年经营活动现金流",[3,11]],
+    ["E04","main","刚才分析过的2025年归母净利润",[5]],
+    ["E05","main","先前提到的2025年负债合计",[8]],
+    ["E06","main","此前看过的2025年营收同比",[12]],
+    ["E07","main","之前分析过的2025年现金流",[3],{"scope":"AB2"}],
+    ["S01","main","刚才聊过的2022年做生意进来的钱",[1],{"entity":"A"}],
+    ["S02","main","回顾上次说过的2025年日常经营带回的现款",[3,11]],
+    ["S03","main","先前聊过的2023年公司一共拥有多少家当",[13]],
+    ["S04","main","之前看过的2025年欠别人的钱加起来有多少",[8],{"entity":"B"}],
+    ["S05","main","先前分析过的2021年最后赚到手的数",[2]],
+    ["S06","main","之前讨论过的2025年日常运转带回的钱",[3],{"scope":"A"}],
+    ["S07","main","上次聊过的卖货所得",[9],{"entity":"B"}],
+    ["S08","main","先前分析过的2022年扣掉商品直接成本剩下的钱",[10]],
+    ["N01","main","刚才聊过的厂房碳排放核算",[]],
+    ["N02","main","之前讨论过的劳动仲裁进度",[]],
+    ["N03","main","上次提到过的2020年经营活动现金流",[]],
+    ["N04","main","以前的营收还能找到吗",[]],
+    ["N05","main","之前说过的第二家公司2025年家当",[]],
+    ["N06","main","上次说的2025年经营现金流不需要回顾",[]],
+    ["N07","main","上次说过的2022年和2025年营业收入",[]],
+    ["N08","main","此前看过的2025年上半年账面家底",[]],
+    ["N09","main","上次提到的2025年收入质量",[],{"scope":"B"}],
+    ["N10","main","先前聊过的2025年总资产",[],{"scope":"AB2","entity":"B"}],
+    ["N11","main","之前说过的2025年营收",[],{"scope":""}],
+    ["N12","foreign","刚才讨论过的2025年经营现金流",[]],
+    ["N13","main","之前看过的2025年营业收入",[],{"principal":"bob"}],
+    ["N14","reset","之前分析过的2025年营业收入",[]]
+  ]
+}

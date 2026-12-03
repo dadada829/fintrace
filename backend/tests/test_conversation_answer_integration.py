@@ -97,7 +97,10 @@ async def product(conversation_factory, monkeypatch, request):  # noqa: F811
     extra = f"<h2>Management discussion</h2><p>{DISCLOSURE}</p>"
     if getattr(request, "param", None) == "r06":
         extra = OPERATING_CASH_FLOW + extra
-    ingest, facts, document_job, result = await upload(fixture, annual(extra=extra))
+    report = annual(extra=extra)
+    if getattr(request, "param", None) == "cny":
+        report = report.replace(b"USD in millions", b"CNY in millions")
+    ingest, facts, document_job, result = await upload(fixture, report)
     try:
         assert result.status == "succeeded", result.reason
         visible["alice"].add(document_job.doc_id)

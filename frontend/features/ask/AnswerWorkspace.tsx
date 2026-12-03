@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { AnswerEvidence, EvidenceReader, type Answer, type EvidenceSelection } from "./AnswerEvidence";
+import { MemoryPreferences } from "./MemoryPreferences";
 import { ProductError, productApi } from "./product-api";
 import styles from "./workspace.module.css";
 
@@ -37,7 +38,7 @@ async function loadHistory(session: string): Promise<TurnPage> {
   return { ...page, items };
 }
 
-export function AnswerWorkspace() {
+export function AnswerWorkspace({ preferencesEnabled = false }: { preferencesEnabled?: boolean }) {
   const [state, setState] = useState<{ materials: Material[]; epoch: number } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -85,7 +86,7 @@ export function AnswerWorkspace() {
       <div><Link href="/tasks">FinTrace</Link><h1>财报问答</h1></div>
       {state && <button type="button" className="button button--quiet" onClick={() => { setState(null); setError(""); }}>切换身份</button>}
     </header>
-    {state ? <SignedIn key={state.epoch} materials={state.materials} onExpired={() => { setState(null); setError("产品会话已失效，请重新登录。"); }} /> :
+    {state ? <SignedIn key={state.epoch} materials={state.materials} preferencesEnabled={preferencesEnabled} onExpired={() => { setState(null); setError("产品会话已失效，请重新登录。"); }} /> :
       <form className={`${styles.panel} ${styles.signIn}`} onSubmit={signIn}>
         <h2>登录产品工作台</h2>
         <label className="ask-field">访问令牌<input name="token" type="password" autoComplete="off" required disabled={loading} /></label>
@@ -95,7 +96,8 @@ export function AnswerWorkspace() {
   </main>;
 }
 
-function SignedIn({ materials, onExpired }: { materials: Material[]; onExpired: () => void }) {
+function SignedIn({ materials, preferencesEnabled, onExpired }: { materials: Material[]; preferencesEnabled: boolean; onExpired: () => void }) {
+  const [showPreferences, setShowPreferences] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [conversations, setConversations] = useState<ConversationPage>({ items: [], next_cursor: null });
   const [session, setSession] = useState<Conversation | null>(null);
@@ -217,6 +219,11 @@ function SignedIn({ materials, onExpired }: { materials: Material[]; onExpired: 
   return <div className={`${styles.grid} ${source ? styles.open : ""}`}>
     <div className={styles.panel}>
       <section className={styles.controls} aria-label="问答范围">
+        {preferencesEnabled && <div className="ask-actions">
+          <button type="button" className="button button--quiet" aria-expanded={showPreferences}
+            aria-controls="memory-preferences" onClick={() => setShowPreferences(!showPreferences)}>长期偏好</button>
+        </div>}
+        {showPreferences && <MemoryPreferences />}
         {sessionAvailable && <div className="ask-actions">
           <label className="ask-field">会话<select value={session?.session_id ?? ""} onChange={(event) => chooseSession(event.target.value)} disabled={working}>
             <option value="">单次提问</option>

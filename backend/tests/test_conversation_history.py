@@ -210,17 +210,21 @@ async def interpret(question, history, *, context=None, row=None, documents=None
 
 
 @pytest.mark.asyncio
-async def test_history_company_first_respects_current_explicit_constraints(history):
+@pytest.mark.parametrize(
+    "question,year",
+    [("第一家公司 2023 年营收", 2023), ("请回到第一家公司2022年营业收入", 2022)],
+)
+async def test_history_company_first_respects_current_explicit_constraints(history, question, year):
     result, oracle, turns = await interpret(
-        "第一家公司 2023 年营收",
+        question,
         snapshot(*history),
         context=ConversationContext(focus=history[1].focus),
     )
     assert isinstance(result, ResolvedQuestion)
-    assert result.parsed.query == "第一家公司 2023 年营收"
+    assert result.parsed.query == question
     assert result.parsed.constraints.entity_id == ALPHA
     assert result.parsed.constraints.metric_code == "total_revenue"
-    assert result.parsed.constraints.period.period_end.year == 2023
+    assert result.parsed.constraints.period.period_end.year == year
     assert result.parsed.constraints.scope is None
     assert result.focus.entity.source_turn_id == history[2].focus.entity.source_turn_id
     assert result.focus.period.origin == result.focus.metric.origin == "user_explicit"
@@ -406,6 +410,10 @@ async def test_v1_metric_clarification_uses_the_legacy_aliases(history):
     "text,kind,ordinal",
     [
         ("请问回到第十二家公司呢？", "company", 12),
+        ("请 继续第１０２轮", "turn", 102),
+        ("请换回上一家", "previous_company", None),
+        ("请不要回到第一家公司", None, None),
+        ("请问第三方审计", None, None),
         ("继续第１０２轮", "turn", 102),
         ("上一家", "previous_company", None),
         ("第三方审计", None, None),

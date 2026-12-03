@@ -10,7 +10,7 @@ from app.conversations.resolver import ResolvedQuestion
 from tests.test_conversation_resolver import TURN_ONE, resolve, store
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from scripts.adr0079_m0_score import Manifest, Run, score
+from scripts.adr0079_m0_score import Manifest, Run, g4_preflight, score
 from scripts.p3_gold_contract import canonical_sha256, read_json
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -171,3 +171,38 @@ def test_run_rejects_duplicate_cases_unknown_cases_stale_gold_and_retries(manife
         evaluate(manifest, manifest_sha256="b" * 64)
     with pytest.raises(ValidationError):
         evaluate(manifest, {"id": "D01", "attempt": 2})
+
+
+def test_g4_preflight_excludes_development_and_counts_holdout_script_families(manifest):
+    groups = ("exact_entity", "multifocus", "complex_intent", "recall", "ambiguity")
+    development = g4_preflight(manifest)
+    assert not development["group_coverage_complete"]
+    assert set(development["groups"]) == set(groups)
+    assert all(row["missing_families"] == 12 for row in development["groups"].values())
+
+    cases = [case.model_dump() for case in manifest.cases]
+    for group in groups:
+        template = next(case for case in manifest.cases if case.group == group).model_dump()
+        for index in range(12):
+            case_id = f"test-{group}-{index}"
+            cases.append(
+                {
+                    **template,
+                    "id": case_id,
+                    "split": "holdout",
+                    "exposure": "unseen",
+                    "script_family": case_id,
+                    "issuer_families": ["test-issuer"],
+                    "material_families": ["test-material"],
+                }
+            )
+    complete = g4_preflight(Manifest(schema_version=manifest.schema_version, cases=cases))
+    assert complete["group_coverage_complete"]
+    cases[-1]["script_family"] = cases[-2]["script_family"]
+    duplicate = g4_preflight(Manifest(schema_version=manifest.schema_version, cases=cases))
+    assert not duplicate["group_coverage_complete"]
+    assert duplicate["groups"]["ambiguity"] == {
+        "cases": 12,
+        "script_families": 11,
+        "missing_families": 1,
+    }

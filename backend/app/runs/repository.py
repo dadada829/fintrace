@@ -37,7 +37,9 @@ from sqlalchemy import ColumnElement, CursorResult, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.db.models.question_runs import AnnualQuestionRequest
 from app.db.models.runs import (
+    QUESTION_RUN_KIND,
     BudgetDimension,
     BudgetLedger,
     LedgerOp,
@@ -186,7 +188,7 @@ async def create_run(
     except BudgetError as exc:
         raise ValidationError(str(exc), details={"field": "budget_limits"}) from exc
     if (
-        kind in ("linear_audit", "governed_tools", "report_acquisition")
+        kind in ("linear_audit", "governed_tools", "report_acquisition", QUESTION_RUN_KIND)
         and limits[BudgetDimension.REPLANS] != 0
     ):
         raise ValidationError("该内核的 replans 上限必须为 0")
@@ -385,6 +387,7 @@ async def list_claimable_run_ids(
     exclude: Sequence[uuid.UUID] = (),
     include_workflows: bool = False,
     include_acquisitions: bool = False,
+    question_runs_only: bool = False,
 ) -> list[uuid.UUID]:
     """scanner 候选：未领取（pending）或 lease 已过期的 run；终态永不领取。
 
@@ -426,7 +429,15 @@ async def list_claimable_run_ids(
                 select(Run.run_id)
                 .where(
                     Run.status.in_(CLAIMABLE_RUN),
-                    condition,
+                    (Run.kind == QUESTION_RUN_KIND)
+                    & select(AnnualQuestionRequest.run_id)
+                    .where(
+                        AnnualQuestionRequest.run_id == Run.run_id,
+                        AnnualQuestionRequest.paused.is_(False),
+                    )
+                    .exists()
+                    if question_runs_only
+                    else condition & (Run.kind != QUESTION_RUN_KIND),
                     Run.run_id.not_in(exclude),
                     (Run.lease_expires_at.is_(None))
                     | (Run.lease_expires_at <= func.clock_timestamp()),
@@ -474,6 +485,7 @@ async def claim_run(
     lease_ttl_s: int,
     include_workflows: bool = False,
     include_acquisitions: bool = False,
+    question_runs_only: bool = False,
 ) -> tuple[int, datetime] | None:
     """首次领取与到期接管共用同一 CAS；只有提交成功者才可执行。
 
@@ -483,6 +495,16 @@ async def claim_run(
     async with factory() as session:
         # 新 kind 先持相同父锁核对挂起状态；HTTP resume 不能借领取绕过审批。
         kind = await session.scalar(select(Run.kind).where(Run.run_id == run_id))
+        if (kind == QUESTION_RUN_KIND) != question_runs_only:
+            return None
+        if question_runs_only:
+            # The control command and lease acquisition hold the same parent row lock.
+            await session.scalar(select(Run.run_id).where(Run.run_id == run_id).with_for_update())
+            ready = await session.scalar(
+                select(AnnualQuestionRequest.paused).where(AnnualQuestionRequest.run_id == run_id)
+            )
+            if ready is not False:
+                return None
         if kind == "report_acquisition" and not include_acquisitions:
             return None
         if kind in ("due_diligence", "governed_tools"):
@@ -748,6 +770,7 @@ async def mark_step_succeeded(
     fencing_token: int,
     result: dict[str, Any],
     receipt: dict[str, Any] | None = None,
+    precondition: AuditHook | None = None,
 ) -> None:
     """确认成功且用量完成结算：步骤 running/unknown → succeeded（不可回退、不再次外调）。
 
@@ -774,6 +797,8 @@ async def mark_step_succeeded(
                 "存在未闭合预留，不能标记成功（先对账结算）",
                 details={"open_refs": sorted(open_refs)},
             )
+        if precondition is not None:
+            await precondition(session, run, step)
         await _save_step_success_locked(session, run, step, result, receipt)
         await session.flush()
         crash(
@@ -1269,12 +1294,19 @@ async def request_cancel(
             raise RunNotFoundError("任务不存在", details={"run_id": str(run_id)})
         if precondition is not None:
             await precondition(session, run)
-        if run.status in TERMINAL_RUN:
-            raise RunStateConflictError("终态 run 不可取消", details={"status": run.status.value})
-        if run.cancel_requested_at is None:
-            run.cancel_requested_at = await _db_now(session)
-        append_event(session, run, "cancel_requested", {})
+        await request_cancel_locked(session, run)
         await session.commit()
+
+
+async def request_cancel_locked(
+    session: AsyncSession, run: Run, *, payload: dict[str, Any] | None = None
+) -> None:
+    """Record cancellation in the caller's transaction while it holds the Run lock."""
+    if run.status in TERMINAL_RUN:
+        raise RunStateConflictError("终态 run 不可取消", details={"status": run.status.value})
+    if run.cancel_requested_at is None:
+        run.cancel_requested_at = await _db_now(session)
+    append_event(session, run, "cancel_requested", payload or {})
 
 
 async def record_recovery_blocked(

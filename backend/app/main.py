@@ -15,7 +15,8 @@
   4. 装配中间件/路由    —— 依赖配置，必须在 lifespan 之前
   5. lifespan 内初始化依赖（DB / Redis / LLM）
      · Redis、LLM 失败不阻断启动（可选增强层）
-     · DB 引擎构造失败也不阻断启动，由 /readyz 报 503 摘流量
+     · DB 引擎构造失败通常不阻断启动，由 /readyz 报 503 摘流量
+     · 显式启用会话记忆 V2 时，必须在启动前核验实际使用的数据库 schema
      · 这样"配置错"（进程起不来）与"依赖挂"（起来但不可接流量）能被明确区分
   5. 构建健康检查注册表
 
@@ -67,6 +68,7 @@ from app.config.manager import (
     set_config,
 )
 from app.config.settings import EnvSettings, resolve_backend_path
+from app.conversations.memory_writes import require_memory_schema
 from app.db.session import dispose_engine, init_engine
 from app.embed.client import (
     EmbeddingClient,
@@ -139,6 +141,15 @@ def create_app(
     if settings.env == "prod" and manager.file.answer_synthesis.a_share_profile is not None:
         raise ConfigError("A_SHARE_V1 仍处于隔离验证阶段，生产环境不可启用")
 
+    conversation_config = manager.file.conversations
+    history_runtime = None
+    if conversation_config.memory_v2_enabled:
+        if settings.env == "prod":
+            raise ConfigError("会话记忆 V2 尚未通过正式验收，生产环境不可启用")
+        history_runtime = conversations.ConversationHistoryRuntime(
+            model_parsing=conversation_config.memory_v2_model_parsing_enabled
+        )
+
     # ---- 2. 日志 ----
     if configure_logging:
         setup_logging(level=manager.log_level, fmt=manager.log_format)
@@ -167,6 +178,17 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = _init_database(manager)
+        if history_runtime is not None:
+            if engine is None:
+                raise ConfigError("会话记忆 V2 需要可用的 PostgreSQL 数据库")
+            try:
+                await require_memory_schema(
+                    ingest_session_factory
+                    or async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
+                )
+            except (ConfigError, asyncio.CancelledError):
+                await dispose_engine(engine)
+                raise
         # 动态覆盖必须先于依赖构造加载：LLM/Embedding 等客户端在构造时
         # 固化 model/timeout，若先初始化再 refresh，启动后的实例会继续使用旧值。
         if load_db_overrides:
@@ -357,9 +379,11 @@ def create_app(
                     acquisition=app.state.acquisition,
                     facts=app.state.facts,
                 )
+            app.state.conversation_history = history_runtime
             _logger.info("app_started", extra={"health_checks": registry.names()})
             yield
         finally:
+            app.state.conversation_history = None
             if app.state.preparation is not None:
                 await app.state.preparation.close()
             # 先让执行中的步骤收尾，再关闭它们依赖的 MCP、下载和 P1 客户端。
@@ -394,7 +418,8 @@ def create_app(
     app.state.calibrations = calibrations
     app.state.p7_enabled = manager.file.p7.enabled
     app.state.preparation_enabled = manager.file.preparation.enabled
-    app.state.conversations_enabled = manager.file.conversations.enabled
+    app.state.conversations_enabled = conversation_config.enabled
+    app.state.conversation_history = None
     app.state.started_at_monotonic = started_at
 
     _register_middleware(app, manager, settings)

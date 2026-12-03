@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
-from dataclasses import replace
+from collections.abc import AsyncIterator, Callable
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated, Any
@@ -34,6 +34,12 @@ from app.api.product_budget import DispatchGuard, RequestModelBudget
 from app.api.product_quotes import QuoteDecision
 from app.api.routers import retrieve
 from app.api.schemas.retrieve import EvidenceBundleModel, RetrieveRequest
+from app.conversations.admission import check_admission
+from app.conversations.episode_intent import EpisodeIntentTurn
+from app.conversations.episode_parser import MeteredEpisodeParser
+from app.conversations.focus_history import FocusHistoryTurn
+from app.conversations.history import history_reference
+from app.conversations.memory_writes import ConversationMemoryWrites
 from app.conversations.repository import ConversationRepository
 from app.conversations.resolver import (
     AmbiguousQuestion,
@@ -53,11 +59,24 @@ from app.conversations.schemas import (
     UpdateConversation,
 )
 from app.conversations.service import create_session, delete_session, project, update_session
-from app.conversations.turns import Admission, ConversationTurns
+from app.conversations.turns import Admission, ConversationTurns, TurnMemoryWrites
 from app.errors import NotFoundError, RunStateConflictError, ValidationError
 from app.rag.models import Intent, ParsedQuery
 
 router = make_router(prefix="/conversations", tags=["conversations"])
+
+
+@dataclass(frozen=True)
+class ConversationHistoryRuntime:
+    """Opt-in composition for the installed candidate memory schema."""
+
+    writes: Callable[[str, UUID], TurnMemoryWrites] | None = None
+    model_parsing: bool = False
+
+
+def _history_runtime(request: Request) -> ConversationHistoryRuntime | None:
+    runtime = getattr(request.app.state, "conversation_history", None)
+    return runtime if isinstance(runtime, ConversationHistoryRuntime) else None
 
 
 def _answer_view_enabled(request: Request) -> bool:
@@ -101,6 +120,7 @@ async def create_conversation(
         request.state.allowed_doc_ids,
         retention_days=request.app.state.config.file.conversations.retention_days,
         max_sessions=request.app.state.config.file.conversations.max_sessions,
+        history_enabled=_history_runtime(request) is not None,
     )
 
 
@@ -133,7 +153,13 @@ async def get_conversation(
 async def update_conversation(
     request: Request, session_id: UUID, body: UpdateConversation, sessions: Sessions
 ) -> ConversationView:
-    return await update_session(sessions, session_id, body, request.state.allowed_doc_ids)
+    return await update_session(
+        sessions,
+        session_id,
+        body,
+        request.state.allowed_doc_ids,
+        history_enabled=_history_runtime(request) is not None,
+    )
 
 
 @router.delete("/{session_id}", status_code=204)
@@ -142,17 +168,24 @@ async def delete_conversation(session_id: UUID, sessions: Sessions) -> Response:
     return Response(status_code=204)
 
 
-async def turn_service(request: Request) -> ConversationTurns:
+async def turn_service(request: Request, session_id: UUID) -> ConversationTurns:
     principal = getattr(request.state, "product_principal", None)
     authorize = getattr(request.state, "current_product_documents", None)
     if not principal or authorize is None:
         raise NotFoundError("会话不存在")
+    history = _history_runtime(request) if request.method == "POST" else None
+    writer = history.writes(principal, session_id) if history and history.writes else None
     return ConversationTurns(
         request.app.state.ingest.factory,
         principal,
         request.app.state.config.file,
         authorize,
         execution_enabled=lambda: request.app.state.conversations_enabled,
+        admission_guard=check_admission,
+        memory_writes=ConversationMemoryWrites(writer) if history is not None else None,
+        publication_authorize=(
+            request.state.lock_product_documents if history is not None else None
+        ),
     )
 
 
@@ -166,6 +199,8 @@ async def _run_turn(
     deadline: float,
     guard: DispatchGuard,
     request_budget: RequestModelBudget | None = None,
+    *,
+    facts_only: bool = False,
 ) -> dict[str, Any]:
     manager = request.app.state.config
     principal = request.state.product_principal
@@ -203,6 +238,7 @@ async def _run_turn(
             factory=deps.session_factory,
             fetch=fetch_fact,
             plan_receipt=manager.file.answer_synthesis.m3a_plan_receipt_enabled,
+            profile=profile,
         )
     request_budget = request_budget or RequestModelBudget(
         deadline, manager.file.answer_synthesis.request_budget_cny
@@ -226,7 +262,7 @@ async def _run_turn(
                         ),
                     )
                 if profile is not None:
-                    disclosure = constrain_query(profile, disclosure)
+                    disclosure = constrain_query(profile, disclosure, disclosure_topic=True)
                 return retrieve.bundle_to_model(
                     await retrieve.run_evidence_retrieval(
                         text_deps, body=text_body, parsed=disclosure, deadline=deadline
@@ -294,7 +330,7 @@ async def _run_turn(
                 body=body,
                 parsed=parsed,
                 deadline=deadline,
-                structured_only=growth is not None,
+                structured_only=facts_only or growth is not None,
             ),
             choose_quotes=lambda bundle: select_quotes(
                 manager,
@@ -363,20 +399,32 @@ async def submit_turn(
     synthesis = manager.file.answer_synthesis
     profile = synthesis.a_share_profile
     request_budget: RequestModelBudget | None = None
+    history = _history_runtime(request)
+    memory_turn: FocusHistoryTurn | EpisodeIntentTurn | None = None
+
+    def rejected_admission(exc: ValidationError) -> Resolution:
+        reason = exc.details.get("reason", "profile_source_unverified")
+        if reason in {"profile_scope_ambiguous", "profile_version_ambiguous"}:
+            return AmbiguousQuestion(body.question, Clarification(reason=reason))
+        return UnsupportedQuestion(reason)
+
+    async def admit_profile(admitted: Admission, guard: DispatchGuard) -> Admission:
+        if profile is None:
+            return admitted
+        async with turns.factory() as session:
+            await guard(session, "profile_admission")
+            docs = await admit_reports(session, profile, admitted.documents)
+        return replace(admitted, documents=docs)
 
     async def prepare(admitted: Admission, deadline: float, guard: DispatchGuard) -> Resolution:
         nonlocal request_budget
         if profile is None:
             raise RuntimeError("A_SHARE_V1 profile is required")
-        async with turns.factory() as session:
-            await guard(session, "profile_admission")
-            try:
-                docs = await admit_reports(session, profile, admitted.documents)
-            except ValidationError as exc:
-                reason = exc.details.get("reason", "profile_source_unverified")
-                if reason in {"profile_scope_ambiguous", "profile_version_ambiguous"}:
-                    return AmbiguousQuestion(body.question, Clarification(reason=reason))
-                return UnsupportedQuestion(reason)
+        try:
+            admitted = await admit_profile(admitted, guard)
+        except ValidationError as exc:
+            return rejected_admission(exc)
+        docs = admitted.documents
 
         def resolve(question: str) -> Resolution:
             return resolve_question(
@@ -429,6 +477,7 @@ async def submit_turn(
                 if (
                     resolution.r06
                     or resolution.growth_requirement is not None
+                    or resolution.parsed.annual_trend_reports
                     or resolution.parsed.intent is not Intent.FACT_QUERY
                 ):
                     return UnsupportedQuestion("unsupported_joint_numeric_requirement")
@@ -445,14 +494,102 @@ async def submit_turn(
             return UnsupportedQuestion("unsupported_profile")
         return resolution
 
+    def eligible(resolution: ResolvedQuestion) -> ResolvedQuestion | None:
+        if profile is None:
+            return resolution
+        if (
+            resolution.r06
+            or resolution.growth_requirement
+            or resolution.disclosure_query
+            or resolution.parsed.annual_trend_reports
+        ):
+            return None
+        try:
+            return replace(resolution, parsed=constrain_query(profile, resolution.parsed))
+        except ValidationError:
+            return None
+
+    async def prepare_history(
+        admitted: Admission, deadline: float, guard: DispatchGuard
+    ) -> Resolution:
+        nonlocal memory_turn, request_budget
+        reference = history_reference(body.question) if body.clarification is None else None
+        if reference is None and not EpisodeIntentTurn.handles(body, admitted.context):
+            if profile is not None:
+                return await prepare(admitted, deadline, guard)
+            return resolve_question(
+                body.question,
+                turn_id=admitted.turn_id,
+                context=admitted.context,
+                documents=admitted.documents,
+                scope_revision=admitted.scope_revision,
+                reply=body.clarification,
+            )
+        if profile is not None:
+            try:
+                check_expression(body.question)
+                admitted = await admit_profile(admitted, guard)
+            except ValidationError as exc:
+                return rejected_admission(exc)
+        if reference is not None:
+            focus_turn = FocusHistoryTurn(turns, session_id, body, reference)
+            resolution = await focus_turn.prepare(admitted, guard)
+            if not isinstance(resolution, ResolvedQuestion):
+                return resolution
+            if (
+                resolution.parsed.intent not in {Intent.FACT_QUERY, Intent.COMPUTE}
+                or resolution.r06
+                or resolution.growth_requirement
+                or resolution.disclosure_query
+            ):
+                return UnsupportedQuestion("unsupported_history_intent")
+            if (checked := eligible(resolution)) is None:
+                return UnsupportedQuestion("unsupported_profile")
+            memory_turn = focus_turn
+            return checked
+        metered = history is not None and history.model_parsing
+        request_budget = RequestModelBudget(
+            deadline, synthesis.request_budget_cny, intent_parsing=metered
+        )
+        adapter = (
+            MeteredEpisodeParser(manager, turns.factory, turns.principal, request_budget)
+            if metered
+            else None
+        )
+        memory_turn = EpisodeIntentTurn(
+            turns, session_id, body, guarded_parser=adapter, candidate_policy=eligible
+        )
+        return await memory_turn.prepare(admitted, deadline, guard)
+
+    async def execute(
+        resolution: ResolvedQuestion, question_id: UUID, deadline: float, guard: DispatchGuard
+    ) -> dict[str, Any]:
+        if isinstance(memory_turn, FocusHistoryTurn):
+            return await _run_turn(
+                request, resolution, question_id, deadline, guard, facts_only=True
+            )
+        return await _run_turn(request, resolution, question_id, deadline, guard, request_budget)
+
+    async def execute_history(
+        resolution: ResolvedQuestion, question_id: UUID, deadline: float, guard: DispatchGuard
+    ) -> dict[str, Any]:
+        run = memory_turn.wrap_executor(execute) if memory_turn is not None else execute
+        return await run(resolution, question_id, deadline, guard)
+
+    async def check_history_publication(db: AsyncSession, turn_id: UUID) -> None:
+        if memory_turn is not None:
+            await memory_turn.check_publication(db, turn_id)
+
+    prepare_turn = prepare if profile is not None else None
+    if history is not None:
+        prepare_turn = prepare_history
     saved = await turns.submit(
         session_id,
         body,
         budget_seconds=retrieve._request_budget_s(request),
-        execute=lambda resolution, question_id, deadline, guard: _run_turn(
-            request, resolution, question_id, deadline, guard, request_budget
-        ),
-        **({"prepare": prepare} if profile is not None else {}),
+        execute=execute_history if history is not None else execute,
+        prepare=prepare_turn,
+        publication_check=check_history_publication if history is not None else None,
     )
     if saved.execution_status in {"pending", "running"}:
         response.status_code = 202

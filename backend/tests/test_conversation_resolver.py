@@ -8,6 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.conversations.committer import VerifiedAnswerIdentity, commit_memory
+from app.conversations.materials import _stock_short_name
 from app.conversations.resolver import (
     AmbiguousQuestion,
     AnnualPeriod,
@@ -55,6 +56,38 @@ def resolve(text, *, context=None, turn_id=TURN_TWO, docs=(DOC_A,), revision=0, 
     )
 
 
+def test_named_issuer_year_end_total_assets():
+    result = resolve("京东方A2025年年末合并总资产是多少？")
+    assert isinstance(result, ResolvedQuestion)
+    assert result.parsed.constraints.entity_id == ALPHA
+    assert result.parsed.constraints.metric_code == "total_assets"
+    assert result.parsed.constraints.period == PeriodWindow(
+        PeriodType.POINT_IN_TIME, None, date(2025, 12, 31), PeriodPrecision.EXACT
+    )
+
+
+def test_balance_total_accepts_printed_shareholders_equity_label():
+    result = resolve("京东方A 2024年合并负债和股东权益总计是多少？")
+    assert isinstance(result, ResolvedQuestion)
+    assert result.parsed.constraints.metric_code == "total_liabilities_and_equity"
+    assert result.parsed.constraints.scope is Scope.CONSOLIDATED
+
+
+@pytest.mark.parametrize(
+    ("row", "expected"),
+    [
+        ("股票简称 示例科技A 股票代码 000725", "示例科技A"),
+        ("证券简称：*ST 示例 证券代码：000725", "*ST示例"),
+        ("股票简称 示例科技 股票代码 123456", None),
+        ("股票简称 示例科技", None),
+        ("客户持有 股票简称 示例科技 股票代码 000725", None),
+        ("股票简称 示例科技 股票代码 0007251", None),
+    ],
+)
+def test_stock_short_name_requires_the_bound_security_code(row, expected):
+    assert _stock_short_name(row, "000725") == expected
+
+
 def store(
     result,
     *,
@@ -89,6 +122,14 @@ def revenue():
     ("question", "year", "metric", "scope", "kind", "output"),
     [
         ("那同比呢？", 2024, "total_revenue", Scope.CONSOLIDATED, ComparisonKind.YOY, "rate"),
+        (
+            "那同比下降了多少？",
+            2024,
+            "total_revenue",
+            Scope.CONSOLIDATED,
+            ComparisonKind.YOY,
+            "rate",
+        ),
         ("同比增长额呢？", 2024, "total_revenue", Scope.CONSOLIDATED, ComparisonKind.YOY, "delta"),
         ("2023 年呢？", 2023, "total_revenue", Scope.CONSOLIDATED, None, None),
         ("经营现金流呢？", 2024, "cfo_operating", Scope.CONSOLIDATED, None, None),

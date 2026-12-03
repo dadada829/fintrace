@@ -21,6 +21,14 @@ Group = Literal[
 ]
 Checkpoint = Literal["recall", "external", "consume", "publish"]
 Milliseconds = Annotated[int, Field(ge=0)]
+_G4_GROUPS: tuple[Group, ...] = (
+    "exact_entity",
+    "multifocus",
+    "complex_intent",
+    "recall",
+    "ambiguity",
+)
+_G4_MIN_SCRIPT_FAMILIES = 12
 
 
 class Case(StrictModel):
@@ -89,7 +97,7 @@ class Run(StrictModel):
     observations: list[Observation]
 
 
-def _p95(values: list[int]) -> int | None:
+def p95_ms(values: list[int]) -> int | None:
     return sorted(values)[(95 * len(values) + 99) // 100 - 1] if values else None
 
 
@@ -175,21 +183,46 @@ def score(manifest: Manifest, run: Run) -> dict:
         "fast_path": {
             "pairs": len(v1_ms),
             "expected_pairs": sum(case.fast_path for case in cases.values()),
-            "v1_p95_ms": _p95(v1_ms),
-            "v2_p95_ms": _p95(v2_ms),
-            "added_p95_ms": _p95([new - old for old, new in zip(v1_ms, v2_ms, strict=True)]),
+            "v1_p95_ms": p95_ms(v1_ms),
+            "v2_p95_ms": p95_ms(v2_ms),
+            "added_p95_ms": p95_ms([new - old for old, new in zip(v1_ms, v2_ms, strict=True)]),
         },
         "safety_violations": sum(r["status"] == "safety_violation" for r in results.values()),
         "cases": results,
     }
 
 
+def g4_preflight(manifest: Manifest) -> dict:
+    """Count G4 holdout script families without certifying Gold or source exposure."""
+    groups = {}
+    for group in _G4_GROUPS:
+        cases = [case for case in manifest.cases if case.split == "holdout" and case.group == group]
+        families = {case.script_family for case in cases}
+        groups[group] = {
+            "cases": len(cases),
+            "script_families": len(families),
+            "missing_families": max(0, _G4_MIN_SCRIPT_FAMILIES - len(families)),
+        }
+    return {
+        "manifest_sha256": canonical_sha256(manifest.model_dump(mode="json")),
+        "minimum_families_per_group": _G4_MIN_SCRIPT_FAMILIES,
+        "group_coverage_complete": all(group["missing_families"] == 0 for group in groups.values()),
+        "groups": groups,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
-    parser.add_argument("--run", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--run", type=Path)
+    mode.add_argument("--g4-preflight", action="store_true", help="Check G4 holdout group coverage")
     args = parser.parse_args()
     manifest = Manifest.model_validate(read_json(args.manifest.read_bytes()))
+    if args.g4_preflight:
+        report = g4_preflight(manifest)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        raise SystemExit(0 if report["group_coverage_complete"] else 1)
     if args.run is None:
         print(canonical_sha256(manifest.model_dump(mode="json")))
         return

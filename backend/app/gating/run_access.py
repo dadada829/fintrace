@@ -19,11 +19,11 @@ from collections.abc import Awaitable, Callable
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, false, func, true
+from sqlalchemy import ColumnElement, false, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.report_exports import ReportAuthority, ReportGrant
-from app.db.models.runs import Run, RunStatus
+from app.db.models.runs import QUESTION_RUN_KIND, Run, RunStatus
 from app.errors import NotFoundError, RunStateConflictError, UnauthorizedError
 from app.gating.identity import Permission, Principal, load_principal
 
@@ -90,8 +90,8 @@ def run_visibility_clause(principal: Principal) -> ColumnElement[bool]:
     if not principal.has(Permission.VIEW_RUN):
         return false()
     if principal.has(Permission.VIEW_ALL_RUNS):
-        return true()
-    return (
+        return Run.kind != QUESTION_RUN_KIND
+    return (Run.kind != QUESTION_RUN_KIND) & (
         func.coalesce(Run.principal_id, Run.execution_config["run_creator_id"].astext)
         == principal.principal_id
     )
@@ -109,7 +109,7 @@ async def load_run_for_view(session: AsyncSession, principal: Principal, run_id:
     # 先检查全局能力：缺少它属于部署/登记问题，返回 403 比伪装成“资源不存在”更可诊断。
     principal.require(Permission.VIEW_RUN)
     run = await session.get(Run, run_id)
-    if run is None:
+    if run is None or run.kind == QUESTION_RUN_KIND:
         raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
     if view_scope(principal, run_principal_id=_owner(run)) == "denied":
         raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
@@ -119,7 +119,7 @@ async def load_run_for_view(session: AsyncSession, principal: Principal, run_id:
 async def load_run_for_operate(session: AsyncSession, principal: Principal, run_id: UUID) -> Run:
     principal.require(Permission.OPERATE_RUN)
     run = await session.get(Run, run_id)
-    if run is None:
+    if run is None or run.kind == QUESTION_RUN_KIND:
         raise NotFoundError("任务不存在", details={"run_id": str(run_id)})
     if operate_scope(principal, run_principal_id=_owner(run)) == "denied":
         raise NotFoundError("任务不存在", details={"run_id": str(run_id)})

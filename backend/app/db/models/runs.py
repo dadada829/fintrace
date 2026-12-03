@@ -99,6 +99,9 @@ class LedgerOp(StrEnum):
     RELEASE = "release"
 
 
+QUESTION_RUN_KIND = "annual_report_question"
+
+
 class Run(Base):
     """一次编排运行。P4-A 的 `kind` 为 `linear_audit`（P4-B 扩展 `due_diligence`）。"""
 
@@ -229,7 +232,8 @@ class Run(Base):
         # P6 的 governed_tools run 是“专用单工具组模板”，不冒充 P5 八 State，也不带
         # 业务 goal；report_acquisition 使用独立获取意图，三列同样保持 NULL。
         CheckConstraint(
-            "(kind IN ('linear_audit', 'governed_tools', 'report_acquisition') AND goal IS NULL "
+            "(kind IN ('linear_audit', 'governed_tools', 'report_acquisition', "
+            "'annual_report_question') AND goal IS NULL "
             "AND goal_locked_at IS NULL AND goal_sha256 IS NULL)"
             " OR (kind = 'due_diligence' AND goal IS NOT NULL AND jsonb_typeof(goal) = 'object')",
             name="goal_by_kind",

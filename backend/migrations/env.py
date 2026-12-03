@@ -40,6 +40,30 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
+# These projections deliberately use raw SQL. Mapping their nullable columns onto
+# the V1 ORM would make a switched-off application depend on the new migration.
+_MEMORY_COLUMNS = {
+    "conversation_sessions": {"memory_epoch", "active_focus_id"},
+    "conversation_turns": {"memory_epoch", "memory_focus"},
+}
+_MEMORY_DATABASE_OBJECTS = {
+    "conversation_focuses",
+    "memory_episodes",
+    "fk_conversation_sessions_active_focus",
+    "uq_conversation_turns_session_epoch_seq",
+    "ck_conversation_sessions_memory_epoch",
+    "ck_conversation_turns_memory_epoch",
+    "ck_conversation_turns_memory_focus",
+}
+
+
+def _include_object(obj, name, kind, reflected, compare_to):
+    if not reflected or compare_to is not None:
+        return True
+    if kind == "column":
+        return name not in _MEMORY_COLUMNS.get(obj.table.name, set())
+    return name not in _MEMORY_DATABASE_OBJECTS
+
 
 def _sync_database_url() -> str:
     """取得同步驱动的 DSN。"""
@@ -73,6 +97,7 @@ def run_migrations_online() -> None:
         context.configure(
             connection=supplied_connection,
             target_metadata=target_metadata,
+            include_object=_include_object,
             compare_type=True,
             compare_server_default=True,
             version_table_schema=config.attributes.get("version_table_schema"),
@@ -101,6 +126,7 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
+            include_object=_include_object,
             # 打开这两项，才能检测到"改了字段类型/默认值"这类需要迁移的变更
             compare_type=True,
             compare_server_default=True,

@@ -5,6 +5,7 @@ from uuid import UUID
 
 from sqlalchemy import func, select
 
+from app.conversations.memory_writes import advance_memory_epoch
 from app.conversations.repository import ConversationRepository
 from app.conversations.schemas import (
     CONTEXT_SCHEMA_VERSION,
@@ -45,6 +46,7 @@ async def create_session(
     *,
     retention_days: int | None,
     max_sessions: int,
+    history_enabled: bool = False,
 ) -> ConversationView:
     require_documents(body.selected_doc_ids, allowed)
     await sessions.db.execute(
@@ -63,6 +65,8 @@ async def create_session(
     )
     sessions.db.add(row)
     await sessions.db.flush()
+    if history_enabled:
+        await advance_memory_epoch(sessions.db, row.session_id)
     view = project(row, allowed)
     await sessions.db.commit()
     return view
@@ -73,6 +77,8 @@ async def update_session(
     session_id: UUID,
     body: UpdateConversation,
     allowed: set[UUID],
+    *,
+    history_enabled: bool = False,
 ) -> ConversationView:
     row = await sessions.get(session_id, lock=True)
     if body.selected_doc_ids is not None or body.reset_context:
@@ -89,6 +95,8 @@ async def update_session(
             row.context = {}
             row.context_schema_version = CONTEXT_SCHEMA_VERSION
             row.context_version += 1
+            if history_enabled:
+                await advance_memory_epoch(sessions.db, row.session_id)
     if body.title is not None:
         row.title = body.title
     row.updated_at = datetime.now(UTC)

@@ -23,7 +23,7 @@ from starlette.responses import StreamingResponse
 
 from app.api.envelope import make_router
 from app.api.schemas.runs import CreateRunRequest, ResumeRunRequest, RunView
-from app.db.models.runs import BudgetDimension, Run, RunEvent, RunStep
+from app.db.models.runs import QUESTION_RUN_KIND, BudgetDimension, Run, RunEvent, RunStep
 from app.errors import (
     DatabaseUnavailableError,
     ForbiddenError,
@@ -263,6 +263,7 @@ async def cancel_run(request: Request, run_id: uuid.UUID) -> RunView:
 
     guard = await protect_legacy_run_operate(request, run_id)
     runtime = _runtime(request)
+    await _legacy_resource(runtime, run_id)
     await repository.request_cancel(runtime.factory, run_id, precondition=guard)
     runtime.wake_worker(run_id)
     return await _run_view(runtime, run_id)
@@ -274,7 +275,7 @@ async def get_run(request: Request, run_id: uuid.UUID) -> RunView:
 
     await protect_legacy_run_view(request, run_id)
     runtime = _runtime(request)
-    await repository.get_run(runtime.factory, run_id)  # 不存在 → RUN_4001
+    await _legacy_resource(runtime, run_id)
     return await _run_view(runtime, run_id)
 
 
@@ -289,7 +290,7 @@ async def run_events(
 
     await protect_legacy_run_view(request, run_id)
     runtime = _runtime(request)
-    run = await repository.get_run(runtime.factory, run_id)
+    run = await _legacy_resource(runtime, run_id)
     cursor = after
     if last_event_id is not None:  # Last-Event-ID 优先于 ?after
         try:
@@ -332,6 +333,13 @@ async def run_events(
         media_type=SSE_MEDIA_TYPE,
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+async def _legacy_resource(runtime: RunsRuntime, run_id: uuid.UUID) -> Run:
+    run = await repository.get_run(runtime.factory, run_id)
+    if run.kind == QUESTION_RUN_KIND:
+        raise NotFoundError("任务不存在")
+    return run
 
 
 async def _event_batch(

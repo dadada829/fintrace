@@ -100,6 +100,52 @@ M1 先加可空列、默认值和表，验证旧程序仍能读写；不回放�
 
 [回退与 Fast Path 配对](../evaluation/answer/memory-v2/m0-contract.md#mv2-m1-回退与-fast-path-配对) 记录隔离写者切换和开发延迟验证。正式写者门控与 G4 同候选验收仍待接入。
 
+[授权写入与发布顺序](../evaluation/answer/memory-v2/m0-contract.md#mv2-m1-授权写入与发布顺序) 记录 PostgreSQL 原件身份、上传授权、获取授权与发布事务的双向竞态验证。
+
+[合成独立脚本首跑](../evaluation/answer/memory-v2/m0-contract.md#mv2-m1-合成独立脚本首跑) 共 48 条，精确主体 11/12 未达到 98% 门槛，其余已执行分组各 12/12。真实报告与正式 G4 验收待完成。
+
+[MV2-M2 SQL 与词法基线](../evaluation/answer/memory-v2/m0-contract.md#mv2-m2-sql-与词法基线) 已验证单轮情景提交、授权集合内排名及读取复核。产品接入待完成。
+
+[M2 开发题单首跑](../evaluation/answer/memory-v2/m0-contract.md#m2-开发题单首跑及揭榜回归) 宏平均 Recall@5 为 88.89%。现金流词法修复及归母 Gold 更正已分别留痕，已揭榜回归不计入独立验收。
+
+[M2 本地混合召回对照](../evaluation/answer/memory-v2/m0-contract.md#m2-本地混合召回对照) 中，原候选四路 Recall@5 均为 46.67%。[口语改述与准入修复](../evaluation/answer/memory-v2/m0-contract.md#m2-口语改述与准入修复) 后，SQL／词法在原题回放和另一批合成开发题上均达到 100%，全部空结果题通过。混合检索默认关闭，独立验收和产品接入待完成。
+
+[M2 真实年报工程验证](../evaluation/answer/memory-v2/m0-contract.md#m2-真实年报工程验证) 已在天地科技 2025 年报上验证从 PDF 摄取、可追溯问答发布到 L2 召回和复核。已曝光来源用于工程复跑，正式 G4 的独立题组与受理依赖仍待验收。
+
+[M2 情景消费与重新取证](../evaluation/answer/memory-v2/m0-contract.md#m2-情景消费与重新取证) 在隔离会话中验证唯一单期事实候选驱动新问答，覆盖重新取证、候选失效、授权撤销和发布并发顺序。产品路由装配和正式 G4 待完成。
+
+[M3 受限历史解析开发验证](../evaluation/answer/memory-v2/m0-contract.md#mv2-m3-受限历史解析开发验证) 已实现可选轮次入口、结构化候选选择和发布复核。隔离验证使用本地解析替身及现有问答执行器，默认产品入口、真实提供方验证和正式 G4 待接入。
+
+[M3 解析调用的授权与账本](../evaluation/answer/memory-v2/m0-contract.md#m3-解析调用的授权与账本) 将可选解析适配器接入现有预算预留，复核实际发送的候选和授权，按原轮次登记回执。
+
+[M3 可选会话 HTTP 路径](../evaluation/answer/memory-v2/m0-contract.md#m3-可选会话-http-路径) 已在隔离库验证 A 股资格、共享请求预算、重新取证、发布前撤权与同键重放。模型传输使用本地替身；未启用默认产品配置，不计正式 G4。
+
+[M3 开关配对干跑](../evaluation/answer/memory-v2/m0-contract.md#m3-开关配对干跑) 已验证同题两路首遍采集及离线复算，包含故意超时的未命中和未知预留。正式题单与 Gold 待签收，依赖待验证，真实提供方与费用上限待授权。
+
+[V1／V2 HTTP 快路径对照](../evaluation/answer/memory-v2/m0-contract.md#v1v2-http-快路径对照) 完成 40 对隔离开发测量，逐对新增延迟 P95 为 41.634 ms；不代替正式 G4。
+
+[M3 已复核开发 Gold 的 HTTP 回归](../evaluation/answer/memory-v2/m0-contract.md#m3-已复核开发-gold-的-http-回归) 在同一原件和原题上修复两类历史问法及年末澄清回复。启用组 6/6，关闭组的共同五题 3/5；仍不计正式 G4。
+
+[L1 与 L2 同会话 HTTP 联调](../evaluation/answer/memory-v2/m0-contract.md#l1-与-l2-同会话-http-联调) 已在可选路由完成精确分流、历史复核及代次重置，真实年报六题无退化，默认装配未启用。
+
+[L1／L2 应用写入器与 V1 回退再启用](../evaluation/answer/memory-v2/m0-contract.md#l1l2-应用写入器与-v1-回退再启用) 已替换可选路由的测试写入依赖，并验证事务回滚及旧代次隔离；未改变默认装配与正式迁移。
+
+[L1／L2 正常启动与迁移演练](../evaluation/answer/memory-v2/m0-contract.md#l1l2-正常启动与迁移演练) 已完成 Alembic 迁移、默认关闭的双开关及缺 schema 拒启，并实测旧库升级、配置回退和再启用。生产仍不可启用。
+
+[L1／L2 写者切换排空](../evaluation/answer/memory-v2/m0-contract.md#l1l2-写者切换排空) 已在隔离库验证 V1／V2 共用的暂停、在途排空和恢复流程，覆盖并发受理及跨重启的暂停状态。
+
+[M4 长期偏好开发验证](../evaluation/answer/memory-v2/m0-contract.md#mv2-m4-长期偏好开发验证) 已验证默认报表口径的开关、单项确认、查看、修改、停用和删除，以及问答执行与发布时的复核。隔离管理界面和 API 一并验证，保持 V1.0 发布范围。
+
+[M5 任务接入依赖预检](../evaluation/answer/memory-v2/m0-contract.md#mv2-m5-任务接入依赖预检) 已验证 P4 的恢复、账本与事件底座，以及 P7 既有只读入口的回放授权与零副作用。正式任务接入等待 ADR-0078 M3b 的产品问题 Run 与 P4 恢复验收。
+
+[M5 会话关联与确认恢复](../evaluation/answer/memory-v2/m0-contract.md#m5-会话关联与确认恢复) 在隔离环境接通现有问题 Run 的指定任务关联、查看和恢复。会话材料与冻结原件同时匹配时才允许继续，正式产品接入仍待验收。
+
+[M5 自然语言任务定位](../evaluation/answer/memory-v2/m0-contract.md#m5-自然语言任务定位) 在隔离入口支持查找已关联的年报任务，多个匹配交由用户选择。恢复复用原 Run 的确认入口，正式接入仍依赖 M3b／G5。
+
+[M5 确认取消与发布竞态](../evaluation/answer/memory-v2/m0-contract.md#m5-确认取消与发布竞态) 补齐原会话的确认取消入口，沿用 P4 的终态与对账规则。
+
+[M5 发布崩溃与接管](../evaluation/answer/memory-v2/m0-contract.md#m5-发布崩溃与接管) 在隔离年报任务上验证提交前回滚、原步骤接管及提交后重读。正式候选仍需接入 M3b 的复杂分析和 G5 独立验收。
+
 | 阶段 | 交付与放行前必须证明的事 |
 |---|---|
 | MV2-M0 契约 | 冻结序号、准入、失败出口、数据分组及 V1 基线；不建服务、不调用模型。 |

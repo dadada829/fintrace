@@ -1,0 +1,74 @@
+{
+  "schema": "adr0079-m2-lexical-engineering-first-v1",
+  "threshold": 0.95,
+  "corpora": [
+    {
+      "id": "operating-review",
+      "owner": "alice",
+      "events": [
+        [1,"A","revenue","total_revenue",2019,"A","fact_query"],
+        [3,"A","revenue","net_sales",2020,"A","fact_query"],
+        [4,"B","revenue","total_revenue",2020,"B","fact_query"],
+        [6,"B","cash_flow","cfo_operating",2020,"AB","fact_query"],
+        [8,"A","cash_flow","cfo_operating",2020,"A","fact_query"],
+        [9,"A","cash_flow","cfo_operating",2022,"A","compute"],
+        [11,"A","earnings","gross_profit",2024,"A","fact_query"],
+        [13,"B","earnings","net_income",2021,"B","fact_query"],
+        [14,"A","earnings","net_income_attributable_parent",2021,"A","fact_query"],
+        [17,"B","earnings","gross_profit",2023,"B","fact_query"],
+        [19,"B","revenue","net_sales",2022,"B","fact_query"],
+        [21,"A","revenue","total_revenue",2018,"A","fact_query"]
+      ]
+    },
+    {
+      "id": "balance-review",
+      "owner": "alice",
+      "events": [
+        [2,"B","balance_sheet","total_liabilities",2021,"B","fact_query"],
+        [5,"A","balance_sheet","total_assets",2021,"A","fact_query"],
+        [7,"B","balance_sheet","total_assets",2021,"B","fact_query"],
+        [10,"A","balance_sheet","total_liabilities",2017,"A","fact_query"],
+        [12,"B","earnings","net_income_attributable_parent",2023,"B","fact_query"],
+        [15,"B","earnings","net_income",2023,"B","fact_query"],
+        [18,"A","earnings","net_income",2025,"A","fact_query"],
+        [22,"A","balance_sheet","total_assets",2023,"AB","compute"]
+      ]
+    },
+    {"id":"separate-owner","owner":"bob","events":[[1,"A","revenue","total_revenue",2018,"A","fact_query"]]},
+    {"id":"prior-epoch","owner":"alice","epoch":2,"events":[[1,"B","balance_sheet","total_assets",2021,"B","fact_query"]]}
+  ],
+  "cases": [
+    ["F01","operating-review","请找一下我们上次提到的2019年营收",[1]],
+    ["F02","operating-review","回顾此前我们谈过的2020年销售净额",[3]],
+    ["F03","operating-review","想看看以前聊过的2020年营业收入",[4],{"entity":"B"}],
+    ["F04","operating-review","之前讲的2020年经营活动现金流净额是哪一段",[6,8]],
+    ["F05","operating-review","回看我们刚刚提到的2020年经营现金流",[8],{"scope":"A"}],
+    ["F06","operating-review","请问先前讨论过的2022年经营现金流同比",[9],{"entity":"A"}],
+    ["F07","operating-review","想看看此前说到的2024年刨去产品直接成本后剩下的金额",[11]],
+    ["F08","operating-review","上次我们谈到过的2021年净利润",[13],{"entity":"B"}],
+    ["F09","operating-review","以前提起过的2021年归属于母公司所有者的净利润",[14]],
+    ["F10","operating-review","回忆一下上回说过的2023年毛利",[17]],
+    ["F11","operating-review","请把之前提到的2022年销售净额找出来",[19],{"entity":"B"}],
+    ["F12","operating-review","此前谈到的2018年公司营业收入那一段",[21],{"entity":"A"}],
+    ["F13","balance-review","回顾刚才说的2021年企业总共还欠多少债",[2]],
+    ["F14","balance-review","我们以前看过的2021年资产总计",[5,7]],
+    ["F15","balance-review","请问之前我们讨论过的2021年总资产",[5],{"scope":"AB2"}],
+    ["F16","balance-review","翻一下此前谈过的2017年负债合计",[10]],
+    ["F17","balance-review","上回提起过的2023年归母净收益",[12]],
+    ["F18","balance-review","刚刚说到的2023年净利润那个主题",[15],{"entity":"B"}],
+    ["F19","balance-review","此前讨论过的2025年扣除所有费用和税金之后剩下多少",[18]],
+    ["F20","balance-review","想看看以前回顾过的2023年总资产同比",[22],{"entity":"A"}],
+    ["Z01","operating-review","以前提起的2020年销售净额先别回看了",[]],
+    ["Z02","operating-review","回顾上次谈过的2020年上半年经营现金流",[]],
+    ["Z03","operating-review","想看看此前聊过的2019年销售净额",[]],
+    ["Z04","operating-review","刚才我们说过的2021年归母净利润",[],{"scope":"B","entity":"B"}],
+    ["Z05","operating-review","找一下先前谈到的2020年经营现金流",[],{"scope":"B","entity":"B"}],
+    ["Z06","operating-review","先前提起过的2022年销售净额",[],{"principal":"bob"}],
+    ["Z07","balance-review","看一下2017年负债合计",[]],
+    ["Z08","balance-review","回看以前讨论过的2023年资产总计",[],{"scope":"AB2"}],
+    ["Z09","separate-owner","之前提起的2018年营业收入",[]],
+    ["Z10","prior-epoch","想看看以前谈到的2021年总资产",[]],
+    ["Z11","balance-review","找一下之前聊过的第二个问题里的总资产",[]],
+    ["Z12","balance-review","回看先前说过的2021年和2023年资产总计",[]]
+  ]
+}

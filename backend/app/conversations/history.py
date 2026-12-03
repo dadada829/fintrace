@@ -50,7 +50,8 @@ def _ordinal(number: str) -> int | None:
 
 def history_reference(question: str) -> HistoryReference | None:
     """Recognize the supported anchored forms, keeping any explicit remainder for V1."""
-    text = question.strip().rstrip("？?。！!").strip().removeprefix("请问").lstrip()
+    text = question.strip().rstrip("？?。！!").strip()
+    text = re.sub(r"^请(?:问)?\s*", "", text)
     if match := _TURN_REFERENCE.fullmatch(text):
         tail = match["tail"].strip()
         return HistoryReference("turn", _ordinal(match["number"]), "" if tail == "呢" else tail)

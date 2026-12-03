@@ -20,6 +20,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 
+CONVERSATION_ADMISSIONS_PAUSED = "conversations.admissions_paused"
+
 
 class DynamicConfig(Base):
     __tablename__ = "dynamic_config"

@@ -1,0 +1,82 @@
+{
+  "schema": "adr0079-m2-lexical-engineering-first-v1",
+  "threshold": 0.95,
+  "groups": {
+    "D": "直接历史指代",
+    "C": "显式召回指令",
+    "P": "会话化改述",
+    "N": "应返回空结果"
+  },
+  "corpora": [
+    {
+      "id": "income-brief",
+      "owner": "alice",
+      "events": [
+        [2,"A","revenue","total_revenue",2024,"A","fact_query"],
+        [5,"B","revenue","net_sales",2021,"B","fact_query"],
+        [7,"B","earnings","net_income",2022,"B","fact_query"],
+        [8,"B","earnings","net_income_attributable_parent",2022,"B","fact_query"],
+        [10,"A","earnings","gross_profit",2019,"A","fact_query"],
+        [12,"A","cash_flow","cfo_operating",2023,"AB","compute"],
+        [15,"B","cash_flow","cfo_operating",2023,"B","fact_query"],
+        [24,"A","revenue","net_sales",2024,"A","fact_query"]
+      ]
+    },
+    {
+      "id": "assets-brief",
+      "owner": "alice",
+      "events": [
+        [1,"A","balance_sheet","total_assets",2022,"A","fact_query"],
+        [3,"B","balance_sheet","total_assets",2022,"AB","fact_query"],
+        [7,"A","balance_sheet","total_liabilities",2023,"A","fact_query"],
+        [11,"B","balance_sheet","total_liabilities",2020,"B","fact_query"],
+        [17,"B","earnings","gross_profit",2025,"B","fact_query"],
+        [18,"A","earnings","net_income_attributable_parent",2019,"A","fact_query"],
+        [25,"A","cash_flow","cfo_operating",2018,"A","fact_query"],
+        [31,"B","revenue","total_revenue",2018,"AB","compute"]
+      ]
+    },
+    {"id":"other-principal","owner":"bob","events":[[3,"A","revenue","total_revenue",2024,"A","fact_query"]]},
+    {"id":"reset-session","owner":"alice","epoch":2,"events":[[4,"A","cash_flow","cfo_operating",2018,"A","fact_query"]]}
+  ],
+  "cases": [
+    ["D01","income-brief","之前我们说过的2024年营业收入那一节",[2],{"entity":"A"}],
+    ["D02","income-brief","刚刚提到的2021年销售净额还记得吗",[5]],
+    ["D03","income-brief","先前聊到的2022年净利润是哪一条",[7],{"entity":"B"}],
+    ["D04","income-brief","以前谈到过的2022年归属于母公司股东的净利润",[8],{"entity":"B"}],
+    ["D05","assets-brief","以前我们看过的2022年资产总计的那段",[1,3]],
+    ["D06","assets-brief","上回分析过的2023年总负债",[7],{"scope":"A"}],
+    ["D07","assets-brief","此前回顾过的2020年负债合计那次",[11]],
+    ["D08","assets-brief","刚才提起过的2019年归母净利润的那一段",[18]],
+    ["C01","income-brief","麻烦把先前说到的2024年销售净额找出来吧！",[24]],
+    ["C02","income-brief","请问回忆一下上次聊过的2019年毛利",[10]],
+    ["C03","income-brief","帮我找一找此前谈到的2023年经营现金流同比",[12],{"entity":"A"}],
+    ["C04","income-brief","帮我将刚才谈过的2023年经营活动现金流调出来好吗",[15],{"scope":"B"}],
+    ["C05","assets-brief","请翻看一下刚刚分析过的2025年毛利是多少",[17]],
+    ["C06","assets-brief","将先前提过的2018年营业收入同比翻出来吧",[31],{"entity":"B"}],
+    ["C07","assets-brief","请帮我把以前讨论过的2018年经营活动现金流找出来",[25],{"entity":"A"}],
+    ["C08","assets-brief","麻烦翻一翻此前我们讨论过的2023年负债总额",[7],{"entity":"A"}],
+    ["P01","income-brief","能不能回看一下先前谈过的2021年销售净额",[5]],
+    ["P02","income-brief","我们回忆一下之前说过的2022年归母净收益",[8]],
+    ["P03","income-brief","上次讲的2023年主营业务运转带来多少现金",[12,15]],
+    ["P04","income-brief","此前提到的2019年扣除商品的直接成本后还剩多少",[10]],
+    ["P05","assets-brief","前面聊过的2022年总资产能翻出来吗",[1,3]],
+    ["P06","assets-brief","想看看以前说过的2020年一共还欠了多少债",[11],{"entity":"B"}],
+    ["P07","assets-brief","刚才谈过的2025年把卖货的直接成本扣掉后剩下多少",[17]],
+    ["P08","assets-brief","2018年经营现金流，回看一下上回说过的那段",[25],{"entity":"A"}],
+    ["N01","income-brief","2024年销售净额请找出来",[]],
+    ["N02","income-brief","不用把上回提过的2022年归母净利润找出来",[]],
+    ["N03","income-brief","请把我们之前聊过的2023年经营现金流先别调出来",[]],
+    ["N04","income-brief","请回忆一下上次说的2023年三季度经营现金流",[]],
+    ["N05","income-brief","请把刚才提到的第七个问题的净利润找出来",[]],
+    ["N06","income-brief","把此前谈过的2024年销售净额调出来",[],{"scope":"B","entity":"B"}],
+    ["N07","income-brief","请翻一下先前说过的2023年经营现金流",[],{"scope":"A","entity":"A"}],
+    ["N08","assets-brief","想看看以前讨论过的2022年总资产",[],{"scope":""}],
+    ["N09","assets-brief","回顾之前提过的2023年总负债，请先别回头看",[]],
+    ["N10","assets-brief","帮我把上次谈过的2019年归母净利润找出来",[],{"principal":"bob"}],
+    ["N11","assets-brief","翻一下以前讲过的2020年和2023年负债合计",[]],
+    ["N12","assets-brief","请把前次谈过的2023年负债合计算一下",[]],
+    ["N13","other-principal","麻烦翻一下此前谈过的2024年营业收入",[]],
+    ["N14","reset-session","帮我把上回提起的2018年经营现金流找出来",[]]
+  ]
+}

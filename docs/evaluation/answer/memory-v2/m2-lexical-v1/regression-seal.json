@@ -1,0 +1,22 @@
+{
+  "role": "revealed_development_regression",
+  "candidate_sha256": "62698c9d97b6c6d1d78b8d2c239ccfae5d711d869a61f5d3dcd2760ac0bb63f1",
+  "roster_sha256": "78a56ae45e285f73098272654c0e865486ef936663a6dcf9e527c0bbbbb410cc",
+  "base_candidate_sha256": "d27896d1e30a9cd02efd7c63cbfbd80726a550b870c0ddb2ced2800a0a842f40",
+  "base_roster_sha256": "5195c33cb86b0d0cf6eb021975b9ab75ee822da82999ccefb2a784ad975d9350",
+  "changed_files": {
+    "backend/app/conversations/episode_store.py": "133457b7ad694aaec2946f9d23b2d15af5251c0af5753bc41e82a9ac8f99aa37",
+    "backend/app/conversations/episodes.py": "714b31e96161e8642a3881266cb3de2bfcd398462c9aa7140efd48f56ec7e10f",
+    "backend/tests/test_adr0079_episodes.py": "a4ad9b01f0b14479e8403c50f0346b20cd8aa71ed8d3c72a9bb987db6e1fac53"
+  },
+  "original_receipts_sha256": "784eb011929f1bd356b6530690001e14ac6f24dc58ecfdd4ff54135b07d92a62",
+  "original_report_sha256": "8834f3484fa86e6d54ea83885622923b87df72b634ffe0d42922e15b3926e539",
+  "gold_correction": {
+    "id": "Q18",
+    "before": [
+      3
+    ],
+    "after": [],
+    "reason": "Source episode 3 was net_income; the question explicitly asks for net_income_attributable_parent, which the corpus never recorded."
+  }
+}

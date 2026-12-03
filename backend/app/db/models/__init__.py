@@ -53,6 +53,7 @@ from app.db.models.governance import (
 )
 from app.db.models.ingest import Block, Document, Page, Table, TableCell
 from app.db.models.jobs import IngestEvent, IngestJob, JobStage, JobStatus
+from app.db.models.question_runs import AnnualQuestionRequest
 from app.db.models.runs import (
     BudgetDimension,
     BudgetLedger,
@@ -68,6 +69,7 @@ from app.db.models.workflow import PromptTemplate, RunPlanRevision, RunState, Ru
 __all__ = [
     "Agreement",
     "AnchorJobStatus",
+    "AnnualQuestionRequest",
     "Approval",
     "ApprovalGrant",
     "ApprovalStatus",

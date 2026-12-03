@@ -14,9 +14,11 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+from app.conversations.admission import drain_status
 from app.conversations.repository import ConversationRepository
 from app.conversations.service import delete_session
 from app.db.models.conversations import ConversationSession, ConversationTurn
+from app.db.models.dynamic_config import DynamicConfig
 from app.db.models.index_jobs import ProductModelCall, ProductQuestion
 from app.errors import NotFoundError
 
@@ -45,6 +47,7 @@ async def conversation_factory():
         created = True
         async with engine.begin() as connection:
             await connection.run_sync(migrate, previous.upgrade, migration.upgrade)
+            await connection.run_sync(DynamicConfig.__table__.create)
         yield async_sessionmaker(engine, expire_on_commit=False)
         async with engine.begin() as connection:
             await connection.run_sync(migrate, migration.downgrade, migration.upgrade)
@@ -101,6 +104,9 @@ async def test_owner_expiry_and_turn_constraints(conversation_factory):
         key = uuid4()
         turn = await create_turn(1, key, "pending")
         await db.commit()
+        draining = await drain_status(conversation_factory, pause=True)
+        assert draining.paused and not draining.drained
+        assert (draining.pending, draining.running, draining.past_deadline) == (1, 0, 1)
         for seq, candidate_key, status in [
             (1, uuid4(), "completed"),
             (2, key, "completed"),
@@ -136,5 +142,7 @@ async def test_owner_expiry_and_turn_constraints(conversation_factory):
         assert turn.execution_status == "unknown"
         assert turn.error_code == "conversation_deleted"
         assert active.context_version == 1 and active.active_turn_id is None
+        await db.commit()
+        assert (await drain_status(conversation_factory)).drained
         with pytest.raises(NotFoundError):
             await owner.get(ids[0])
