@@ -231,6 +231,7 @@ class TableData:
     raw_overrides: dict[tuple[int, int], str] = field(default_factory=dict)
     title: str | None = None
     page_no: int | None = None
+    preceding_statement_page: int | None = None
     # 该表在**源文档**中的序号（0 起）。
     # 存在意义：结构化申报源没有 PDF 坐标，高亮只能靠"表序号 + (row, col)
     # + 原始 HTML"，这个序号就是那个寻址键。PDF 路径下它也用于跨页合并排错。
@@ -267,6 +268,7 @@ class TableData:
     unit_source: str = "table"
     # PDF 原始文字坐标提供的列标签，与被切碎的表格网格分开保存。
     period_labels: dict[int, str] = field(default_factory=dict)
+    note_reference_columns: set[int] = field(default_factory=set)
     invalid_period_columns: set[int] = field(default_factory=set)
     numeric_column_edges: dict[int, float] = field(default_factory=dict)
     label_column: int = 0
@@ -287,6 +289,7 @@ class TableData:
     source_fragments: list[dict[str, Any]] = field(default_factory=list)
     # 原页完整金额词元证明的括号修复；原格文本仍由 raw_overrides 保留。
     numeric_cell_repairs: list[dict[str, Any]] = field(default_factory=list)
+    clipped_label_rows: set[int] = field(default_factory=set)
 
     @property
     def n_rows(self) -> int:

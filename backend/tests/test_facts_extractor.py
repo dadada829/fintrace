@@ -33,11 +33,130 @@ from decimal import Decimal
 import pytest
 
 from app.facts.extractor import extract_facts, extract_table, resolve_scopes
-from app.facts.metric_dict import all_metrics, match_metric, normalize_label
+from app.facts.metric_dict import all_metrics, by_code, match_metric, normalize_label
 from app.facts.models import PeriodPrecision, PeriodType, Scope, UnitSource
-from app.ingest.models import BlockData, BlockKind, StatementKind, TableData
+from app.facts.pdf_guard import pdf_row_error
+from app.ingest.models import (
+    BlockData,
+    BlockKind,
+    Extractor,
+    ExtractQuality,
+    StatementKind,
+    TableData,
+)
 from app.ingest.parser import parse_html_filing
 from app.ingest.periods import _month_day_of, detect_period_columns
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "负债和所有者权益（或\n股东权益）总计",
+        "负债及所有者权益(或股东权益)总计",
+    ],
+)
+def test_chinese_statement_total_with_equivalent_equity_label(label):
+    metric = match_metric(label)
+    assert metric is not None and metric.code == "total_liabilities_and_equity"
+    qualified = match_metric("负债和所有者权益（不含少数股东权益）总计")
+    assert qualified is None or qualified.code != "total_liabilities_and_equity"
+
+
+def test_attributable_income_ignores_the_presentation_of_negative_values():
+    metric = match_metric('1.归属于母公司股东的净利润（净\n亏损以"-"号填列）')
+    assert metric is not None and metric.code == "net_income_attributable_parent"
+
+
+@pytest.mark.parametrize(
+    ("heading", "note", "accepted"),
+    [
+        ("附注", "七、79（4）", True),
+        ("附注", "七、79(4)", True),
+        ("项目说明", "七、79（4）", False),
+        ("附注", "七、79（4） 200", False),
+    ],
+)
+def test_pdf_numbered_note_subitem_requires_the_actual_note_column(heading, note, accepted):
+    table = TableData(
+        grid=[["项目", heading, "2024年度"], ["六、期末现金及现金等价物余额", note, "100"]],
+        header_rows=1,
+        statement_kind=StatementKind.CASH_FLOW,
+        extractor=Extractor.PDF_LINES,
+        quality=ExtractQuality(numeric_ratio=0.5),
+    )
+    metric = by_code("cash_at_end_of_period")
+    assert metric is not None
+    assert (pdf_row_error(table, 1, metric, {2}) is None) is accepted
+
+
+def test_cash_flow_closing_balance_uses_column_end_without_duration():
+    table = TableData(
+        grid=[
+            ["项目", "2024年度", "2023年度"],
+            ["经营活动产生的现金流量净额", "18.00", "20.00"],
+            ["六、期末现金及现金等价物余额", "100.00", "82.00"],
+        ],
+        title="合并现金流量表",
+        header_rows=1,
+        statement_kind=StatementKind.CASH_FLOW,
+        extractor=Extractor.PDF_LINES,
+        unit="元",
+        scale=1,
+        currency="CNY",
+        quality=ExtractQuality(numeric_ratio=0.67),
+    )
+    facts = extract_table(table, scope=Scope.CONSOLIDATED).candidates
+    balances = [f for f in facts if f.metric_code == "cash_at_end_of_period"]
+    assert [(f.period_end, f.value) for f in balances] == [
+        (date(2024, 12, 31), Decimal("100")),
+        (date(2023, 12, 31), Decimal("82")),
+    ]
+    assert all(
+        f.period_type is PeriodType.POINT_IN_TIME and f.period_start is None for f in balances
+    )
+    flows = [f for f in facts if f.metric_code == "cfo_operating"]
+    assert [f.period_start for f in flows] == [date(2024, 1, 1), date(2023, 1, 1)]
+
+
+@pytest.mark.parametrize(
+    ("title", "opening_label", "expected"),
+    [
+        ("合并资产负债表", "2023年12月31日", True),
+        ("合并资产负债表", "2023年6月30日", False),
+        ("母公司资产负债表", "2023年12月31日", False),
+    ],
+)
+def test_annual_comparative_cell_is_preserved_for_opening_balance(title, opening_label, expected):
+    table = TableData(
+        grid=[["项目", "2024年12月31日", opening_label], ["资产总计", "100.00", "80.00"]],
+        title=title,
+        header_rows=1,
+        statement_kind=StatementKind.BALANCE_SHEET,
+        extractor=Extractor.PDF_LINES,
+        unit="元",
+        scale=1,
+        currency="CNY",
+        quality=ExtractQuality(numeric_ratio=0.67),
+    )
+    facts = extract_table(table, scope=Scope.CONSOLIDATED).candidates
+    openings = [f for f in facts if f.metric_code == "opening_total_assets"]
+    assert bool(openings) is expected
+    if expected:
+        (opening,) = openings
+        assert (opening.period_end, opening.source_cell, opening.value) == (
+            date(2023, 12, 31),
+            (1, 2),
+            Decimal("80.00"),
+        )
+    year_over_year = [
+        f for f in facts if f.metric_code.startswith(("annual_current_", "annual_comparative_"))
+    ]
+    assert bool(year_over_year) is expected
+    if expected:
+        assert [(f.metric_code, f.source_cell, f.value) for f in year_over_year] == [
+            ("annual_current_total_assets", (1, 1), Decimal("100.00")),
+            ("annual_comparative_total_assets", (1, 2), Decimal("80.00")),
+        ]
 
 
 def _table(
@@ -396,6 +515,21 @@ class TestMonthYearSwallowing:
 class TestMetricMatching:
     def test_exact_label_hits_first(self):
         assert match_metric("Total assets").code == "total_assets"
+
+    @pytest.mark.parametrize(
+        ("label", "expected"),
+        [
+            ("投资活动使用的现金流量净额", "cfi_investing"),
+            ("筹资活动使用的现金流量净额", "cff_financing"),
+            ("筹资活动(使用)/产生的现金流量净额", "cff_financing"),
+        ],
+    )
+    def test_cash_used_labels_keep_the_statement_metric(self, label, expected):
+        from app.rag.lexical import matches_statement_label
+
+        metric = match_metric(label)
+        assert metric is not None and metric.code == expected
+        assert matches_statement_label(metric, label)
 
     def test_word_boundary_prevents_cross_word_alias(self):
         """`current assets` 不许在 `non-current assets` 里命中（实测踩到）。"""

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Sequence
 from datetime import date
 from statistics import median
 from typing import Any
@@ -17,6 +18,7 @@ from app.ingest.normalize import (
     normalize_text,
     parse_number,
 )
+from app.ingest.periods import is_note_reference_heading
 from app.ingest.statements import (
     STATEMENT_TITLE,
     chinese_scoped_statement_title,
@@ -36,6 +38,11 @@ _DATE = re.compile(
     r"|\s*\d{1,2}\s*月(?:\s*\d{1,2}\s*日)?)?(?:度)?"
 )
 _YEAR_TOKEN = re.compile(r"(?:19|20)\d{2}")
+_CALENDAR_END = rf"{_YEAR_TOKEN.pattern}年12月31日"
+_CALENDAR_END_PAIR = re.compile(rf"({_CALENDAR_END})({_CALENDAR_END})")
+_CN_COLUMN_DATE = re.compile(rf"{_YEAR_TOKEN.pattern}年(?:\d{{1,2}}月\d{{1,2}}日|度)")
+_CASH_FLOW_TITLES = {"合并现金流量表", "母公司现金流量表"}
+_CALENDAR_YEAR_CAPTION = re.compile(rf"({_YEAR_TOKEN.pattern})年1[-—–至]12月")
 _ANNUAL_HEADING = re.compile(
     r"(?:for\s+the\s+)?(?:fiscal\s+)?years?\s+ended\s+[a-z]+\.?\s+\d{1,2},?",
     re.I,
@@ -78,6 +85,38 @@ def text_lines(page_dict: dict[str, Any]) -> list[tuple[str, BBox]]:
             if text and "bbox" in line:
                 result.append((text, BBox(*line["bbox"])))
     return result
+
+
+def _joined_year_end_columns(
+    text: str, box: BBox, words: Sequence[tuple[Any, ...]]
+) -> list[tuple[str, BBox]]:
+    """Recover two complete native date boxes from a joined header text line."""
+    match = _CALENDAR_END_PAIR.fullmatch("".join(text.split()))
+    if match is None:
+        return []
+    line_words = sorted(
+        (
+            word
+            for word in words
+            if box.x0 - 1 <= word[0] < word[2] <= box.x1 + 1
+            and box.y0 <= (word[1] + word[3]) / 2 <= box.y1
+            and str(word[4]).strip()
+        ),
+        key=lambda word: word[0],
+    )
+    columns = [idx for idx, word in enumerate(line_words) if _YEAR_TOKEN.fullmatch(str(word[4]))]
+    if len(columns) != 2 or columns[0] != 0:
+        return []
+    second = columns[1]
+    parts = (line_words[:second], line_words[second:])
+    if tuple("".join(str(word[4]) for word in part) for part in parts) != match.groups():
+        return []
+    if parts[0][-1][2] >= parts[1][0][0]:
+        return []
+    return [
+        (label, BBox(part[0][0], min(w[1] for w in part), part[-1][2], max(w[3] for w in part)))
+        for label, part in zip(match.groups(), parts, strict=True)
+    ]
 
 
 def column_edges(table: TableData) -> dict[int, float]:
@@ -191,7 +230,203 @@ def annotate_pdf_authority(
     return events[-1][1] if events else initial_authority
 
 
-def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
+def detached_balance_heading(
+    lines: list[tuple[str, BBox]],
+    page_height: float,
+) -> tuple[str, str, str, int, str] | None:
+    """A balance-sheet title and explicit units printed at the previous page foot."""
+    headings = [
+        (text, box)
+        for text, box in lines
+        if box.y0 >= page_height * 0.75 and text in {"合并资产负债表", "母公司资产负债表"}
+    ]
+    if len(headings) != 1:
+        return None
+    title, heading = headings[0]
+    tail = [
+        text
+        for text, box in lines
+        if box.y0 >= heading.y1 and not re.fullmatch(r"\d+(?:\s*/\s*\d+)?", text)
+    ]
+    dates, units, currencies = set(), set(), set()
+    for line in tail:
+        compact = re.sub(r"\s+", "", line)
+        if re.fullmatch(_CALENDAR_END, compact):
+            dates.add(compact)
+        elif compact.startswith(("编制单位:", "编制单位：")):
+            continue
+        else:
+            if chinese_amount_declaration(line) is None:
+                return None
+            unit, scale = detect_unit_scale(line)
+            currency = detect_explicit_currency(line)
+            if unit is not None and scale is not None:
+                units.add((unit, scale))
+            if currency:
+                currencies.add(currency)
+            if unit is None and not currency:
+                return None
+    if len(dates) != 1 or len(units) != 1 or len(currencies) != 1:
+        return None
+    unit, scale = units.pop()
+    return title, dates.pop(), unit, scale, currencies.pop()
+
+
+def bind_detached_balance_heading(
+    tables: Sequence[TableData],
+    heading: tuple[str, str, str, int, str],
+    page_height: float,
+) -> None:
+    title, end, unit, scale, currency = heading
+    for table in tables:
+        if (
+            table.title
+            or table.context_error
+            or table.page_no is None
+            or table.page_no < 2
+            or table.table_bbox is None
+            or table.table_bbox.y0 > page_height * 0.25
+            or len(table.period_labels) != 2
+            or end not in table.period_labels.values()
+            or not all(re.fullmatch(_CALENDAR_END, label) for label in table.period_labels.values())
+            or not any("项目" in row for row in table.grid[:3])
+            or (table.unit and (table.unit, table.scale) != (unit, scale))
+            or (table.currency and table.currency != currency)
+        ):
+            continue
+        table.title = title
+        table.preceding_statement_page = table.page_no - 1
+        table.unit, table.scale, table.currency = unit, scale, currency
+        table.unit_source = "inherited"
+
+
+def detached_cash_flow_heading(lines: list[tuple[str, BBox]], page_height: float) -> str | None:
+    """Recognize a cash-flow title at the foot of a page with no table below it."""
+    headings = [
+        (title, box)
+        for text, box in lines
+        if box.y0 >= page_height * 0.75
+        and (title := chinese_scoped_statement_title(text)) in _CASH_FLOW_TITLES
+    ]
+    if len(headings) != 1:
+        return None
+    title, heading = headings[0]
+    if any(
+        box.y0 >= heading.y1 and not re.fullmatch(r"\d+(?:\s*/\s*\d+)?", text)
+        for text, box in lines
+    ):
+        return None
+    return title
+
+
+def bind_detached_cash_flow_heading(
+    tables: Sequence[TableData],
+    title: str,
+    lines: list[tuple[str, BBox]],
+    page_height: float,
+) -> None:
+    for table in tables:
+        box = table.table_bbox
+        if (
+            table.title
+            or table.context_error
+            or table.page_no is None
+            or table.page_no < 2
+            or box is None
+            or box.y0 > page_height * 0.25
+            or table.currency != "CNY"
+            or table.scale is None
+            or len(table.grid) < 2
+            or any(table.label_column >= len(row) for row in table.grid[:2])
+        ):
+            continue
+        header = [re.sub(r"\s+", "", value or "") for value in table.grid[0]]
+        opening = re.sub(r"\s+", "", table.grid[1][table.label_column] or "")
+        if (
+            header[table.label_column] != "项目"
+            or not re.fullmatch(r"(?:一[、.])?经营活动(?:产生的)?现金流量[:：]?", opening)
+        ):
+            continue
+        preamble = [text for text, bounds in lines if bounds.y1 <= box.y0]
+        years = {
+            int(match[1])
+            for text in preamble
+            if (match := _CALENDAR_YEAR_CAPTION.fullmatch(re.sub(r"\s+", "", text)))
+        }
+        if len(years) != 1 or any(chinese_scoped_statement_title(text) for text in preamble):
+            continue
+        year = years.pop()
+        columns = sorted(table.period_labels.items())
+        expected = (f"{year}年度", f"{year - 1}年度")
+        if tuple(label for _, label in columns) != expected or any(
+            col >= len(header) or header[col] != label for col, label in columns
+        ):
+            continue
+        declarations = [
+            parsed for text in preamble
+            if (parsed := chinese_amount_declaration(text)) is not None
+        ]
+        currencies = set().union(*(parsed[0] for parsed in declarations))
+        scales = set().union(*(parsed[1] for parsed in declarations))
+        if currencies != {"CNY"} or scales != {table.scale}:
+            continue
+        table.title = title
+        table.preceding_statement_page = table.page_no - 1
+
+
+def _native_statement_header(
+    table: TableData,
+    bbox: BBox,
+    lines: list[tuple[str, BBox]],
+    edges: dict[int, float],
+    data_top: float,
+    statement_top: float | None,
+) -> dict[int, str]:
+    """Recover an explicit 项目 / 附注 / two-period row above a clipped grid."""
+    top = max(bbox.y0 - 90, statement_top or 0)
+    header_rows = [
+        (box, [(text, peer) for text, peer in lines if abs(peer.y0 - box.y0) <= 3])
+        for text, box in lines
+        if text == "项目" and top <= box.y0 < data_top and bbox.x0 <= box.x0 <= bbox.x1
+    ]
+    if not header_rows or len(edges) < 2:
+        return {}
+    item, peers = max(header_rows, key=lambda pair: pair[0].y0)
+    dates = [
+        (label, box)
+        for text, box in peers
+        if item.x1 < box.x0
+        and box.x1 <= bbox.x1 + 2
+        and _CN_COLUMN_DATE.fullmatch(label := re.sub(r"\s+", "", text))
+    ]
+    if len(dates) != 2 or len({label for label, _ in dates}) != 2:
+        return {}
+    mapped = {}
+    for label, box in dates:
+        col = min(edges, key=lambda key: abs(edges[key] - box.x1))
+        if col <= table.label_column or col in mapped or abs(edges[col] - box.x1) > 50:
+            return {}
+        mapped[col] = label
+    first = min(mapped)
+    for text, note in peers:
+        if not is_note_reference_heading(text) or not item.x1 < note.x0 < min(
+            b.x0 for _, b in dates
+        ):
+            continue
+        center = (note.x0 + note.x1) / 2
+        columns = {
+            col
+            for (row, col), cell in table.cell_bboxes.items()
+            if row < 8 and table.label_column < col < first and cell.x0 < center < cell.x1
+        }
+        if len(columns) == 1:
+            table.note_reference_columns.update(columns)
+    return mapped
+
+
+def annotate_pdf_context(
+    table: TableData, page_dict: dict[str, Any], *, words: Sequence[tuple[Any, ...]] = ()
+) -> None:
     lines = text_lines(page_dict)
     report_period_end = _quarter_report_period_end([text for text, _box in lines])
     if report_period_end is not None:
@@ -204,7 +439,6 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
     bbox = table.table_bbox
     if bbox is None:
         return
-    annual_year: str | None = None
     statement_top: float | None = None
     titles = [
         (text, box)
@@ -266,17 +500,6 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
                         table.title = match.group(0)
                         if chinese_scoped_statement_title(text):
                             statement_top = title_box.y1
-                        if re.fullmatch(
-                            r"(?:合并|母公司|银行|公司)(?:利润表|损益表|现金流量表)", table.title
-                        ):
-                            annual_headings = {
-                                re.sub(r"\s+", "", heading)
-                                for heading, heading_box in lines
-                                if title_box.y1 <= heading_box.y0 < bbox.y0
-                                and re.fullmatch(r"(?:19|20)\d{2}\s*年度", heading)
-                            }
-                            if len(annual_headings) == 1:
-                                annual_year = next(iter(annual_headings))[:4]
                     else:
                         # 已核对的管理层摘要仍可分类，但正文描述不能取得主表资格。
                         table.title = text
@@ -287,12 +510,31 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
         for col, cell in enumerate(row):
             if cell and re.search(r"[\u3400-\u9fff]", cell) and parse_number(cell) is None:
                 counts[col] += 1
+    if statement_top is not None:
+        amount_row_labels: Counter[int] = Counter()
+        for row in table.grid:
+            if sum(parse_number(cell) is not None for cell in row) < 2:
+                continue
+            label = next(
+                (
+                    col
+                    for col, cell in enumerate(row)
+                    if cell and re.search(r"[\u3400-\u9fff]", cell)
+                ),
+                None,
+            )
+            if label is not None:
+                amount_row_labels[label] += 1
+        counts = amount_row_labels or counts
     if counts:
         table.label_column = counts.most_common(1)[0][0]
     table.numeric_column_edges = _text_column_edges(table, lines)
     edges = column_edges(table)
     note_columns = {
-        col for row in table.grid[:8] for col, cell in enumerate(row) if cell and "附注" in cell
+        col
+        for row in table.grid[:8]
+        for col, cell in enumerate(row)
+        if cell and "附注" in cell and not _DATE.search(cell)
     }
     edges = {col: edge for col, edge in edges.items() if col not in note_columns}
     data_top = min(
@@ -309,17 +551,34 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
         ),
         default=bbox.y0 + 150,
     )
-    date_lines = [
-        (text, box)
-        for text, box in lines
-        if len(list(_DATE.finditer(text))) == 1 and bbox.y0 - 20 <= box.y0 < data_top
-    ]
+    date_lines = []
+    for text, box in lines:
+        if not bbox.y0 - 20 <= box.y0 < data_top:
+            continue
+        matches = list(_DATE.finditer(text))
+        if len(matches) == 1:
+            date_lines.append((text, box))
+        elif len(matches) == 2 and words:
+            date_lines.extend(_joined_year_end_columns(text, box, words))
     # 列头在同一水平线上至少有两个年份；单独的财年日期/运行页眉不提供列位置。
     date_lines = [
         (text, box)
         for text, box in date_lines
         if sum(abs(other.y0 - box.y0) <= 3 for _, other in date_lines) >= 2
     ]
+    caption = None
+    if statement_top is not None and date_lines and not table.context_error:
+        suffix = "年12月31日" if (table.title or "").endswith("资产负债表") else "年度"
+        column_top = min(box.y0 for _, box in date_lines)
+        captions = {
+            label
+            for text, box in lines
+            if statement_top <= box.y0
+            and box.y1 <= column_top
+            and re.fullmatch(rf"(?:19|20)\d{{2}}{suffix}", label := "".join(text.split()))
+        }
+        if len(captions) == 1:
+            caption = captions.pop()
     candidates: dict[int, set[str]] = {}
     for text, box in date_lines:
         matches = list(_DATE.finditer(text))
@@ -329,9 +588,9 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
         if col <= table.label_column or abs(edges[col] - box.x1) > 50:
             continue
         label = re.sub(r"\s+", "", matches[0].group(0))
-        if annual_year is not None and label in {annual_year, f"{annual_year}年"}:
+        if caption is not None and label in {caption[:4], f"{caption[:4]}年"}:
             # 仅补同年列；比较年不借用当年的年度声明。
-            label = f"{annual_year}年度"
+            label = caption
         if re.fullmatch(r"(?:19|20)\d{2}年?", label):
             # 年份与月日分两行的列头：只拼同一金额列上方、紧邻下方的唯一月日。
             # 不继承报表总日期，不按年末猜测，不跨列借用其他日期。
@@ -370,6 +629,12 @@ def annotate_pdf_context(table: TableData, page_dict: dict[str, Any]) -> None:
         labels = {label for origin, label in anchored.items() if abs(edge - edges[origin]) <= 2}
         if len(labels) == 1:
             table.period_labels[col] = next(iter(labels))
+    native_header = _native_statement_header(table, bbox, lines, edges, data_top, statement_top)
+    if native_header and (
+        not table.period_labels
+        or all(table.period_labels.get(col, label) == label for col, label in native_header.items())
+    ):
+        table.period_labels.update(native_header)
     # Native grid labels come from an explicit month/day on the same physical
     # line as the mapped year, even when generic heading detection sees only a year.
     for col, label in verified_inline_dates.items():

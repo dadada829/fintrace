@@ -35,7 +35,13 @@ def test_real_clipped_label_preserves_original_and_recovers_current_annual_reven
     )
     assert restored.ordinal != original.ordinal
     assert restored.grid[2][0] == "一、营业收入"
-    assert [r[1:] for r in restored.grid] == [r[1:] for r in original.grid]
+    assert 2 in original.clipped_label_rows
+    assert not restored.clipped_label_rows
+    assert [r[1:] for r in restored.grid] == [
+        row[1:]
+        for row, pages in zip(original.grid, original.row_pages, strict=True)
+        if pages == [restored.page_no]
+    ]
     assert restored.cell_bboxes[(2, 0)].x0 < original.cell_bboxes[(2, 0)].x0
     assert current.source_cell == (2, 2)
     assert not restored.quality.needs_review
@@ -102,3 +108,98 @@ def test_supplement_refuses_unproven_label_or_changed_numeric_columns(case):
     page = SimpleNamespace(find_tables=lambda **_kwargs: SimpleNamespace(tables=[raw]))
     assert _clipped_label_view(page, table, words, 1) is None
     assert table.grid == [["收入", "100", "90"]]
+    assert not table.clipped_label_rows
+
+
+def test_proven_clipped_prefix_disqualifies_only_original_row():
+    from app.facts.metric_dict import by_code
+    from app.facts.pdf_guard import pdf_row_error
+    from app.ingest.quality import compute_quality
+
+    clipped = "流动负债合计"
+    full = "非流动负债合计"
+    table = TableData(
+        grid=[[clipped, "100", "90"]],
+        cell_bboxes={(0, i): BBox(20 + i * 40, 10, 60 + i * 40, 20) for i in range(3)},
+        table_bbox=BBox(20, 10, 140, 20),
+        page_no=1,
+        extractor=Extractor.PDF_TEXT,
+    )
+    raw = SimpleNamespace(
+        extract=lambda: [[full, "100", "90"]],
+        rows=[SimpleNamespace(cells=[(0, 10, 60, 20), (60, 10, 100, 20), (100, 10, 140, 20)])],
+        bbox=(0, 10, 140, 20),
+    )
+    page = SimpleNamespace(find_tables=lambda **_kwargs: SimpleNamespace(tables=[raw]))
+    restored = _clipped_label_view(page, table, [(0, 10, 50, 20, full)], 1)
+    assert restored is not None
+    assert table.grid[0][0] == clipped
+    assert restored.grid[0][0] == full
+    table.quality = compute_quality(table)
+    metric = by_code("total_current_liabilities")
+    assert metric is not None
+    assert pdf_row_error(table, 0, metric, {1, 2}) == "原页同一行证实 PDF 标签左侧被截断"
+    assert not restored.clipped_label_rows
+
+
+@pytest.mark.parametrize("amount_changed", [False, True])
+def test_continuation_uses_label_replay_only_for_unchanged_amounts(amount_changed):
+    from copy import deepcopy
+
+    from app.ingest.continuations import merge_continuations
+    from app.ingest.models import PageData, ParseResult, SourceKind, StatementKind
+
+    parent = TableData(
+        grid=[["资产", "2024年12月31日", "2023年12月31日"], ["货币资金", "18", "17"]],
+        title="合并资产负债表",
+        page_no=1,
+        pages=[1],
+        statement_kind=StatementKind.BALANCE_SHEET,
+        extractor=Extractor.PDF_TEXT,
+        period_labels={1: "2024年12月31日", 2: "2023年12月31日"},
+        numeric_column_edges={1: 250, 2: 350},
+        table_bbox=BBox(20, 200, 350, 780),
+        header_rows=1,
+    )
+    tail = TableData(
+        grid=[["流动负债合计", "100", "90"]],
+        ordinal=1,
+        page_no=2,
+        pages=[2],
+        extractor=Extractor.PDF_TEXT,
+        numeric_column_edges={1: 250, 2: 350},
+        table_bbox=BBox(20, 100, 350, 130),
+        cell_bboxes={(0, 1): BBox(200, 100, 250, 130)},
+        clipped_label_rows={0},
+    )
+    replay = deepcopy(tail)
+    replay.ordinal = 2
+    replay.clipped_label_rows.clear()
+    replay.quality.extraction_parameters["label_boundary_original_ordinal"] = 1
+    replay.quality.numeric_ratio = 2 / 3
+    replay.grid[0][0] = "非流动负债合计"
+    replay.cell_bboxes[(0, 0)] = BBox(10, 100, 180, 130)
+    if amount_changed:
+        replay.grid[0][1] = "101"
+    result = ParseResult(
+        source_kind=SourceKind.NATIVE_PDF,
+        pages=[
+            PageData(page_no=1, height=840, tables=[parent]),
+            PageData(page_no=2, height=840, tables=[tail, replay]),
+        ],
+    )
+
+    merge_continuations(result)
+
+    assert parent.grid[-1][1:] == ["100", "90"]
+    assert parent.row_pages[-1] == [2]
+    assert parent.row_bboxes[-1][1] == tail.cell_bboxes[0, 1]
+    if amount_changed:
+        assert parent.grid[-1][0] == "流动负债合计"
+        assert parent.row_origins[-1]["table_ordinal"] == 1
+        assert 2 in parent.clipped_label_rows
+    else:
+        assert parent.grid[-1][0] == "非流动负债合计"
+        assert parent.row_origins[-1]["table_ordinal"] == 2
+        assert parent.row_bboxes[-1][0] == replay.cell_bboxes[0, 0]
+        assert not parent.clipped_label_rows

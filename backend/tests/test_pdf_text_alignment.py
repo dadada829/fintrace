@@ -6,6 +6,7 @@ import json
 from copy import deepcopy
 from datetime import date
 from decimal import Decimal
+from itertools import pairwise
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -14,15 +15,70 @@ import pytest
 from app.facts.extractor import extract_facts
 from app.facts.metric_dict import match_metric
 from app.ingest.continuations import merge_continuations
-from app.ingest.models import BBox, Extractor, PageData, ParseResult, SourceKind
+from app.ingest.models import BBox, Extractor, PageData, ParseResult, SourceKind, TableData
 from app.ingest.normalize import detect_unit_scale
 from app.ingest.parser import _enrich_table
 from app.ingest.pdf_context import annotate_pdf_context
+from app.ingest.pdf_numbers import restore_split_cash_amount_column
 from app.ingest.pdf_tables import (
     _annual_statement_word_grid,
     _extract_page_tables,
+    _needs_aligned_text_fallback,
     _table_from_pymupdf,
 )
+
+
+def test_split_annual_cash_column_requires_complete_native_words():
+    grid = [
+        ["项目", "", "2024 年", "2023 年"],
+        ["筹资活动使用的现金流量净额", "(1,", "250)", "(1,400)"],
+        ["年末现金及现金等价物余额", "2,", "300", "2,400"],
+        ["财务报表附注", "为", "本表组成部分", ""],
+    ]
+    edges = [50, 340, 370, 450, 550]
+    bboxes = {
+        (row, col): BBox(x0, 10 * row, x1, 10 * (row + 1))
+        for row in range(len(grid))
+        for col, (x0, x1) in enumerate(pairwise(edges))
+    }
+    table = TableData(
+        grid=grid,
+        cell_bboxes=bboxes,
+        table_bbox=BBox(50, 0, 550, 40),
+        title="合并现金流量表（续）",
+        extractor=Extractor.PDF_TEXT,
+        page_no=4,
+        pages=[4],
+        row_pages=[[4]] * len(grid),
+    )
+    words = [(350, 11, 421, 19, "(1,250)"), (352, 21, 420, 29, "2,300")]
+    restored = restore_split_cash_amount_column(table, words, 9)
+    assert restored is not None
+    assert restored.grid == [
+        ["项目", "2024 年", "2023 年"],
+        ["筹资活动使用的现金流量净额", "(1,250)", "(1,400)"],
+        ["年末现金及现金等价物余额", "2,300", "2,400"],
+    ]
+    assert restored.cell_bboxes[2, 1] == BBox(340, 20, 450, 30)
+    assert table.grid[1][1:3] == ["(1,", "250)"]
+    assert restore_split_cash_amount_column(table, words[:1], 9) is None
+    assert restore_split_cash_amount_column(table, [*words, words[-1]], 9) is None
+    table.title = "母公司现金流量表（续）"
+    assert restore_split_cash_amount_column(table, words, 9) is None
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [("合并资产负债表 (续)", True), ("详见合并资产负债表 (续)", False)],
+)
+def test_chinese_balance_alignment_requires_a_standalone_heading(title, expected):
+    page = SimpleNamespace(
+        get_text=lambda _: {
+            "blocks": [{"lines": [{"bbox": (10, 10, 300, 30), "spans": [{"text": title}]}]}]
+        }
+    )
+    fragmented = TableData(grid=[["科目", "金额", ""]], extractor=Extractor.PDF_TEXT)
+    assert _needs_aligned_text_fallback(page, [fragmented]) is expected
 
 
 def test_annual_native_grid_keeps_complete_label_and_same_line_dates():

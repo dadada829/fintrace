@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal
 
-from app.facts.metric_dict import by_code
+from app.facts.metric_dict import OPENING_BALANCE_CODES, by_code
 from app.facts.query import FactView
 
 
@@ -85,11 +85,13 @@ def _validate(facts: Sequence[FactView]) -> str | None:
     return None
 
 
-def calculate_metric(code: str, facts: Sequence[FactView]) -> CalculationResult:
+def calculate_metric(
+    code: str, facts: Sequence[FactView], *, formula_override: str | None = None
+) -> CalculationResult:
     metric = by_code(code)
     if metric is None or not metric.is_computed or not metric.calc_formula:
         return CalculationResult(code, None, "", (), "指标不是可计算指标")
-    formula = metric.calc_formula
+    formula = formula_override or metric.calc_formula
     names = {
         node.id for node in ast.walk(ast.parse(formula, mode="eval")) if isinstance(node, ast.Name)
     }
@@ -121,12 +123,13 @@ def calculate_metric(code: str, facts: Sequence[FactView]) -> CalculationResult:
             for f in facts
             if f.metric_code == average_codes[name] and f.period_end == duration.period_end
         ]
+        opening_end = duration.period_start - timedelta(days=1)
+        balance_code = average_codes[name]
         opening = [
             f
             for f in facts
-            if f.metric_code == average_codes[name]
-            and f.period_end == duration.period_start - timedelta(days=1)
-        ]
+            if f.metric_code == OPENING_BALANCE_CODES[balance_code] and f.period_end == opening_end
+        ] or [f for f in facts if f.metric_code == balance_code and f.period_end == opening_end]
         if len(ending) != 1 or len(opening) != 1:
             return CalculationResult(code, None, formula, (), "平均余额缺少唯一的期初或期末事实")
         for balance in [*opening, *ending]:

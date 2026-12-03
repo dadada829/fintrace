@@ -120,6 +120,16 @@ def build_table_row(
             "source_metric_contexts": source_metric_contexts(table),
             "source_column_roles": source_column_roles(table),
             **(
+                {"preceding_statement_page": table.preceding_statement_page}
+                if table.preceding_statement_page is not None
+                else {}
+            ),
+            **(
+                {"clipped_label_rows": sorted(table.clipped_label_rows)}
+                if table.clipped_label_rows
+                else {}
+            ),
+            **(
                 {"numeric_cell_repairs": table.numeric_cell_repairs}
                 if table.numeric_cell_repairs
                 else {}

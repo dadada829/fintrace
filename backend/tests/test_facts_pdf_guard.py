@@ -37,6 +37,23 @@ def test_complete_chinese_note_reference_is_not_a_label_fragment(note, accepted)
     assert table.grid[1][1] == note
 
 
+@pytest.mark.parametrize("note", ["36、", "( 五) 44"])
+@pytest.mark.parametrize("heading,accepted", [("附注 七", True), ("项目说明", False)])
+def test_numbered_note_needs_a_proven_note_column(note, heading, accepted):
+    table = TableData(
+        grid=[["项目", heading, "2024年度"], ["营业收入", note, "100"]],
+        title="合并利润表",
+        extractor=Extractor.PDF_LINES,
+        statement_kind=StatementKind.INCOME_STATEMENT,
+        quality=ExtractQuality(numeric_ratio=0.3),
+        header_rows=1,
+        unit="元",
+        scale=1,
+        currency="CNY",
+    )
+    assert bool(extract_table(table, scope=Scope.CONSOLIDATED).candidates) is accepted
+
+
 def pdf_table(label: str, *, tail: str = "") -> TableData:
     return TableData(
         grid=[["", "June 30, 2025", "June 30, 2024"], [label, "100", tail or "90"]],
@@ -75,9 +92,17 @@ def test_merged_pdf_label_uses_same_row_anchor_and_keeps_amount_cells(has_span):
 
     result = extract_table(table, scope=Scope.CONSOLIDATED)
 
-    expected = {(1, 2), (1, 3)} if has_span else set()
-    assert {fact.source_cell for fact in result.candidates} == expected
-    assert all(fact.metric_code == "cfo_operating" for fact in result.candidates)
+    expected = (
+        {
+            ("cfo_operating", (1, 2)),
+            ("cfo_operating", (1, 3)),
+            ("annual_current_cfo_operating", (1, 2)),
+            ("annual_comparative_cfo_operating", (1, 3)),
+        }
+        if has_span
+        else set()
+    )
+    assert {(fact.metric_code, fact.source_cell) for fact in result.candidates} == expected
 
 
 def test_qualified_prefix_match_is_not_proof_of_pdf_label_integrity():

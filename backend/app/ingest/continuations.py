@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import replace
 
 from app.ingest.models import BBox, BlockKind, ParseResult, StatementKind, TableData
+from app.ingest.normalize import parse_number
 from app.ingest.pdf_context import column_edges
 from app.ingest.periods import detect_period_columns
 from app.ingest.quality import compute_quality
@@ -12,7 +14,11 @@ from app.ingest.quality import compute_quality
 
 def _column_mapping(left: TableData, right: TableData) -> dict[int, int] | None:
     left_periods = detect_period_columns(left)
-    right_periods = detect_period_columns(right)
+    right_periods = detect_period_columns(
+        replace(right, statement_kind=left.statement_kind)
+        if right.statement_kind is StatementKind.OTHER and right.title is None
+        else right
+    )
     left_numeric_counts = left.numeric_column_counts()
     left_period_columns = (
         set(left.period_labels)
@@ -79,6 +85,40 @@ def _origin(table: TableData, row: int, cols: dict[int, int] | None = None) -> d
     }
 
 
+def _continues_balance_sheet_equity(left: TableData, right: TableData) -> bool:
+    """A short liabilities page can end before the next page's equity section."""
+    if (
+        left.title != "合并资产负债表"
+        or right.title not in {None, left.title}
+        or left.currency != "CNY"
+        or right.currency != left.currency
+        or left.scale is None
+        or (right.unit, right.scale) != (left.unit, left.scale)
+        or not right.grid
+        or right.label_column >= len(right.grid[0])
+        or right.grid[0][right.label_column] not in {"股东权益", "所有者权益"}
+    ):
+        return False
+    periods = set(left.period_labels.values())
+    if (
+        len(periods) != 2
+        or len(left.period_labels) != 2
+        or len(right.period_labels) != 2
+        or set(right.period_labels.values()) != periods
+        or not all(label.endswith("年12月31日") for label in periods)
+    ):
+        return False
+    # The last printed amount row must close the liabilities section on the
+    # immediately preceding page, before the equity columns can continue it.
+    for idx in range(left.n_rows - 1, -1, -1):
+        if left.row_pages and left.row_pages[idx] != [left.pages[-1]]:
+            break
+        row = left.grid[idx]
+        if all(col < len(row) and parse_number(row[col]) is not None for col in left.period_labels):
+            return row[left.label_column] in {"负债合计", "负债总计"}
+    return False
+
+
 def _append(left: TableData, right: TableData, mapping: dict[int, int]) -> None:
     if not left.row_origins:
         left.row_origins = [_origin(left, row) for row in range(left.n_rows)]
@@ -128,6 +168,8 @@ def _append(left: TableData, right: TableData, mapping: dict[int, int]) -> None:
                 if covered == list(range(target_col, target_col + col_span)):
                     left.spans[(target_row, target_col)] = row_span, col_span
         left.grid.append(projected)
+        if row_idx in right.clipped_label_rows:
+            left.clipped_label_rows.add(target_row)
         # 原词修复证据必须和金额、原格一起映射到逻辑表；否则续页修复无法追溯。
         for proof in right.numeric_cell_repairs:
             if proof["row"] == row_idx and proof["col"] in mapping:
@@ -144,10 +186,20 @@ def _append(left: TableData, right: TableData, mapping: dict[int, int]) -> None:
 
 def merge_continuations(result: ParseResult) -> None:
     page_heights = {page.page_no: page.height for page in result.pages}
+    label_views = {
+        original: table
+        for table in result.tables
+        if isinstance(
+            original := table.quality.extraction_parameters.get("label_boundary_original_ordinal"),
+            int,
+        )
+    }
     previous: dict[tuple[str, tuple[tuple[str, str | int], ...]], TableData] = {}
     removed: set[int] = set()
     merged_into: dict[int, int] = {}
     for table in result.tables:
+        if table.ordinal in removed:
+            continue
         # 同为 pdf_text 但参数不同的是并行视图，不能互相续接。
         # 分别保存各策略的尾表，也保留原策略自己的续表链路。
         key = (table.extractor.value, tuple(sorted(table.quality.extraction_parameters.items())))
@@ -173,14 +225,40 @@ def merge_continuations(result: ParseResult) -> None:
             continue
         if left.table_bbox is None or table.table_bbox is None:
             continue
-        if left.table_bbox.y1 < page_heights.get(left.pages[-1], 0) * 0.6:
+        if left.table_bbox.y1 < page_heights.get(
+            left.pages[-1], 0
+        ) * 0.6 and not _continues_balance_sheet_equity(left, table):
             continue
         if table.table_bbox.y0 > page_heights.get(table.pages[0], 0) * 0.4:
             continue
         mapping = _column_mapping(left, table)
         if mapping is None:
             continue
-        _append(left, table, mapping)
+        # Reuse a replay of this exact continuation whose amount grid was
+        # proven unchanged. The original view establishes the continuation.
+        label_view = label_views.get(table.ordinal)
+        if (
+            label_view is not None
+            and label_view.pages == table.pages
+            and label_view.label_column == table.label_column == 0
+            and label_view.title == table.title
+            and label_view.source_authority == table.source_authority
+            and (label_view.unit, label_view.scale, label_view.currency)
+            == (table.unit, table.scale, table.currency)
+            and not label_view.context_error
+            and not label_view.quality.is_low_quality
+            and label_view.n_rows == table.n_rows
+            and all(
+                repaired[1:] == original[1:]
+                for repaired, original in zip(label_view.grid, table.grid, strict=True)
+            )
+            and _column_mapping(left, label_view) == mapping
+        ):
+            _append(left, label_view, mapping)
+            removed.add(label_view.ordinal)
+            merged_into[label_view.ordinal] = left.ordinal
+        else:
+            _append(left, table, mapping)
         # 下一次仍从合并后的尾页继续，bbox 采用尾页，来源行坐标仍各自保真。
         left.table_bbox = deepcopy(table.table_bbox)
         previous[key] = left

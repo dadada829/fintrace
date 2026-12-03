@@ -13,6 +13,7 @@ from decimal import Decimal
 import pytest
 
 from app.ingest.normalize import (
+    chinese_amount_declaration,
     classify_cell,
     detect_currency,
     detect_explicit_currency,
@@ -223,6 +224,20 @@ class TestUnitAndScale:
         """识别不到时返回 None，**不要**默认 scale=1：'未知口径'与'已确认元'不同。"""
         assert detect_unit_scale("Consolidated Balance Sheets") == (None, None)
         assert detect_unit_scale(None) == (None, None)
+
+
+def test_chinese_statement_section_unit_requires_standalone_line():
+    declaration = "财务附注中报表的单位为：千元"
+    assert detect_unit_declaration(declaration) == ("千", 1000, "declaration")
+    assert detect_unit_declaration(f"请参阅{declaration}的说明") == ("千", 1000, "prose")
+
+
+def test_chinese_statement_amount_declaration_accepts_printed_caption():
+    assert chinese_amount_declaration("(金额单位：人民币元)") == (
+        frozenset({"CNY"}),
+        frozenset({1}),
+    )
+    assert chinese_amount_declaration("本段示例（金额单位：人民币元）") is None
 
 
 class TestCurrencyAndPeriod:

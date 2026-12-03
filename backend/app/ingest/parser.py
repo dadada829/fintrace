@@ -51,6 +51,8 @@ from app.ingest.normalize import (
     normalize_text,
     parse_number,
 )
+from app.ingest.pdf_labels import restore_wrapped_income_labels
+from app.ingest.periods import annotate_annual_balance_columns
 from app.ingest.quality import classify_and_score, guess_title
 from app.ingest.unit_inherit import apply_unit_inheritance
 
@@ -160,6 +162,7 @@ def _enrich_table(table: TableData, *, hidden_rows: set[int] | None = None) -> T
     classify_and_score(table)
     if table.statement_kind is not StatementKind.OTHER:
         annotate_headers(table)
+        annotate_annual_balance_columns(table)
     else:
         table.header_rows = detect_header_rows_loose(table)
 
@@ -455,6 +458,8 @@ def parse_pdf(
     from app.ingest.continuations import merge_continuations
 
     merge_continuations(result)
+    for table in result.tables:
+        restore_wrapped_income_labels(table)
     from app.ingest.pdf_demote import restore_pdf_text
 
     restore_pdf_text(result, data)

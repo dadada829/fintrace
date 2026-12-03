@@ -34,7 +34,7 @@ from app.ingest.parser import parse_document
 from app.ingest.store import build_cell_rows, build_table_row
 from app.observability.logging import get_logger
 
-PRODUCER_VERSION = "upload-facts-v2"
+PRODUCER_VERSION = "upload-facts-v3"
 _logger = get_logger("fintrace.facts.production")
 Factory = async_sessionmaker[AsyncSession]
 

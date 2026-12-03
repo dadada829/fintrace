@@ -60,7 +60,14 @@ from datetime import date
 from decimal import Decimal
 
 from app.facts.authority import table_authority
-from app.facts.metric_dict import MetricDef, by_code, match_metric, normalize_label
+from app.facts.metric_dict import (
+    ANNUAL_COMPARISON_CODES,
+    OPENING_BALANCE_CODES,
+    MetricDef,
+    by_code,
+    match_metric,
+    normalize_label,
+)
 from app.facts.models import (
     ExtractionGap,
     FactCandidate,
@@ -772,6 +779,12 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
         # confidence<0.8 反推两个字段）。单位没解析出来的表 unit_source 也标记
         # None —— 那种候选本来就因口径不全进 gaps，不猜来源。
         unit_source = _UNIT_SOURCES.get(table.unit_source) if table.unit is not None else None
+        # The closing cash row uses the end of the cash-flow column as an instant.
+        fact_period_type = (
+            metric.period_type
+            if inline_bound or metric.code == "cash_at_end_of_period"
+            else period_type
+        )
         for (period, cell_scope), (cell_at, value) in values.items():
             col = cell_at[1]
             from app.facts.note_durations import expense_source_sign_conflict
@@ -816,8 +829,10 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                 source_cell=(row_idx, col),
                 label=candidate_label,
                 period_end=period.period_end,
-                period_start=period.period_start,
-                period_type=metric.period_type if inline_bound else period_type,
+                period_start=None
+                if fact_period_type is PeriodType.POINT_IN_TIME
+                else period.period_start,
+                period_type=fact_period_type,
                 period_precision=precision,
                 scope=cell_scope,
                 unit="per_share" if metric.code in {"basic_eps", "diluted_eps"} else table.unit,
@@ -843,7 +858,110 @@ def extract_table(table: TableData, *, scope: Scope | None = None) -> Extraction
                 candidates.append((replace(candidate, metric_code="net_sales"), label))
 
     kept = _prefer_own_total_rows(candidates, gaps, table_ordinal=table.ordinal)
+    kept.extend(_annual_comparison_facts(table, periods, kept))
+    kept.extend(_annual_opening_balances(table, periods, kept))
     return ExtractionResult(table.ordinal, kind, tuple(kept), tuple(gaps))
+
+
+def _annual_comparison_facts(
+    table: TableData, periods: dict[int, ColumnPeriod], candidates: list[FactCandidate]
+) -> list[FactCandidate]:
+    """Keep both annual columns of the same line independently of global Fact deduplication."""
+    if (
+        table.extractor not in {Extractor.PDF_LINES, Extractor.PDF_TEXT}
+        or table.title not in {"合并资产负债表", "合并利润表", "合并损益表", "合并现金流量表"}
+        or table.currency != "CNY"
+        or table_authority(table) != "statement"
+        or len(periods) != 2
+    ):
+        return []
+    prior, current = sorted(periods.values(), key=lambda period: period.period_end)
+    if current.period_end != date(prior.period_end.year + 1, 12, 31):
+        return []
+    for period in (prior, current):
+        start = (
+            None
+            if table.statement_kind is StatementKind.BALANCE_SHEET
+            else date(period.period_end.year, 1, 1)
+        )
+        if (
+            period.precision != PRECISION_EXACT
+            or period.period_start != start
+            or period.period_end != date(period.period_end.year, 12, 31)
+        ):
+            return []
+
+    pairs: dict[tuple[str, int], list[FactCandidate]] = {}
+    for fact in candidates:
+        if (
+            fact.metric_code in ANNUAL_COMPARISON_CODES
+            and fact.scope is Scope.CONSOLIDATED
+            and fact.period_precision is PeriodPrecision.EXACT
+            and fact.currency == "CNY"
+            and fact.source_cell is not None
+            and fact.is_complete()
+        ):
+            pairs.setdefault((fact.metric_code, fact.source_cell[0]), []).append(fact)
+
+    supported: list[FactCandidate] = []
+    for (metric, _), pair in pairs.items():
+        if len(pair) != 2 or {fact.period_end for fact in pair} != {
+            prior.period_end,
+            current.period_end,
+        }:
+            continue
+        latest, earlier = pair
+        if earlier.period_end == current.period_end:
+            latest, earlier = earlier, latest
+        if (latest.unit, latest.scale) != (earlier.unit, earlier.scale):
+            continue
+        current_code, prior_code = ANNUAL_COMPARISON_CODES[metric]
+        supported.extend(
+            (replace(latest, metric_code=current_code), replace(earlier, metric_code=prior_code))
+        )
+    return supported
+
+
+def _annual_opening_balances(
+    table: TableData, periods: dict[int, ColumnPeriod], candidates: list[FactCandidate]
+) -> list[FactCandidate]:
+    """Preserve the comparative balance published in this consolidated annual statement."""
+    if (
+        table.extractor not in {Extractor.PDF_LINES, Extractor.PDF_TEXT}
+        or table.title != "合并资产负债表"
+        or table.statement_kind is not StatementKind.BALANCE_SHEET
+        or table.currency != "CNY"
+        or table_authority(table) != "statement"
+    ):
+        return []
+    dates = {p.period_end for p in periods.values() if p.precision == PRECISION_EXACT}
+    if len(dates) != 2:
+        return []
+    opening, closing = sorted(dates)
+    if closing != date(opening.year + 1, 12, 31) or opening != date(opening.year, 12, 31):
+        return []
+
+    matched: dict[tuple[str, int, str | None, int | None], list[FactCandidate]] = {}
+    for fact in candidates:
+        if (
+            fact.metric_code in OPENING_BALANCE_CODES
+            and fact.period_end in dates
+            and fact.scope is Scope.CONSOLIDATED
+            and fact.period_type is PeriodType.POINT_IN_TIME
+            and fact.period_precision is PeriodPrecision.EXACT
+            and fact.currency == "CNY"
+            and fact.source_cell is not None
+            and fact.is_complete()
+        ):
+            key = (fact.metric_code, fact.source_cell[0], fact.unit, fact.scale)
+            matched.setdefault(key, []).append(fact)
+    return [
+        replace(first, metric_code=OPENING_BALANCE_CODES[first.metric_code])
+        for pair in matched.values()
+        if len(pair) == 2 and {fact.period_end for fact in pair} == dates
+        for first in pair
+        if first.period_end == opening
+    ]
 
 
 def _is_own_total_row(label_norm: str, metric: MetricDef) -> bool:

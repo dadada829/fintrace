@@ -134,7 +134,12 @@ def normalize_sina_report(
         start = date(end.year, 1, 1) if duration else None
         for label, code in SINA_FIELDS.items():
             metric = by_code(code)
-            if metric is None or (metric.period_type == PeriodType.DURATION) != duration:
+            closing_cash = code == "cash_at_end_of_period" and statement == "现金流量表"
+            if (
+                metric is None
+                or ((metric.period_type == PeriodType.DURATION) != duration and not closing_cash)
+                or (code == "cash_at_end_of_period" and not closing_cash)
+            ):
                 continue
             raw = row.get(label)
             if raw is None:
@@ -152,7 +157,7 @@ def normalize_sina_report(
                     value,
                     str(currency),
                     end,
-                    start,
+                    None if closing_cash else start,
                     scope,
                     metric.period_type,
                     ticker,

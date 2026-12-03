@@ -38,6 +38,7 @@ import re
 from app.facts.models import MetricDef, PeriodType
 from app.facts.source_semantics import metric_source_reason
 from app.ingest.models import StatementKind
+from app.ingest.pdf_labels import signed_income_label
 
 # 期间类型缩写，让字典可读
 _PIT = PeriodType.POINT_IN_TIME
@@ -331,6 +332,8 @@ _METRICS: tuple[MetricDef, ...] = (
             "total stockholders' deficit",
             "total equity",
             "所有者权益合计",
+            "所有者权益合计（含少数股东权益）",
+            "所有者权益（或股东权益） 合计",
             "股东权益合计",
             "所有者权益（或股东权益）合计",
         ),
@@ -388,6 +391,8 @@ _METRICS: tuple[MetricDef, ...] = (
             "total liabilities and stockholders equity",
             "total liabilities and equity",
             "负债和所有者权益总计",
+            "负债和股东权益总计",
+            "负债及股东权益总计",
         ),
     ),
     # ---------------- 利润表（duration） ----------------
@@ -432,7 +437,7 @@ _METRICS: tuple[MetricDef, ...] = (
         "Cost of revenues",
         StatementKind.INCOME_STATEMENT,
         _DUR,
-        ("cost of revenues", "cost of revenue", "cost of sales", "营业成本"),
+        ("cost of revenues", "cost of revenue", "cost of sales", "营业成本", "减：营业成本"),
     ),
     MetricDef(
         "gross_profit",
@@ -620,6 +625,7 @@ _METRICS: tuple[MetricDef, ...] = (
             "net income attributable to parent",
             "net income attributable to shareholders",
             "归属于母公司股东的净利润",
+            "归属于母公司所有者的净利润",
             "归母净利润",
         ),
     ),
@@ -683,7 +689,9 @@ _METRICS: tuple[MetricDef, ...] = (
             "net cash from investing activities",
             # 耐克 FY2024 实测措辞："Cash provided (used) by investing activities"。
             "cash provided (used) by investing activities",
+            "投资活动现金流量净额",
             "投资活动产生的现金流量净额",
+            "投资活动使用的现金流量净额",
         ),
     ),
     MetricDef(
@@ -700,7 +708,10 @@ _METRICS: tuple[MetricDef, ...] = (
             # 耐克 FY2024 实测措辞："Cash provided (used) by financing activities"。
             "net cash used by financing activities",
             "cash provided (used) by financing activities",
+            "筹资活动现金流量净额",
             "筹资活动产生的现金流量净额",
+            "筹资活动使用的现金流量净额",
+            "筹资活动(使用)/产生的现金流量净额",
         ),
     ),
     MetricDef(
@@ -729,11 +740,12 @@ _METRICS: tuple[MetricDef, ...] = (
         "期末现金及现金等价物余额",
         "Cash at end of period",
         StatementKind.CASH_FLOW,
-        _DUR,
+        _PIT,
         (
             "cash at end of period",
             "cash and cash equivalents at end of period",
             "期末现金及现金等价物余额",
+            "年末现金及现金等价物余额",
         ),
     ),
     # ---------------- 可计算比例（不直接抽取，由 committer 生成） ----------------
@@ -958,6 +970,22 @@ _METRICS: tuple[MetricDef, ...] = (
         calc_formula="net_income / total_revenue",
     ),
     MetricDef(
+        "opening_total_assets",
+        "期初资产总计",
+        "Assets at beginning of period",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        (),
+    ),
+    MetricDef(
+        "opening_total_equity",
+        "期初所有者权益合计",
+        "Equity at beginning of period",
+        StatementKind.BALANCE_SHEET,
+        _PIT,
+        (),
+    ),
+    MetricDef(
         "roe",
         "净资产收益率",
         "Return on equity",
@@ -999,7 +1027,63 @@ _METRICS: tuple[MetricDef, ...] = (
     ),
 )
 
-_BY_CODE: dict[str, MetricDef] = {metric.code: metric for metric in _METRICS}
+OPENING_BALANCE_CODES = {
+    "total_assets": "opening_total_assets",
+    "total_equity": "opening_total_equity",
+}
+
+A_SHARE_BASE_METRICS = frozenset(
+    {
+        "total_assets",
+        "total_current_assets",
+        "cash_and_equivalents",
+        "accounts_receivable_net",
+        "inventories",
+        "total_liabilities",
+        "total_current_liabilities",
+        "accounts_payable",
+        "total_equity",
+        "total_liabilities_and_equity",
+        "total_revenue",
+        "cost_of_revenue",
+        "operating_income",
+        "income_before_tax",
+        "net_income",
+        "net_income_attributable_parent",
+        "cfo_operating",
+        "cfi_investing",
+        "cff_financing",
+        "cash_at_end_of_period",
+    }
+)
+ANNUAL_COMPARISON_CODES = {
+    code: (f"annual_current_{code}", f"annual_comparative_{code}")
+    for code in sorted(A_SHARE_BASE_METRICS)
+}
+ANNUAL_COMPARISON_BASE = {
+    support_code: code for code, pair in ANNUAL_COMPARISON_CODES.items() for support_code in pair
+}
+_ANNUAL_COMPARISON_METRICS = tuple(
+    MetricDef(
+        support_code,
+        f"本报告{label}{metric.name_cn}",
+        f"{name} {metric.name_en}",
+        metric.statement,
+        metric.period_type,
+        (),
+    )
+    for metric in _METRICS
+    if metric.code in ANNUAL_COMPARISON_CODES
+    for support_code, label, name in zip(
+        ANNUAL_COMPARISON_CODES[metric.code],
+        ("本期", "比较期"),
+        ("Reported", "Comparative"),
+        strict=True,
+    )
+)
+_BY_CODE: dict[str, MetricDef] = {
+    metric.code: metric for metric in (*_METRICS, *_ANNUAL_COMPARISON_METRICS)
+}
 # 别名 → code。**构建期就去重并让冲突显式失败**：静默取一个会让词表悄悄失效
 # （ADR-0014 的教训），而"两个指标抢同一个别名"必须由人裁决。
 _BY_ALIAS: dict[str, str] = {}
@@ -1024,9 +1108,9 @@ _BY_CODE_EXCLUDES: dict[str, tuple[re.Pattern[str], ...]] = {
 }
 
 
-def all_metrics() -> tuple[MetricDef, ...]:
-    """全部指标定义（供 `metric_dict` 表种子与测试用）。"""
-    return _METRICS
+def all_metrics(*, include_annual_comparison: bool = False) -> tuple[MetricDef, ...]:
+    """可查询指标。入库播种另包含与报告列绑定的内部计算输入。"""
+    return (*_METRICS, *_ANNUAL_COMPARISON_METRICS) if include_annual_comparison else _METRICS
 
 
 def by_code(code: str) -> MetricDef | None:
@@ -1042,7 +1126,14 @@ def _normalize_label(label: str) -> str:
     """
     text = label.strip().lower()
     text = " ".join(text.split())
-    return text.strip(" .:;，。")
+    text = text.strip(" .:;，。")
+    # PDF cells may wrap within the Chinese synonym in this standard balance-sheet row.
+    if re.fullmatch(
+        r"负债[和及]所有者权益(?:（或股东权益）|\(或股东权益\))总计", text.replace(" ", "")
+    ):
+        return "负债和所有者权益总计"
+    # This parenthetical explains the sign convention without changing ownership.
+    return signed_income_label(text) or text
 
 
 def normalize_label(label: str) -> str:

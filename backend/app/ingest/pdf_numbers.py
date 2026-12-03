@@ -6,11 +6,112 @@ import re
 from collections.abc import Sequence
 from typing import Any
 
-from app.ingest.models import TableData
+from app.ingest.models import BBox, Extractor, TableData
 from app.ingest.normalize import parse_number
+from app.ingest.statements import chinese_scoped_statement_title
 
 _GRID_NUMBER_FRAGMENT = re.compile(r"^[\d\s,.()\-]+$")
 _COMPLETE_NEGATIVE = re.compile(r"^\(-?\d[\d,.]*\)$")
+_YEAR_COLUMN = re.compile(r"(?:19|20)\d{2}\s*年(?:度)?")
+
+
+def restore_split_cash_amount_column(
+    table: TableData, words: Sequence[tuple[Any, ...]], ordinal: int
+) -> TableData | None:
+    """Restore a text-grid boundary only where original words prove one annual column."""
+    if (
+        table.extractor is not Extractor.PDF_TEXT
+        or chinese_scoped_statement_title(table.title or "") != "合并现金流量表"
+        or table.context_error
+        or table.spans
+        or table.table_bbox is None
+        or table.n_cols < 4
+        or any(len(row) != table.n_cols for row in table.grid)
+    ):
+        return None
+    left = table.n_cols - 3
+    right = left + 1
+    headings = [
+        row
+        for row, cells in enumerate(table.grid[:4])
+        if not cells[left]
+        and _YEAR_COLUMN.fullmatch(cells[right] or "")
+        and _YEAR_COLUMN.fullmatch(cells[-1] or "")
+        and int((cells[right] or "")[:4]) == int((cells[-1] or "")[:4]) + 1
+    ]
+    if len(headings) != 1:
+        return None
+    header = headings[0]
+    last_amount_row = max(
+        (row for row, cells in enumerate(table.grid) if parse_number(cells[-1]) is not None),
+        default=header,
+    )
+    restored = {}
+    for row in range(last_amount_row + 1):
+        cells = table.grid[row]
+        if not cells[left]:
+            continue
+        left_box = table.cell_bboxes.get((row, left))
+        right_box = table.cell_bboxes.get((row, right))
+        merged = (cells[left] or "") + (cells[right] or "")
+        if (
+            row <= header
+            or left_box is None
+            or right_box is None
+            or left_box.x1 != right_box.x0
+            or not cells[right]
+            or parse_number(cells[-1]) is None
+            or parse_number(merged) is None
+        ):
+            return None
+        matches = [
+            word
+            for word in words
+            if word[4] == merged
+            and left_box.x0 - 1 <= word[0] < left_box.x1 < word[2] <= right_box.x1 + 1
+            and right_box.y0 <= (word[1] + word[3]) / 2 < right_box.y1
+        ]
+        if len(matches) != 1:
+            return None
+        restored[row] = BBox(left_box.x0, right_box.y0, right_box.x1, right_box.y1)
+    if len(restored) < 2:
+        return None
+
+    grid = [cells[:left] + cells[right:] for cells in table.grid[: last_amount_row + 1]]
+    bboxes = {
+        (row, col - (col > left)): box
+        for (row, col), box in table.cell_bboxes.items()
+        if row <= last_amount_row and col != left
+    }
+    raw_overrides = {
+        (row, col - (col > left)): value
+        for (row, col), value in table.raw_overrides.items()
+        if row <= last_amount_row and col != left and (row not in restored or col != right)
+    }
+    for row, bbox in restored.items():
+        grid[row][left] = (table.grid[row][left] or "") + (table.grid[row][right] or "")
+        bboxes[row, left] = bbox
+    recovered = TableData(
+        grid=grid,
+        cell_bboxes=bboxes,
+        raw_overrides=raw_overrides,
+        page_no=table.page_no,
+        pages=table.pages.copy(),
+        row_pages=table.row_pages[: len(grid)],
+        row_bboxes=[
+            [bboxes.get((row, col)) for col in range(len(cells))] for row, cells in enumerate(grid)
+        ],
+        ordinal=ordinal,
+        extractor=table.extractor,
+        table_bbox=BBox(
+            table.table_bbox.x0,
+            table.table_bbox.y0,
+            table.table_bbox.x1,
+            max(box.y1 for box in bboxes.values()),
+        ),
+    )
+    recovered.quality.extraction_parameters = {"strategy": "native_split_annual_amount"}
+    return recovered
 
 
 def repair_pdf_numeric_cells(table: TableData, words: Sequence[tuple[Any, ...]]) -> None:

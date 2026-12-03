@@ -36,6 +36,8 @@ from app.ingest.models import (
     TableData,
 )
 from app.ingest.normalize import (
+    CN_ACCOUNTING_YEAR,
+    CN_ANNUAL_REPORT_PERIOD,
     detect_explicit_currency,
     detect_report_currencies,
     normalize_text,
@@ -44,18 +46,6 @@ from app.ingest.normalize import (
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.ingest")
-
-_REPORT_PERIOD = re.compile(
-    r"报告期(?:内)?(?:、(?:本期|本年))*\s*指\s*"
-    r"(?P<year>(?:19|20)\d{2})\s*年\s*0?1\s*月\s*0?1\s*日\s*(?:至|到)\s*"
-    r"(?P=year)\s*年\s*12\s*月\s*31\s*日"
-)
-_ACCOUNTING_YEAR = re.compile(
-    r"^\s*(?:本集团|本公司及本集团)会计年度采用公历年度\s*[，,]\s*即每年自\s*"
-    r"(?P<start_month>\d{1,2})\s*月\s*(?P<start_day>\d{1,2})\s*日\s*起\s*至\s*"
-    r"(?P<end_month>\d{1,2})\s*月\s*(?P<end_day>\d{1,2})\s*日\s*止\s*。?",
-    re.MULTILINE,
-)
 
 # 页级文本抽取上限：整份 PDF 的文本用于检索，但单页超长时截断，
 # 避免异常 PDF 把内存吃光（实测最大样本 643 页）。
@@ -185,6 +175,8 @@ def extract_pages(
     report_periods: dict[str, dict[str, str | int]] = {}
     accounting_years: dict[tuple[int, ...], dict[str, str | int]] = {}
     current_authority = "unknown"
+    pending_balance_heading = None
+    pending_cash_flow_heading = None
 
     with pymupdf.open(stream=data, filetype="pdf") as doc:
         # 序号是**文档级**的（跨页连续），与 HTML 路径一致 —— `TableData.ordinal`
@@ -193,12 +185,14 @@ def extract_pages(
         ordinal = 0
         for page_index in range(doc.page_count):
             page = doc[page_index]
+            previous_balance_heading, pending_balance_heading = pending_balance_heading, None
+            previous_cash_flow_heading, pending_cash_flow_heading = pending_cash_flow_heading, None
             # Selected-page probes still need unambiguous report currency context
             # from the front matter. Only plain text is read on skipped pages.
             raw_text = page.get_text()
             report_currencies.update(detect_report_currencies(raw_text))
             if page_index < 10:
-                for match in _REPORT_PERIOD.finditer(raw_text):
+                for match in CN_ANNUAL_REPORT_PERIOD.finditer(raw_text):
                     year = match["year"]
                     report_periods[year] = {
                         "report_period_start": f"{year}-01-01",
@@ -206,7 +200,7 @@ def extract_pages(
                         "report_period_text": match[0],
                         "report_period_page": page_index + 1,
                     }
-            for match in _ACCOUNTING_YEAR.finditer(raw_text):
+            for match in CN_ACCOUNTING_YEAR.finditer(raw_text):
                 bounds = tuple(map(int, match.groups()))
                 accounting_years.setdefault(
                     bounds,
@@ -262,8 +256,20 @@ def extract_pages(
                 text_layer_ok=bool(raw_text.strip()),
             )
             tables, table_bboxes = _extract_page_tables(page, page_no, start_ordinal=ordinal)
-            from app.ingest.pdf_context import annotate_pdf_authority, annotate_pdf_context
-            from app.ingest.pdf_numbers import repair_pdf_numeric_cells
+            from app.ingest.pdf_context import (
+                annotate_pdf_authority,
+                annotate_pdf_context,
+                bind_detached_balance_heading,
+                bind_detached_cash_flow_heading,
+                detached_balance_heading,
+                detached_cash_flow_heading,
+                text_lines,
+            )
+            from app.ingest.pdf_numbers import (
+                repair_pdf_numeric_cells,
+                restore_split_cash_amount_column,
+            )
+            from app.ingest.pdf_quality import source_word_fragments
 
             words = page.get_text("words")
             native = _annual_statement_word_grid(page, page_no, ordinal + len(tables), words)
@@ -273,7 +279,28 @@ def extract_pages(
                     table_bboxes.append(native.table_bbox)
             for table in tables:
                 repair_pdf_numeric_cells(table, words)
-                annotate_pdf_context(table, page_dict)
+                annotate_pdf_context(table, page_dict, words=words)
+            for table in list(tables):
+                restored = restore_split_cash_amount_column(table, words, ordinal + len(tables))
+                if restored is not None:
+                    restored.source_fragments = source_word_fragments(restored, words)
+                    annotate_pdf_context(restored, page_dict, words=words)
+                    tables.append(restored)
+                    if restored.table_bbox is not None:
+                        table_bboxes.append(restored.table_bbox)
+            if previous_balance_heading is not None:
+                bind_detached_balance_heading(tables, previous_balance_heading, page_data.height)
+            if previous_cash_flow_heading is not None or "现金流量表" in raw_text:
+                lines = text_lines(page_dict)
+                if previous_cash_flow_heading is not None:
+                    bind_detached_cash_flow_heading(
+                        tables, previous_cash_flow_heading, lines, page_data.height
+                    )
+                pending_cash_flow_heading = detached_cash_flow_heading(lines, page_data.height)
+            if any(title in raw_text for title in ("合并资产负债表", "母公司资产负债表")):
+                pending_balance_heading = detached_balance_heading(
+                    text_lines(page_dict), page_data.height
+                )
             current_authority = annotate_pdf_authority(tables, page_dict, current_authority)
             page_data.tables.extend(tables)
             ordinal += len(tables)
@@ -544,6 +571,7 @@ def _clipped_label_view(
     text 策略按重复对齐推断边界，缩进行较多时会切掉短科目的前缀。
     只接受跨越左边界、同一行唯一且以原格全文结尾的完整非数值词。
     行边界和其他列固定；重新抽取后任何非首列变化都会拒收。
+    仅移入能逐行证明的首列修复，重抽引起的其他首列变化不进入补充视图。
     """
     if original.table_bbox is None or original.page_no is None:
         return None
@@ -603,18 +631,35 @@ def _clipped_label_view(
     if len(restored.grid) != len(original.grid):
         return None
     proven_rows = {proof["row"]: normalize_text(proof["word"]) for proof in proofs}
-    for row_index, (before, after) in enumerate(zip(original.grid, restored.grid, strict=True)):
+    for before, after in zip(original.grid, restored.grid, strict=True):
         if len(before) != len(after) or before[1:] != after[1:]:
             return None
-        if before[0] != after[0] and after[0] != proven_rows.get(row_index):
-            return None
-    if not any(restored.grid[p["row"]][0] == normalize_text(p["word"]) for p in proofs):
+    verified = {row for row, word in proven_rows.items() if restored.grid[row][0] == word}
+    if not verified:
         return None
+    for row, cells in enumerate(original.grid):
+        if row in verified:
+            continue
+        restored.grid[row][0] = cells[0]
+        cell = (row, 0)
+        if cell in original.cell_bboxes:
+            restored.cell_bboxes[cell] = original.cell_bboxes[cell]
+        else:
+            restored.cell_bboxes.pop(cell, None)
+        restored.row_bboxes[row][0] = original.cell_bboxes.get(cell)
+        restored.raw_overrides.pop(cell, None)
+        if cell in original.raw_overrides:
+            restored.raw_overrides[cell] = original.raw_overrides[cell]
+    original.clipped_label_rows.update(verified)
     restored.quality.extraction_parameters = {
         "strategy": "explicit",
         "label_boundary_original_ordinal": original.ordinal,
         "label_boundary_original_x0": str(left),
-        "label_boundary_proofs": json.dumps(proofs, ensure_ascii=False, sort_keys=True),
+        "label_boundary_proofs": json.dumps(
+            [proof for proof in proofs if proof["row"] in verified],
+            ensure_ascii=False,
+            sort_keys=True,
+        ),
     }
     return restored
 
@@ -647,10 +692,12 @@ def _needs_aligned_text_fallback(page: object, tables: list[TableData]) -> bool:
         if (match := STATEMENT_TITLE.search(text)) is not None
         and is_statement_title_line(text, match.group(0))
     }
+    if len(titles) != 1:
+        return False
+    title = titles.pop()
     return (
-        len(titles) == 1
-        and match_anchors(TableData(grid=[], title=next(iter(titles))))[0]
-        is StatementKind.INCOME_STATEMENT
+        title == "合并资产负债表"
+        or match_anchors(TableData(grid=[], title=title))[0] is StatementKind.INCOME_STATEMENT
     )
 
 

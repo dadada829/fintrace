@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import re
 
-from app.ingest.models import ExtractQuality, StatementKind, TableData
+from app.ingest.models import Extractor, ExtractQuality, StatementKind, TableData
 from app.ingest.normalize import is_blank, normalize_text, parse_number
 
 # ---------------------------------------------------------------------------
@@ -211,7 +211,20 @@ def compute_quality(table: TableData, *, anchor_hits: tuple[str, ...] = ()) -> E
     }
     total = 0
     numeric = 0
+    native_statement_layout = (
+        table.extractor in {Extractor.PDF_LINES, Extractor.PDF_TEXT}
+        and table.currency == "CNY"
+        and table.unit is not None
+        and table.unit_source == "table"
+        and (table.title or "").startswith("合并")
+        and len(table.period_labels) >= 2
+        and not table.context_error
+    )
     for row in table.grid:
+        # A native statement can contain inserted spacer rows between every
+        # printed line. Keep their locators without treating them as data cells.
+        if native_statement_layout and all(cell is None or is_blank(cell) for cell in row):
+            continue
         for col, cell in enumerate(row):
             if col not in content_columns or cell is None:
                 continue

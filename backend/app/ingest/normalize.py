@@ -112,6 +112,20 @@ _UNIT_DECLARATION_GUIDE_RE = re.compile(
     r"(?:\bin|\bdollars\s+in|\bper|\busd|\brmb|\$|单位\s*[:：]|人民币|美元|港元)\s*$", re.I
 )
 _UNIT_DECLARATION_LOOKBACK = 24
+_CN_STATEMENT_SECTION_UNIT = re.compile(
+    r"财务附注中报表的单位为[:：]\s*(?P<unit>亿元|万元|千元|元)[。]?"
+)
+CN_ANNUAL_REPORT_PERIOD = re.compile(
+    r"报告期(?:内)?(?:、(?:本期|本年))*\s*指\s*"
+    r"(?P<year>(?:19|20)\d{2})\s*年\s*0?1\s*月\s*0?1\s*日\s*(?:至|到)\s*"
+    r"(?P=year)\s*年\s*12\s*月\s*31\s*日"
+)
+CN_ACCOUNTING_YEAR = re.compile(
+    r"^\s*(?:本集团|本公司及本集团)会计年度采用公历年度\s*[，,]\s*即每年自\s*"
+    r"(?P<start_month>\d{1,2})\s*月\s*(?P<start_day>\d{1,2})\s*日\s*起\s*至\s*"
+    r"(?P<end_month>\d{1,2})\s*月\s*(?P<end_day>\d{1,2})\s*日\s*止\s*。?",
+    re.MULTILINE,
+)
 
 UnitDeclarationKind = Literal["none", "declaration", "prose"]
 
@@ -327,6 +341,9 @@ def detect_unit_declaration(text: str | None) -> tuple[str | None, int | None, U
     normalized = normalize_text(text)
     if _UNSCALED_RENMINBI.fullmatch(normalized):
         return "元", 1, "declaration"
+    if statement_unit := _CN_STATEMENT_SECTION_UNIT.fullmatch(normalized):
+        label, scale = detect_unit_scale(f"单位：{statement_unit['unit']}")
+        return label, scale, "declaration"
     best_start = -1
     best_label: str | None = None
     best_scale: int | None = None
@@ -372,6 +389,10 @@ def detect_explicit_currency(text: str | None) -> str | None:
 def chinese_amount_declaration(text: str) -> tuple[frozenset[str], frozenset[int]] | None:
     """Read standalone Chinese statement currency and monetary-unit fields."""
     compact = re.sub(r"\s+", "", normalize_text(text)).strip("。;；")
+    if compact.startswith(("(", "（")) and compact.endswith((")", "）")):
+        compact = compact[1:-1]
+    if compact.startswith("金额单位"):
+        compact = compact.removeprefix("金额")
     name = r"(?:人民币|RMB|CNY|美元|USD|港元|港币|HKD|欧元|EUR)"
     unit = rf"(?:(?:{name})?(?:亿元|万元|千元|元)|(?:千|万|亿)?{name})"
     if not re.fullmatch(

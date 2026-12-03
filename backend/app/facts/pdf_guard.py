@@ -9,6 +9,7 @@ from app.facts.models import MetricDef
 from app.facts.source_semantics import source_metric_contexts
 from app.ingest.models import Extractor, StatementKind, TableData
 from app.ingest.normalize import is_blank, parse_number
+from app.ingest.periods import source_column_roles
 
 _PDF = frozenset({Extractor.PDF_LINES, Extractor.PDF_TEXT})
 _ENUMERATION = re.compile(
@@ -28,6 +29,10 @@ _CN_NOTE_PARENTHESIZED = re.compile(
 _CN_NOTE_SUBITEM = re.compile(
     r"^[一二三四五六七八九十]+、(?:（[一二三四五六七八九十]+）|\([一二三四五六七八九十]+\))$"
 )
+_CN_NUMBERED_NOTE_SUBITEM = re.compile(
+    r"^[一二三四五六七八九十]+、\d{1,3}(?:（\d{1,3}）|\(\d{1,3}\))$"
+)
+_CN_NOTE_NUMBER = re.compile(r"\d{1,3}[、.]")
 _PER_SHARE_UNIT = re.compile(r"[（(]\s*(?:人民币)?元\s*/\s*(?:股|每股)\s*[）)]$")
 _ALLOWANCE_AMOUNT = r"\$(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 _RECEIVABLE_NET_ALLOWANCES = re.compile(
@@ -35,9 +40,13 @@ _RECEIVABLE_NET_ALLOWANCES = re.compile(
 )
 
 
+def strip_statement_label_number(text: str) -> str:
+    return _ENUMERATION.sub("", text.strip()).strip()
+
+
 def canonical_label(text: str) -> str:
     """去掉编号/脚注和中文排版空格，保留英文词间边界。"""
-    text = _ENUMERATION.sub("", text.strip())
+    text = strip_statement_label_number(text)
     text = re.sub(r"\s+[$¥￥€£]$", "", text)
     text = re.sub(r"\s*[（(](?:[a-z]|\d{1,2}|亏损[^）)]*|净亏损[^）)]*)[）)]$", "", text)
     normalized = normalize_label(text)
@@ -137,6 +146,8 @@ def pdf_row_error(
         return "PDF 质量闸门未通过"
     if not isinstance(row_idx, int) or row_idx < 0 or row_idx >= len(table.grid):
         return f"源行越界：row {row_idx} 不在表格 {len(table.grid)} 行范围内"
+    if row_idx in table.clipped_label_rows:
+        return "原页同一行证实 PDF 标签左侧被截断"
     row = table.grid[row_idx]
     raw_label = label if label is not None else row[pdf_label_column(table, row_idx)] or ""
     label = canonical_label(raw_label)
@@ -160,6 +171,7 @@ def pdf_row_error(
     # 期间映射以外的尾列可能把未选期间（例如 1–9 月两年值）粘成一格；
     # 它不能改变当前已识别数值列的标签完整性。
     last_value_column = max(value_cols, default=table.label_column)
+    first_value_column = min(value_cols, default=table.n_cols)
     for col, cell in enumerate(row[table.label_column + 1 :], start=table.label_column + 1):
         if col > last_value_column:
             break
@@ -168,16 +180,25 @@ def pdf_row_error(
         if _NOTE.fullmatch(cell.strip()):
             continue
         if (
-            col < min(value_cols, default=table.n_cols)
+            col < first_value_column
             and re.fullmatch(r"\d{1,3}\s*\(", cell.strip())
             and any(p["row"] == row_idx and p["col"] > col for p in table.numeric_cell_repairs)
         ):
             # 例如“43 (”：括号被抽表边界带进附注格，但本行原页完整金额已单独证明。
             continue
-        if col < min(value_cols, default=table.n_cols) and (
+        if col < first_value_column and (
             _CN_NOTE.fullmatch(cell.strip())
             or _CN_NOTE_PARENTHESIZED.fullmatch(cell.strip())
             or _CN_NOTE_SUBITEM.fullmatch(re.sub(r"\s+", "", cell))
+        ):
+            continue
+        if (
+            col < first_value_column
+            and any(
+                pattern.fullmatch(re.sub(r"\s+", "", cell))
+                for pattern in (_CN_NOTE_NUMBER, _CN_NOTE_PARENTHESIZED, _CN_NUMBERED_NOTE_SUBITEM)
+            )
+            and source_column_roles(table).get(str(col)) == "note_reference"
         ):
             continue
         if parse_number(cell) is None and cell.strip() not in normalize_label(raw_label):

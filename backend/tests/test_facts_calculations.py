@@ -78,6 +78,18 @@ def test_formula_rejects_unlisted_syntax(formula):
         evaluate_formula(formula, {"x": Decimal(1)})
 
 
+def test_roe_prefers_reported_opening_balance_over_prior_closing_value():
+    income = fact("net_income", "25", period_type="duration", period_start=date(2024, 1, 1))
+    closing = fact("total_equity", "300")
+    prior = fact("total_equity", "100", period_end=date(2023, 12, 31))
+    restated = fact("opening_total_equity", "200", period_end=date(2023, 12, 31))
+
+    result = calculate_metric("roe", [income, prior, restated, closing])
+
+    assert result.value == Decimal("0.1")
+    assert result.input_fact_ids == (income.fact_id, restated.fact_id, closing.fact_id)
+
+
 def test_zero_denominator_and_missing_period_are_gaps():
     inputs = [
         fact("net_income", "10", period_type="duration", period_start=date(2024, 1, 1)),

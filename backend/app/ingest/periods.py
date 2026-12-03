@@ -109,6 +109,15 @@ def _header_scan_end(table: TableData) -> int:
     return end
 
 
+def is_note_reference_heading(text: str) -> bool:
+    return (
+        re.fullmatch(
+            r"notes?|附注(?:\s*(?:编号|[一二三四五六七八九十]+))?|注释", text.strip(), re.I
+        )
+        is not None
+    )
+
+
 def source_column_roles(table: TableData) -> dict[str, str]:
     """只记录可见列头证明的附注号和实体组成列；供取值和写入共同使用。"""
     from app.ingest.header import header_path_levels
@@ -122,16 +131,12 @@ def source_column_roles(table: TableData) -> dict[str, str]:
     has_aggregate = any(
         aggregate.fullmatch(part.strip()) for parts in levels.values() for part in parts
     )
-    roles = {}
+    roles = {str(col): "note_reference" for col in table.note_reference_columns}
     for col, parts in levels.items():
-        notes = [
-            i
-            for i, part in enumerate(parts)
-            if re.fullmatch(r"notes?|附注(?:编号)?|注释", part.strip(), re.I)
-        ]
+        notes = [i for i, part in enumerate(parts) if is_note_reference_heading(part)]
         if notes and not any(_YEAR_RE.search(part) for part in parts[notes[-1] + 1 :]):
             roles[str(col)] = "note_reference"
-        elif partitioned and has_aggregate:
+        elif str(col) not in roles and partitioned and has_aggregate:
             group = [
                 "consolidated_total" if aggregate.fullmatch(part.strip()) else "entity_subset"
                 for part in parts
@@ -324,6 +329,45 @@ def numeric_column_for_header(
     if len(distances_by_index) > 1 and distances_by_index[1][0] == distances_by_index[0][0]:
         return None
     return distances_by_index[0][1]
+
+
+def annotate_annual_balance_columns(table: TableData) -> None:
+    """Bind relative annual balance headers to the PDF's actual amount columns."""
+    context = table.quality.extraction_parameters
+    report_end = context.get("report_period_end")
+    if (
+        table.period_labels
+        or table.context_error
+        or table.source_authority == "mda"
+        or table.title not in {"合并资产负债表", "母公司资产负债表"}
+        or not isinstance(report_end, str)
+        or re.fullmatch(r"(?:19|20)\d{2}-12-31", report_end) is None
+        or context.get("report_period_start") != f"{report_end[:4]}-01-01"
+        or not context.get("report_period_text")
+        or not table.numeric_column_edges
+    ):
+        return
+    year = int(report_end[:4])
+    header = table.grid[: table.header_rows]
+    if any(_year_of(cell) is not None for row in header for cell in row if cell):
+        return  # Preserve an explicit period even if geometry could not align it.
+    labels = {"期末余额": year, "期初余额": year - 1}
+    assignments: dict[str, set[int]] = {label: set() for label in labels}
+    columns = sorted(table.numeric_column_edges)
+    for row, cells in enumerate(header):
+        for col, raw in enumerate(cells):
+            label = re.sub(r"\s+", "", raw or "")
+            box = table.cell_bboxes.get((row, col))
+            if label not in labels or box is None:
+                continue
+            target = numeric_column_for_header(table, row, col, columns)
+            if target is not None and abs(table.numeric_column_edges[target] - box.x1) <= 40:
+                assignments[label].add(target)
+    if any(len(targets) != 1 for targets in assignments.values()):
+        return
+    mapped = {next(iter(targets)): labels[label] for label, targets in assignments.items()}
+    if len(mapped) == 2:
+        table.period_labels = {col: f"{value}年12月31日" for col, value in mapped.items()}
 
 
 def _has_explicit_cn_annual_year(table: TableData, col: int, year: int) -> bool:

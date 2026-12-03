@@ -60,6 +60,7 @@ from app.facts.authority import (
     candidate_order_key,
     candidate_rank,
 )
+from app.facts.metric_dict import ANNUAL_COMPARISON_BASE
 from app.facts.models import Agreement, ExtractionGap, FactCandidate, PeriodType, Scope
 from app.facts.note_fees import FEE_EXPENSE_METRIC, FEE_METRICS, fee_statement_source_reason
 from app.facts.source_scope import stored_context_scope_reason
@@ -118,7 +119,7 @@ async def seed_metric_dict(session: AsyncSession) -> int:
     from app.facts.metric_dict import all_metrics
 
     rows = []
-    for metric in all_metrics():
+    for metric in all_metrics(include_annual_comparison=True):
         rows.append(
             {
                 "code": metric.code,
@@ -589,7 +590,7 @@ async def commit_facts(
                             # 完整分类列已用同原件主表证明；行名的资产合计不改变列的事实身份。
                             metric_context.pop("subset")
         semantic_error = stored_metric_source_reason(
-            candidate.metric_code,
+            ANNUAL_COMPARISON_BASE.get(candidate.metric_code, candidate.metric_code),
             metadata.get("source_row_labels", {}).get(str(source_cell[0])),
             context,
             metric_context,
