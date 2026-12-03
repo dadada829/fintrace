@@ -27,7 +27,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from sqlalchemy import Float, Select, and_, bindparam, column, func, select, text, true
+from sqlalchemy import Float, Select, and_, bindparam, column, false, func, or_, select, text, true
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.selectable import TextualSelect
@@ -37,6 +37,7 @@ from app.db.models.chunks import Chunk
 from app.db.models.ingest import Table, TableCell
 from app.facts.extractor import detect_scope
 from app.facts.metric_dict import MetricDef, normalize_label
+from app.facts.pdf_guard import strip_statement_label_number
 from app.observability.logging import get_logger
 from app.rag.bm25 import PARAMETERS, RANK_SQL, query_lexemes
 from app.rag.eps import EPS_METRICS, eps_metric_for_label, short_eps_metric
@@ -212,6 +213,12 @@ def build_lexical_stmt(
 
 def matches_statement_label(metric: MetricDef, label: str) -> bool:
     label = normalize_label(label)
+    if metric.code == "cash_at_end_of_period":
+        label = strip_statement_label_number(label)
+    if metric.code == "cost_of_revenue" and re.fullmatch(
+        r"减[:：]营业成本", strip_statement_label_number(label)
+    ):
+        label = "营业成本"
     if label in {"total cost of revenue", "total cost of revenues"}:
         label = label.removeprefix("total ")
     if label == "net income (loss)":
@@ -226,11 +233,22 @@ async def statement_rows(
     *,
     scoped_table_ids: Collection[uuid.UUID] = (),
     source_row_label: str | None = None,
+    include_untitled_cash: bool = False,
 ) -> set[uuid.UUID]:
     # Hydration uses the first nonempty cell as the row label. A later text cell
     # can nominate the row here, but cannot qualify it for an answer.
+    statement_kind = Table.statement_kind == metric.statement
+    if include_untitled_cash and metric.code == "cash_at_end_of_period":
+        untitled_cash = and_(
+            Table.title.is_(None),
+            Table.page_no > 1,
+            Table.statement_kind.in_(("other", "cash_flow")),
+        )
+        statement_kind = or_(statement_kind, untitled_cash)
+    else:
+        untitled_cash = false()
     stmt = (
-        select(Chunk.chunk_id, Table.table_id, Table.title, TableCell.norm_text)
+        select(Chunk.chunk_id, Table.table_id, Table.title, TableCell.norm_text, untitled_cash)
         .join(Table, Table.table_id == Chunk.table_id)
         .join(
             TableCell,
@@ -240,15 +258,15 @@ async def statement_rows(
             Chunk.doc_id.in_(doc_ids),
             Chunk.chunk_type == ChunkType.ROW.value,
             Table.doc_id == Chunk.doc_id,
-            Table.statement_kind == metric.statement,
+            statement_kind,
             TableCell.value_num.is_(None),
             TableCell.norm_text.is_not(None),
         )
     )
     return {
         chunk_id
-        for chunk_id, table_id, title, label in (await session.execute(stmt)).all()
-        if (detect_scope(title) is not None or table_id in scoped_table_ids)
+        for chunk_id, table_id, title, label, untitled in (await session.execute(stmt)).all()
+        if (detect_scope(title) is not None or table_id in scoped_table_ids or untitled)
         and (
             normalize_label(label) == normalize_label(source_row_label)
             if source_row_label is not None
@@ -355,6 +373,7 @@ async def retrieve_lexical_channel(
     space: EvidenceSpace,
     limit: int | None = None,
     statement_metric: MetricDef | None = None,
+    include_untitled_cash: bool = False,
 ) -> LexicalChannelResult:
     """一路词法召回（Narrative 或 Table 空间）。
 
@@ -384,7 +403,11 @@ async def retrieve_lexical_channel(
     if not docs:
         raise ValueError("allowed_doc_ids 为空：空集合不是全库（方案 F-01）")
     candidate_ids = (
-        await statement_rows(session, docs, statement_metric) if statement_metric else ()
+        await statement_rows(
+            session, docs, statement_metric, include_untitled_cash=include_untitled_cash
+        )
+        if statement_metric
+        else ()
     )
     stmt = _build_restoring_stmt(
         allowed_doc_ids=docs,

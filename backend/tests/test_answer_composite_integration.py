@@ -63,47 +63,40 @@ async def test_composite_uses_same_persisted_sources_and_metered_provider_steps(
             }
         )
         parsed = retrieve._parse(case.body)
-        guard = None
-        if supplement:
-            raw = _pdf(_METHOD)
-            if staged:
-                with pymupdf.open(stream=raw, filetype="pdf") as pdf:
-                    pdf[0].insert_text((50, 110), "12.5")
-                    raw = pdf.tobytes()
-            digest = sha256(raw).hexdigest()
-            anchor = case.numeric.items[0].source_fragments[0]
-            anchor.document_hash = fragment.document_hash = digest
-            fragment.locators = [SourceLocatorModel(page_no=1, bbox=[45, 60, 400, 95])]
-            if staged:
-                bounds = {
-                    region.quote: region.bbox
-                    for region in read_pdf_regions(raw, source_sha256=digest, pages=frozenset({1}))
-                    if region.kind == "line"
-                }
-                fragment.locators = [SourceLocatorModel(page_no=1, bbox=list(bounds[_TIMING]))]
-                anchor.quote = anchor.quote_normalized = "12.5"
-                anchor.quote_hash = quote_hash("12.5")
-                anchor.locators = [SourceLocatorModel(page_no=1, bbox=list(bounds["12.5"]))]
-            doc_id = UUID(anchor.doc_id)
+        raw = _pdf(_METHOD)
+        with pymupdf.open(stream=raw, filetype="pdf") as pdf:
+            pdf[0].insert_text((50, 110), "12.5")
+            raw = pdf.tobytes()
+        digest = sha256(raw).hexdigest()
+        anchor = case.numeric.items[0].source_fragments[0]
+        anchor.document_hash = fragment.document_hash = digest
+        bounds = {
+            region.quote: region.bbox
+            for region in read_pdf_regions(raw, source_sha256=digest, pages=frozenset({1}))
+            if region.kind == "line"
+        }
+        fragment.locators = [SourceLocatorModel(page_no=1, bbox=list(bounds[_TIMING]))]
+        anchor.quote = anchor.quote_normalized = "12.5"
+        anchor.quote_hash = quote_hash("12.5")
+        anchor.locators = [SourceLocatorModel(page_no=1, bbox=list(bounds["12.5"]))]
+        doc_id = UUID(anchor.doc_id)
 
-            async def guard(session, _step):
-                assert (
-                    await session.scalar(
-                        select(Document.file_hash).where(Document.doc_id == doc_id)
-                    )
-                    == digest
-                )
-
-            fixture_deps = retrieve._deps
-            case.request.app.state.resources = SimpleNamespace(engine=factory.kw["bind"])
-            monkeypatch.setattr(
-                retrieve,
-                "_deps",
-                lambda request: replace(
-                    fixture_deps(request),
-                    original_source=actual_deps(request).original_source,
-                ),
+        async def guard(session, _step):
+            assert (
+                await session.scalar(select(Document.file_hash).where(Document.doc_id == doc_id))
+                == digest
             )
+
+        fixture_deps = retrieve._deps
+        case.request.app.state.resources = SimpleNamespace(engine=factory.kw["bind"])
+        monkeypatch.setattr(
+            retrieve,
+            "_deps",
+            lambda request: replace(
+                fixture_deps(request),
+                original_source=actual_deps(request).original_source,
+            ),
+        )
         monkeypatch.setattr(
             upload_product, "_profile_query", AsyncMock(return_value=(parsed, guard))
         )
@@ -128,7 +121,7 @@ async def test_composite_uses_same_persisted_sources_and_metered_provider_steps(
                 for doc_id, fragment in by_doc.items()
             ]
         )
-        if supplement:
+        if aspect_coverage:
             await session.flush()
             session.add(
                 IngestJob(

@@ -30,10 +30,10 @@ from app.conversations.resolver import (
 from app.db.models.fact_jobs import FactProductionJob
 from app.db.models.ingest import Document
 from app.errors import ValidationError
-from app.facts.metric_dict import by_code
+from app.facts.metric_dict import ANNUAL_COMPARISON_CODES, by_code
 from app.facts.models import PeriodType, Scope
 from app.ingest.models import SourceKind
-from app.rag.models import ComparisonKind, ParsedQuery, PeriodWindow, ResolutionSource
+from app.rag.models import ComparisonKind, Intent, ParsedQuery, PeriodWindow, ResolutionSource
 from app.rag.query_analysis import (
     has_month_range_period,
     has_sub_annual_period,
@@ -139,8 +139,24 @@ def _calendar_window(period: PeriodWindow | None) -> bool:
     return (end.month, end.day) == (12, 31) and period.period_start in starts[period.period_type]
 
 
-def constrain_query(profile: AShareProfile, parsed: ParsedQuery) -> ParsedQuery:
+def constrain_query(
+    profile: AShareProfile, parsed: ParsedQuery, *, disclosure_topic: bool = False
+) -> ParsedQuery:
     constraints = parsed.constraints
+    if (
+        disclosure_topic
+        and parsed.intent is Intent.TEXT_EVIDENCE
+        and not parsed.looks_numeric
+        and parsed.comparison is None
+        and constraints.metric_code is not None
+        and constraints.metric_code not in profile.metric_codes
+        and parsed.sources.get("metric_code") is ResolutionSource.RULE
+    ):
+        # In a bound disclosure plan this is a lexical hint, not a second numeric request.
+        constraints = replace(constraints, metric_code=None)
+        parsed = replace(
+            parsed, sources={k: v for k, v in parsed.sources.items() if k != "metric_code"}
+        )
     if (
         constraints.scope not in {None, Scope.CONSOLIDATED}
         or (constraints.currency is not None and constraints.currency.upper() != "CNY")
@@ -154,12 +170,36 @@ def constrain_query(profile: AShareProfile, parsed: ParsedQuery) -> ParsedQuery:
     ):
         reject_profile("unsupported_profile", "指标、期间、币种或口径超出 A_SHARE_V1")
     if parsed.comparison is not None:
-        reject_profile(
-            "profile_comparison_pending", "该比较须通过 A_SHARE_V1 的可比性政策后才能执行"
-        )
+        if not profile.annual_yoy_same_report_enabled:
+            reject_profile(
+                "profile_comparison_pending", "该比较须通过 A_SHARE_V1 的可比性政策后才能执行"
+            )
+        period, base = constraints.period, parsed.comparison.base_period
+        if (
+            constraints.metric_code not in ANNUAL_COMPARISON_CODES
+            or parsed.comparison.output != "rate"
+            or period is None
+            or base is None
+            or base.period_end.year != period.period_end.year - 1
+            or len(constraints.allowed_doc_ids) != 1
+            or not any(
+                report.doc_id in constraints.allowed_doc_ids
+                and report.fiscal_year == period.period_end.year
+                for report in profile.reports
+            )
+        ):
+            reject_profile("profile_comparison_scope", "年度同比需要选定本期年报及合格基础指标")
     # These are retrieval predicates. They never supply missing source evidence.
+    formula = (
+        "(total_revenue - cost_of_revenue) / total_revenue"
+        if constraints.metric_code == "gross_margin"
+        else None
+    )
     return replace(
-        parsed, constraints=replace(constraints, scope=Scope.CONSOLIDATED, currency="CNY")
+        parsed,
+        constraints=replace(constraints, scope=Scope.CONSOLIDATED, currency="CNY"),
+        calculation_formula=formula,
+        a_share_annual_yoy=parsed.comparison is not None,
     )
 
 
@@ -176,6 +216,59 @@ _VALUE_QUESTION = re.compile(
     rf"(?P<expression>{'|'.join(map(re.escape, _VALUE_EXPRESSIONS))})"
     r"\s*(?:是多少|有多少|多少)[？?。]?"
 )
+_SAME_REPORT_YOY_CITATION = re.compile(
+    r"(?P<question>[^。！？?!]+同比[^。！？?!]*[？?。])\s*"
+    r"请引用(?:本|该|同一份)(?:年报|报告)的本期(?:列)?(?:和|及)上年比较列[。？?]?"
+)
+_ANNUAL_TREND = re.compile(
+    r"(?:请问\s*)?(?P<start>(?:19|20)\d{2})年\s*(?:至|到|[-–—])\s*"
+    r"(?P<end>(?:19|20)\d{2})年(?:度)?\s*(?P<subject>[^。！？?!]+?)"
+    r"(?:的)?(?:逐年金额(?:和|及))?(?:变化)?趋势(?:是什么|如何|怎样)?[。！？?!]?"
+    r"(?:\s*请引用各(?:年度)?年报(?:的)?本期列[。！？?!]?)?"
+)
+
+
+def annual_trend_expression(question: str) -> re.Match[str] | None:
+    return _ANNUAL_TREND.fullmatch(question.strip())
+
+
+def _resolve_annual_trend(
+    question: str,
+    expression: re.Match[str],
+    profile: AShareProfile,
+    resolve: Callable[[str], Resolution],
+) -> Resolution:
+    if not profile.annual_trend_enabled:
+        return UnsupportedQuestion("profile_trend_pending")
+    start, end = int(expression["start"]), int(expression["end"])
+    if end - start not in {1, 2}:
+        return UnsupportedQuestion("profile_trend_window")
+    result = resolve(f"{end}年{expression['subject']}是多少？")
+    if not isinstance(result, ResolvedQuestion):
+        return result
+    parsed = constrain_query(profile, result.parsed)
+    if (
+        parsed.comparison is not None
+        or parsed.constraints.metric_code not in ANNUAL_COMPARISON_CODES
+    ):
+        return UnsupportedQuestion("profile_trend_metric")
+    selected = parsed.constraints.allowed_doc_ids
+    years = tuple(range(start, end + 1))
+    reports = tuple(
+        sorted((r.fiscal_year, r.doc_id) for r in profile.reports if r.doc_id in selected)
+    )
+    if tuple(year for year, _ in reports) != years or {doc for _, doc in reports} != selected:
+        return UnsupportedQuestion("profile_trend_reports")
+    return replace(
+        result,
+        parsed=replace(
+            parsed,
+            query=question,
+            constraints=replace(parsed.constraints, period=None),
+            annual_trend_reports=reports,
+        ),
+        focus=result.focus.model_copy(update={"period": None}),
+    )
 
 
 class IntentProposal(BaseModel):
@@ -269,7 +362,14 @@ async def resolve_profile_question(
     clarification_reply: bool = False,
 ) -> Resolution:
     check_expression(question)
-    result = resolve(question)
+    if (trend := annual_trend_expression(question)) is not None:
+        return _resolve_annual_trend(question, trend, profile, resolve)
+    citation_request = (
+        _SAME_REPORT_YOY_CITATION.fullmatch(question.strip())
+        if profile.annual_yoy_same_report_enabled
+        else None
+    )
+    result = resolve(citation_request["question"] if citation_request is not None else question)
     if (
         isinstance(result, UnsupportedQuestion)
         and result.reason == "unsupported_expression"
@@ -288,9 +388,10 @@ async def resolve_profile_question(
         growth = result.growth_requirement
         if growth is not None:
             growth = replace(growth, numeric_query=constrain_query(profile, growth.numeric_query))
+        resolved_query = (
+            replace(result.parsed, query=question) if citation_request else result.parsed
+        )
         result = replace(
-            result,
-            parsed=constrain_query(profile, result.parsed),
-            growth_requirement=growth,
+            result, parsed=constrain_query(profile, resolved_query), growth_requirement=growth
         )
     return result

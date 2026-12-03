@@ -99,15 +99,19 @@ _AMOUNT_TARGET_RE = re.compile(
 _SHARE_RE = re.compile(r"占比|占.{0,4}比例|proportion|share of")
 _WHY_RE = re.compile(r"为什么|为何|原因|缘由|why", re.IGNORECASE)
 _DIAG_RE = re.compile(
-    r"是否|有没有问题|异常|对比|趋势|健康|质量|风险|怎么样|如何看待|analyse|analyze",
+    r"是否|有没有问题|异常|对比(?!例)|趋势|健康|质量|风险|怎么样|如何看待|analyse|analyze",
     re.IGNORECASE,
 )
 _NUMERIC_RE = re.compile(r"是多少|多少|金额|数值|多大|规模|有多少|how much|how many")
+_AMOUNT_POLICY_SUBJECT_RE = re.compile(
+    r"金额\s*(?:如何计量|怎么计量|的计量(?:方法|方式|口径)"
+    r"|(?:采用|使用|按照|依据|用|以|按)(?:什么|哪种|何种)计量(?:方法|方式|口径))"
+)
 _COMPUTE_MARK_RE = re.compile(r"计算|算一下|增长率|增长率是多少|compute|calculate")
 _DIRECT_VALUE_RE = re.compile(r"^\s*what\s+(?:is|are)\b", re.IGNORECASE)
 _POLICY_SUBJECT_RE = re.compile(
     r"政策|方法|方式|计量基础|计量依据|会计处理|确认原则|确认时点|确认条件|确认收入|收入确认"
-    r"|折算|汇率|保修|履约义务|运输|装卸|运费"
+    r"|适用(?:条件|范围)|折算|汇率|保修|履约义务|运输|装卸|运费"
     r"|\b(?:polic(?:y|ies)|methods?|accounting treatment|measurement basis|recognition criteria)\b",
     re.IGNORECASE,
 )
@@ -127,11 +131,12 @@ _OPEN_DESCRIPTION_RE = re.compile(
     re.IGNORECASE,
 )
 _DIAGNOSTIC_REQUEST_RE = re.compile(
-    r"是否|有没有问题|异常|对比|趋势|怎么样|如何看待|(?:质量|风险)(?:如何|怎样)|analyse|analyze|\bcompare\b",
+    r"是否|有没有问题|异常|对比(?!例)|趋势|怎么样|如何看待"
+    r"|(?:质量|风险)(?:如何|怎样)|analyse|analyze|\bcompare\b",
     re.IGNORECASE,
 )
 _POLICY_EVALUATION_RE = re.compile(
-    r"有没有问题|异常|对比|趋势|健康|质量|风险|怎么样|如何看待|合理|激进|保守"
+    r"有没有问题|异常|对比(?!例)|趋势|健康|质量|风险|怎么样|如何看待|合理|激进|保守"
     r"|故意|操纵|虚增|虚减|隐瞒|错报|违规"
     r"|analyse|analyze|\bcompare\b",
     re.IGNORECASE,
@@ -667,7 +672,7 @@ def _asks_for_value(text: str, metric_code: str | None) -> bool:
         flags=re.IGNORECASE,
     )[0]
     return bool(
-        _NUMERIC_RE.search(text)
+        _NUMERIC_RE.search(_AMOUNT_POLICY_SUBJECT_RE.sub("", text))
         or (
             metric_code and _DIRECT_VALUE_RE.search(text) and not _POLICY_SUBJECT_RE.search(subject)
         )
@@ -984,6 +989,8 @@ def lexical_query(parsed: ParsedQuery) -> str:
 def a_share_lexical_query(parsed: ParsedQuery, *, table_only: bool) -> str:
     """A reversible search-term projection for the reviewed A-share slice."""
     if table_only and (metric := by_code(parsed.constraints.metric_code or "")):
+        if metric.code == "cash_at_end_of_period":
+            return " ".join((metric.name_cn, "年末现金及现金等价物余额"))
         return metric.name_cn
     query = lexical_query(parsed)
     if parsed.intent is not Intent.TEXT_EVIDENCE:
@@ -1000,7 +1007,7 @@ def a_share_lexical_query(parsed: ParsedQuery, *, table_only: bool) -> str:
     return " ".join((query, *terms))
 
 
-def formula_input_codes(code: str) -> tuple[str, ...]:
+def formula_input_codes(code: str, formula: str | None = None) -> tuple[str, ...]:
     """可计算指标的输入 code 集合（供探针装载；与 calculations.py 同源）。
 
     公式来自指标字典（生产上由 `seed_metric_dict` 幂等播种，可随字典更新）。
@@ -1010,20 +1017,23 @@ def formula_input_codes(code: str) -> tuple[str, ...]:
     但带结构化 details 与 trace，消息里点名指标与公式原文。
     """
     metric = by_code(code)
-    if metric is None or not metric.is_computed or not metric.calc_formula:
+    if metric is None or not metric.is_computed:
+        return ()
+    formula = formula or metric.calc_formula
+    if not formula:
         return ()
     try:
-        tree = ast.parse(metric.calc_formula, mode="eval")
+        tree = ast.parse(formula, mode="eval")
     except SyntaxError as exc:
         raise ConfigError(
             f"指标 {code} 的计算公式不是合法表达式：{exc.msg}",
-            details={"metric_code": code, "calc_formula": metric.calc_formula},
+            details={"metric_code": code, "calc_formula": formula},
         ) from exc
     except ValueError as exc:
         # 空公式 / 含空字节等：parse 在词法阶段就拒，同样属于字典数据问题。
         raise ConfigError(
             f"指标 {code} 的计算公式无法解析",
-            details={"metric_code": code, "calc_formula": metric.calc_formula},
+            details={"metric_code": code, "calc_formula": formula},
         ) from exc
     return tuple(sorted({node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}))
 

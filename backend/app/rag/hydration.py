@@ -45,13 +45,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunks import Chunk
 from app.db.models.ingest import Block, Document, Table, TableCell
-from app.facts.metric_dict import normalize_label
+from app.facts.metric_dict import ANNUAL_COMPARISON_BASE, by_code, normalize_label
 from app.ingest.normalize import (
     chinese_amount_declaration,
     detect_report_currencies,
     normalize_text,
     parse_number,
 )
+from app.ingest.periods import is_note_reference_heading
 from app.ingest.statements import chinese_scoped_statement_title, consolidated_statement_heading
 from app.rag.eps import (
     EPS_PARENT_LABELS,
@@ -63,8 +64,9 @@ from app.rag.eps import (
 from app.rag.facts_scope import ScopedFactView
 from app.rag.original_html import OriginalHtmlRegion, read_html_regions
 from app.rag.original_pdf import (
+    ASharePresentation,
     OriginalPdfRegion,
-    read_pdf_cny_presentation,
+    read_pdf_a_share_presentation,
     read_pdf_regions,
     read_pdf_usd_presentation,
 )
@@ -104,6 +106,7 @@ class HydrationFailure(StrEnum):
     SOURCE_DELETED = "source_deleted"  # 源行（块/格/表/文档）已不存在
     SCOPE_VIOLATION = "scope_violation"  # 来源文档不属于允许集合
     STATEMENT_BOUNDARY = "statement_boundary"  # 原页标题证实本行属于其他报表
+    CLIPPED_ROW_LABEL = "clipped_row_label"  # 已证实抽表行名被截断
     QUOTE_MISMATCH = "quote_mismatch"  # 引文无法从原块/格组装（chunk 与源漂移）
     DUPLICATE_QUOTE_AMBIGUOUS = "duplicate_quote_ambiguous"  # 重复引文无稳定锚点可消歧
 
@@ -398,6 +401,9 @@ class HydrationSnapshot:
     fiscal_note_pages: Mapping[uuid.UUID, tuple[int, ...]] = field(default_factory=dict)
     original_failures: Mapping[uuid.UUID, HydrationFailure] = field(default_factory=dict)
     original_pdf_currencies: Mapping[uuid.UUID, OriginalPdfRegion] = field(default_factory=dict)
+    original_a_share_presentation: Mapping[uuid.UUID, ASharePresentation] = field(
+        default_factory=dict
+    )
     original_pdf_revenues: Mapping[uuid.UUID, tuple[RevenueReconciliation, ...]] = field(
         default_factory=dict
     )
@@ -452,17 +458,29 @@ async def attach_original_pdf_context(
             if cell.page_no:
                 pages.add(cell.page_no)
                 if (
+                    a_share_table_proof
+                    and not table.title
+                    and table.page_no == cell.page_no
+                    and cell.page_no > 1
+                    and cell.value_num is not None
+                    and cell.bbox
+                ):
+                    pages.add(cell.page_no - 1)
+                if (
                     table.page_no
                     and cell.value_num is not None
                     and cell.bbox
                     and chinese_scoped_statement_title(table.title or "")
                 ):
                     # A statement can change on an intervening page with no top-ranked row.
-                    pages.update(range(table.page_no, cell.page_no))
+                    pages.update(
+                        range(_preceding_statement_page(table) or table.page_no, cell.page_no)
+                    )
     for doc_id, pages in wanted.items():
         pages.update(snapshot.fiscal_note_pages.get(doc_id, ()))
     originals: dict[tuple[uuid.UUID, int], tuple[OriginalPdfRegion, ...]] = {}
     pdf_currencies: dict[uuid.UUID, OriginalPdfRegion] = {}
+    a_share_presentations: dict[uuid.UUID, ASharePresentation] = {}
     pdf_revenues: dict[uuid.UUID, tuple[RevenueReconciliation, ...]] = {}
     revenue_docs = {
         table.doc_id
@@ -522,9 +540,11 @@ async def attach_original_pdf_context(
                 if currency_proof is not None:
                     pdf_currencies[doc_id] = currency_proof
             if a_share_table_proof:
-                currency_proof = read_pdf_cny_presentation(raw, source_sha256=doc.file_hash)
-                if currency_proof is not None:
-                    pdf_currencies[doc_id] = currency_proof
+                presentation = read_pdf_a_share_presentation(raw, source_sha256=doc.file_hash)
+                if presentation is not None:
+                    a_share_presentations[doc_id] = presentation
+                    if presentation.currency is not None:
+                        pdf_currencies[doc_id] = presentation.currency
             if doc_id in revenue_docs:
                 pdf_revenues[doc_id] = read_revenue_reconciliations(
                     raw, source_sha256=doc.file_hash
@@ -546,6 +566,7 @@ async def attach_original_pdf_context(
         snapshot,
         original_pages=originals,
         original_pdf_currencies=pdf_currencies,
+        original_a_share_presentation=a_share_presentations,
         original_pdf_revenues=pdf_revenues,
         original_html_cells=html_cells,
         original_html_blocks=html_blocks,
@@ -805,7 +826,7 @@ def _pdf_eps_parent(
 
 
 def _native_numeric_bbox(
-    cell: NumericCell, original: Sequence[OriginalPdfRegion]
+    cell: NumericCell, original: Sequence[OriginalPdfRegion], *, allow_contained: bool = False
 ) -> tuple[float, float, float, float] | None:
     locator = cell.locator
     bbox = locator.bbox
@@ -820,10 +841,37 @@ def _native_numeric_bbox(
         and bbox[0] <= (line.bbox[0] + line.bbox[2]) / 2 < bbox[2]
         and line.bbox[2] <= bbox[2] + 2
         and bbox[1] <= (line.bbox[1] + line.bbox[3]) / 2 < bbox[3]
-        and abs((line.bbox[1] + line.bbox[3] - bbox[1] - bbox[3]) / 2) <= 2
+        and (
+            abs((line.bbox[1] + line.bbox[3] - bbox[1] - bbox[3]) / 2) <= 2
+            or (
+                allow_contained
+                and bbox[0] <= line.bbox[0]
+                and bbox[1] <= line.bbox[1]
+                and line.bbox[2] <= bbox[2]
+                and line.bbox[3] <= bbox[3]
+            )
+        )
     ]
     bounds = {line.bbox for line in matches}
-    return bounds.pop() if len(bounds) == 1 else None
+    if len(bounds) == 1:
+        return bounds.pop()
+    words = {line.bbox for line in matches if line.kind == "word"}
+    if len(words) != 1:
+        return None
+    word = words.pop()
+    leading = {line.bbox for line in matches if line.kind == "line" and line.leading_space}
+    trailing = {line.bbox for line in matches if line.kind == "line" and line.trailing_space}
+    height = word[3] - word[1]
+    # A padded line and its uniquely located word can describe the same token.
+    if all(
+        -0.5 <= word[0] - other[0] <= (height if other in leading else 0.5)
+        and abs(other[1] - word[1]) <= 0.5
+        and -0.5 <= other[2] - word[2] <= max(3, height * (1.5 if other in trailing else 0.3))
+        and abs(other[3] - word[3]) <= 0.5
+        for other in bounds
+    ):
+        return word
+    return None
 
 
 def _pdf_numeric_value_locator(
@@ -836,6 +884,195 @@ def _pdf_numeric_value_locator(
 
 _CNY_STATEMENT_TITLES = {"合并资产负债表", "合并利润表", "合并损益表", "合并现金流量表"}
 _CNY_UNITS = {1: "元", 1000: "千元", 10000: "万元", 100000000: "亿元"}
+_CN_CALENDAR_CAPTION = re.compile(r"((?:19|20)\d{2})年1月?[—–－\-至~～]12月")
+_CN_NOTE_NUMBER = re.compile(r"[一二三四五六七八九十]+、\d{1,3}(?:[（(]\d{1,3}[）)])?")
+_MIXED_CELL_AMOUNT = re.compile(r"-?\d[\d,]*(?:\.\d+)?|\(\d[\d,]*(?:\.\d+)?\)")
+
+
+def _a_share_note_amount(
+    cell: LoadedCell, locator: SourceLocator, native: Sequence[OriginalPdfRegion]
+) -> NumericCell | None:
+    """Prove the two separate original lines behind a fused note/amount grid cell."""
+    parts = (cell.raw_text or "").split()
+    if not locator.bbox or len(parts) != 2:
+        return None
+    note, amount = parts
+    if not _CN_NOTE_NUMBER.fullmatch(note) or not _MIXED_CELL_AMOUNT.fullmatch(amount):
+        return None
+    value = parse_number(amount)
+    if value is None:
+        return None
+    candidate = NumericCell(
+        cell.cell_id, cell.row_idx, cell.col_idx, value, amount, cell.header_path, locator
+    )
+    bbox = _native_numeric_bbox(candidate, native)
+    if bbox is None:
+        return None
+    left = locator.bbox[0]
+    amounts = {
+        region.text_block
+        for region in native
+        if region.kind == "line"
+        and region.quote.strip() == amount
+        and abs(region.bbox[0] - bbox[0]) <= 0.5
+        and abs(region.bbox[1] - bbox[1]) <= 0.5
+    }
+    notes = [
+        region
+        for region in native
+        if region.kind == "line"
+        and region.quote.strip() == note
+        and region.text_block is not None
+        and region.text_block in amounts
+        and left <= region.bbox[0] < region.bbox[2] <= bbox[0]
+        and abs((region.bbox[1] + region.bbox[3] - bbox[1] - bbox[3]) / 2) <= 4
+    ]
+    return candidate if len(notes) == 1 else None
+
+
+def _a_share_cash_label(
+    text: str, locator: SourceLocator, native: Sequence[OriginalPdfRegion]
+) -> str:
+    """Unfuse a cash-flow label and its separately printed note reference."""
+    label, sep, note = text.rpartition(" ")
+    bbox = locator.bbox
+    if not sep or not bbox or not _CN_NOTE_NUMBER.fullmatch(note):
+        return text
+    regions = [
+        region
+        for region in native
+        if region.kind == "line"
+        and bbox[0] - 1 <= region.bbox[0] < region.bbox[2] <= bbox[2] + 1
+        and bbox[1] <= (region.bbox[1] + region.bbox[3]) / 2 < bbox[3]
+    ]
+    labels = [
+        region for region in regions if normalize_label(region.quote) == normalize_label(label)
+    ]
+    notes = [region for region in regions if normalize_label(region.quote) == normalize_label(note)]
+    if len(labels) == len(notes) == 1 and labels[0].bbox[2] < notes[0].bbox[0]:
+        return label
+    return text
+
+
+def _a_share_calendar_cells(
+    cells: Sequence[NumericCell],
+    lines: Sequence[SourceFragment],
+    statement: SourceFragment,
+) -> tuple[tuple[NumericCell, ...], tuple[SourceFragment, ...]]:
+    """Prove the current Jan–Dec column from the visible caption and year header."""
+    anchor = statement.locators[0]
+    if anchor.bbox is None:
+        return tuple(cells), ()
+    local = [
+        (line, loc.bbox)
+        for line in lines
+        for loc in line.locators
+        if loc.page_no == anchor.page_no and loc.bbox and loc.bbox[1] >= anchor.bbox[3]
+    ]
+    captions = [
+        (line, bbox, match[1])
+        for line, bbox in local
+        if (match := _CN_CALENDAR_CAPTION.fullmatch("".join(line.quote.split())))
+    ]
+    if len(captions) != 1:
+        return tuple(cells), ()
+    caption, caption_box, year = captions[0]
+    year_label = f"{year}年度"
+    matches = []
+    for cell in cells:
+        locator = cell.locator
+        if (
+            cell.inline_period is not None
+            or "".join("".join(cell.header_path).split()) != year_label
+            or locator.page_no != anchor.page_no
+            or not locator.bbox
+        ):
+            continue
+        left, top, right, _ = locator.bbox
+        headers = [
+            line
+            for line, bbox in local
+            if "".join(line.quote.split()) == year_label
+            and caption_box[3] <= bbox[1] < bbox[3] <= top
+            and left <= (bbox[0] + bbox[2]) / 2 < right
+        ]
+        if len(headers) == 1:
+            matches.append((cell, headers[0]))
+    if len(matches) != 1:
+        return tuple(cells), ()
+    cell, header = matches[0]
+    derived = (f"{year}年1月1日至{year}年12月31日",)
+    return (
+        tuple(replace(item, header_path=derived) if item is cell else item for item in cells),
+        (caption, header),
+    )
+
+
+def _cash_continuation_witnesses(
+    previous: Sequence[OriginalPdfRegion],
+    current: Sequence[OriginalPdfRegion],
+    year: str,
+    row_top: float,
+) -> tuple[OriginalPdfRegion, ...]:
+    """Prove a financing section continues the preceding consolidated statement."""
+    previous = [region for region in previous if region.kind == "line"]
+    current = [region for region in current if region.kind == "line" and region.bbox[3] <= row_top]
+    headings = [region for region in previous if chinese_scoped_statement_title(region.quote)]
+    anchor = max(headings, key=lambda region: region.bbox[3], default=None)
+    if (
+        anchor is None
+        or chinese_scoped_statement_title(anchor.quote) != "合并现金流量表"
+        or any(chinese_scoped_statement_title(region.quote) for region in current)
+    ):
+        return ()
+    investing = [
+        region
+        for region in previous
+        if region.bbox[1] > anchor.bbox[3]
+        and re.fullmatch(r"投资活动(?:使用|产生)的现金流量净额", "".join(region.quote.split()))
+    ]
+    financing = [
+        region
+        for region in current
+        if re.fullmatch(
+            r"(?:[一二三四五六]+、)?筹资活动产生的现金流量[:：]", "".join(region.quote.split())
+        )
+    ]
+    footers = [
+        region
+        for region in previous
+        if "".join(region.quote.split()).rstrip("。") == "后附财务报表附注为本财务报表的组成部分"
+    ]
+    if (
+        len(investing) != 1
+        or len(financing) != 1
+        or len(footers) != 1
+        or investing[0].bbox[3] > footers[0].bbox[1]
+    ):
+        return ()
+    edges = []
+    for page_lines, top, bottom in (
+        (previous, anchor.bbox[3], min(anchor.bbox[3] + 110, investing[0].bbox[1])),
+        (current, 0, min(150, financing[0].bbox[1])),
+    ):
+        pair = []
+        for label in (f"{year}年", f"{int(year) - 1}年"):
+            matches = [
+                region
+                for region in page_lines
+                if top <= region.bbox[1]
+                and region.bbox[3] <= bottom
+                and "".join(region.quote.split()) == label
+            ]
+            if len(matches) != 1:
+                return ()
+            pair.append(matches[0])
+        if abs(pair[0].bbox[1] - pair[1].bbox[1]) > 3 or pair[0].bbox[2] >= pair[1].bbox[0]:
+            return ()
+        edges.append(pair)
+    if any(abs(a.bbox[2] - b.bbox[2]) > 12 for a, b in zip(*edges, strict=True)):
+        return ()
+    return (anchor, *edges[0], investing[0], footers[0], *edges[1], financing[0])
 
 
 def _a_share_amount_proof(
@@ -847,13 +1084,29 @@ def _a_share_amount_proof(
     cells: Sequence[NumericCell],
 ) -> tuple[str, int, tuple[SourceFragment, ...]] | None:
     title = chinese_scoped_statement_title(table.title or "")
-    page = table.page_no
-    if title not in _CNY_STATEMENT_TITLES or page is None or not cells:
+    preceding = _preceding_statement_page(table)
+    page = preceding or table.page_no
+    if page is None or not cells:
         return None
     row_pages = {cell.locator.page_no for cell in cells}
     if None in row_pages or any(not cell.locator.bbox for cell in cells):
         return None
     pages = {number for number in row_pages if number is not None}
+    continuation_witnesses: tuple[OriginalPdfRegion, ...] = ()
+    if not table.title and page > 1 and pages == {page}:
+        presentation = snapshot.original_a_share_presentation.get(document.doc_id)
+        if presentation and presentation.report_period and presentation.calendar:
+            continuation_witnesses = _cash_continuation_witnesses(
+                snapshot.original_pages.get((document.doc_id, page - 1), ()),
+                snapshot.original_pages.get((document.doc_id, page), ()),
+                presentation.report_period[0],
+                min(cell.locator.bbox[1] for cell in cells if cell.locator.bbox),
+            )
+            if continuation_witnesses:
+                title = "合并现金流量表"
+                page -= 1
+    if title not in _CNY_STATEMENT_TITLES:
+        return None
     if (
         not pages
         or min(pages) < page
@@ -866,6 +1119,14 @@ def _a_share_amount_proof(
     top = [cell.bbox[1] for cell in headers if cell.page_no == page and cell.bbox] + [
         cell.locator.bbox[1] for cell in cells if cell.locator.page_no == page and cell.locator.bbox
     ]
+    if continuation_witnesses:
+        top.append(continuation_witnesses[0].bbox[3])
+    if preceding is not None:
+        top.extend(
+            region.bbox[3]
+            for region in snapshot.original_pages[(document.doc_id, preceding)]
+            if region.kind == "page"
+        )
     if not top:
         return None
     start = min(top)
@@ -929,9 +1190,23 @@ def _a_share_amount_proof(
     ]
     currencies = set().union(*(parsed[0] for _, parsed in declarations))
     scales = set().union(*(parsed[1] for _, parsed in declarations))
-    if len(scales) != 1 or currencies - {"CNY"} or table.currency not in {None, "CNY"}:
+    if len(scales) > 1 or currencies - {"CNY"} or table.currency not in {None, "CNY"}:
         return None
-    sources = [anchor, *(region for region, _ in declarations)]
+    sources = [anchor, *continuation_witnesses[1:], *(region for region, _ in declarations)]
+    if not scales:
+        presentation = snapshot.original_a_share_presentation.get(document.doc_id)
+        if presentation is None or presentation.scale is None:
+            return None
+        report_scale, witness = presentation.scale
+        if table.scale != report_scale or any(
+            re.match(r"^[（(]?(?:金额)?单位[:：]", "".join(region.quote.split()))
+            and chinese_amount_declaration(region.quote) is None
+            for region in lines
+        ):
+            return None
+        scales.add(report_scale)
+        sources.append(witness)
+        currencies.add("CNY")  # scale witness explicitly states CNY
     if not currencies:
         report = snapshot.original_pdf_currencies.get(document.doc_id)
         if report is None or detect_report_currencies(report.quote) != {"CNY"}:
@@ -950,6 +1225,90 @@ def _a_share_amount_proof(
             )
             for source in sources
         ),
+    )
+
+
+def _a_share_native_annual_cells(
+    cells: tuple[NumericCell, ...],
+    lines: Sequence[SourceFragment],
+    statement: SourceFragment,
+    report_year: str | None = None,
+    *,
+    column_cells: tuple[NumericCell, ...] | None = None,
+    continuation_page: int | None = None,
+) -> tuple[tuple[NumericCell, ...], tuple[SourceFragment, ...]]:
+    """Bind a printed calendar year to the same-page column when grid headers are absent."""
+    anchor = statement.locators[0]
+    columns_for_alignment = column_cells or cells
+    if not anchor.bbox or len(columns_for_alignment) != 2:
+        return cells, ()
+    page = continuation_page or anchor.page_no
+    top = 0 if continuation_page else anchor.bbox[3]
+    bottom = 150 if continuation_page else top + 110
+    balance = chinese_scoped_statement_title(statement.quote) == "合并资产负债表"
+    suffix = "年12月31日" if balance else "年度"
+    local = [
+        (line, loc.bbox, "".join(line.quote.split()))
+        for line in lines
+        for loc in line.locators
+        if loc.page_no == page and loc.bbox and top <= loc.bbox[1] <= bottom
+    ]
+    captions = [
+        (line, box, text[:4])
+        for line, box, text in local
+        if re.fullmatch(rf"(?:19|20)\d{{2}}{suffix}", text)
+    ]
+    if len(captions) == 1:
+        caption, box, year = captions[0]
+        lower = box[3]
+    elif (
+        not captions
+        and report_year is not None
+        and not balance
+        and not any(re.match(r"(?:19|20)\d{2}年.+", text) for _, _, text in local)
+    ):
+        caption, year = None, report_year
+        lower = top
+    else:
+        return cells, ()
+    columns = {}
+    for label in (f"{year}年", f"{int(year) - 1}年"):
+        hits = [
+            (line, bounds) for line, bounds, text in local if text == label and lower <= bounds[1]
+        ]
+        if len(hits) != 1:
+            return cells, ()
+        header, bounds = hits[0]
+        aligned = [
+            cell
+            for cell in columns_for_alignment
+            if cell.locator.page_no == page
+            and (bbox := cell.locator.bbox)
+            and bbox[0] <= (bounds[0] + bounds[2]) / 2 < bbox[2]
+            and bounds[3] <= bbox[1]
+        ]
+        if len(aligned) != 1:
+            return cells, ()
+        columns[label] = (aligned[0], header, bounds)
+    (current, header, current_box), (prior, prior_header, prior_box) = columns.values()
+    stored_header = "".join("".join(current.header_path).split())
+    consistent_headers = {"", year, f"{year}年"}
+    if not balance:
+        consistent_headers.add(f"{year}年度")
+    if (
+        current is prior
+        or not any(cell.cell_id == current.cell_id for cell in cells)
+        or abs(current_box[1] - prior_box[1]) > 3
+        or stored_header not in consistent_headers
+    ):
+        return cells, ()
+    derived = (f"{year}年12月31日" if balance else f"{year}年1月1日至{year}年12月31日",)
+    return (
+        tuple(
+            replace(cell, header_path=derived) if cell.cell_id == current.cell_id else cell
+            for cell in cells
+        ),
+        (caption, header, prior_header) if caption else (header, prior_header),
     )
 
 
@@ -1256,13 +1615,21 @@ def _cell_locator(
     )
 
 
+def _preceding_statement_page(table: LoadedTable) -> int | None:
+    page = table.extraction_metadata.get("preceding_statement_page")
+    if type(page) is int and page > 0 and table.page_no == page + 1:
+        return page
+    return None
+
+
 def _crosses_pdf_statement_boundary(
     snapshot: HydrationSnapshot, table: LoadedTable, locator: SourceLocator
 ) -> bool:
     title = chinese_scoped_statement_title(table.title or "")
     if not title or table.page_no is None or locator.page_no is None or not locator.bbox:
         return False
-    for page in range(locator.page_no, table.page_no - 1, -1):
+    preceding = _preceding_statement_page(table)
+    for page in range(locator.page_no, (preceding or table.page_no) - 1, -1):
         regions = snapshot.original_pages.get((table.doc_id, page), ())
         headings = [
             (region.bbox[3], heading)
@@ -1274,7 +1641,7 @@ def _crosses_pdf_statement_boundary(
         if headings:
             last_y = max(y for y, _ in headings)
             return {heading for y, heading in headings if abs(y - last_y) <= 1} != {title}
-    return False
+    return preceding is not None
 
 
 def _cell_context_fragments(
@@ -1395,6 +1762,8 @@ def _hydrate_table_row(
 ) -> HydrationResult[HydratedTable]:
     if chunk.row_idx is None:
         return _fail(HydrationFailure.LOCATOR_MISSING, "row 片缺 row_idx，无法定位源行")
+    if chunk.row_idx in table.extraction_metadata.get("clipped_label_rows", ()):
+        return _fail(HydrationFailure.CLIPPED_ROW_LABEL, "原页同一行证实 PDF 标签左侧被截断")
     cells = snapshot.row_cells(table.table_id, chunk.row_idx)
     if not cells:
         return _fail(
@@ -1444,14 +1813,21 @@ def _hydrate_table_row(
         )
         for cell in numeric_cells
         if roles.get(str(cell.col_idx)) not in {"note_reference", "entity_subset"}
+        and not (
+            context.a_share_table_proof
+            and any(is_note_reference_heading(part) for part in cell.header_path)
+            and not any(_YEAR_RE.search(part) for part in cell.header_path)
+        )
         and not contexts.get(f"{cell.row_idx},{cell.col_idx}", {}).get("dimensions")
     )
+    column_cells = statement_cells
     if any(
         _crosses_pdf_statement_boundary(snapshot, table, cell.locator) for cell in statement_cells
     ):
         return _fail(HydrationFailure.STATEMENT_BOUNDARY, "原件报表标题与逻辑表行的口径不符")
     headers = snapshot.header_cells(table.table_id)
     a_share_proof = None
+    recovered: tuple[NumericCell, ...] = ()
     if context.a_share_table_proof:
         a_share_proof = _a_share_amount_proof(
             snapshot,
@@ -1471,13 +1847,114 @@ def _hydrate_table_row(
                 HydrationFailure.QUOTE_MISMATCH, "A 股原表缺合并标题、人民币单位或原生金额"
             )
         statement_cells = tuple(native_cells)
+        if chinese_scoped_statement_title(table.title or "") == "合并资产负债表":
+            recovered = tuple(
+                candidate
+                for cell in cells
+                if cell is not label_cell
+                and cell.value_num is None
+                and roles.get(str(cell.col_idx)) not in {"note_reference", "entity_subset"}
+                and (
+                    candidate := _a_share_note_amount(
+                        cell,
+                        _cell_locator(cell, table, table_anchor=table_anchor),
+                        snapshot.original_pages.get((document.doc_id, cell.page_no or 0), ()),
+                    )
+                )
+                is not None
+                and not _crosses_pdf_statement_boundary(snapshot, table, candidate.locator)
+            )
+            statement_cells += recovered
     currency_proof = _pdf_statement_currency(
         snapshot, document, context, table, headers, statement_cells
     )
     heading_fragments = _pdf_heading_fragments(
         snapshot, document, context, headers, statement_cells
     )
+    continued_cash = a_share_proof is not None and not table.title
+    statement_title = "合并现金流量表" if continued_cash else table.title
+    statement_kind = "cash_flow" if continued_cash else table.statement_kind
+    if continued_cash and re.fullmatch(r"[一二三四五六七八九十]+、", normalized_label):
+        following = next((cell for cell in cells if cell.col_idx == label_cell.col_idx + 1), None)
+        cash_balance = by_code("cash_at_end_of_period")
+        if (
+            following
+            and cash_balance
+            and normalize_label(following.norm_text or "") in cash_balance.aliases
+        ):
+            locator = _cell_locator(following, table, table_anchor=table_anchor)
+            bbox = locator.bbox
+            native = snapshot.original_pages.get((document.doc_id, locator.page_no or 0), ())
+            if bbox and any(
+                region.kind == "line"
+                and normalize_label(region.quote) == normalize_label(following.norm_text or "")
+                and bbox[0] <= (region.bbox[0] + region.bbox[2]) / 2 < bbox[2]
+                and bbox[1] <= (region.bbox[1] + region.bbox[3]) / 2 < bbox[3]
+                for region in native
+            ):
+                # The older row chunk indexed the standalone list number as its label.
+                label_cell = following
+    calendar_fragments: tuple[SourceFragment, ...] = ()
+    if a_share_proof and not continued_cash and statement_kind in {"income_statement", "cash_flow"}:
+        statement_cells, calendar_fragments = _a_share_calendar_cells(
+            statement_cells,
+            _pdf_heading_fragments(
+                snapshot, document, context, headers, statement_cells, bare_years_only=False
+            ),
+            a_share_proof[2][0],
+        )
+    if (
+        a_share_proof
+        and not calendar_fragments
+        and any(
+            re.fullmatch(
+                r"(?:(?:19|20)\d{2}(?:年度?)?)?", "".join("".join(cell.header_path).split())
+            )
+            for cell in statement_cells
+        )
+    ):
+        anchor = a_share_proof[2][0]
+        page_no = table.page_no if continued_cash else anchor.locators[0].page_no
+        native_fragments = tuple(
+            _fragment(
+                document,
+                context,
+                quote=region.quote,
+                locators=(SourceLocator(page_no=region.page_no, bbox=list(region.bbox)),),
+            )
+            for region in snapshot.original_pages.get((document.doc_id, page_no or 0), ())
+            if region.kind == "line"
+        )
+        presentation = snapshot.original_a_share_presentation.get(document.doc_id)
+        report_year = None
+        report_witnesses: tuple[OriginalPdfRegion, ...] = ()
+        if presentation and presentation.calendar and presentation.report_period:
+            report_year, period_region = presentation.report_period
+            report_witnesses = (period_region, presentation.calendar)
+        statement_cells, calendar_fragments = _a_share_native_annual_cells(
+            statement_cells,
+            native_fragments,
+            anchor,
+            report_year,
+            column_cells=column_cells if len(statement_cells) == 1 else None,
+            continuation_page=page_no if continued_cash else None,
+        )
+        if len(calendar_fragments) == 2:
+            calendar_fragments += tuple(
+                _fragment(
+                    document,
+                    context,
+                    quote=region.quote,
+                    locators=(SourceLocator(page_no=region.page_no, bbox=list(region.bbox)),),
+                )
+                for region in report_witnesses
+            )
     label = label_cell.norm_text or ""
+    if a_share_proof and statement_kind == "cash_flow":
+        locator = _cell_locator(label_cell, table, table_anchor=table_anchor)
+        label = _a_share_cash_label(
+            label, locator, snapshot.original_pages.get((document.doc_id, locator.page_no or 0), ())
+        )
     revenue_proof = _pdf_total_revenue_proof(
         document,
         context,
@@ -1532,7 +2009,7 @@ def _hydrate_table_row(
         context,
         quote=quote,
         locators=tuple(
-            native_locators.get(cell.col_idx)
+            (native_locators.get(cell.col_idx) if cell.value_num is not None else None)
             or _cell_locator(cell, table, table_anchor=table_anchor)
             for cell in cells
             if (cell.norm_text or "").strip()
@@ -1546,9 +2023,9 @@ def _hydrate_table_row(
             fragment=fragment,
             table_ordinal=table.ordinal,
             table_anchor=table_anchor,
-            row_label=label_cell.norm_text,
-            table_title=table.title,
-            statement_kind=table.statement_kind,
+            row_label=label,
+            table_title=statement_title,
+            statement_kind=statement_kind,
             statement_cells=statement_cells,
             pdf_heading_fragments=heading_fragments,
             pdf_fiscal_note_blocks=_pdf_fiscal_note_blocks(snapshot, document, context),
@@ -1581,6 +2058,16 @@ def _hydrate_table_row(
             + eps_units
             + ((currency_proof,) if currency_proof else ())
             + (a_share_proof[2] if a_share_proof else ())
+            + calendar_fragments
+            + tuple(
+                _fragment(
+                    document,
+                    context,
+                    quote=cell.raw_text or "",
+                    locators=(native_locators[cell.col_idx],),
+                )
+                for cell in recovered
+            )
             + ((revenue_proof,) if revenue_proof else ())
             + _original_context_fragments(
                 snapshot,
@@ -1740,6 +2227,8 @@ def hydrate_fact(
             f"源格坐标不一致：cell=({cell.row_idx},{cell.col_idx}) vs "
             f"fact=({source.row},{source.col})——引文将与事实不是同一格",
         )
+    if cell.row_idx in table.extraction_metadata.get("clipped_label_rows", ()):
+        return _fail(HydrationFailure.CLIPPED_ROW_LABEL, "事实源格所在行的 PDF 标签左侧被截断")
     if table.ordinal != source.table_ordinal:
         return _fail(
             HydrationFailure.QUOTE_MISMATCH,
@@ -1751,6 +2240,33 @@ def hydrate_fact(
     quote = (cell.raw_text or cell.norm_text or "").strip()
     if not quote:
         return _fail(HydrationFailure.QUOTE_MISMATCH, f"源格 {cell.cell_id} 无原文可引")
+    comparison_context: tuple[SourceFragment, ...] = ()
+    if fact.metric_code in ANNUAL_COMPARISON_BASE:
+        numeric = NumericCell(
+            cell_id=cell.cell_id,
+            row_idx=cell.row_idx,
+            col_idx=cell.col_idx,
+            value=fact.value,
+            raw_text=quote,
+            header_path=cell.header_path,
+            locator=locator,
+        )
+        native = snapshot.original_pages.get((document.doc_id, locator.page_no or 0), ())
+        bbox = _native_numeric_bbox(numeric, native, allow_contained=True)
+        proof = _a_share_amount_proof(
+            snapshot, document, context, table, snapshot.header_cells(table.table_id), (numeric,)
+        )
+        if (
+            bbox is None
+            or parse_number(quote) != fact.value
+            or cell.value_num != fact.value
+            or proof is None
+            or proof[1] != fact.scale
+            or fact.currency != "CNY"
+        ):
+            return _fail(HydrationFailure.QUOTE_MISMATCH, "年度同比原格缺可核对的人民币金额")
+        locator = replace(locator, bbox=list(bbox))
+        comparison_context = proof[2]
     fragment = _fragment(
         document,
         context,
@@ -1770,13 +2286,45 @@ def hydrate_fact(
         for other in row_cells + snapshot.header_cells(table.table_id)
         if other.cell_id != cell.cell_id
     ]
+    heading_fragments: tuple[SourceFragment, ...] = ()
+    if (preceding := _preceding_statement_page(table)) is not None:
+        native = snapshot.original_pages.get((document.doc_id, preceding), ())
+        anchor = max(
+            (
+                region
+                for region in native
+                if region.kind == "line"
+                and chinese_scoped_statement_title(region.quote) == table.title
+            ),
+            key=lambda region: region.bbox[1],
+            default=None,
+        )
+        if anchor is not None:
+            declarations = (
+                region
+                for region in native
+                if region.kind == "line"
+                and region.bbox[1] >= anchor.bbox[3]
+                and chinese_amount_declaration(region.quote) is not None
+            )
+            heading_fragments = tuple(
+                _fragment(
+                    document,
+                    context,
+                    quote=region.quote,
+                    locators=(SourceLocator(page_no=preceding, bbox=list(region.bbox)),),
+                )
+                for region in (anchor, *declarations)
+            )
     return _ok(
         HydratedFact(
             fact=fact,
             fragment=fragment,
             source_row_label=label,
             inline_concept=concept,
-            context_fragments=_cell_context_fragments(context_cells, document, table, context)
+            context_fragments=comparison_context
+            + heading_fragments
+            + _cell_context_fragments(context_cells, document, table, context)
             + _original_context_fragments(
                 snapshot,
                 document,

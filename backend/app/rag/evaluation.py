@@ -51,7 +51,7 @@ from itertools import pairwise
 
 from app.errors import InternalInvariantError
 from app.facts.extractor import detect_scope
-from app.facts.metric_dict import by_code, match_metric
+from app.facts.metric_dict import ANNUAL_COMPARISON_CODES, by_code, match_metric
 from app.facts.official_reference import OfficialReferenceManifest
 from app.ingest.normalize import is_amount_unit_scale
 from app.rag.eps import EPS_METRICS, short_eps_metric
@@ -91,6 +91,7 @@ from app.rag.query_analysis import (
 )
 from app.rag.rerank_stage import RankingChain
 from app.rag.rrf import NARRATIVE_VECTOR, TABLE_VECTOR
+from app.rag.structured import annual_comparison_reason
 from app.rag.vector import SHORTFALL_ANN_SCAN
 
 # ---------------------------------------------------------------------------
@@ -818,7 +819,7 @@ def _fact_item(
     )
 
 
-def _calc_item(numeric: NumericSlot, fragments: tuple) -> EvidenceItem:
+def _calc_item(numeric: NumericSlot, fragments: tuple, parsed: ParsedQuery) -> EvidenceItem:
     """确定性计算 → evidence item（公式 + 全部输入 + 全部输入来源片段）。
 
     Calc 可涉及多个文档：`fragments` 是**全部输入 fact** 的来源，不能用
@@ -826,6 +827,8 @@ def _calc_item(numeric: NumericSlot, fragments: tuple) -> EvidenceItem:
     结构化层定稿（`_calc_slot` 的 ratio / `_growth_slot` 的 delta 口径），
     本层不二次裁量。
     """
+    constraints = parsed.constraints
+    period = constraints.period if parsed.comparison is None or parsed.a_share_annual_yoy else None
     return EvidenceItem(
         evidence_id=uuid.uuid4(),
         source_type=SourceType.CALC,
@@ -837,6 +840,12 @@ def _calc_item(numeric: NumericSlot, fragments: tuple) -> EvidenceItem:
         value_source_tier=ValueSourceTier.DETERMINISTIC_CALC,
         calc_formula=numeric.calc_formula,
         input_fact_ids=tuple(numeric.input_fact_ids),
+        entity_id=constraints.entity_id if period else None,
+        metric_code=constraints.metric_code if period else None,
+        scope=constraints.scope.value if period and constraints.scope else None,
+        period_type=period.period_type.value if period and period.period_type else None,
+        period_start=period.period_start if period else None,
+        period_end=period.period_end if period else None,
     )
 
 
@@ -1909,8 +1918,10 @@ def _structured_items(input: EvaluationInput) -> tuple[list[EvidenceItem], list[
                     + "）"
                 )
             elif input_fragments:
-                items.append(_calc_item(numeric, tuple(input_fragments)))
-    elif route in (RouteChannel.CLARIFY, RouteChannel.COMPOSITE):
+                items.append(_calc_item(numeric, tuple(input_fragments), input.parsed))
+    elif route in (RouteChannel.CLARIFY, RouteChannel.COMPOSITE) or (
+        route is RouteChannel.CALCULATION and input.parsed.a_share_annual_yoy
+    ):
         # 澄清保留已授权的候选原格；诊断保留辅助证据。两者均无数值槽。
         for fact in outcome.facts:
             source = hydrated_facts.get(fact.fact_id)
@@ -2194,6 +2205,8 @@ def _check_numeric(
         ]
         if not candidates:
             code = REASON_FACT_ABSENT if route is RouteChannel.FACTS else REASON_INPUTS_INVALID
+            if numeric is None and input.parsed.a_share_annual_yoy and input.outcome.reason_detail:
+                return False, None, input.outcome.reason_detail, code
             return False, None, "确定性数值证据缺失（未水合或无输出）", code
         return True, _slot_of(candidates[0]), None, None
 
@@ -2296,6 +2309,107 @@ def _slot_of(item: EvidenceItem) -> AnswerSlot:
         unit=item.unit or "",
         scale=item.scale,
         currency=item.currency,
+    )
+
+
+def _annual_direction(amounts: Sequence[Decimal]) -> str:
+    changes = {(b > a) - (b < a) for a, b in pairwise(amounts)}
+    return {
+        frozenset({1}): "rising",
+        frozenset({-1}): "falling",
+        frozenset({0}): "flat",
+        frozenset({0, 1}): "non_decreasing",
+        frozenset({0, -1}): "non_increasing",
+    }.get(frozenset(changes), "mixed")
+
+
+def evaluate_annual_trend(input: EvaluationInput) -> EvidenceBundle:
+    parsed = input.parsed
+    metric = parsed.constraints.metric_code
+    if metric is None:
+        raise InternalInvariantError("年度趋势缺少已准入的科目")
+    current_code, prior_code = ANNUAL_COMPARISON_CODES[metric]
+    selected = parsed.annual_trend_reports
+    hydration = input.structured_hydration
+    hydrated = (
+        {(h.fact.doc_id, h.fact.metric_code): h for h in hydration.items} if hydration else {}
+    )
+    inputs = {
+        key: replace(_fact_item(h.fact, h.fragment, h.context_fragments), metric_code=metric)
+        for key, h in hydrated.items()
+    }
+    years = []
+    current_items = []
+    requirements = []
+    for year, doc in selected:
+        item = inputs.get((doc, current_code))
+        gap = None if item is not None else f"{year}年年报缺可核对的本期列原格"
+        requirements.append(
+            Requirement(RequirementKind.NUMERIC_VALUE, f"{year}年本期金额", gap is None, gap)
+        )
+        years.append(
+            {
+                "year": year,
+                "doc_id": str(doc),
+                "evidence_id": str(item.evidence_id) if item else None,
+            }
+        )
+        if item is not None:
+            current_items.append(item)
+
+    bridges = []
+    for (earlier, first_doc), (later, second_doc) in pairwise(selected):
+        first = hydrated.get((first_doc, current_code))
+        second = hydrated.get((second_doc, current_code))
+        comparative = hydrated.get((second_doc, prior_code))
+        gap = None
+        if first is None or second is None or comparative is None:
+            gap = f"缺少核对{earlier}年至{later}年可比性所需的本期列或比较列原格"
+        elif annual_comparison_reason(second.fact, comparative.fact, metric) is not None:
+            gap = f"{later}年报的本期列与比较列口径无法核实"
+        elif first.fact.scaled_value != comparative.fact.scaled_value:
+            gap = f"{earlier}年原报金额与{later}年报比较列不一致，无法确认跨年可比性"
+        requirements.append(
+            Requirement(
+                RequirementKind.CALC_INPUTS, f"{earlier}年至{later}年可比性", gap is None, gap
+            )
+        )
+        item = inputs.get((second_doc, prior_code))
+        bridges.append(
+            {
+                "year": earlier,
+                "report_year": later,
+                "evidence_id": str(item.evidence_id) if item else None,
+                "verified": gap is None,
+            }
+        )
+
+    gaps = tuple(req.gap for req in requirements if req.gap is not None)
+    amounts = [item.scaled_value for item in current_items]
+    direction = (
+        _annual_direction([amount for amount in amounts if amount is not None])
+        if not gaps
+        else None
+    )
+    metadata = {"years": years, "bridges": bridges, "direction": direction}
+    result = replace(
+        input,
+        outcome=replace(
+            input.outcome,
+            reason=ProbeReason.PERIOD_INCOMPARABLE if gaps else ProbeReason.UNIQUE_FACT,
+        ),
+        manifest_ref={**input.manifest_ref, "annual_trend": metadata},
+    )
+    return _finish(
+        result,
+        requirements=tuple(requirements),
+        items=tuple(inputs.values()),
+        answer_slots=tuple(_slot_of(item) for item in current_items) if not gaps else (),
+        sufficiency=Sufficiency.INSUFFICIENT if gaps else Sufficiency.SUFFICIENT,
+        reason_codes=(REASON_INPUTS_INVALID,) if gaps else (),
+        gaps=gaps,
+        warnings=input.input_warnings,
+        retrieval_items=(),
     )
 
 

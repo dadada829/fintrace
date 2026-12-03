@@ -29,10 +29,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models.ingest import Document
 from app.errors import RetrievalBudgetExhaustedError
 from app.facts.calculations import CalculationResult, calculate_metric
-from app.facts.metric_dict import by_code
+from app.facts.metric_dict import ANNUAL_COMPARISON_CODES, OPENING_BALANCE_CODES, by_code
 from app.facts.query import resolve_entity_id
 from app.rag.facts_scope import ScopedFactView, query_facts_scoped
 from app.rag.models import (
+    ANNUAL_YOY_FORMULA,
     ComparisonKind,
     Intent,
     NumericCarrier,
@@ -99,7 +100,11 @@ def _invalid_input_reason(fact: ScopedFactView) -> ProbeReason | None:
 
 
 def _comparable(
-    current: ScopedFactView, prior: ScopedFactView, kind: ComparisonKind
+    current: ScopedFactView,
+    prior: ScopedFactView,
+    kind: ComparisonKind,
+    *,
+    annual_metric: str | None = None,
 ) -> ProbeReason | None:
     """两期可比性 + 输入有效性（F-02/F-04/F-05）。返回 None = 可比。
 
@@ -117,7 +122,19 @@ def _comparable(
     """
     if current.fact.entity_id != prior.fact.entity_id:
         return ProbeReason.IDENTITY_MISMATCH
-    if current.fact.metric_code != prior.fact.metric_code:
+    if annual_metric is not None:
+        if (
+            (current.metric_code, prior.metric_code) != ANNUAL_COMPARISON_CODES.get(annual_metric)
+            or (current.doc_id, current.file_hash, current.source_version)
+            != (prior.doc_id, prior.file_hash, prior.source_version)
+            or current.fact.source.table_ordinal != prior.fact.source.table_ordinal
+            or current.fact.source.row != prior.fact.source.row
+            or current.fact.source.col == prior.fact.source.col
+            or current.scope != "consolidated"
+            or current.currency != "CNY"
+        ):
+            return ProbeReason.IDENTITY_MISMATCH
+    elif current.fact.metric_code != prior.fact.metric_code:
         return ProbeReason.IDENTITY_MISMATCH
     if current.fact.period_type != prior.fact.period_type:
         return ProbeReason.PERIOD_INCOMPARABLE
@@ -189,6 +206,7 @@ def compute_growth(
     kind: ComparisonKind,
     *,
     output: str = "rate",
+    annual_metric: str | None = None,
 ) -> GrowthResult:
     """同比/环比的 Decimal 计算（F-02：两期顺序由装载层写死）。
 
@@ -200,12 +218,21 @@ def compute_growth(
     """
     if kind not in (ComparisonKind.YOY, ComparisonKind.SEQUENTIAL, ComparisonKind.ABSOLUTE_DELTA):
         return GrowthResult(kind, None, None, "", (), f"不支持的算子 {kind.value}")
-    reason = _comparable(current, prior, kind)
+    reason = _comparable(current, prior, kind, annual_metric=annual_metric)
     if reason is not None:
         return GrowthResult(
             kind, None, None, "delta/rate", (current.fact_id, prior.fact_id), reason.value
         )
     base = prior.scaled_value
+    if annual_metric is not None and base <= 0:
+        return GrowthResult(
+            kind,
+            None,
+            None,
+            "delta/rate",
+            (current.fact_id, prior.fact_id),
+            ProbeReason.NON_POSITIVE_BASE.value,
+        )
     if base == 0 and output != "delta":
         return GrowthResult(
             kind,
@@ -225,6 +252,13 @@ def compute_growth(
         None,
         delta_in_unit=current.value - prior.value,
     )
+
+
+def annual_comparison_reason(
+    current: ScopedFactView, prior: ScopedFactView, metric: str
+) -> ProbeReason | None:
+    """Verify the two annual columns of a single report without a growth-rate denominator test."""
+    return _comparable(current, prior, ComparisonKind.YOY, annual_metric=metric)
 
 
 def _reason_enum(text: str | None) -> ProbeReason:
@@ -269,7 +303,9 @@ def _calc_slot(result: CalculationResult) -> NumericSlot:
     )
 
 
-def _growth_slot(growth: GrowthResult, current: ScopedFactView, *, output: str) -> NumericSlot:
+def _growth_slot(
+    growth: GrowthResult, current: ScopedFactView, *, output: str, annual_yoy: bool = False
+) -> NumericSlot:
     """比较题数值槽：delta 带输入口径（unit/scale/currency），rate 是 ratio。
 
     delta 用 `delta_in_unit`（**原单位口径**，与输入 value 同标度）配
@@ -297,7 +333,7 @@ def _growth_slot(growth: GrowthResult, current: ScopedFactView, *, output: str) 
         scale=1,
         currency=None,
         carrier=NumericCarrier.DETERMINISTIC_CALC,
-        calc_formula="current / base - 1",
+        calc_formula=ANNUAL_YOY_FORMULA if annual_yoy else "current / base - 1",
         input_fact_ids=growth.input_fact_ids,
     )
 
@@ -637,7 +673,9 @@ def _decide_compute_route(
             return StructuredOutcome(
                 RouteChannel.CALCULATION,
                 ProbeReason.FACT_ABSENT,
-                reason_detail="本期事实缺席，跨期算子无输入（可走 §五 Table fallback）",
+                reason_detail="缺少目标年报的本期列 Fact"
+                if parsed.a_share_annual_yoy
+                else "本期事实缺席，跨期算子无输入（可走 §五 Table fallback）",
             )
         if prior is None:
             if prior_reason in (
@@ -659,22 +697,35 @@ def _decide_compute_route(
                 RouteChannel.CALCULATION,
                 ProbeReason.MISSING_PRIOR,
                 facts=(current,),
-                reason_detail="基期事实缺失，不猜基期",
+                reason_detail="缺少目标年报的上年比较列 Fact"
+                if parsed.a_share_annual_yoy
+                else "基期事实缺失，不猜基期",
             )
         if _mixed_revisions((current, prior)):
             return _revision_clarification((current, prior))
         if growth is None:
             # 唯一输入才计算：装载层不再预先取 [0]（F-04）
-            growth = compute_growth(current, prior, comparison.kind, output=comparison_output)
+            growth = compute_growth(
+                current,
+                prior,
+                comparison.kind,
+                output=comparison_output,
+                annual_metric=parsed.constraints.metric_code if parsed.a_share_annual_yoy else None,
+            )
         if growth.reason is not None:
+            reason = _reason_enum(growth.reason)
             return StructuredOutcome(
                 RouteChannel.CALCULATION,
-                _reason_enum(growth.reason),
+                reason,
                 facts=(current, prior),
-                reason_detail=growth.reason,
+                reason_detail="年度同比基期必须大于零"
+                if reason is ProbeReason.NON_POSITIVE_BASE
+                else growth.reason,
             )
         try:
-            slot = _growth_slot(growth, current, output=comparison_output)
+            slot = _growth_slot(
+                growth, current, output=comparison_output, annual_yoy=parsed.a_share_annual_yoy
+            )
         except ValueError as exc:  # 理论不可达（reason 已判空）；防御性受控失败
             return StructuredOutcome(
                 RouteChannel.CALCULATION,
@@ -707,11 +758,11 @@ def _decide_compute_route(
     )
     if _mixed_revisions(selected):
         return _revision_clarification(selected)
-    reason = _check_direct_inputs(calc_direct)
-    if reason is not None or calc.value is None:
+    direct_reason = _check_direct_inputs(calc_direct)
+    if direct_reason is not None or calc.value is None:
         return StructuredOutcome(
             RouteChannel.CALCULATION,
-            reason or ProbeReason.MISSING_INPUTS,
+            direct_reason or ProbeReason.MISSING_INPUTS,
             facts=tuple(calc_direct),
             reason_detail=calc.reason or "",
         )
@@ -888,11 +939,16 @@ async def _run_compute(
     ):
         if metric_code is None or constraints.period is None:
             return decide_route(parsed, ())
+        current_code, prior_code = (
+            ANNUAL_COMPARISON_CODES[metric_code]
+            if parsed.a_share_annual_yoy
+            else (metric_code, metric_code)
+        )
         current = await query_facts_scoped(
             session,
             allowed_doc_ids=constraints.allowed_doc_ids,
             entity_id=entity_id,
-            metric_code=metric_code,
+            metric_code=current_code,
             period_end=constraints.period.period_end,
             period_start=constraints.period.period_start,
             period_type=(
@@ -910,7 +966,7 @@ async def _run_compute(
                 session,
                 allowed_doc_ids=constraints.allowed_doc_ids,
                 entity_id=entity_id,
-                metric_code=metric_code,
+                metric_code=prior_code,
                 period_end=base.period_end,
                 period_start=base.period_start,
                 period_type=base.period_type.value if base.period_type else None,
@@ -930,7 +986,8 @@ async def _run_compute(
 
     if metric is None or not metric.is_computed:
         return decide_route(parsed, ())
-    codes = _load_codes(metric_code or "")
+    direct_codes = formula_input_codes(metric.code, parsed.calculation_formula)
+    codes = _load_codes(metric.code, direct_codes)
     loaded = await query_facts_scoped(
         session,
         allowed_doc_ids=constraints.allowed_doc_ids,
@@ -941,16 +998,18 @@ async def _run_compute(
         deadline_monotonic=deadline_monotonic,
     )
     loaded = [f for f in loaded if f.metric_code in codes]
-    loaded = _bind_formula_period(loaded, metric_code or "", constraints.period)
-    direct = [f for f in loaded if f.metric_code in formula_input_codes(metric_code or "")]
-    result = calculate_metric(metric_code or "", [f.fact for f in loaded])
+    loaded = _bind_formula_period(loaded, direct_codes, constraints.period)
+    direct = [f for f in loaded if f.metric_code in direct_codes]
+    result = calculate_metric(
+        metric.code, [f.fact for f in loaded], formula_override=parsed.calculation_formula
+    )
     # calc_inputs = 全部输入视图（含平均余额展开）：EvidenceBundle 的 calc
     # item 要带全部输入来源（ADR-0029 §2）。
     return decide_route(parsed, loaded, calc=result, calc_direct=direct, calc_inputs=tuple(loaded))
 
 
 def _bind_formula_period(
-    loaded: Sequence[ScopedFactView], metric_code: str, window: PeriodWindow | None
+    loaded: Sequence[ScopedFactView], direct_codes: tuple[str, ...], window: PeriodWindow | None
 ) -> list[ScopedFactView]:
     """公式题装载后绑定目标期间（F-03：不绑定 = 计算器自行选最大期末）。
 
@@ -961,7 +1020,6 @@ def _bind_formula_period(
     的最大期末，起点取该期唯一起点）——预检与输入集合都绑定到实际选中
     的期间，不用全部期间的 direct（多年份时会把合法计算误拒）。
     """
-    direct_codes = formula_input_codes(metric_code)
     average_bases = {_AVERAGE_BASES[name] for name in direct_codes if name in _AVERAGE_BASES}
     direct_facts = [f for f in loaded if f.metric_code in direct_codes]
     if not direct_facts:
@@ -978,12 +1036,27 @@ def _bind_formula_period(
         }
         target_start = starts.pop() if len(starts) == 1 else None
     opening_end = target_start - timedelta(days=1) if target_start is not None else None
+    report_opening_codes = {OPENING_BALANCE_CODES[metric] for metric in average_bases}
+    target_reports = {f.doc_id for f in direct_facts if f.period_end == target_end}
     bound: list[ScopedFactView] = []
     for fact in loaded:
         if fact.period_end != target_end and fact.period_end != opening_end:
             continue
         if fact.metric_code in average_bases:
             bound.append(fact)  # 余额：期末或期初前一日
+            continue
+        if fact.metric_code in report_opening_codes:
+            if (
+                fact.period_end == opening_end
+                and target_reports == {fact.doc_id}
+                and any(
+                    end.doc_id == fact.doc_id
+                    and end.period_end == target_end
+                    and OPENING_BALANCE_CODES.get(end.metric_code) == fact.metric_code
+                    for end in loaded
+                )
+            ):
+                bound.append(fact)
             continue
         if fact.period_end != target_end:
             continue
@@ -997,10 +1070,11 @@ def _bind_formula_period(
     return bound
 
 
-def _load_codes(metric_code: str) -> frozenset[str]:
+def _load_codes(metric_code: str, direct_codes: tuple[str, ...]) -> frozenset[str]:
     """公式题的装载 code 集合：公式直呼 + 平均余额展开 + 自身。"""
-    codes = set(formula_input_codes(metric_code))
+    codes = set(direct_codes)
     codes |= {_AVERAGE_BASES[name] for name in codes if name in _AVERAGE_BASES}
+    codes |= {OPENING_BALANCE_CODES[code] for code in codes if code in OPENING_BALANCE_CODES}
     codes.add(metric_code)
     return frozenset(codes)
 

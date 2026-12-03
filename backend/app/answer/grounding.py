@@ -1,6 +1,7 @@
 """只冻结实际参与覆盖核验的选段；不新增检索或扩展来源集合。"""
 
 import json
+import re
 from collections import defaultdict
 from typing import Any
 from uuid import UUID
@@ -8,12 +9,33 @@ from uuid import UUID
 from app.answer.contracts import GroundingContext, GroundingQuote
 from app.api.product_quotes import QuoteDecision, _matches_witness, coverage_quote_options
 from app.api.schemas.retrieve import EvidenceBundleModel
+from app.ingest.normalize import parse_number
 from app.rag.hydration import OriginalSourceLoader, normalize_quote, quote_hash
 from app.rag.original_pdf import read_pdf_boxes
 
 
 class GroundingUnavailableError(ValueError):
     """生成所需的请求内见证或来源身份不完整。"""
+
+
+_CJK_LAYOUT_GLYPH = r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff，。：；！？、（）．√□]"
+_CJK_LAYOUT_SPACE = re.compile(
+    rf'(?<={_CJK_LAYOUT_GLYPH}) +| +(?={_CJK_LAYOUT_GLYPH})|(?<={_CJK_LAYOUT_GLYPH}") +(?=\))'
+)
+_CJK_OUTLINE_SPACE = re.compile(
+    rf"([零〇一二三四五六七八九十]+、[0-9]+) +(?=\.{_CJK_LAYOUT_GLYPH})"
+)
+_NATIVE_LIST_BULLET = re.compile(r"(?m)^[ \t]*\uf06c(?=[ \t]|\r?$)")
+
+
+def _same_pdf_text(expected: str, actual: str) -> bool:
+    if _matches_witness(expected, actual) and _matches_witness(actual, expected):
+        return True
+    # Ingest and native re-read can place Chinese line-wrap spaces differently.
+    # Preserve punctuation, digits and the boundaries of Latin words and numbers.
+    return _CJK_OUTLINE_SPACE.sub(r"\1", _CJK_LAYOUT_SPACE.sub("", expected)) == (
+        _CJK_OUTLINE_SPACE.sub(r"\1", _CJK_LAYOUT_SPACE.sub("", actual))
+    )
 
 
 def check_pdf_citations(raw: bytes, source_sha256: str, citations: list[dict[str, Any]]) -> bool:
@@ -31,16 +53,36 @@ def check_pdf_citations(raw: bytes, source_sha256: str, citations: list[dict[str
         pieces = iter(read_pdf_boxes(raw, source_sha256=source_sha256, locations=tuple(locations)))
     except (ValueError, RuntimeError):
         return False
+    offset = 0
     for citation in citations:
         blocks = [next(pieces) for _ in citation["locators"]]
+        origin = offset
+        offset += len(blocks)
         expected = normalize_quote(citation["quote"])
-        actual = normalize_quote("\n".join(blocks))
+        native = "\n".join(blocks)
+        actual = normalize_quote(native)
         if (
             not all(blocks)
             or expected != citation["quote_normalized"]
             or quote_hash(expected) != citation["quote_hash"]
-            or not (_matches_witness(expected, actual) and _matches_witness(actual, expected))
         ):
+            return False
+        if _same_pdf_text(expected, actual):
+            continue
+        without_bullets = _NATIVE_LIST_BULLET.sub("", native)
+        if without_bullets != native and _same_pdf_text(expected, normalize_quote(without_bullets)):
+            continue
+        locators = citation["locators"]
+        if (
+            len(locators) != 1
+            or locators[0].get("col_idx") is None
+            or parse_number(expected) is None
+        ):
+            return False
+        (cell_text,) = read_pdf_boxes(
+            raw, source_sha256=source_sha256, locations=(locations[origin],), use_word_centers=True
+        )
+        if not _same_pdf_text(expected, normalize_quote(cell_text)):
             return False
     return bool(citations)
 

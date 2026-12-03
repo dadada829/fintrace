@@ -52,6 +52,7 @@ from app.rag.evaluation import (
     SourceType,
     Sufficiency,
     ValueSourceTier,
+    _annual_direction,
     actual_scoring_path,
     bundle_exit,
     combine_axes,
@@ -86,6 +87,22 @@ from app.rag.rerank_stage import RERANK_TOP_N, RankingChain, build_ranking_chain
 from app.rag.rrf import RankedCandidate, RrfResult, fuse_channels
 from app.rag.statement_recheck import recheck_statement_rows
 from app.rag.vector import SHORTFALL_ANN_SCAN, SHORTFALL_CORPUS_EXHAUSTED
+
+
+@pytest.mark.parametrize(
+    ("amounts", "direction"),
+    [
+        ((10, 20), "rising"),
+        ((-10, -20, -30), "falling"),
+        ((0, 0, 0), "flat"),
+        ((10, 10, 20), "non_decreasing"),
+        ((20, 10, 10), "non_increasing"),
+        ((10, 20, 15), "mixed"),
+    ],
+)
+def test_annual_trend_describes_adjacent_annual_amounts(amounts, direction):
+    assert _annual_direction([Decimal(amount) for amount in amounts]) == direction
+
 
 DOC = uuid.UUID(int=0xD0C)
 OTHER = uuid.UUID(int=0xB0C)
@@ -2011,6 +2028,8 @@ def test_balance_sheet_combines_adjacent_source_header_levels(
         ("416161000", "stored", Sufficiency.SUFFICIENT),
         ("440000000", "stored", Sufficiency.CONFLICTING),
         ("440000000", "row_missing", Sufficiency.INSUFFICIENT),
+        ("440000000", "quote_mismatch", Sufficiency.INSUFFICIENT),
+        ("440000000", "clipped_label", Sufficiency.SUFFICIENT),
         ("440000000", "pdf", Sufficiency.CONFLICTING),
         ("440000000", "pdf_unavailable", Sufficiency.INSUFFICIENT),
         ("440000000", "version_changed", Sufficiency.INSUFFICIENT),
@@ -2103,7 +2122,15 @@ async def test_direct_fact_checks_authorized_statement_rows(
     monkeypatch.setattr(
         check,
         "hydrate_table_chunk",
-        lambda _chunk, _rank, snapshot, _context: SimpleNamespace(item=snapshot.hydrated_row),
+        lambda _chunk, _rank, snapshot, _context: SimpleNamespace(
+            item=snapshot.hydrated_row
+            if source not in {"clipped_label", "quote_mismatch"}
+            else None,
+            failure={
+                "clipped_label": check.HydrationFailure.CLIPPED_ROW_LABEL,
+                "quote_mismatch": check.HydrationFailure.QUOTE_MISMATCH,
+            }.get(source),
+        ),
     )
     checked = await recheck_statement_rows(
         factory,

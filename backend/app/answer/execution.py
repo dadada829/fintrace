@@ -25,8 +25,10 @@ from app.answer.disclosure_direction import (
     contradicts_selected_direction,
 )
 from app.answer.disclosure_supplement import retrieve_disclosure_supplement
+from app.answer.formatting import annual_trend_sentence
 from app.answer.generation import registered_synthesis_model
 from app.answer.planner import (
+    DisclosureAspect,
     DisclosureQuestion,
     DisclosureRequirement,
     has_disclosure_aspect_cue,
@@ -68,6 +70,16 @@ from app.rerank.client import RerankClient
 
 if TYPE_CHECKING:
     from app.api.routers.retrieve import RetrievalDeps
+
+
+_DISCLOSURE_ASPECT_LABELS = {
+    DisclosureAspect.TOPIC: "所问主题",
+    DisclosureAspect.RECOGNITION_TIMING: "确认时点",
+    DisclosureAspect.MEASUREMENT_METHOD: "计量方法",
+    DisclosureAspect.APPLICABILITY: "适用条件",
+    DisclosureAspect.ITEMIZED_DETAIL: "逐项明细",
+    DisclosureAspect.ATTRIBUTED_REASON: "披露的原因",
+}
 
 
 _FOCUSED_DISCLOSURE_PROMPT = (
@@ -145,7 +157,11 @@ async def select_quotes(
     if len(readable) != len(original_options):
         bundle.warnings.append("部分原文含不可打印控制字符，未用于模型核验；原始片段仍保留供回查")
     metric_code = bundle.constraints.get("metric_code")
-    focused = disclosure_only and has_selector_profile(metric_code)
+    focused = (
+        disclosure_only
+        and has_selector_profile(metric_code)
+        and (requirement is None or DisclosureAspect.ATTRIBUTED_REASON in requirement.aspects)
+    )
     if focused and isinstance(metric_code, str):
         if await contradicts_annual_direction(bundle, factory, deadline=deadline):
             bundle.warnings.append("所问变动方向与同一报告的两期已核验数值不符")
@@ -316,6 +332,8 @@ def render_answer(bundle: EvidenceBundleModel, selected: list[str]) -> dict[str,
     # 争议或缺失不使用槽位猜答案。数字仅从 facts/确定性计算/合格表格数值槽生成。
     if bundle.sufficiency != "sufficient":
         answer = "现有证据不足以给出确定回答，具体缺口见证据明细。"
+        if bundle.manifest_ref.get("annual_trend"):
+            answer = "无法确认所选期间的变化趋势。" + "。".join(bundle.gaps) + "。"
         if bundle.intent == "text_evidence" and bundle.sufficiency == "insufficient" and excerpts:
             answer += "以下为相关原文，仅供核对，不能作为已确认结论。\n\n" + excerpts
     elif bundle.answer_slots:
@@ -332,6 +350,8 @@ def render_answer(bundle: EvidenceBundleModel, selected: list[str]) -> dict[str,
                 f"核验 {item.xbrl_agreement or 'no_data'}）[{slot.evidence_id}]"
             )
         answer = "\n".join(lines) or "缺少可以回查原文的数字证据。"
+        if trend := bundle.manifest_ref.get("annual_trend"):
+            answer += "\n" + annual_trend_sentence(trend["direction"])
     else:
         answer = excerpts or "未找到可引用原文。"
     return {
@@ -570,7 +590,7 @@ async def complete_disclosure(
         diagnostics.bind(plan)
         diagnostics.advance("disclosure_setup")
 
-    def compose(**parts: Any) -> dict[str, Any]:
+    def compose(*, selection: QuoteDecision | None = None, **parts: Any) -> dict[str, Any]:
         if (
             request_budget is not None
             and request_budget.denial_reason
@@ -579,6 +599,29 @@ async def complete_disclosure(
         ):
             parts["reason"] = request_budget.denial_reason
         result = compose_analysis(numeric, disclosure_query, **parts)
+        if choose_covered_quotes is not None and selection is not None and selection.aspects:
+            labels = dict(
+                zip(
+                    plan.disclosure_requirement.aspect_refs,
+                    plan.disclosure_requirement.aspects,
+                    strict=True,
+                )
+            )
+            result["analysis"]["disclosure_aspects"] = [
+                {"ref": aspect.ref, "selection_status": aspect.status, "reason": aspect.reason}
+                for aspect in selection.aspects
+            ]
+            missing = [
+                _DISCLOSURE_ASPECT_LABELS[labels[aspect.ref]]
+                for aspect in selection.aspects
+                if aspect.status == "missing"
+            ]
+            if missing:
+                gap = f"同报告原文未能支持{'、'.join(missing)}。"
+                result["gaps"].append(gap)
+                result["evidence"]["gaps"].append(gap)
+                result["answer"] += gap
+                result["segments"][0]["text"] = result["answer"]
         if manager.file.answer_synthesis.m3a_plan_receipt_enabled:
             result["analysis"]["plan"] = plan.receipt()
             if request_budget is not None:
@@ -640,6 +683,7 @@ async def complete_disclosure(
             supplement = await retrieve_disclosure_supplement(
                 text_bundle,
                 requirement,
+                question=plan.disclosure_query,
                 factory=deps.session_factory,
                 authorize_read=deps.authorize_read,
                 original_source=deps.original_source,
@@ -712,6 +756,7 @@ async def complete_disclosure(
         if conflict:
             text_bundle.sufficiency = "conflicting"
         return compose(
+            selection=decision,
             text=text_bundle.model_copy(update={"items": baseline_items})
             if supplemental_ids
             else text_bundle,
@@ -721,7 +766,7 @@ async def complete_disclosure(
             else "composite_disclosure_unavailable",
         )
     profile = manager.file.answer_synthesis.a_share_profile
-    staged = bool(profile and profile.stage_context_enabled)
+    verify_pdf = bool(profile and profile.requirement_coverage_enabled)
     disclosure = await synthesize(
         text_bundle,
         render_answer(text_bundle, decision.ids),
@@ -741,13 +786,15 @@ async def complete_disclosure(
                 "original_source": deps.original_source,
                 "numeric_citations": tuple(presentation["citations"]),
             }
-            if staged
+            if verify_pdf
             else {}
         ),
     )
-    if staged and disclosure["synthesis"]["reason_code"] == "source_identity_unavailable":
+    if verify_pdf and disclosure["synthesis"]["reason_code"] == "source_identity_unavailable":
         numeric = numeric.model_copy(update={"items": [], "answer_slots": []})
-        return compose(disclosure=disclosure, reason="source_identity_unavailable")
+        return compose(
+            selection=decision, disclosure=disclosure, reason="source_identity_unavailable"
+        )
     if disclosure["synthesis"]["reason_code"] == "composite_disclosure_unavailable":
         apply_text_coverage(text_bundle, "incomplete")
     if diagnostics is not None and disclosure["synthesis_status"] == "succeeded":
@@ -768,6 +815,7 @@ async def complete_disclosure(
             }
         )
     return compose(
+        selection=decision,
         text=text_bundle,
         presentation=presentation,
         claim=claim,

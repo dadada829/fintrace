@@ -12,12 +12,19 @@ from uuid import UUID
 import pymupdf
 import pytest
 
+from app.answer.disclosure_supplement import (
+    _adjacent_lines,
+    _classification_condition,
+    _initial_measurement,
+)
+from app.answer.planner import DisclosureAspect, DisclosureQuestion, has_disclosure_aspect_cue
 from app.api.product_budget import RequestModelBudget
 from app.api.product_quotes import coverage_quote_options, parse_quote_decision
 from app.api.routers import retrieve, upload_product
 from app.api.schemas.retrieve import SourceLocatorModel
 from app.errors import ForbiddenError
 from app.rag.hydration import normalize_quote, quote_hash
+from app.rag.original_pdf import OriginalPdfRegion
 from tests.test_answer_a_share import _scope
 from tests.test_answer_composite import _case_request
 from tests.test_answer_synthesis import draft_payload, fake_provider, verification_payload
@@ -26,6 +33,91 @@ _TIMING = "安装合同在客户验收时确认收入。"
 _METHOD = "安装合同按约定的交易价格计量。"
 _TOPIC = "同一份报告内安装合同的收入确认时点和计量方法是什么"
 _REFS = ("R01.topic", "R01.recognition_timing", "R01.measurement_method")
+
+
+@pytest.mark.parametrize(
+    ("quote", "expected"),
+    [
+        ("成本仅包括满足资本化条件的时点至无形资产达到预定用途前发生的支出。", False),
+        ("本集团在履行了合同中的履约义务，即在客户取得相关商品或服务控制权时确认收入。", True),
+        ("买断销售在货物发出并经客户签收后确认收入；", True),
+        ("货物实际交付时确认销售收入的实现。", True),
+        ("安装合同在客户验收时确认收入。", True),
+        ("工程验收时确认相关固定资产。", False),
+        ("履约义务尚未完成。相关资产在批准后确认。", False),
+    ],
+)
+def test_recognition_timing_cue_requires_related_wording(quote, expected):
+    assert has_disclosure_aspect_cue(DisclosureAspect.RECOGNITION_TIMING, quote) is expected
+
+
+def test_classification_cue_requires_a_condition_for_the_named_category():
+    result = _classification_condition("协议构成租赁的适用条件是什么")
+    assert result is not None
+    category, condition = result
+    assert category == "租赁"
+    assert condition.search("如果协议以对价换取已识别资产的使用控制权，则该协议构成租赁。")
+    assert not condition.search("如满足下列条件的，作为预计负债。租赁负债按现值计量。")
+    assert not condition.search("如果资产符合相关条件，则确认为租赁资产。")
+    assert _classification_condition("租赁政策的适用条件是什么") is None
+
+
+def test_separated_applicability_wording_keeps_the_typed_requirement():
+    query = "借款费用适用资本化的条件是什么，核算时如何计量"
+    assert DisclosureQuestion.parse(query).aspects == (
+        DisclosureAspect.TOPIC,
+        DisclosureAspect.MEASUREMENT_METHOD,
+        DisclosureAspect.APPLICABILITY,
+    )
+
+
+def test_classification_cue_recognizes_an_explicit_limit_for_the_named_category():
+    result = _classification_condition("可抵扣暂时性差异列为递延所得税资产的适用条件是什么")
+    assert result is not None
+    _, condition = result
+    assert condition.search("确认递延所得税资产，以以后期间预计可获得的应纳税所得额为限。")
+    assert not condition.search("确认递延所得税负债，以预期清偿金额为限。")
+    assert not condition.search("不确认递延所得税资产，以后续复核结果为限。")
+
+
+def test_initial_measurement_requires_a_policy_for_the_requested_category():
+    question = "产品保修列为预计负债的适用条件是什么，预计负债初始计量方法是什么"
+    classification = _classification_condition(question)
+    assert classification is not None
+    category, condition = classification
+    assert condition.search("如保修义务需要未来提供劳务且金额能够可靠计量的，确认为预计负债。")
+    measurement = _initial_measurement(question, category)
+    assert measurement is not None
+    assert measurement.search("预计负债按履行现时义务所需支出的最佳估计数进行初始计量。")
+    assert not measurement.search("预计负债的余额列示如下。其他资产按公允价值初始计量。")
+    assert _initial_measurement("后续计量方法是什么", category) is None
+
+
+def test_direct_policy_question_keeps_classification_and_initial_measurement():
+    query = "同一份报告里，公司如何认定融资租赁，又如何初始计量融资租赁负债"
+    assert DisclosureQuestion.parse(query).aspects == (
+        DisclosureAspect.TOPIC,
+        DisclosureAspect.MEASUREMENT_METHOD,
+        DisclosureAspect.APPLICABILITY,
+    )
+    classification = _classification_condition(query)
+    assert classification is not None
+    category, condition = classification
+    assert category == "融资租赁"
+    assert condition.search("如果转移了所有权的主要风险和报酬，则合同为融资租赁。")
+    measurement = _initial_measurement(query, category)
+    assert measurement is not None
+    assert measurement.search("融资租赁负债按未支付款项的现值进行初始计量。")
+    assert not measurement.search("融资租赁资产按成本进行初始计量。")
+
+
+def test_native_condition_can_join_aligned_lines_from_more_open_layout():
+    first = OriginalPdfRegion(1, (60, 100, 500, 110), "如果", "line", 1)
+    second = OriginalPdfRegion(1, (60, 123, 410, 133), "则该合同", "line", 2)
+    assert _adjacent_lines(first, second)
+    assert not _adjacent_lines(first, replace(second, bbox=(185, 123, 410, 133)))
+    assert not _adjacent_lines(first, replace(second, bbox=(60, 140, 410, 150)))
+    assert not _adjacent_lines(first, replace(second, page_no=2))
 
 
 def _pdf(method: str) -> bytes:
@@ -55,6 +147,7 @@ def _pdf(method: str) -> bytes:
 async def test_bounded_supplement_uses_original_report_and_one_selector(
     monkeypatch, caplog, mode, receipt_reason, reads
 ):
+    monkeypatch.setattr("app.answer.service.verify_native_citations", AsyncMock(return_value=True))
     case = _case_request(monkeypatch, disclosure=_TOPIC)
     case.text.query = _TOPIC
     profile, _ = _scope()

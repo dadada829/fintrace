@@ -18,6 +18,7 @@ from starlette.responses import HTMLResponse
 
 from app.answer.a_share import (
     admit_reports,
+    annual_trend_expression,
     check_expression,
     constrain_query,
     reject_profile,
@@ -178,7 +179,9 @@ async def _answer_composite(
                 text_deps,
                 body=request_body.model_copy(update={"as_of": body.as_of}),
                 deadline=deadline,
-                parsed=constrain_query(profile, retrieve._parse(request_body))
+                parsed=constrain_query(
+                    profile, retrieve._parse(request_body), disclosure_topic=True
+                )
                 if profile is not None
                 else None,
             )
@@ -259,7 +262,11 @@ async def _profile_query(
     ):
         reject_profile("profile_identity_conflict", "显式主体与审核报告不一致")
     check_expression(body.query)
-    original = constrain_query(profile, retrieve._parse(body))
+    original = (
+        None
+        if annual_trend_expression(body.query)
+        else constrain_query(profile, retrieve._parse(body))
+    )
 
     def resolve(question: str) -> Resolution:
         return resolve_question(
@@ -288,11 +295,12 @@ async def _profile_query(
             value is not None
             for value in (body.metric_code, body.period_start, body.period_end, body.period_type)
         )
-        or original.unsupported_expression,
+        or (original is not None and original.unsupported_expression),
     )
     if not isinstance(result, ResolvedQuestion):
         if (
-            original.intent is Intent.TEXT_EVIDENCE
+            original is not None
+            and original.intent is Intent.TEXT_EVIDENCE
             and not original.looks_numeric
             and len(docs) == 1
             and body.query.startswith(("本报告", "本年报", "该报告", "该年报"))
@@ -307,6 +315,8 @@ async def _profile_query(
     period = constraints.period
     if (
         (body.metric_code is not None and body.metric_code != constraints.metric_code)
+        or (body.scope is not None and body.scope != constraints.scope)
+        or (body.currency is not None and body.currency.upper() != constraints.currency)
         or (
             body.period_end is not None and (period is None or body.period_end != period.period_end)
         )
@@ -440,6 +450,10 @@ async def _answer(request: Request, body: RetrieveRequest, deadline: float) -> d
         ):
             reject_profile("unsupported_profile", "A_SHARE_V1 的 R06 政策尚未配置")
         parsed, guard = await _profile_query(request, body, profile, request_budget, principal)
+        if parsed.annual_trend_reports and disclosure is not None:
+            reject_profile(
+                "unsupported_joint_numeric_requirement", "年度趋势与披露联合分析须分别提问"
+            )
 
     async def publish(result: dict[str, Any]) -> dict[str, Any]:
         if guard is not None:
@@ -477,6 +491,7 @@ async def _answer(request: Request, body: RetrieveRequest, deadline: float) -> d
                 factory=deps.session_factory,
                 fetch=fetch_fact,
                 requested_metric=body.metric_code,
+                profile=profile,
                 plan_receipt=config.file.answer_synthesis.m3a_plan_receipt_enabled,
             )
         )

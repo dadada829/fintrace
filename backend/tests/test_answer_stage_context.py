@@ -22,8 +22,9 @@ from tests.test_answer_synthesis import draft_payload, fake_provider, verificati
 @pytest.mark.parametrize(
     "mode", ["verified", "forged_source", "final_source_lost", "unknown_claim"]
 )
+@pytest.mark.parametrize("staged", [False, True])
 async def test_stage_context_preserves_originals_and_publishes_only_used_citations(
-    monkeypatch, mode
+    monkeypatch, mode, staged
 ):
     question = "同一份报告内安装合同的收入确认时点是什么"
     case = _case_request(monkeypatch, disclosure=question)
@@ -32,7 +33,7 @@ async def test_stage_context_preserves_originals_and_publishes_only_used_citatio
         update={
             "metric_codes": profile.metric_codes | {"total_revenue"},
             "requirement_coverage_enabled": True,
-            "stage_context_enabled": True,
+            "stage_context_enabled": staged,
         }
     )
     case.text.query = question
@@ -124,16 +125,18 @@ async def test_stage_context_preserves_originals_and_publishes_only_used_citatio
     if mode == "verified":
         generation, verifier = [json.loads(body["messages"][1]["content"]) for _, body in calls]
         assert "claim_witness_refs" not in generation["context"]
-        assert verifier["context"]["claim_witness_refs"] == {"C01": ["quote-0-0:1"]}
+        if staged:
+            assert verifier["context"]["claim_witness_refs"] == {"C01": ["quote-0-0:1"]}
         assert verifier["deterministic_claim"]["numeric"]["exact_value"] == "12.5"
         assert "deterministic_claim" not in generation
-        assert set(generation["context"]["aspect_witnesses"][0][1]) == {
-            "quote-0-0:1",
-            "quote-1-0:1",
-        }
         assert generation["context"]["quotes"][0]["quote"] == quote
-        assert all("evidence_id" not in item for item in generation["context"]["quotes"])
-        assert result["synthesis"]["context_policy"] == "a-share-stage-context-v1"
+        if staged:
+            assert set(generation["context"]["aspect_witnesses"][0][1]) == {
+                "quote-0-0:1",
+                "quote-1-0:1",
+            }
+            assert all("evidence_id" not in item for item in generation["context"]["quotes"])
+            assert result["synthesis"]["context_policy"] == "a-share-stage-context-v1"
         assert [citation["quote"] for citation in result["citations"]] == ["12.5", quote]
     else:
         assert not result["citations"] and not result["evidence"]["answer_slots"]

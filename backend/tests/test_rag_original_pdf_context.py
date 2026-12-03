@@ -24,11 +24,25 @@ from app.rag.hydration import (
     LoadedChunk,
     LoadedDocument,
     LoadedTable,
+    NumericCell,
     RankingHydration,
+    SourceFragment,
+    SourceLocator,
+    _a_share_calendar_cells,
+    _a_share_cash_label,
+    _a_share_native_annual_cells,
+    _a_share_note_amount,
+    _cash_continuation_witnesses,
+    _native_numeric_bbox,
     attach_original_pdf_context,
     hydrate_table_chunk,
 )
-from app.rag.original_pdf import read_pdf_regions, read_pdf_usd_presentation
+from app.rag.original_pdf import (
+    OriginalPdfRegion,
+    read_pdf_a_share_presentation,
+    read_pdf_regions,
+    read_pdf_usd_presentation,
+)
 from app.rag.query_analysis import ExplicitConstraints, analyze, disclosure_query
 from app.rag.rerank_stage import RankedItem
 
@@ -46,6 +60,267 @@ def original():
     raw = (FIXTURE / "maotai-page7.pdf").read_bytes()
     assert content_sha256(raw) == data["fixture_pdf_sha256"]
     return data, raw
+
+
+def test_native_amount_ignores_only_a_coincident_line_with_trailing_space():
+    value = "1,234.56"
+    word = OriginalPdfRegion(1, (10, 20, 40, 30), value, "word")
+    line = OriginalPdfRegion(1, (10, 20, 42.6, 30), value, "line")
+    cell = NumericCell(
+        uuid.uuid4(),
+        1,
+        2,
+        Decimal("1234.56"),
+        value,
+        (),
+        SourceLocator(page_no=1, bbox=[8, 18, 80, 32]),
+    )
+    assert _native_numeric_bbox(cell, (word, line)) == word.bbox
+    taller = replace(word, bbox=(10, 20, 40, 33))
+    trailing_space = replace(line, bbox=(10, 20, 43.1, 33))
+    assert _native_numeric_bbox(cell, (taller, trailing_space)) == taller.bbox
+    wide_padding = replace(trailing_space, bbox=(10, 20, 50, 33))
+    assert _native_numeric_bbox(cell, (taller, wide_padding)) is None
+    assert (
+        _native_numeric_bbox(cell, (taller, replace(wide_padding, trailing_space=True)))
+        == taller.bbox
+    )
+    both_sides = replace(line, bbox=(5, 20, 51, 30), trailing_space=True, leading_space=True)
+    assert _native_numeric_bbox(cell, (word, both_sides)) == word.bbox
+    assert _native_numeric_bbox(cell, (word, replace(both_sides, leading_space=False))) is None
+    separate = OriginalPdfRegion(1, (45, 20, 75, 30), value, "word")
+    assert _native_numeric_bbox(cell, (word, line, separate)) is None
+    assert _native_numeric_bbox(cell, (word, replace(separate, kind="line"))) is None
+
+
+def test_annual_fact_original_cell_allows_one_off_center_amount():
+    amount = OriginalPdfRegion(1, (51, 27, 71, 35), "100", "word")
+    cell = NumericCell(
+        cell_id=uuid.uuid4(),
+        row_idx=4,
+        col_idx=2,
+        value=Decimal("100"),
+        raw_text="100",
+        header_path=("2024年度",),
+        locator=SourceLocator(page_no=1, bbox=[45, 15, 90, 36]),
+    )
+    assert _native_numeric_bbox(cell, (amount,)) is None
+    assert _native_numeric_bbox(cell, (amount,), allow_contained=True) == amount.bbox
+    duplicate = replace(amount, bbox=(51, 17, 71, 25))
+    assert _native_numeric_bbox(cell, (amount, duplicate), allow_contained=True) is None
+
+
+def test_cash_flow_label_only_omits_a_separately_printed_note_on_the_same_row():
+    label = "经营活动产生的现金流量净额"
+    text = f"{label} 五、61(1)"
+    locator = SourceLocator(page_no=1, bbox=[100, 30, 340, 42])
+    native = (
+        OriginalPdfRegion(1, (100, 27, 242, 40), label, "line"),
+        OriginalPdfRegion(1, (274, 27, 327, 40), "五、61(1)", "line"),
+    )
+    assert _a_share_cash_label(text, locator, native) == label
+    assert _a_share_cash_label(text, locator, native[:1]) == text
+    other_row = replace(native[1], bbox=(274, 45, 327, 58))
+    assert _a_share_cash_label(text, locator, (native[0], other_row)) == text
+
+
+def test_a_share_note_amount_requires_separate_native_tokens_on_the_same_row():
+    bbox = [200, 300, 430, 312]
+    cell = LoadedCell(
+        uuid.uuid4(),
+        uuid.uuid4(),
+        18,
+        1,
+        "五、25 36,713",
+        "五、25 36,713",
+        None,
+        (),
+        bbox,
+        1,
+        False,
+    )
+    locator = SourceLocator(page_no=1, bbox=bbox)
+    note = OriginalPdfRegion(1, (280, 297, 315, 310), "五、25", "line", 3)
+    amount = OriginalPdfRegion(1, (350, 300, 409, 313), "36,713", "line", 3)
+    recovered = _a_share_note_amount(cell, locator, (note, amount))
+    assert recovered is not None
+    assert recovered.value == Decimal("36713")
+    assert recovered.raw_text == "36,713"
+    assert recovered.locator == locator
+
+    assert _a_share_note_amount(cell, locator, (replace(note, text_block=4), amount)) is None
+    assert (
+        _a_share_note_amount(
+            cell, locator, (note, amount, replace(amount, bbox=(320, 300, 348, 313)))
+        )
+        is None
+    )
+    assert (
+        _a_share_note_amount(
+            replace(cell, raw_text="25 36,713"), locator, (replace(note, quote="25"), amount)
+        )
+        is None
+    )
+
+
+def test_cn_calendar_caption_is_bound_only_to_the_native_year_column():
+    def fragment(quote, bbox):
+        return SourceFragment(
+            DOC,
+            "0" * 64,
+            1,
+            "test",
+            "test",
+            "test",
+            quote,
+            quote,
+            "0" * 64,
+            (SourceLocator(page_no=1, bbox=bbox),),
+        )
+
+    title = fragment("合并现金流量表", [20, 5, 80, 15])
+    caption = fragment("2024 年1—12 月", [20, 18, 80, 25])
+    current = fragment("2024年度", [25, 30, 40, 40])
+    prior = fragment("2023年度", [65, 30, 80, 40])
+    first = NumericCell(
+        uuid.uuid4(),
+        1,
+        2,
+        Decimal("10"),
+        "10",
+        ("2024年度",),
+        SourceLocator(page_no=1, bbox=[20, 60, 50, 75]),
+    )
+    second = replace(
+        first,
+        cell_id=uuid.uuid4(),
+        col_idx=3,
+        header_path=("2023年度",),
+        locator=SourceLocator(page_no=1, bbox=[60, 60, 90, 75]),
+    )
+    cells, proof = _a_share_calendar_cells((first, second), (caption, current, prior), title)
+    assert cells[0].header_path == ("2024年1月1日至2024年12月31日",)
+    assert cells[1] == second
+    assert proof == (caption, current)
+    assert _a_share_calendar_cells((first, second), (caption, prior), title) == (
+        (first, second),
+        (),
+    )
+    quarter = replace(caption, quote="2024 年1—9 月")
+    assert _a_share_calendar_cells((first, second), (quarter, current, prior), title) == (
+        (first, second),
+        (),
+    )
+
+    bare_caption = replace(caption, quote="2024 年度")
+    bare_current = replace(current, quote="2024 年")
+    bare_prior = replace(prior, quote="2023 年")
+    rows = (replace(first, header_path=()), replace(second, header_path=()))
+    restored, witnesses = _a_share_native_annual_cells(
+        rows, (bare_caption, bare_current, bare_prior), title
+    )
+    assert restored[0].header_path == ("2024年1月1日至2024年12月31日",)
+    assert restored[1] == rows[1]
+    assert witnesses == (bare_caption, bare_current, bare_prior)
+    printed = (bare_caption, bare_current, bare_prior)
+    annual, witnesses = _a_share_native_annual_cells((first, second), printed, title)
+    assert annual[0].header_path == ("2024年1月1日至2024年12月31日",)
+    assert witnesses == printed
+    wrong_year = replace(first, header_path=("2023年度",))
+    assert _a_share_native_annual_cells((wrong_year, second), printed, title) == (
+        (wrong_year, second),
+        (),
+    )
+    mismatched = replace(bare_prior, quote="2022 年")
+    assert _a_share_native_annual_cells(rows, (bare_caption, bare_current, mismatched), title) == (
+        rows,
+        (),
+    )
+    unaligned = replace(bare_prior, locators=(SourceLocator(page_no=1, bbox=[65, 45, 80, 50]),))
+    assert _a_share_native_annual_cells(rows, (bare_caption, bare_current, unaligned), title) == (
+        rows,
+        (),
+    )
+    balance_title = replace(title, quote="合并资产负债表 (续)")
+    date_caption = replace(caption, quote="2024 年12 月31 日")
+    restored, witnesses = _a_share_native_annual_cells(
+        rows, (date_caption, bare_current, bare_prior), balance_title
+    )
+    assert restored[0].header_path == ("2024年12月31日",)
+    assert restored[1] == rows[1]
+    assert witnesses == (date_caption, bare_current, bare_prior)
+    restored, witnesses = _a_share_native_annual_cells(
+        rows, (bare_current, bare_prior), title, "2024"
+    )
+    assert restored[0].header_path == ("2024年1月1日至2024年12月31日",)
+    assert witnesses == (bare_current, bare_prior)
+    recovered, witnesses = _a_share_native_annual_cells(
+        rows[:1], (bare_current, bare_prior), title, "2024", column_cells=rows
+    )
+    assert recovered[0].header_path == ("2024年1月1日至2024年12月31日",)
+    assert witnesses == (bare_current, bare_prior)
+    assert _a_share_native_annual_cells(
+        rows[1:], (bare_current, bare_prior), title, "2024", column_cells=rows
+    ) == (rows[1:], ())
+    assert _a_share_native_annual_cells(
+        rows, (quarter, bare_current, bare_prior), title, "2024"
+    ) == (rows, ())
+
+
+@pytest.mark.parametrize("conflicting_unit", [False, True])
+def test_a_share_report_presentation_keeps_native_scale_and_calendar(conflicting_unit):
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text(
+            (36, 60), "报告期 指 2024 年01 月01 日至2024 年12 月31 日", fontname="china-s"
+        )
+        page.insert_text(
+            (36, 90),
+            "本集团会计年度采用公历年度，即每年自1 月1 日起至12 月31 日止。",
+            fontname="china-s",
+        )
+        sentence = "本财务报表的列报货币为人民币，除有特别说明外，均以人民币千元为单位表示。"
+        page.insert_text((36, 120), sentence, fontname="china-s")
+        if conflicting_unit:
+            page.insert_text((36, 150), sentence.replace("千元", "万元"), fontname="china-s")
+        raw = pdf.tobytes()
+
+    proof = read_pdf_a_share_presentation(raw, source_sha256=content_sha256(raw))
+    assert proof is not None and proof.currency and proof.calendar and proof.report_period
+    assert proof.report_period[0] == "2024"
+    if conflicting_unit:
+        assert proof.scale is None
+    else:
+        assert proof.scale is not None and proof.scale[0] == 1000
+        assert proof.scale[1].quote == sentence
+
+
+def test_untitled_cash_flow_requires_preceding_consolidated_title_and_aligned_years():
+    def line(page, quote, x, y):
+        return OriginalPdfRegion(page, (x, y, x + 37, y + 10), quote, "line")
+
+    previous = (
+        line(1, "4、合并现金流量表", 10, 70),
+        line(1, "2024 年", 300, 100),
+        line(1, "2023 年", 400, 100),
+        line(1, "投资活动使用的现金流量净额", 10, 500),
+        line(1, "后附财务报表附注为本财务报表的组成部分", 10, 550),
+    )
+    current = (
+        line(2, "2024 年", 305, 80),
+        line(2, "2023 年", 405, 80),
+        line(2, "三、筹资活动产生的现金流量：", 10, 100),
+    )
+    assert _cash_continuation_witnesses(previous, current, "2024", 250) == previous + current
+    assert not _cash_continuation_witnesses(
+        (replace(previous[0], quote="公司现金流量表"), *previous[1:]), current, "2024", 250
+    )
+    assert not _cash_continuation_witnesses(
+        previous, (*current, line(2, "母公司现金流量表", 10, 160)), "2024", 250
+    )
+    assert not _cash_continuation_witnesses(
+        previous, (current[0], line(2, "2023 年", 445, 80), current[2]), "2024", 250
+    )
 
 
 def test_original_native_text_preserves_actual_page_and_coordinates():

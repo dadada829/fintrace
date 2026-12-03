@@ -6,10 +6,85 @@ import uuid
 
 import pytest
 
+from app.facts.metric_dict import by_code
 from app.facts.models import Scope
-from app.rag.query_analysis import ExplicitConstraints, analyze, lexical_query, retrieval_query
+from app.rag.models import Intent
+from app.rag.query_analysis import (
+    ExplicitConstraints,
+    a_share_lexical_query,
+    analyze,
+    lexical_query,
+    retrieval_query,
+)
 
 DOC = uuid.UUID(int=1)
+
+
+def test_relative_proportion_in_accounting_policy_does_not_request_a_comparison():
+    explicit = ExplicitConstraints(allowed_doc_ids={DOC})
+    policy = "同一份年报中，多项履约义务单独售价相对比例下的收入如何计量？"
+    assert analyze(policy, explicit=explicit).intent is Intent.TEXT_EVIDENCE
+    assert analyze("请对比收入确认政策", explicit=explicit).intent is Intent.DIAGNOSTIC
+
+
+@pytest.mark.parametrize(
+    ("query", "intent"),
+    [
+        ("已履约但收款仍有先决条件时，列为合同资产的适用条件是什么？", Intent.TEXT_EVIDENCE),
+        ("应收账款减值的适用范围是什么？", Intent.TEXT_EVIDENCE),
+        ("适用范围内的期末应收账款金额是多少？", Intent.FACT_QUERY),
+        ("请对比两年合同资产的适用条件", Intent.DIAGNOSTIC),
+    ],
+)
+def test_policy_applicability_preserves_explicit_amount_and_comparison_intents(query, intent):
+    explicit = ExplicitConstraints(allowed_doc_ids={DOC})
+    assert analyze(query, explicit=explicit).intent is intent
+
+
+@pytest.mark.parametrize(
+    ("query", "intent"),
+    [
+        ("固定资产进行减值测试的适用条件是什么，可收回金额如何计量？", Intent.TEXT_EVIDENCE),
+        ("确定递延所得税资产金额用什么计量方法？", Intent.TEXT_EVIDENCE),
+        (
+            "借款费用是否可纳入成本的适用条件是什么，资本化金额以什么计量方法确定？",
+            Intent.TEXT_EVIDENCE,
+        ),
+        ("期末应收账款金额的计量方法是什么？", Intent.TEXT_EVIDENCE),
+        ("期末应收账款金额是多少？", Intent.FACT_QUERY),
+        ("期末应收账款金额是多少，金额如何计量？", Intent.FACT_QUERY),
+    ],
+)
+def test_measurement_policy_keeps_amount_as_its_subject_without_requesting_a_value(query, intent):
+    parsed = analyze(query, explicit=ExplicitConstraints(allowed_doc_ids={DOC}))
+    assert parsed.intent is intent
+    assert parsed.looks_numeric == (intent is Intent.FACT_QUERY)
+
+
+@pytest.mark.parametrize("code", ["cfi_investing", "cff_financing"])
+def test_cash_flow_catalog_names_resolve_without_an_explicit_metric(code):
+    label = by_code(code).name_cn
+    parsed = analyze(
+        f"2024年合并{label}是多少？",
+        explicit=ExplicitConstraints(allowed_doc_ids={DOC}),
+    )
+    assert parsed.intent is Intent.FACT_QUERY
+    assert parsed.constraints.metric_code == code
+    assert a_share_lexical_query(parsed, table_only=True) == label
+
+
+def test_a_share_cash_end_projection_keeps_both_printed_labels_and_the_scope():
+    query = "2024 年合并期末现金及现金等价物余额是多少？"
+    parsed = analyze(
+        query,
+        explicit=ExplicitConstraints(allowed_doc_ids={DOC}, metric_code="cash_at_end_of_period"),
+    )
+    before = parsed.constraints
+    assert a_share_lexical_query(parsed, table_only=True).split() == [
+        "期末现金及现金等价物余额",
+        "年末现金及现金等价物余额",
+    ]
+    assert parsed.query == query and parsed.constraints is before
 
 
 @pytest.mark.parametrize("report", ["甲公司年报", "Beta财报", "示例报告"])

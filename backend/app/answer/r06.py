@@ -3,7 +3,7 @@
 import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import replace
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import localcontext
 from typing import Any
 from uuid import UUID, uuid4
@@ -11,13 +11,14 @@ from uuid import UUID, uuid4
 from app.answer.composite import bind_composite_number
 from app.answer.execution import _require_authorized_sources, render_answer
 from app.answer.formatting import exact_value, is_currency_amount
-from app.answer.planner import R06_INPUT_REFS, R06Plan, plan_r06
+from app.answer.planner import R06_INPUT_REFS, R06Plan, ReportSource, plan_r06
 from app.answer.service import present_answer
 from app.api.schemas.retrieve import EvidenceBundleModel, EvidenceItemModel, RequirementModel
-from app.config.models import AnswerR06Policy
+from app.config.models import AnswerR06Policy, AShareProfile
 from app.diligence.contracts import AnalysisPeriod, DecimalPolicy, FormulaInput, RuleOutcome
 from app.embed.jobs import Factory, digest
 from app.errors import ValidationError
+from app.facts.metric_dict import ANNUAL_COMPARISON_CODES
 from app.facts.models import PeriodPrecision, PeriodType
 from app.rag.models import ComparisonKind, Intent, ParsedQuery, PeriodWindow
 from app.rag.query_analysis import match_r06_question, yoy_base_dates
@@ -143,6 +144,7 @@ async def execute_r06(
     fetch: Callable[[ParsedQuery], Awaitable[EvidenceBundleModel]],
     requested_metric: str | None = None,
     plan_receipt: bool = False,
+    profile: AShareProfile | None = None,
 ) -> dict[str, Any]:
     """Read exactly four Fact slots, evaluate the frozen rule, and verify every source."""
     docs = set(question.constraints.allowed_doc_ids)
@@ -160,15 +162,48 @@ async def execute_r06(
     plan = None
     try:
         current, prior = _periods(question, policy)
+        report = None
+        policy_identity = {
+            **policy.model_dump(mode="json"),
+            "decimal": _DECIMAL.model_dump(mode="json"),
+        }
+        if profile is not None:
+            year = current.end.year
+            report = next(
+                (r for r in profile.reports if docs == {r.doc_id} and r.fiscal_year == year), None
+            )
+            if (
+                report is None
+                or current.start != date(year, 1, 1)
+                or current.end != date(year, 12, 31)
+            ):
+                raise InputUnavailableError(
+                    "same_report_required", "请选择该年度的一份已审核年报。"
+                )
+            policy_identity["input_basis"] = "same_report_annual_statement_columns"
         plan = plan_r06(
             question.constraints,
             policy.revenue_metric,
             current,
             prior,
-            digest({**policy.model_dump(mode="json"), "decimal": _DECIMAL.model_dump(mode="json")}),
+            digest(policy_identity),
+            same_report=report is not None,
+        )
+        source = (
+            ReportSource(
+                str(report.doc_id),
+                report.sha256,
+                report.source_version,
+                report.parser_version,
+                report.locator_version,
+            )
+            if report is not None
+            else None
         )
         async with asyncio.timeout_at(deadline):
-            result = await _evaluate(question, policy, current, prior, docs, factory, fetch, plan)
+            result = await _evaluate(
+                question, policy, current, prior, docs, factory, fetch, plan, source
+            )
     except InputUnavailableError as exc:
         result = _unassessed(question, exc.reason, exc.detail)
     except TimeoutError:
@@ -189,6 +224,7 @@ async def _evaluate(
     factory: Factory,
     fetch: Callable[[ParsedQuery], Awaitable[EvidenceBundleModel]],
     plan: R06Plan,
+    source: ReportSource | None,
 ) -> dict[str, Any]:
     bundle = _bundle(question)
 
@@ -199,6 +235,7 @@ async def _evaluate(
             intent=Intent.FACT_QUERY,
             comparison=None,
             looks_numeric=True,
+            a_share_report_column_fact=source is not None,
             constraints=replace(question.constraints, metric_code=metric, period=window),
         )
         result = await fetch(query)
@@ -211,7 +248,13 @@ async def _evaluate(
             requirement.metric_code,
             requirement.period,
         )
-        result = await fetch_period(metric, period)
+        stored_metric = metric
+        if requirement.source_column is not None:
+            current_code, comparative_code = ANNUAL_COMPARISON_CODES[metric]
+            stored_metric = (
+                current_code if requirement.source_column == "current" else comparative_code
+            )
+        result = await fetch_period(stored_metric, period)
         if result.retrieval_health == "failed":
             return _unassessed(question, "retrieval_failed", f"{role} 检索失败。", health="failed")
         if result.sufficiency in {"conflicting", "ambiguous"}:
@@ -228,7 +271,8 @@ async def _evaluate(
             # equal-length base. It can never be used as an input to this rule.
             window = question.constraints.period
             if (
-                role in {"prior_revenue", "prior_cfo"}
+                source is None
+                and role in {"prior_revenue", "prior_cfo"}
                 and window is not None
                 and window.has_annual_week_length
                 and prior.start is not None
@@ -249,9 +293,9 @@ async def _evaluate(
                     require_adjacent_periods(current, alternative, policy.max_period_day_difference)
             raise InputUnavailableError("missing_input", f"{role} 缺少合格且可回查的已提交 Fact。")
         item = number.current
-        if not _input_matches(item, metric, period, question):
+        if not _input_matches(item, stored_metric, period, question):
             raise InputUnavailableError("identity_mismatch", f"{role} 与所需 Fact 身份不一致。")
-        bundle.items.append(item.model_copy(update={"evidence_id": role}))
+        bundle.items.append(item.model_copy(update={"evidence_id": role, "metric_code": metric}))
         bundle.answer_slots.append(result.answer_slots[0].model_copy(update={"evidence_id": role}))
         if result.retrieval_health == "degraded":
             bundle.retrieval_health = "degraded"
@@ -267,6 +311,8 @@ async def _evaluate(
         or len({fact.fact_id for fact in bundle.items}) != len(_ROLES)
     ):
         raise InputUnavailableError("identity_mismatch", "四项 Fact 必须属于同一主体、口径和币种。")
+    if source is not None:
+        _require_same_report_rows(bundle.items, source)
     bundle.sufficiency = "sufficient"
     bundle.requirements = [RequirementModel(kind="rule_check", detail="R06", satisfied=True)]
     presentation = await present_answer(bundle, render_answer(bundle, []), factory, docs)
@@ -332,6 +378,31 @@ async def _evaluate(
 
 def _fact_identity(item: EvidenceItemModel) -> tuple[str | None, str | None, str | None]:
     return item.entity_id, item.scope, item.currency
+
+
+def _require_same_report_rows(items: list[EvidenceItemModel], source: ReportSource) -> None:
+    for current, prior in zip(items[::2], items[1::2], strict=True):
+        first, second = current.source_fragments[0], prior.source_fragments[0]
+        if (
+            any(ReportSource.from_fragment(fragment) != source for fragment in (first, second))
+            or len(first.locators) != 1
+            or len(second.locators) != 1
+            or (current.unit, current.scale) != (prior.unit, prior.scale)
+            or current.scope != "consolidated"
+            or current.currency != "CNY"
+        ):
+            raise InputUnavailableError(
+                "source_identity_unavailable", "年度输入缺少同版合并报表依据。"
+            )
+        a, b = first.locators[0], second.locators[0]
+        if (
+            None in (a.table_ordinal, a.row_idx, a.col_idx, b.table_ordinal, b.row_idx, b.col_idx)
+            or (a.table_ordinal, a.row_idx) != (b.table_ordinal, b.row_idx)
+            or a.col_idx == b.col_idx
+        ):
+            raise InputUnavailableError(
+                "source_identity_unavailable", "年度本期和比较期须来自同一报表行。"
+            )
 
 
 def _input_matches(

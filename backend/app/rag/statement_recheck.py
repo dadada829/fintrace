@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import aliased
 
 from app.db.models.ingest import Block, Document, Table, TableCell
-from app.facts.metric_dict import by_code
+from app.facts.metric_dict import ANNUAL_COMPARISON_BASE, by_code
 from app.facts.models import PeriodPrecision, PeriodType, Scope
 from app.facts.official_reference import OfficialReferenceManifest
 from app.ingest.html_authority import layout_heading_text
@@ -169,7 +169,7 @@ async def recheck_statement_rows(
                     ]
             for dependency in dependencies:
                 fact = dependency.fact
-                metric = by_code(fact.metric_code)
+                metric = by_code(ANNUAL_COMPARISON_BASE.get(fact.metric_code, fact.metric_code))
                 if fact.doc_id not in allowed or metric is None or metric.is_computed:
                     continue
                 # A year inferred from a bare label cannot establish the same fiscal identity.
@@ -207,7 +207,7 @@ async def recheck_statement_rows(
                     else None
                 )
                 source_label = bound_label if concept is not None else None
-                key = (fact.doc_id, fact.metric_code, source_label)
+                key = (fact.doc_id, metric.code, source_label)
                 async with factory() as db:
                     headings = (
                         await _adjacent_statement_headings(db, context, metric.statement)
@@ -271,7 +271,7 @@ async def recheck_statement_rows(
                     constraints=replace(
                         parsed.constraints,
                         allowed_doc_ids=context.allowed_doc_ids,
-                        metric_code=fact.metric_code,
+                        metric_code=metric.code,
                         scope=Scope(fact.scope),
                         currency=fact.currency,
                         period=period,
@@ -287,7 +287,10 @@ async def recheck_statement_rows(
                         chunk, RankedItem(chunk_id, chunk.text, rank, 0), snapshot, context
                     )
                     if hydrated.item is None:
-                        if hydrated.failure is HydrationFailure.STATEMENT_BOUNDARY:
+                        if hydrated.failure in {
+                            HydrationFailure.STATEMENT_BOUNDARY,
+                            HydrationFailure.CLIPPED_ROW_LABEL,
+                        }:
                             continue
                         incomplete = "SOURCE_CELL_MISSING：候选源表行无法回查"
                         continue

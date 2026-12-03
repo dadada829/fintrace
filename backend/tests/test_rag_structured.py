@@ -225,6 +225,39 @@ class TestGrowth:
         assert outcome.numeric.unit == "ratio"
         assert len(outcome.numeric.input_fact_ids) == 2
 
+    @pytest.mark.parametrize(
+        ("defect", "expected"),
+        [
+            (None, None),
+            ("old_report", ProbeReason.IDENTITY_MISMATCH),
+            ("other_row", ProbeReason.IDENTITY_MISMATCH),
+            ("ordinary_fact", ProbeReason.IDENTITY_MISMATCH),
+            ("zero", ProbeReason.NON_POSITIVE_BASE),
+            ("negative", ProbeReason.NON_POSITIVE_BASE),
+        ],
+    )
+    def test_a_share_annual_yoy_uses_the_same_report_row(self, defect, expected):
+        current, prior = self._pair()
+        current = replace(
+            current, fact=replace(current.fact, metric_code="annual_current_total_revenue")
+        )
+        source = replace(prior.fact.source, col=4, row=3 if defect == "other_row" else 2)
+        prior = replace(
+            prior,
+            doc_id=_DOC2 if defect == "old_report" else _DOC,
+            fact=replace(
+                prior.fact,
+                source=source,
+                metric_code="total_revenue"
+                if defect == "ordinary_fact"
+                else "annual_comparative_total_revenue",
+                value=Decimal(0 if defect == "zero" else -100 if defect == "negative" else 100),
+            ),
+        )
+        growth = compute_growth(current, prior, ComparisonKind.YOY, annual_metric="total_revenue")
+        assert growth.reason == (expected.value if expected is not None else None)
+        assert growth.rate == (Decimal("0.2") if expected is None else None)
+
     @pytest.mark.parametrize("relation", [None, _DOC])
     def test_growth_respects_explicit_revision_relation(self, relation) -> None:
         current, prior = self._pair()

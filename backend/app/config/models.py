@@ -423,10 +423,20 @@ class PreparationSection(_Section):
 
 class ConversationsSection(_Section):
     enabled: bool = True
+    memory_v2_enabled: bool = False
+    memory_v2_model_parsing_enabled: bool = False
     retention_days: int | None = Field(default=None, ge=1, le=3650)
     max_sessions: int = Field(default=100, ge=1, le=10000)
     max_turns_per_session: int = Field(default=100, ge=1, le=10000)
     max_snapshot_bytes: int = Field(default=512 * 1024, ge=1024, le=2097152)
+
+    @model_validator(mode="after")
+    def _check_memory_switches(self) -> ConversationsSection:
+        if self.memory_v2_model_parsing_enabled and not self.memory_v2_enabled:
+            raise ValueError("memory_v2_model_parsing_enabled 需要 memory_v2_enabled")
+        if self.memory_v2_enabled and not self.enabled:
+            raise ValueError("memory_v2_enabled 需要会话功能已启用")
+        return self
 
 
 class AnswerPresentationSection(_Section):
@@ -468,6 +478,8 @@ class AShareProfile(_Section):
     policy_version: str = Field(min_length=1)
     reports: tuple[AShareReport, ...] = Field(min_length=1)
     metric_codes: frozenset[str] = Field(min_length=1)
+    annual_yoy_same_report_enabled: bool = False
+    annual_trend_enabled: bool = False
     hybrid_intent_enabled: bool = False
     adaptive_retrieval_enabled: bool = False
     lexical_rewrite_enabled: bool = False
@@ -483,29 +495,17 @@ class AShareProfile(_Section):
             raise ValueError("A_SHARE_V1 阶段上下文需要启用需求级覆盖")
         if len({report.doc_id for report in self.reports}) != len(self.reports):
             raise ValueError("A_SHARE_V1 审核清单中文档身份重复")
-        from app.facts.metric_dict import by_code
+        from app.facts.metric_dict import A_SHARE_BASE_METRICS, by_code
 
-        core = {
-            "total_assets",
-            "total_current_assets",
-            "cash_and_equivalents",
-            "accounts_receivable_net",
-            "inventories",
-            "total_liabilities",
-            "total_current_liabilities",
-            "accounts_payable",
-            "total_equity",
-            "total_liabilities_and_equity",
-            "total_revenue",
-            "cost_of_revenue",
-            "operating_income",
-            "income_before_tax",
-            "net_income",
-            "net_income_attributable_parent",
-            "cfo_operating",
-            "cfi_investing",
-            "cff_financing",
-            "cash_at_end_of_period",
+        core = A_SHARE_BASE_METRICS | {
+            "debt_to_assets",
+            "gross_margin",
+            "operating_margin",
+            "net_margin",
+            "roe",
+            "roa",
+            "current_ratio",
+            "debt_to_equity",
         }
         if not self.metric_codes <= core or any(
             by_code(code) is None for code in self.metric_codes
@@ -594,4 +594,8 @@ class ConfigFile(BaseModel):
             self.ingest.product_access_file and self.ingest.product_access_sha256
         ):
             raise ValueError("acquisition.enabled 需要产品访问清单及摘要")
+        if self.conversations.memory_v2_enabled and not (
+            self.ingest.product_access_file and self.ingest.product_access_sha256
+        ):
+            raise ValueError("会话记忆 V2 需要产品访问清单及摘要")
         return self

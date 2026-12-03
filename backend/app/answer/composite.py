@@ -5,14 +5,16 @@ from typing import Any
 from uuid import uuid4
 
 from app.api.schemas.retrieve import EvidenceBundleModel, EvidenceItemModel, RequirementModel
-from app.facts.metric_dict import by_code
+from app.facts.metric_dict import ANNUAL_COMPARISON_CODES, by_code
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY
+from app.rag.models import ANNUAL_YOY_FORMULA
 
 _RULES = {
     "current - base": "structured-period-delta-v1",
     "current / base - 1": "structured-growth-rate-v1",
+    ANNUAL_YOY_FORMULA: "structured-annual-yoy-same-report-v1",
 }
-_IDENTITY = ("entity_id", "metric_code", "scope", "period_type", "unit", "scale", "currency")
+_IDENTITY = ("entity_id", "scope", "period_type", "unit", "scale", "currency")
 _FALLBACK = "本次未能完整交付数值与披露的联合分析，请核对证据明细。"
 
 
@@ -85,7 +87,9 @@ class CompositeNumber:
         ]
 
 
-def bind_composite_number(bundle: EvidenceBundleModel) -> CompositeNumber | None:
+def bind_composite_number(
+    bundle: EvidenceBundleModel, *, annual_metric: str | None = None
+) -> CompositeNumber | None:
     if (
         bundle.route not in {"facts", "calculation"}
         or bundle.sufficiency != "sufficient"
@@ -119,10 +123,17 @@ def bind_composite_number(bundle: EvidenceBundleModel) -> CompositeNumber | None
             return None
         facts = tuple(by_fact[fact_id] for fact_id in item.input_fact_ids)
         current, prior = facts
+        if formula == ANNUAL_YOY_FORMULA:
+            metrics_match = annual_metric is not None and (
+                current.metric_code, prior.metric_code
+            ) == ANNUAL_COMPARISON_CODES.get(annual_metric)
+        else:
+            metrics_match = current.metric_code == prior.metric_code
         if (
             not current.period_end
             or not prior.period_end
             or current.period_end <= prior.period_end
+            or not metrics_match
             or any(getattr(current, key) != getattr(prior, key) for key in _IDENTITY)
             or {fragment.model_dump_json() for fragment in item.source_fragments}
             != {fragment.model_dump_json() for fact in facts for fragment in fact.source_fragments}

@@ -64,6 +64,7 @@ from app.errors import (
 from app.facts.metric_dict import by_code
 from app.facts.official_reference import OfficialReferenceManifest
 from app.observability.logging import get_logger
+from app.rag.annual_trend import read_annual_trend_facts
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY, corpus_digest, runtime_config
 from app.rag.disclosure_recall import DISCLOSURE_RRF_TOP_N, disclosure_metric
 from app.rag.esef_conflicts import find_esef_conflicts
@@ -74,6 +75,7 @@ from app.rag.evaluation import (
     EvidenceBundle,
     bundle_exit,
     evaluate,
+    evaluate_annual_trend,
 )
 from app.rag.fanout import (
     DEFAULT_LIMITS,
@@ -546,7 +548,14 @@ async def _hydrate_structured(
             doc_ids=parsed.constraints.allowed_doc_ids,
         )
     snapshot = await attach_original_pdf_context(
-        snapshot, deps.original_source, parsed.constraints.allowed_doc_ids
+        snapshot,
+        deps.original_source,
+        parsed.constraints.allowed_doc_ids,
+        a_share_table_proof=(
+            parsed.a_share_annual_yoy
+            or bool(parsed.annual_trend_reports)
+            or parsed.a_share_report_column_fact
+        ),
     )
     context = HydrationContext(
         allowed_doc_ids=parsed.constraints.allowed_doc_ids,
@@ -610,6 +619,23 @@ async def run_evidence_retrieval(
         )
 
     parser_version, pinned, version_warnings = _resolve_parser_version(body)
+    if parsed.annual_trend_reports:
+        async with deps.session_factory() as session:
+            facts = await read_annual_trend_facts(session, parsed, deadline=deadline)
+        outcome = StructuredOutcome(RouteChannel.FACTS, ProbeReason.UNIQUE_FACT, facts=facts)
+        hydration = await _hydrate_structured(deps, parsed, outcome, parser_version=parser_version)
+        return evaluate_annual_trend(
+            EvaluationInput(
+                parsed=parsed,
+                outcome=outcome,
+                structured_hydration=hydration,
+                input_warnings=tuple(version_warnings),
+                manifest_ref={
+                    "parser_version": parser_version,
+                    "parser_version_binding": "explicit" if pinned else "app-version",
+                },
+            )
+        )
     if cutoff is not None and cutoff.gap is not None:
         outcome = StructuredOutcome(
             RouteChannel.TABLE_FALLBACK, ProbeReason.FACT_ABSENT, reason_detail=cutoff.gap

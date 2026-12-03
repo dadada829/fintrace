@@ -12,7 +12,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.db.models.dynamic_config import DynamicConfig
+from app.db.models.dynamic_config import CONVERSATION_ADMISSIONS_PAUSED, DynamicConfig
 from app.db.session import session_scope
 from app.observability.logging import get_logger
 
@@ -32,7 +32,10 @@ async def fetch_active_overrides() -> dict[str, Any]:
     try:
         async with session_scope() as session:
             result = await session.execute(
-                select(DynamicConfig).where(DynamicConfig.is_active.is_(True))
+                select(DynamicConfig).where(
+                    DynamicConfig.is_active.is_(True),
+                    DynamicConfig.key != CONVERSATION_ADMISSIONS_PAUSED,
+                )
             )
             return {row.key: row.value for row in result.scalars().all()}
     except (SQLAlchemyError, OSError) as exc:

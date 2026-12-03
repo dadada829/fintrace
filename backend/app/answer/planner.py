@@ -44,16 +44,31 @@ class DisclosureAspect(StrEnum):
     ATTRIBUTED_REASON = "attributed_reason"
 
 
+_CLASSIFICATION_REQUEST = re.compile(
+    r"(?:算作|视为|认定为|构成|列为)(?P<explicit>[\u3400-\u9fff]{2,12}?)(?:的)?适用条件"
+    r"|(?:如何|怎么)认定(?P<direct>[\u3400-\u9fff]{2,12})(?=[，,。！？?!；;]|$)"
+)
+
+
+def disclosure_classification_target(query: str) -> str | None:
+    match = _CLASSIFICATION_REQUEST.search(query)
+    return (match["explicit"] or match["direct"]) if match else None
+
+
 _ASPECTS = {
     DisclosureAspect.RECOGNITION_TIMING: r"确认(?:时点|时间|时机)|何时确认|什么时候确认",
-    DisclosureAspect.MEASUREMENT_METHOD: r"计量(?:方法|方式|口径)|如何计量|怎么计量",
-    DisclosureAspect.APPLICABILITY: r"适用(?:条件|范围)|在什么条件下",
+    DisclosureAspect.MEASUREMENT_METHOD: r"计量(?:方法|方式|口径)|(?:如何|怎么)(?:初始)?计量",
+    DisclosureAspect.APPLICABILITY: r"适用(?:条件|范围|[\u3400-\u9fff]{2,12}的条件)|在什么条件下",
     DisclosureAspect.ITEMIZED_DETAIL: r"逐(?:项|笔|个|合同)|各项明细",
     DisclosureAspect.ATTRIBUTED_REASON: r"为什么|为何|(?:增长|下降|变动|变化)(?:的)?原因",
 }
 _EVIDENCE_CUES = {
     DisclosureAspect.RECOGNITION_TIMING: re.compile(
-        r"时点|时段内|控制权(?:转移|转让)|履约义务.*确认|验收时确认"
+        r"(?:收入|履约义务)[^。！？；]{0,16}时点"
+        r"|时点[^。！？；]{0,16}(?:确认收入|履约义务)"
+        r"|时段内[^。！？；]{0,16}履行"
+        r"|控制权(?:转移|转让)|履约义务[^。！？；]{0,36}确认"
+        r"|(?:验收|签收|实际交付)(?:完成|合格|通过)?(?:后|时)(?:即)?确认(?:销售|营业|服务)?收入"
     ),
     DisclosureAspect.MEASUREMENT_METHOD: re.compile(r"计量|交易价格|公允价值|完工进度|履约进度"),
     DisclosureAspect.APPLICABILITY: re.compile(r"适用|满足.*条件|除外|仅当|同时满足"),
@@ -79,7 +94,15 @@ class DisclosureQuestion:
             query,
             (
                 DisclosureAspect.TOPIC,
-                *(aspect for aspect, cue in _ASPECTS.items() if re.search(cue, query)),
+                *(
+                    aspect
+                    for aspect, cue in _ASPECTS.items()
+                    if re.search(cue, query)
+                    or (
+                        aspect is DisclosureAspect.APPLICABILITY
+                        and disclosure_classification_target(query) is not None
+                    )
+                ),
             ),
         )
 
@@ -394,6 +417,7 @@ class RuleFactInput:
     requirement_ref: str
     metric_code: str
     period: AnalysisPeriod
+    source_column: Literal["current", "comparative"] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -435,6 +459,11 @@ class R06Plan:
                     "metric_code": requirement.metric_code,
                     "period": requirement.period.model_dump(mode="json"),
                     "dependencies": [],
+                    **(
+                        {"source_column": requirement.source_column}
+                        if requirement.source_column is not None
+                        else {}
+                    ),
                 }
                 for requirement in self.inputs
             ]
@@ -457,15 +486,21 @@ def plan_r06(
     current: AnalysisPeriod,
     prior: AnalysisPeriod,
     policy_sha256: str,
+    *,
+    same_report: bool = False,
 ) -> R06Plan:
+    columns: tuple[Literal["current", "comparative"] | None, ...] = (
+        ("current", "comparative", "current", "comparative") if same_report else (None,) * 4
+    )
     return R06Plan(
         constraints,
         tuple(
-            RuleFactInput(ref, metric, period)
-            for ref, metric, period in zip(
+            RuleFactInput(ref, metric, period, column)
+            for ref, metric, period, column in zip(
                 R06_INPUT_REFS,
                 (revenue_metric, revenue_metric, "cfo_operating", "cfo_operating"),
                 (current, prior, current, prior),
+                columns,
                 strict=True,
             )
         ),

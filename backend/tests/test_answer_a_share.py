@@ -18,13 +18,19 @@ from app.answer import a_share, generation
 from app.api.product_budget import BudgetSender, RequestModelBudget
 from app.api.routers import retrieve, upload_product
 from app.config.models import AShareProfile, AShareReport
-from app.conversations.resolver import AnnualPeriod, SelectedDocument
-from app.conversations.schemas import SourceIdentity
+from app.conversations.resolver import (
+    AnnualPeriod,
+    ResolvedQuestion,
+    SelectedDocument,
+    resolve_question,
+)
+from app.conversations.schemas import ConversationContext, SourceIdentity
 from app.errors import ForbiddenError, RunStateConflictError, ValidationError
 from app.facts.models import PeriodPrecision, PeriodType
 from app.ingest.models import SourceKind
 from app.rag.hydration import LOCATOR_VERSION
-from app.rag.models import PeriodWindow, ResolutionSource
+from app.rag.models import Intent, PeriodWindow, ResolutionSource
+from app.rag.query_analysis import ExplicitConstraints, analyze
 from tests.test_answer_synthesis import manager_for
 
 EXPRESSION = "2024年企业拥有或控制的各项资源的账面金额合计是多少"
@@ -74,6 +80,51 @@ def _scope(*, hybrid=True):
     return profile, document
 
 
+@pytest.mark.parametrize(
+    ("enabled", "start", "end", "selected", "reason"),
+    [
+        (True, 2022, 2024, (2022, 2023, 2024), None),
+        (True, 2023, 2024, (2023, 2024), None),
+        (False, 2022, 2024, (2022, 2023, 2024), "profile_trend_pending"),
+        (True, 2021, 2024, (2022, 2023, 2024), "profile_trend_window"),
+        (True, 2022, 2024, (2022, 2024), "profile_trend_reports"),
+        (True, 2023, 2024, (2022, 2023, 2024), "profile_trend_reports"),
+    ],
+)
+async def test_annual_trend_binds_only_the_requested_sequence(
+    enabled, start, end, selected, reason
+):
+    profile, template = _scope(hybrid=False)
+    docs = tuple(
+        replace(template, source=template.source.model_copy(update={"doc_id": uuid4()}))
+        for _ in selected
+    )
+    reports = tuple(
+        profile.reports[0].model_copy(update={"doc_id": doc.source.doc_id, "fiscal_year": year})
+        for year, doc in zip(selected, docs, strict=True)
+    )
+    profile = profile.model_copy(update={"reports": reports, "annual_trend_enabled": enabled})
+    question = f"{start}年至{end}年合并资产总计的逐年金额和趋势是什么？请引用各年报本期列。"
+
+    def resolve(text):
+        return resolve_question(
+            text, turn_id=uuid4(), context=ConversationContext(), documents=docs, scope_revision=0
+        )
+
+    result = await a_share.resolve_profile_question(
+        question, profile, docs, resolve, None, RequestModelBudget(time.monotonic() + 10, None)
+    )
+    if reason is not None:
+        assert result.reason == reason
+    else:
+        assert isinstance(result, ResolvedQuestion)
+        assert result.parsed.annual_trend_reports == tuple(
+            (year, r.doc_id) for year, r in zip(selected, reports, strict=True)
+        )
+        assert result.parsed.query == question and result.parsed.constraints.period is None
+        assert result.focus.period is None
+
+
 def _db_result(rows):
     class Rows(list):
         def tuples(self):
@@ -83,6 +134,25 @@ def _db_result(rows):
             return self
 
     return Rows(rows)
+
+
+def test_disclosure_topic_does_not_admit_unregistered_numeric_metric():
+    profile, doc = _scope()
+    docs = {doc.source.doc_id}
+    question = "同一份年报中，商超模式的销售收入确认时点如何披露？"
+    parsed = analyze(question, explicit=ExplicitConstraints(allowed_doc_ids=docs))
+    assert parsed.intent is Intent.TEXT_EVIDENCE and parsed.constraints.metric_code == "net_sales"
+    scoped = a_share.constrain_query(profile, parsed, disclosure_topic=True)
+    assert scoped.query == question and scoped.constraints.metric_code is None
+    assert scoped.constraints.allowed_doc_ids == frozenset(docs)
+
+    numeric = analyze("2024年销售收入是多少？", explicit=ExplicitConstraints(allowed_doc_ids=docs))
+    explicit = analyze(
+        question, explicit=ExplicitConstraints(allowed_doc_ids=docs, metric_code="net_sales")
+    )
+    for disallowed in (numeric, explicit):
+        with pytest.raises(ValidationError):
+            a_share.constrain_query(profile, disallowed, disclosure_topic=True)
 
 
 @pytest.mark.parametrize("defect", [None, "kind", "issuer", "hash", "version", "calendar"])

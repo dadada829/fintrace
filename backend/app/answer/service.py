@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import select
 
-from app.answer.formatting import exact_value, numeric_sentence
+from app.answer.formatting import annual_trend_sentence, exact_value, numeric_sentence
 from app.answer.generation import (
     GENERATION_VERSION,
     VERIFICATION_VERSION,
@@ -245,6 +245,13 @@ async def _present_numeric(
         raise PresentationUnavailableError("数值与可回查来源无法一一关联")
     for segment in segments:
         segment["source_refs"] = by_evidence[segment["evidence_id"]]
+    if trend := bundle.manifest_ref.get("annual_trend"):
+        segments.append(
+            {
+                "text": annual_trend_sentence(trend["direction"]),
+                "source_refs": [refs[0] for refs in by_evidence.values()],
+            }
+        )
     return {
         **result,
         "answer_mode": "deterministic",
@@ -313,6 +320,7 @@ async def synthesize_answer(
     composite = deterministic_claim is not None
     profile = config.a_share_profile
     stage_context = bool(composite and profile and profile.stage_context_enabled)
+    verify_pdf = bool(composite and profile and profile.requirement_coverage_enabled)
     generation_enabled = config.composite_enabled if composite else config.text_evidence_enabled
     if not generation_enabled or not manager.file.ingest.product_models_enabled:
         result["synthesis_status"] = "disabled"
@@ -362,6 +370,7 @@ async def synthesize_answer(
             sources = await _resolve_sources(factory, baseline["citations"], allowed)
             if stage_context:
                 audit["context_policy"] = "a-share-stage-context-v1"
+            if verify_pdf:
                 if dispatch_guard is not None:
                     async with factory() as session:
                         await dispatch_guard(session, "profile_read")
@@ -438,7 +447,7 @@ async def synthesize_answer(
                 diagnostics.observe_verification(verification, draft)
             validate_verification(draft, context, verification, disclosure_only=composite)
             citations = baseline["citations"]
-            if stage_context:
+            if verify_pdf:
                 used = {ref for segment in segments for ref in segment.get("source_refs", ())}
                 published = [
                     (citation, source)

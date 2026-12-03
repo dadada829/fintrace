@@ -67,6 +67,7 @@ class ProbeReason(StrEnum):
     PERIOD_INCOMPARABLE = "period_incomparable"
     IDENTITY_MISMATCH = "identity_mismatch"  # entity/scope/currency/unit/scale 不一致
     ZERO_DENOMINATOR = "zero_denominator"
+    NON_POSITIVE_BASE = "non_positive_base"
     UNSUPPORTED_OPERATOR = "unsupported_operator"
     UNSUPPORTED_EXPRESSION = "unsupported_expression"
     OUTPUT_UNIT_UNKNOWN = "output_unit_unknown"
@@ -85,6 +86,9 @@ class ComparisonKind(StrEnum):
     SEQUENTIAL = "sequential"  # 环比
     ABSOLUTE_DELTA = "absolute_delta"
     SHARE = "share"  # 占比
+
+
+ANNUAL_YOY_FORMULA = "(current - base) / base"
 
 
 class NumericCarrier(StrEnum):
@@ -208,6 +212,12 @@ class ParsedQuery:
     llm_enrichment: LLMEnrichment | None = None
     unsupported_expression: bool = False
     requested_output_unit: str | None = None
+    calculation_formula: str | None = None  # Set only by a server-side profile.
+    a_share_annual_yoy: bool = False  # Set only by a server-side profile.
+    a_share_report_column_fact: bool = False  # Set only for reviewed rule inputs.
+    annual_trend_reports: tuple[
+        tuple[int, uuid.UUID], ...
+    ] = ()  # Ordered, server-admitted reports.
 
 
 @dataclass(frozen=True)

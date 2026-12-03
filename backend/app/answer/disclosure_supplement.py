@@ -3,14 +3,21 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from collections import defaultdict
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from itertools import pairwise
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.answer.planner import DisclosureAspect, DisclosureRequirement, has_disclosure_aspect_cue
+from app.answer.planner import (
+    DisclosureAspect,
+    DisclosureRequirement,
+    disclosure_classification_target,
+    has_disclosure_aspect_cue,
+)
 from app.api.product_budget import RequestModelBudget
 from app.api.product_quotes import QUOTE_ITEM_LIMIT, coverage_quote_options
 from app.api.schemas.retrieve import EvidenceBundleModel, EvidenceItemModel, SourceLocatorModel
@@ -31,6 +38,48 @@ _SUPPORTED_GAPS = frozenset(
 )
 
 
+def _classification_condition(question: str) -> tuple[str, re.Pattern[str]] | None:
+    """Identify a direct condition for a category explicitly named in the question."""
+    category = disclosure_classification_target(question)
+    if category is None:
+        return None
+    target = re.escape(category)
+    outcome = (
+        r"(?:认定为|确认为|视为|划分为|构成|属于|列为|包含|为)"
+        rf"{target}(?=[。！？；，、）:：]|或者|$)"
+    )
+    condition = re.compile(
+        rf"(?:如果|若|如|当)[^。！？；]{{2,180}}?(?:则|时[，,]|的[，,])[^。！？；]{{0,16}}?{outcome}"
+        rf"|[^。！？；]{{2,180}}?的[，,]{outcome}"
+        rf"|(?<![不未])(?:确认|列示){target}[，,]以[^。！？；]{{2,120}}?为限"
+    )
+    return category, condition
+
+
+def _initial_measurement(question: str, category: str) -> re.Pattern[str] | None:
+    """Match initial measurement of the same named category when explicitly requested."""
+    target = re.escape(category)
+    direct = re.search(
+        rf"(?:如何|怎么)初始计量({target}[\u3400-\u9fff]{{0,8}})(?=[，,。！？?!；;]|$)",
+        question,
+    )
+    if direct:
+        target = re.escape(direct[1])
+    elif not re.search(rf"{target}(?:的)?初始计量(?:方法|方式|口径)", question):
+        return None
+    return re.compile(rf"{target}(?:按|应按|以)[^。！？；]{{2,120}}?初始计量")
+
+
+def _adjacent_lines(first: OriginalPdfRegion, second: OriginalPdfRegion) -> bool:
+    height = first.bbox[3] - first.bbox[1]
+    return (
+        first.page_no == second.page_no
+        and first.text_block != second.text_block
+        and 0 <= second.bbox[1] - first.bbox[3] <= 1.5 * height
+        and abs(second.bbox[0] - first.bbox[0]) <= 2 * height
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class DisclosureSupplement:
     reason: str
@@ -43,6 +92,7 @@ async def retrieve_disclosure_supplement(
     bundle: EvidenceBundleModel,
     requirement: DisclosureRequirement,
     *,
+    question: str,
     factory: Factory,
     authorize_read: Callable[[AsyncSession], Awaitable[None]] | None,
     original_source: OriginalSourceLoader | None,
@@ -50,11 +100,24 @@ async def retrieve_disclosure_supplement(
     deadline: float,
 ) -> DisclosureSupplement:
     options = coverage_quote_options(bundle, disclosure_only=True)
+    classification = _classification_condition(question)
+    focused_cues = {}
+    if classification:
+        category, condition = classification
+        focused_cues[DisclosureAspect.APPLICABILITY] = condition
+        if measurement := _initial_measurement(question, category):
+            focused_cues[DisclosureAspect.MEASUREMENT_METHOD] = measurement
+
+    def supports_candidate(aspect: DisclosureAspect, quote: str) -> bool:
+        if cue := focused_cues.get(aspect):
+            return cue.search("".join(quote.split())) is not None
+        return has_disclosure_aspect_cue(aspect, quote)
+
     gaps = {
         ref: aspect
         for ref, aspect in zip(requirement.aspect_refs, requirement.aspects, strict=True)
         if aspect in _SUPPORTED_GAPS
-        and not any(has_disclosure_aspect_cue(aspect, option.fragment.quote) for option in options)
+        and not any(supports_candidate(aspect, option.fragment.quote) for option in options)
     }
     if not gaps:
         return DisclosureSupplement("no_actionable_gap")
@@ -62,10 +125,23 @@ async def retrieve_disclosure_supplement(
     capacity = min(_MAX_SUPPLEMENTAL_ITEMS, QUOTE_ITEM_LIMIT - len(bundle.items))
     if capacity <= 0 or budget is None or authorize_read is None or original_source is None:
         return DisclosureSupplement("supplement_unavailable", refs)
+    focused_gaps = focused_cues.keys() & set(gaps.values())
+    anchor_options = options
+    if classification and focused_gaps:
+        category = classification[0]
+        narrative_ids = {
+            item.evidence_id for item in bundle.items if item.source_type == "narrative"
+        }
+        anchor_options = [
+            option
+            for option in options
+            if option.evidence_id in narrative_ids
+            and category in "".join(option.fragment.quote.split())
+        ]
     anchor = next(
         (
             (option.fragment, loc.page_no)
-            for option in options
+            for option in anchor_options
             for loc in option.fragment.locators
             if loc.page_no is not None and loc.bbox
         ),
@@ -104,35 +180,48 @@ async def retrieve_disclosure_supplement(
         return DisclosureSupplement("request_deadline", refs, page)
 
     blocks: dict[tuple[int, int], list[OriginalPdfRegion]] = defaultdict(list)
+    lines = []
     for region in regions:
         if region.kind == "line" and region.text_block is not None:
+            lines.append(region)
             blocks[region.page_no, region.text_block].append(region)
 
     seen = ["".join(option.fragment.quote_normalized.split()) for option in options]
     candidates = []
-    for (number, block_index), lines in blocks.items():
-        quote = "\n".join(line.quote for line in lines)
+    groups = list(blocks.items())
+    if focused_gaps:
+        # A single sentence may be split across separate PDF text blocks.
+        for first, second in pairwise(lines):
+            if first.text_block is None or not _adjacent_lines(first, second):
+                continue
+            quote = first.quote + " " + second.quote
+            if any(supports_candidate(aspect, quote) for aspect in focused_gaps):
+                groups.append(((first.page_no, first.text_block), [first, second]))
+    for (number, block_index), group in groups:
+        quote = "\n".join(line.quote for line in group)
         if len(quote.encode()) > _MAX_BLOCK_BYTES:
             continue
-        count = sum(has_disclosure_aspect_cue(aspect, quote) for aspect in gaps.values())
+        count = sum(supports_candidate(aspect, quote) for aspect in gaps.values())
         normalized = normalize_quote(quote)
         compact = "".join(normalized.split())
         if count and not any(compact in prior for prior in seen):
             candidates.append(
-                (-count, abs(number - page), number, block_index, quote, normalized, lines)
+                (-count, abs(number - page), number, block_index, quote, normalized, group)
             )
 
     items = []
-    for _, _, number, block_index, quote, normalized, lines in sorted(candidates):
+    for _, _, number, block_index, quote, normalized, group in sorted(
+        candidates, key=lambda candidate: candidate[:6]
+    ):
         compact = "".join(normalized.split())
         if any(compact in prior for prior in seen):
             continue
         seen.append(compact)
         bbox = [
-            min(line.bbox[0] for line in lines),
-            min(line.bbox[1] for line in lines),
-            max(line.bbox[2] for line in lines),
-            max(line.bbox[3] for line in lines),
+            min(line.bbox[0] for line in group),
+            min(line.bbox[1] for line in group),
+            max(line.bbox[2] for line in group),
+            max(line.bbox[3] for line in group),
         ]
         digest = quote_hash(normalized)
         original = fragment.model_copy(

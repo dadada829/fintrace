@@ -10,8 +10,11 @@ from functools import lru_cache
 import pymupdf
 
 from app.ingest.normalize import (
+    CN_ACCOUNTING_YEAR,
+    CN_ANNUAL_REPORT_PERIOD,
     FOREIGN_SUBSIDIARY_PRESENTATION,
     detect_report_currencies,
+    detect_unit_scale,
     normalize_text,
 )
 from app.rag.original_source import require_source_digest
@@ -32,6 +35,9 @@ _FX_TO_USD = re.compile(
 )
 _USD = re.compile(_DOLLAR, re.I)
 _NUMERIC_WORD = re.compile(r"[$()−+\-]*\d[\d,.]*[)%]*")
+_CNY_REPORT_SCALE = re.compile(
+    r"人民币\s*[，,]\s*除有特别说明外\s*[，,]\s*均以人民币(?P<unit>元|千元|万元|亿元)为单位表示"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +47,16 @@ class OriginalPdfRegion:
     quote: str
     kind: str
     text_block: int | None = None
+    trailing_space: bool = False
+    leading_space: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class ASharePresentation:
+    currency: OriginalPdfRegion | None
+    scale: tuple[int, OriginalPdfRegion] | None
+    report_period: tuple[str, OriginalPdfRegion] | None
+    calendar: OriginalPdfRegion | None
 
 
 def read_pdf_boxes(
@@ -48,6 +64,7 @@ def read_pdf_boxes(
     *,
     source_sha256: str,
     locations: tuple[tuple[int, tuple[float, float, float, float]], ...],
+    use_word_centers: bool = False,
 ) -> tuple[str, ...]:
     """Read only the cited boxes on the digest-verified native PDF."""
     require_source_digest(data, source_sha256)
@@ -64,7 +81,16 @@ def read_pdf_boxes(
             page = pdf[page_no - 1]
             if region not in page.rect:
                 raise ValueError("original_source_locator_outside_page")
-            pieces.append(page.get_textbox(region).strip())
+            if use_word_centers:
+                # A neighbouring row can touch the rectangle without its text belonging to the cell.
+                # Read whole words so a box boundary cannot truncate a number into another value.
+                lines: dict[tuple[int, int], list[str]] = {}
+                for x0, y0, x1, y1, word, block, line, _ in page.get_text("words"):
+                    if pymupdf.Point((x0 + x1) / 2, (y0 + y1) / 2) in region:
+                        lines.setdefault((block, line), []).append(word)
+                pieces.append("\n".join(" ".join(words) for words in lines.values()).strip())
+            else:
+                pieces.append(page.get_textbox(region).strip())
     return tuple(pieces)
 
 
@@ -110,11 +136,18 @@ def read_pdf_regions(
                 if block["type"] != 0:
                     continue
                 for line in block["lines"]:
-                    text = "".join(span["text"] for span in line["spans"]).strip()
+                    raw_line = "".join(span["text"] for span in line["spans"])
+                    text = raw_line.strip()
                     if text:
                         result.append(
                             OriginalPdfRegion(
-                                page_no, tuple(line["bbox"]), text, "line", block_index
+                                page_no,
+                                tuple(line["bbox"]),
+                                text,
+                                "line",
+                                block_index,
+                                trailing_space=len(raw_line) > len(raw_line.rstrip()),
+                                leading_space=len(raw_line) > len(raw_line.lstrip()),
                             )
                         )
     return tuple(result)
@@ -147,10 +180,13 @@ def read_pdf_usd_presentation(data: bytes, *, source_sha256: str) -> OriginalPdf
 
 
 @lru_cache(maxsize=32)
-def read_pdf_cny_presentation(data: bytes, *, source_sha256: str) -> OriginalPdfRegion | None:
-    """Read a unique native report-level currency declaration and its bounding box."""
+def read_pdf_a_share_presentation(data: bytes, *, source_sha256: str) -> ASharePresentation | None:
+    """Read report-wide CNY, scale and calendar declarations in the native PDF."""
     require_source_digest(data, source_sha256)
     proof = None
+    scales: dict[int, OriginalPdfRegion] = {}
+    periods: dict[str, OriginalPdfRegion] = {}
+    calendars: dict[tuple[str, ...], OriginalPdfRegion] = {}
     with pymupdf.open(stream=data, filetype="pdf") as pdf:
         for page_no, page in enumerate(pdf, 1):
             for block in page.get_text("blocks"):
@@ -162,4 +198,27 @@ def read_pdf_cny_presentation(data: bytes, *, source_sha256: str) -> OriginalPdf
                     return None
                 if proof is None and currencies:
                     proof = OriginalPdfRegion(page_no, tuple(block[:4]), quote, "currency")
-    return proof
+                if currencies == {"CNY"}:
+                    for match in _CNY_REPORT_SCALE.finditer(normalize_text(quote)):
+                        _, scale = detect_unit_scale(match["unit"])
+                        if scale is not None:
+                            scales.setdefault(
+                                scale, OriginalPdfRegion(page_no, tuple(block[:4]), quote, "scale")
+                            )
+                if page_no <= 10:
+                    for match in CN_ANNUAL_REPORT_PERIOD.finditer(quote):
+                        periods.setdefault(
+                            match["year"],
+                            OriginalPdfRegion(page_no, tuple(block[:4]), quote, "period"),
+                        )
+                for match in CN_ACCOUNTING_YEAR.finditer(quote):
+                    dates = tuple(str(int(value)) for value in match.groups())
+                    calendars.setdefault(
+                        dates, OriginalPdfRegion(page_no, tuple(block[:4]), quote, "calendar")
+                    )
+    return ASharePresentation(
+        currency=proof,
+        scale=next(iter(scales.items())) if len(scales) == 1 else None,
+        report_period=next(iter(periods.items())) if len(periods) == 1 else None,
+        calendar=calendars.get(("1", "1", "12", "31")) if len(calendars) == 1 else None,
+    )

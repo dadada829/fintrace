@@ -2,6 +2,7 @@
 
 import time
 from contextlib import asynccontextmanager
+from decimal import Decimal, localcontext
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from uuid import UUID, uuid4
@@ -14,12 +15,29 @@ from app.conversations.resolver import ResolvedQuestion, SelectedDocument, resol
 from app.conversations.schemas import ConversationContext, SourceIdentity
 from app.conversations.turns import _evidence
 from app.errors import ValidationError
+from app.rules.engine import r06_growth
 from tests.test_answer_presentation import _case
 from tests.test_answer_synthesis import manager_for
 from tests.test_upload_product_contracts import bundle
 
 _QUESTION = "2025年合并营业收入与经营现金流增速是否背离？"
 _WEEK_YEAR = "2024-09-29 至 2025-09-27合并营业收入与经营现金流增速是否背离？"
+
+
+@pytest.mark.parametrize(
+    ("cash", "triggered"),
+    [
+        ("97.000000000000000000000000001", False),
+        ("97", False),
+        ("96.999999999999999999999999999", True),
+    ],
+    ids=["below_threshold", "at_threshold", "above_threshold"],
+)
+def test_r06_threshold_uses_unrounded_growth_gap(cash, triggered):
+    with localcontext() as ctx:
+        ctx.prec = 28
+        actual, _ = r06_growth(Decimal(5), Decimal(3), Decimal(cash), Decimal(60), Decimal("0.05"))
+    assert actual is triggered
 
 
 def _request(monkeypatch, *, cash="50", defect=None, fiscal_week_year=False):

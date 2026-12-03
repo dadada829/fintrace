@@ -4,6 +4,19 @@ from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 from app.api.schemas.retrieve import AnswerSlotModel, EvidenceItemModel
 from app.facts.metric_dict import by_code
+from app.rag.models import ANNUAL_YOY_FORMULA
+
+
+def annual_trend_sentence(direction: str) -> str:
+    return {
+        "rising": "所选期间逐年上升。",
+        "falling": "所选期间逐年下降。",
+        "flat": "所选期间各年金额持平。",
+        "non_decreasing": "所选期间金额上升，部分相邻年度持平。",
+        "non_increasing": "所选期间金额下降，部分相邻年度持平。",
+        "mixed": "所选期间金额有升有降。",
+    }[direction]
+
 
 _CURRENCY = {
     "AUD": "澳元",
@@ -113,6 +126,19 @@ def numeric_sentence(slot: AnswerSlotModel, item: EvidenceItemModel, exact: Deci
     qualifier = f"（{scope}）" if scope else ""
     display = _display_value(slot, exact)
     if slot.source_type == "calc":
+        annual_yoy = item.calc_formula == ANNUAL_YOY_FORMULA
+        if metric and (metric.is_computed or annual_yoy) and slot.unit == "ratio":
+            multiple = metric.code == "current_ratio"
+            with localcontext() as context:
+                context.prec = max(
+                    context.prec, len(exact.as_tuple().digits) + 6, exact.adjusted() + 6
+                )
+                shown = (exact if multiple else exact * 100).quantize(
+                    Decimal("0.01"), rounding=ROUND_HALF_UP
+                )
+            unit = " 倍" if multiple else "%"
+            result = f"{name}{qualifier}同比增长率" if annual_yoy else f"{name}{qualifier}"
+            return f"{_period(item)}{result}按可回查输入计算为 {shown:.2f}{unit}。"
         result_label = {
             "current - base": "两期差额",
             "current / base - 1": "两期变动率",
