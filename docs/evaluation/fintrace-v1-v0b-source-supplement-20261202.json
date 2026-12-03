@@ -1,0 +1,101 @@
+{
+  "schema_version": "fintrace-v1-v0b-source-supplement-v1",
+  "date": "2026-12-02",
+  "status": "source_evidence_added_not_signed_not_frozen",
+  "base_source_list": {
+    "path": "fintrace-v1-v0b-source-review-20261202.json",
+    "sha256": "c6b9c0480ea29cfaa414b2e7eabc8f96a462256cb8b1a35e3b2463cbc5a938aa"
+  },
+  "industry_2022": {
+    "public_evidence_count": 5,
+    "classification_granularity": "上交所年鉴使用行业门类；只用于报告期非金融及行业分组证据，不推断细分行业或代码。",
+    "sse_primary": {
+      "title": "上海证券交易所统计年鉴（2023卷）",
+      "table": "上市公司基本信息（Listed Companies in 2022）",
+      "url": "https://www.sse.com.cn/aboutus/publication/yearly/documents/c/10791349/files/85c1e61617f44332ac2f04dbbe5cd530.pdf",
+      "sha256": "2487b78b13f1c4bf9a8b010708c375de6170a1a817fc142fd683e954bd6cce13",
+      "entries": [
+        {
+          "issuer_code": "600763",
+          "name": "通策医疗",
+          "pdf_page_1based": 685,
+          "reported_sector": "卫生和社会工作",
+          "visual_verified": true
+        },
+        {
+          "issuer_code": "603345",
+          "name": "安井食品",
+          "pdf_page_1based": 697,
+          "reported_sector": "制造业",
+          "visual_verified": true
+        },
+        {
+          "issuer_code": "603515",
+          "name": "欧普照明",
+          "pdf_page_1based": 698,
+          "reported_sector": "制造业",
+          "visual_verified": true
+        },
+        {
+          "issuer_code": "603868",
+          "name": "飞科电器",
+          "pdf_page_1based": 702,
+          "reported_sector": "制造业",
+          "visual_verified": true
+        }
+      ]
+    },
+    "previous_evidence_retained": {
+      "issuer_code": "300012",
+      "annual_report_id": "1216547860",
+      "pdf_page_1based": 14,
+      "reported_sector": "M74 专业技术服务业"
+    },
+    "still_incomplete": [
+      {
+        "issuer_code": "002273",
+        "annual_report_page_1based": 113,
+        "lead": "发行人说明属光学光电子行业；未找到报告期有效上市公司分类记录。"
+      },
+      {
+        "issuer_code": "002372",
+        "annual_report_page_1based": 11,
+        "lead": "发行人按行业披露要求说明塑料管道业务；未找到报告期有效上市公司分类记录。"
+      },
+      {
+        "issuer_code": "002468",
+        "annual_report_page_1based": 49,
+        "lead": "发行人说明主营快递业务；未找到报告期有效上市公司分类记录。"
+      }
+    ]
+  },
+  "supplemental_workspace_exposure": {
+    "scope": "backend/var 中可读 JSON、JSONL、Markdown、YAML、Python、TXT、CSV、TSV，排除 V0b 预检目录；另查本目录候选同字节 PDF。未搜索仓库外私有材料。",
+    "text_files_searched": 230633,
+    "unreadable_paths": [
+      "backend/var/p1-pytest-cache",
+      "backend/var/p1-pytest-temp"
+    ],
+    "text_hits": {
+      "files": 6,
+      "matching_lines": 10,
+      "issuer_mentioned": "603345 安井食品",
+      "disposition": "宁德时代材料中提及安井食品，并非使用候选安井食品年报；已复核可查的来源摘要均不匹配 24 份候选。保留线索，不认作私有曝光签收。",
+      "evidence_refs": [
+        "backend/var/adr0077-attribution-live-20261118/calibration-live-v8/dev-300750-2023-cash-P",
+        "backend/var/adr0077-attribution-live-20261118/calibration-live-v8/dev-300750-2023-cash-N",
+        "backend/var/v0b_g1g2_798b1ce4ea/results-g2-natural-613c58.json",
+        "backend/var/v0b_g1g2_2bd34532d7/results-g2-natural-bc7c06.json"
+      ]
+    },
+    "pdf_files_outside_intake_inventoried": 4388,
+    "pdfs_with_candidate_byte_length": 0,
+    "exact_candidate_duplicates_outside_intake": 0,
+    "limitations": "同字节排查不能证明改名、另一个版本、转换件或私有资料为未曝光；不同版本/同发行人使用历史仍待资料保管者核对。"
+  },
+  "signature_state": {
+    "private_exposure_signed_issuers": 0,
+    "independent_gold_signed_reports": 0,
+    "formal_evaluation_started": false
+  }
+}

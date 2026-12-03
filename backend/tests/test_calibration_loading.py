@@ -37,7 +37,7 @@ from tests.test_p3_retrieve_api import (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from scripts.export_score_calibration import fit, validate
+from scripts.export_score_calibration import audit_lexical_receipts, fit, validate
 
 
 def binding():
@@ -121,11 +121,10 @@ def test_composite_calibration_loads_without_qualifying_m2(tmp_path):
     )
 
 
-def test_table_lexical_artifact_cannot_calibrate_text_or_model_paths(tmp_path):
-    payload = synthetic_artifact()
-    entry = payload["entries"][0]
-    entry.update(scoring_path="lexical", model=None)
-    binding = entry["config_ref"]
+def lexical_binding():
+    bound = binding()
+    bound["model"] = None
+    config = bound["config_ref"]
     for name in (
         "embedding_model",
         "embedding_dim",
@@ -135,18 +134,102 @@ def test_table_lexical_artifact_cannot_calibrate_text_or_model_paths(tmp_path):
         "coverage_model",
         "coverage_provider",
     ):
-        del binding[name]
-    binding.update(intent="fact_query", route="table_fallback")
+        del config[name]
+    config.update(
+        intent="fact_query",
+        route="table_fallback",
+        retrieval_policy="a-share-table-lexical-rewrite-v1",
+    )
+    return bound
+
+
+def test_table_lexical_artifact_cannot_calibrate_text_or_model_paths(tmp_path):
+    bound = lexical_binding()
+    config = bound["config_ref"]
+    train_rows, dev_rows = (
+        [{**row, **bound, "path": "lexical", "actual_path": "lexical"} for row in rows(split)]
+        for split in ("train", "dev")
+    )
+    train = fit(
+        train_rows, bound, path="lexical", dataset_id="synthetic-lexical", source_sha="c" * 64
+    )
+    _, payload = validate(dev_rows, train, train_sha="d" * 64, dev_sha="e" * 64)
+    assert payload is not None
     path, digest = write_artifact(tmp_path, payload)
     registry = load_calibrations(str(path), digest)
-    assert registry.lookup("lexical", config_ref=binding)
-    assert registry.lookup("rerank", model="fake-rerank", config_ref=binding) is None
+    assert registry.lookup("lexical", config_ref=config)
+    assert registry.lookup("rerank", model="fake-rerank", config_ref=config) is None
     assert (
         registry.lookup(
-            "lexical", config_ref={**binding, "intent": "text_evidence", "route": "text_retrieval"}
+            "lexical", config_ref={**config, "intent": "text_evidence", "route": "text_retrieval"}
         )
         is None
     )
+    assert (
+        registry.lookup(
+            "lexical", config_ref={**config, "retrieval_policy": "a-share-table-lexical-v1"}
+        )
+        is None
+    )
+
+
+def test_lexical_receipt_audit_distinguishes_rejected_rows_from_numeric_scores(tmp_path):
+    bound = lexical_binding()
+    candidate = {
+        "source_type": "table",
+        "table_kind": "row",
+        "scope": "consolidated",
+        "currency": "CNY",
+        "channel_scores": {"table_lexical": 11.0},
+        "value_source_tier": None,
+    }
+    evidence = {
+        "items": [candidate],
+        "ranking": {"scoring_path": "lexical", "config_ref": bound["config_ref"]},
+        "constraints": {"allowed_doc_ids": ["one"]},
+    }
+    path = tmp_path / "receipt.json"
+    row = {
+        **rows("train")[0],
+        **bound,
+        "path": "lexical",
+        "actual_path": "lexical",
+        "score": None,
+        "raw_receipt": path.name,
+    }
+
+    def write_receipt():
+        path.write_text(
+            json.dumps(
+                {
+                    "bindings": [bound["config_ref"]],
+                    "status": 200,
+                    "response": {"data": {"evidence": evidence}},
+                }
+            ),
+            encoding="utf-8",
+        )
+        row["raw_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+
+    write_receipt()
+    checked = audit_lexical_receipts([row], bound, tmp_path)
+    assert checked["counts"] == {"only_ranked_score": 1}
+    row["score"] = 11.0
+    with pytest.raises(ValueError, match="同回执"):
+        audit_lexical_receipts([row], bound, tmp_path)
+
+    candidate.update(value_source_tier="table_cell", value="123", scale=1)
+    write_receipt()
+    checked = audit_lexical_receipts([row], bound, tmp_path)
+    assert checked["counts"] == {"registered_score": 1}
+
+    evidence["items"].append({**candidate, "value": "456"})
+    write_receipt()
+    with pytest.raises(ValueError, match="同回执"):
+        audit_lexical_receipts([row], bound, tmp_path)
+    path.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="摘要"):
+        audit_lexical_receipts([row], bound, tmp_path)
 
 
 def test_table_rerank_calibration_binds_model_provider_and_table_route(tmp_path):

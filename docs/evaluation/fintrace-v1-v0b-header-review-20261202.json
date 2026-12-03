@@ -1,0 +1,1518 @@
+{
+  "schema_version": "fintrace-v1-v0b-header-review-v1",
+  "date": "2026-12-02",
+  "status": "source_header_precheck_only_no_gold_compared",
+  "source_roster_sha256": "c6b9c0480ea29cfaa414b2e7eabc8f96a462256cb8b1a35e3b2463cbc5a938aa",
+  "method": "固定原标题页，核对标题邻近表头文本；对两个确认跨页个案抄录表头所在续页。仅保存单位、币种提示、年份及定位，不提取财务金额或裁决逐题答案。",
+  "summary": {
+    "reports": 24,
+    "tables": 72,
+    "header_windows_with_unit": 72,
+    "header_windows_with_report_year": 71,
+    "header_windows_with_explicit_renminbi": 39,
+    "heading_header_on_different_pages": 2,
+    "standard_answers_compared": 0
+  },
+  "notable_visual_checks": [
+    "华测检测 2022 合并资产负债表标题 PDF 第107页、表头第108页，比较列题头为 2022年1月1日。",
+    "安井食品 2023 合并现金流量表标题第97页、表头第98页。",
+    "华测检测 2024 合并资产负债表第103页列名只有期末余额和期初余额；不能从表头单独得到日期。",
+    "申通快递 2024 三表标题页写人民币元，而非单位：元。"
+  ],
+  "currency_note_navigation_not_a_ruling": [
+    {
+      "file": "002273-2022.pdf",
+      "functional_currency_note_navigation_1based": [
+        114
+      ]
+    },
+    {
+      "file": "002273-2023.pdf",
+      "functional_currency_note_navigation_1based": [
+        100
+      ]
+    },
+    {
+      "file": "002273-2024.pdf",
+      "functional_currency_note_navigation_1based": [
+        119
+      ]
+    },
+    {
+      "file": "002372-2022.pdf",
+      "functional_currency_note_navigation_1based": [
+        100
+      ]
+    },
+    {
+      "file": "002372-2023.pdf",
+      "functional_currency_note_navigation_1based": [
+        101
+      ]
+    },
+    {
+      "file": "002372-2024.pdf",
+      "functional_currency_note_navigation_1based": [
+        102
+      ]
+    },
+    {
+      "file": "002468-2022.pdf",
+      "functional_currency_note_navigation_1based": [
+        127
+      ]
+    },
+    {
+      "file": "002468-2023.pdf",
+      "functional_currency_note_navigation_1based": [
+        145
+      ]
+    },
+    {
+      "file": "300012-2022.pdf",
+      "functional_currency_note_navigation_1based": [
+        131
+      ]
+    },
+    {
+      "file": "300012-2023.pdf",
+      "functional_currency_note_navigation_1based": [
+        132
+      ]
+    },
+    {
+      "file": "300012-2024.pdf",
+      "functional_currency_note_navigation_1based": [
+        126
+      ]
+    }
+  ],
+  "table_headers": [
+    {
+      "file": "002273-2022.pdf",
+      "issuer_code": "002273",
+      "report_year": 2022,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 89,
+      "header_pdf_page_1based": 89,
+      "header_pdf_page_0based": 88,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2022-01-01",
+        "2022-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff",
+        "opening_date_not_identical_to_prior_year_end_label"
+      ]
+    },
+    {
+      "file": "002273-2022.pdf",
+      "issuer_code": "002273",
+      "report_year": 2022,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 94,
+      "header_pdf_page_1based": 94,
+      "header_pdf_page_0based": 93,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002273-2022.pdf",
+      "issuer_code": "002273",
+      "report_year": 2022,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 98,
+      "header_pdf_page_1based": 98,
+      "header_pdf_page_0based": 97,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002273-2023.pdf",
+      "issuer_code": "002273",
+      "report_year": 2023,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 82,
+      "header_pdf_page_1based": 82,
+      "header_pdf_page_0based": 81,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2023-01-01",
+        "2023-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff",
+        "opening_date_not_identical_to_prior_year_end_label"
+      ]
+    },
+    {
+      "file": "002273-2023.pdf",
+      "issuer_code": "002273",
+      "report_year": 2023,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 87,
+      "header_pdf_page_1based": 87,
+      "header_pdf_page_0based": 86,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002273-2023.pdf",
+      "issuer_code": "002273",
+      "report_year": 2023,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 89,
+      "header_pdf_page_1based": 89,
+      "header_pdf_page_0based": 88,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002273-2024.pdf",
+      "issuer_code": "002273",
+      "report_year": 2024,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 102,
+      "header_pdf_page_1based": 102,
+      "header_pdf_page_0based": 101,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2024-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": true,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002273-2024.pdf",
+      "issuer_code": "002273",
+      "report_year": 2024,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 107,
+      "header_pdf_page_1based": 107,
+      "header_pdf_page_0based": 106,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002273-2024.pdf",
+      "issuer_code": "002273",
+      "report_year": 2024,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 109,
+      "header_pdf_page_1based": 109,
+      "header_pdf_page_0based": 108,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002372-2022.pdf",
+      "issuer_code": "002372",
+      "report_year": 2022,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 80,
+      "header_pdf_page_1based": 80,
+      "header_pdf_page_0based": 79,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2021-12-31",
+        "2022-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002372-2022.pdf",
+      "issuer_code": "002372",
+      "report_year": 2022,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 84,
+      "header_pdf_page_1based": 84,
+      "header_pdf_page_0based": 83,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002372-2022.pdf",
+      "issuer_code": "002372",
+      "report_year": 2022,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 87,
+      "header_pdf_page_1based": 87,
+      "header_pdf_page_0based": 86,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002372-2023.pdf",
+      "issuer_code": "002372",
+      "report_year": 2023,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 82,
+      "header_pdf_page_1based": 82,
+      "header_pdf_page_0based": 81,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2023-01-01",
+        "2023-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff",
+        "opening_date_not_identical_to_prior_year_end_label"
+      ]
+    },
+    {
+      "file": "002372-2023.pdf",
+      "issuer_code": "002372",
+      "report_year": 2023,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 86,
+      "header_pdf_page_1based": 86,
+      "header_pdf_page_0based": 85,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002372-2023.pdf",
+      "issuer_code": "002372",
+      "report_year": 2023,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 89,
+      "header_pdf_page_1based": 89,
+      "header_pdf_page_0based": 88,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002372-2024.pdf",
+      "issuer_code": "002372",
+      "report_year": 2024,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 81,
+      "header_pdf_page_1based": 81,
+      "header_pdf_page_0based": 80,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2024-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002372-2024.pdf",
+      "issuer_code": "002372",
+      "report_year": 2024,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 85,
+      "header_pdf_page_1based": 85,
+      "header_pdf_page_0based": 84,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002372-2024.pdf",
+      "issuer_code": "002372",
+      "report_year": 2024,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 88,
+      "header_pdf_page_1based": 88,
+      "header_pdf_page_0based": 87,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002468-2022.pdf",
+      "issuer_code": "002468",
+      "report_year": 2022,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 113,
+      "header_pdf_page_1based": 113,
+      "header_pdf_page_0based": 112,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2022-01-01",
+        "2022-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff",
+        "opening_date_not_identical_to_prior_year_end_label"
+      ]
+    },
+    {
+      "file": "002468-2022.pdf",
+      "issuer_code": "002468",
+      "report_year": 2022,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 117,
+      "header_pdf_page_1based": 117,
+      "header_pdf_page_0based": 116,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002468-2022.pdf",
+      "issuer_code": "002468",
+      "report_year": 2022,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 120,
+      "header_pdf_page_1based": 120,
+      "header_pdf_page_0based": 119,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002468-2023.pdf",
+      "issuer_code": "002468",
+      "report_year": 2023,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 129,
+      "header_pdf_page_1based": 129,
+      "header_pdf_page_0based": 128,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2022-12-31",
+        "2023-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002468-2023.pdf",
+      "issuer_code": "002468",
+      "report_year": 2023,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 133,
+      "header_pdf_page_1based": 133,
+      "header_pdf_page_0based": 132,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002468-2023.pdf",
+      "issuer_code": "002468",
+      "report_year": 2023,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 136,
+      "header_pdf_page_1based": 136,
+      "header_pdf_page_0based": 135,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "002468-2024.pdf",
+      "issuer_code": "002468",
+      "report_year": 2024,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 125,
+      "header_pdf_page_1based": 125,
+      "header_pdf_page_0based": 124,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2023-12-31",
+        "2024-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "002468-2024.pdf",
+      "issuer_code": "002468",
+      "report_year": 2024,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 130,
+      "header_pdf_page_1based": 130,
+      "header_pdf_page_0based": 129,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "002468-2024.pdf",
+      "issuer_code": "002468",
+      "report_year": 2024,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 133,
+      "header_pdf_page_1based": 133,
+      "header_pdf_page_0based": 132,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "300012-2022.pdf",
+      "issuer_code": "300012",
+      "report_year": 2022,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 107,
+      "header_pdf_page_1based": 108,
+      "header_pdf_page_0based": 107,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2022-01-01",
+        "2022-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "heading_header_continuation",
+        "locate_currency_witness_before_answer_signoff",
+        "opening_date_not_identical_to_prior_year_end_label"
+      ]
+    },
+    {
+      "file": "300012-2022.pdf",
+      "issuer_code": "300012",
+      "report_year": 2022,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 112,
+      "header_pdf_page_1based": 112,
+      "header_pdf_page_0based": 111,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "300012-2022.pdf",
+      "issuer_code": "300012",
+      "report_year": 2022,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 115,
+      "header_pdf_page_1based": 115,
+      "header_pdf_page_0based": 114,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "300012-2023.pdf",
+      "issuer_code": "300012",
+      "report_year": 2023,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 109,
+      "header_pdf_page_1based": 109,
+      "header_pdf_page_0based": 108,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2023-01-01",
+        "2023-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff",
+        "opening_date_not_identical_to_prior_year_end_label"
+      ]
+    },
+    {
+      "file": "300012-2023.pdf",
+      "issuer_code": "300012",
+      "report_year": 2023,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 114,
+      "header_pdf_page_1based": 114,
+      "header_pdf_page_0based": 113,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "300012-2023.pdf",
+      "issuer_code": "300012",
+      "report_year": 2023,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 117,
+      "header_pdf_page_1based": 117,
+      "header_pdf_page_0based": 116,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "300012-2024.pdf",
+      "issuer_code": "300012",
+      "report_year": 2024,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 103,
+      "header_pdf_page_1based": 103,
+      "header_pdf_page_0based": 102,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": true,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff",
+        "bind_period_from_report_and_column_labels_not_from_prompt"
+      ]
+    },
+    {
+      "file": "300012-2024.pdf",
+      "issuer_code": "300012",
+      "report_year": 2024,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 108,
+      "header_pdf_page_1based": 108,
+      "header_pdf_page_0based": 107,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "300012-2024.pdf",
+      "issuer_code": "300012",
+      "report_year": 2024,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 111,
+      "header_pdf_page_1based": 111,
+      "header_pdf_page_0based": 110,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": false,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "locate_currency_witness_before_answer_signoff"
+      ]
+    },
+    {
+      "file": "600763-2022.pdf",
+      "issuer_code": "600763",
+      "report_year": 2022,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 72,
+      "header_pdf_page_1based": 72,
+      "header_pdf_page_0based": 71,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2021-12-31",
+        "2022-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "600763-2022.pdf",
+      "issuer_code": "600763",
+      "report_year": 2022,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 77,
+      "header_pdf_page_1based": 77,
+      "header_pdf_page_0based": 76,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "600763-2022.pdf",
+      "issuer_code": "600763",
+      "report_year": 2022,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 80,
+      "header_pdf_page_1based": 80,
+      "header_pdf_page_0based": 79,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "600763-2023.pdf",
+      "issuer_code": "600763",
+      "report_year": 2023,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 77,
+      "header_pdf_page_1based": 77,
+      "header_pdf_page_0based": 76,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2022-12-31",
+        "2023-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "600763-2023.pdf",
+      "issuer_code": "600763",
+      "report_year": 2023,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 81,
+      "header_pdf_page_1based": 81,
+      "header_pdf_page_0based": 80,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "600763-2023.pdf",
+      "issuer_code": "600763",
+      "report_year": 2023,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 85,
+      "header_pdf_page_1based": 85,
+      "header_pdf_page_0based": 84,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "600763-2024.pdf",
+      "issuer_code": "600763",
+      "report_year": 2024,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 88,
+      "header_pdf_page_1based": 88,
+      "header_pdf_page_0based": 87,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2023-12-31",
+        "2024-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "600763-2024.pdf",
+      "issuer_code": "600763",
+      "report_year": 2024,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 95,
+      "header_pdf_page_1based": 95,
+      "header_pdf_page_0based": 94,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "600763-2024.pdf",
+      "issuer_code": "600763",
+      "report_year": 2024,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 99,
+      "header_pdf_page_1based": 99,
+      "header_pdf_page_0based": 98,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603345-2022.pdf",
+      "issuer_code": "603345",
+      "report_year": 2022,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 92,
+      "header_pdf_page_1based": 92,
+      "header_pdf_page_0based": 91,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2021-12-31",
+        "2022-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603345-2022.pdf",
+      "issuer_code": "603345",
+      "report_year": 2022,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 96,
+      "header_pdf_page_1based": 96,
+      "header_pdf_page_0based": 95,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603345-2022.pdf",
+      "issuer_code": "603345",
+      "report_year": 2022,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 98,
+      "header_pdf_page_1based": 98,
+      "header_pdf_page_0based": 97,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603345-2023.pdf",
+      "issuer_code": "603345",
+      "report_year": 2023,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 91,
+      "header_pdf_page_1based": 91,
+      "header_pdf_page_0based": 90,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2022-12-31",
+        "2023-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603345-2023.pdf",
+      "issuer_code": "603345",
+      "report_year": 2023,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 95,
+      "header_pdf_page_1based": 95,
+      "header_pdf_page_0based": 94,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603345-2023.pdf",
+      "issuer_code": "603345",
+      "report_year": 2023,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 97,
+      "header_pdf_page_1based": 98,
+      "header_pdf_page_0based": 97,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": [
+        "heading_header_continuation"
+      ]
+    },
+    {
+      "file": "603345-2024.pdf",
+      "issuer_code": "603345",
+      "report_year": 2024,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 102,
+      "header_pdf_page_1based": 102,
+      "header_pdf_page_0based": 101,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2023-12-31",
+        "2024-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603345-2024.pdf",
+      "issuer_code": "603345",
+      "report_year": 2024,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 106,
+      "header_pdf_page_1based": 106,
+      "header_pdf_page_0based": 105,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603345-2024.pdf",
+      "issuer_code": "603345",
+      "report_year": 2024,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 109,
+      "header_pdf_page_1based": 109,
+      "header_pdf_page_0based": 108,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603515-2022.pdf",
+      "issuer_code": "603515",
+      "report_year": 2022,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 67,
+      "header_pdf_page_1based": 67,
+      "header_pdf_page_0based": 66,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2021-12-31",
+        "2022-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603515-2022.pdf",
+      "issuer_code": "603515",
+      "report_year": 2022,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 74,
+      "header_pdf_page_1based": 74,
+      "header_pdf_page_0based": 73,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603515-2022.pdf",
+      "issuer_code": "603515",
+      "report_year": 2022,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 79,
+      "header_pdf_page_1based": 79,
+      "header_pdf_page_0based": 78,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603515-2023.pdf",
+      "issuer_code": "603515",
+      "report_year": 2023,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 72,
+      "header_pdf_page_1based": 72,
+      "header_pdf_page_0based": 71,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2022-12-31",
+        "2023-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603515-2023.pdf",
+      "issuer_code": "603515",
+      "report_year": 2023,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 77,
+      "header_pdf_page_1based": 77,
+      "header_pdf_page_0based": 76,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603515-2023.pdf",
+      "issuer_code": "603515",
+      "report_year": 2023,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 81,
+      "header_pdf_page_1based": 81,
+      "header_pdf_page_0based": 80,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603515-2024.pdf",
+      "issuer_code": "603515",
+      "report_year": 2024,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 68,
+      "header_pdf_page_1based": 68,
+      "header_pdf_page_0based": 67,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2023-12-31",
+        "2024-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603515-2024.pdf",
+      "issuer_code": "603515",
+      "report_year": 2024,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 75,
+      "header_pdf_page_1based": 75,
+      "header_pdf_page_0based": 74,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603515-2024.pdf",
+      "issuer_code": "603515",
+      "report_year": 2024,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 79,
+      "header_pdf_page_1based": 79,
+      "header_pdf_page_0based": 78,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603868-2022.pdf",
+      "issuer_code": "603868",
+      "report_year": 2022,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 57,
+      "header_pdf_page_1based": 57,
+      "header_pdf_page_0based": 56,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2021-12-31",
+        "2022-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603868-2022.pdf",
+      "issuer_code": "603868",
+      "report_year": 2022,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 61,
+      "header_pdf_page_1based": 61,
+      "header_pdf_page_0based": 60,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603868-2022.pdf",
+      "issuer_code": "603868",
+      "report_year": 2022,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 64,
+      "header_pdf_page_1based": 64,
+      "header_pdf_page_0based": 63,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2021,
+        2022
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603868-2023.pdf",
+      "issuer_code": "603868",
+      "report_year": 2023,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 63,
+      "header_pdf_page_1based": 63,
+      "header_pdf_page_0based": 62,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2022-12-31",
+        "2023-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603868-2023.pdf",
+      "issuer_code": "603868",
+      "report_year": 2023,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 67,
+      "header_pdf_page_1based": 67,
+      "header_pdf_page_0based": 66,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603868-2023.pdf",
+      "issuer_code": "603868",
+      "report_year": 2023,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 71,
+      "header_pdf_page_1based": 71,
+      "header_pdf_page_0based": 70,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2022,
+        2023
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603868-2024.pdf",
+      "issuer_code": "603868",
+      "report_year": 2024,
+      "table": "balance_sheet",
+      "heading_pdf_page_1based": 59,
+      "header_pdf_page_1based": 59,
+      "header_pdf_page_0based": 58,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [
+        "2024-12-31"
+      ],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603868-2024.pdf",
+      "issuer_code": "603868",
+      "report_year": 2024,
+      "table": "income_statement",
+      "heading_pdf_page_1based": 64,
+      "header_pdf_page_1based": 64,
+      "header_pdf_page_0based": 63,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    },
+    {
+      "file": "603868-2024.pdf",
+      "issuer_code": "603868",
+      "report_year": 2024,
+      "table": "cash_flow",
+      "heading_pdf_page_1based": 67,
+      "header_pdf_page_1based": 67,
+      "header_pdf_page_0based": 66,
+      "unit_marked": "元",
+      "explicit_renminbi_text_in_header_window": true,
+      "years_observed_in_header_window": [
+        2023,
+        2024
+      ],
+      "dated_labels_observed_in_header_window": [],
+      "opening_and_closing_labels_in_header_window": false,
+      "review_notes": []
+    }
+  ]
+}

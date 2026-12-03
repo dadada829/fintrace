@@ -1,0 +1,773 @@
+{
+  "schema_version": "fintrace-v1-v0b-source-review-v1",
+  "batch_id": "fintrace-v1-holdout-candidate-v0b",
+  "profile_id": "fintrace-v1-cn-a-pdf",
+  "status": "source_metadata_prepared_not_signed_not_frozen",
+  "checked_on": "2026-12-02",
+  "scope": "仅来源定位与资格初查，不含 Gold 数值、披露答案、候选运行或私有曝光裁决。",
+  "input_sha256": {
+    "docs/evaluation/fintrace-v1-source-intake-v0b.json": "e5716f72b57f1b0c71430af9ce616839bb4a1b0890b270d8d56d6a9b58edf03c",
+    "docs/evaluation/fintrace-v1-source-reserve-v0b.json": "7a72957892bcbe06ea70dcf0c16a9227c15bc654e389a926d5db0f5d95f44788",
+    "docs/evaluation/fintrace-v1-source-precheck-v0b.json": "fd7ddc3087e2f0792b2ed9adc0b84cd860412ad525301b0fdd9f57ffe02a57c2",
+    "docs/evaluation/fintrace-v1-source-reserve-precheck-v0b.json": "e7a5880f4d7f8f1ea0553c47c845e242b2e55d5a57cbad8ebb4e5f2a5ff5ff09",
+    "backend/var/fintrace-v1-v0b-preflight/source-body-metadata-20261201.json": "c168210614489f386eab53950514c43456aff4c2be0ef17688cc6ff4fe836b1b",
+    "backend/var/fintrace-v1-v0b-preflight/source-navigation-20261201.json": "1e2269e19bcbf21094aa007efa17638d44bdf09ef8743c6f08cad7708b07600c",
+    "backend/var/fintrace-v1-v0b-preflight/source-review-20261202/announcement-refresh.json": "910a798ce57031283abf55b2932f3869d38df6bbba8f47b866043e9471ac8326"
+  },
+  "announcement_scope": {
+    "range": "2023-01-01~2026-12-02",
+    "search_term": "年度报告",
+    "matching_registered_attachments": 24,
+    "title_screen_annual_2022_2024_amendment_signals": 0,
+    "limitations": "仅限登记证券和机构的目录与标题，不证明正文或会计比较列未重述。"
+  },
+  "industry_notes": {
+    "2023_and_2024": "沿用既有中上协分类索引命中；签收前仍需确认报告期及行业资格。",
+    "2022": "1/8 有发行人同期年报明确分类，7 家仍需补当期有效分类证据。未把后期名单向前外推。"
+  },
+  "comparison_counts": {
+    "issuer_marks_restatement_no": 10,
+    "issuer_marks_restatement_yes": 2,
+    "issuer_explanation_not_applicable": 5,
+    "issuer_explanation_applicable": 7
+  },
+  "comparison_notes": "勾选或三年数据说明仅定位复核风险；适用不等于重述，不适用或否也不替代逐题比较列核对。",
+  "workspace_exposure_check": {
+    "scope": "docs、backend/tests、scripts、backend/app 中 Git 已跟踪和未忽略的 UTF-8 文本及路径，排除 V0b 自身文件。",
+    "text_files": 11692,
+    "exact_name_or_bounded_code_hits": 0,
+    "private_exposure": "pending_custodian"
+  },
+  "rows": [
+    {
+      "exchange": "SZSE",
+      "issuer_code": "002273",
+      "issuer_name": "水晶光电",
+      "year": 2022,
+      "org_id": "9900005282",
+      "file": "002273-2022.pdf",
+      "announcement_id": "1216377741",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2023-04-12/1216377741.PDF",
+      "sha256": "37a7f2114bef6b3aa540337cb1ebc198493834a9507b6d2824bbaa1323b72208",
+      "bytes": 1001018,
+      "pdf_pages": 202,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 89,
+        "income_statement": 94,
+        "cash_flow": 98
+      },
+      "revenue_policy_navigation_1based": [
+        127
+      ],
+      "comparison_prompt": {
+        "page_1based": 8,
+        "status": "issuer_marks_restatement_no",
+        "visual_check": true
+      },
+      "industry": {
+        "status": "business_description_only",
+        "page": 113,
+        "description": "发行人年报说明属光学光电子行业，没有在该处明确列出正式分类编码。"
+      }
+    },
+    {
+      "exchange": "SZSE",
+      "issuer_code": "002273",
+      "issuer_name": "水晶光电",
+      "year": 2023,
+      "org_id": "9900005282",
+      "file": "002273-2023.pdf",
+      "announcement_id": "1219373237",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2024-03-22/1219373237.PDF",
+      "sha256": "eb0563a32902afa604b31f695867def539684619d22f2aa0e8855baaff6d90d8",
+      "bytes": 1038268,
+      "pdf_pages": 200,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 82,
+        "income_statement": 87,
+        "cash_flow": 89
+      },
+      "revenue_policy_navigation_1based": [
+        111
+      ],
+      "comparison_prompt": {
+        "page_1based": 8,
+        "status": "issuer_marks_restatement_yes",
+        "visual_check": true
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2023-H2"
+      }
+    },
+    {
+      "exchange": "SZSE",
+      "issuer_code": "002273",
+      "issuer_name": "水晶光电",
+      "year": 2024,
+      "org_id": "9900005282",
+      "file": "002273-2024.pdf",
+      "announcement_id": "1223043452",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2025-04-10/1223043452.PDF",
+      "sha256": "7120feb1392662901e6580b6e2d0b649d80b7812c04e4574348100386a30d07d",
+      "bytes": 1793898,
+      "pdf_pages": 200,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 102,
+        "income_statement": 107,
+        "cash_flow": 109
+      },
+      "revenue_policy_navigation_1based": [
+        131
+      ],
+      "comparison_prompt": {
+        "page_1based": 8,
+        "status": "issuer_marks_restatement_no",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2024-H2"
+      }
+    },
+    {
+      "exchange": "SZSE",
+      "issuer_code": "002372",
+      "issuer_name": "伟星新材",
+      "year": 2022,
+      "org_id": "9900011087",
+      "file": "002372-2022.pdf",
+      "announcement_id": "1216497085",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2023-04-21/1216497085.PDF",
+      "sha256": "362a4d6cb692266393f2e438b690b482937146275146fc992e82160e27a17c24",
+      "bytes": 4623482,
+      "pdf_pages": 185,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 80,
+        "income_statement": 84,
+        "cash_flow": 87
+      },
+      "revenue_policy_navigation_1based": [
+        113
+      ],
+      "comparison_prompt": {
+        "page_1based": 7,
+        "status": "issuer_marks_restatement_no",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "period_classification_pending"
+      }
+    },
+    {
+      "exchange": "SZSE",
+      "issuer_code": "002372",
+      "issuer_name": "伟星新材",
+      "year": 2023,
+      "org_id": "9900011087",
+      "file": "002372-2023.pdf",
+      "announcement_id": "1219540563",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2024-04-09/1219540563.PDF",
+      "sha256": "bca90002f151c2c6cd4cf5d3bf8a7348919af55249a401996411960363c5d29c",
+      "bytes": 4655959,
+      "pdf_pages": 185,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 82,
+        "income_statement": 86,
+        "cash_flow": 89
+      },
+      "revenue_policy_navigation_1based": [
+        116
+      ],
+      "comparison_prompt": {
+        "page_1based": 8,
+        "status": "issuer_marks_restatement_no",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2023-H2"
+      }
+    },
+    {
+      "exchange": "SZSE",
+      "issuer_code": "002372",
+      "issuer_name": "伟星新材",
+      "year": 2024,
+      "org_id": "9900011087",
+      "file": "002372-2024.pdf",
+      "announcement_id": "1223102793",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2025-04-16/1223102793.PDF",
+      "sha256": "ee6e08b632dc45b5090ab7da30d6fedb1b7f2b14fdfc6e489c094adfae87e981",
+      "bytes": 4608998,
+      "pdf_pages": 185,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 81,
+        "income_statement": 85,
+        "cash_flow": 88
+      },
+      "revenue_policy_navigation_1based": [
+        117
+      ],
+      "comparison_prompt": {
+        "page_1based": 8,
+        "status": "issuer_marks_restatement_no",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2024-H2"
+      }
+    },
+    {
+      "exchange": "SZSE",
+      "issuer_code": "002468",
+      "issuer_name": "申通快递",
+      "year": 2022,
+      "org_id": "9900014251",
+      "file": "002468-2022.pdf",
+      "announcement_id": "1216698502",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2023-04-29/1216698502.PDF",
+      "sha256": "ff07a2d314cb6bfb63b4fa6222fe82c1a0d0bccd72bfeb289a0ec4ca992dc1d6",
+      "bytes": 14815796,
+      "pdf_pages": 233,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 113,
+        "income_statement": 117,
+        "cash_flow": 120
+      },
+      "revenue_policy_navigation_1based": [
+        111
+      ],
+      "comparison_prompt": {
+        "page_1based": 10,
+        "status": "issuer_marks_restatement_no",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "business_description_only",
+        "page": 49,
+        "description": "发行人年报列明主营快递业务，非报告期有效正式分类编码。"
+      }
+    },
+    {
+      "exchange": "SZSE",
+      "issuer_code": "002468",
+      "issuer_name": "申通快递",
+      "year": 2023,
+      "org_id": "9900014251",
+      "file": "002468-2023.pdf",
+      "announcement_id": "1219789392",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2024-04-25/1219789392.PDF",
+      "sha256": "1f6a20f6ec029540288116afa09108613a355e7c3c09dac651184ccb8627e1d4",
+      "bytes": 14875636,
+      "pdf_pages": 256,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 129,
+        "income_statement": 133,
+        "cash_flow": 136
+      },
+      "revenue_policy_navigation_1based": [
+        127,
+        169
+      ],
+      "comparison_prompt": {
+        "page_1based": 10,
+        "status": "issuer_marks_restatement_no",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2023-H2"
+      }
+    },
+    {
+      "exchange": "SZSE",
+      "issuer_code": "002468",
+      "issuer_name": "申通快递",
+      "year": 2024,
+      "org_id": "9900014251",
+      "file": "002468-2024.pdf",
+      "announcement_id": "1223267629",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2025-04-25/1223267629.PDF",
+      "sha256": "caad13e1ea972ca2acbc796765cb2d9ca24d0f3aaecee271b2d21a4645ec40f0",
+      "bytes": 30060970,
+      "pdf_pages": 242,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 125,
+        "income_statement": 130,
+        "cash_flow": 133
+      },
+      "revenue_policy_navigation_1based": [
+        122,
+        157
+      ],
+      "comparison_prompt": {
+        "page_1based": 10,
+        "status": "issuer_marks_restatement_no",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2024-H2"
+      }
+    },
+    {
+      "exchange": "SZSE",
+      "issuer_code": "300012",
+      "issuer_name": "华测检测",
+      "year": 2022,
+      "org_id": "9900008369",
+      "file": "300012-2022.pdf",
+      "announcement_id": "1216547860",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2023-04-25/1216547860.PDF",
+      "sha256": "f82ef4ab9fdc321e393b3273d50dbb2b753d8f31a06b80e19a32cdef6d91f803",
+      "bytes": 4197283,
+      "pdf_pages": 305,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 107,
+        "income_statement": 112,
+        "cash_flow": 115
+      },
+      "revenue_policy_navigation_1based": [
+        165
+      ],
+      "comparison_prompt": {
+        "page_1based": 11,
+        "status": "issuer_marks_restatement_no",
+        "visual_check": true
+      },
+      "industry": {
+        "status": "issuer_explicit_classification",
+        "page": 14,
+        "code": "M74",
+        "name": "专业技术服务业",
+        "basis": "中国证监会《上市公司行业分类指引》（2012年修订）"
+      }
+    },
+    {
+      "exchange": "SZSE",
+      "issuer_code": "300012",
+      "issuer_name": "华测检测",
+      "year": 2023,
+      "org_id": "9900008369",
+      "file": "300012-2023.pdf",
+      "announcement_id": "1219668557",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2024-04-19/1219668557.PDF",
+      "sha256": "de4556fa964e40374f11855e34ffa183d3309df6d4dd3cca9f14c78c94a350e8",
+      "bytes": 4368237,
+      "pdf_pages": 292,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 109,
+        "income_statement": 114,
+        "cash_flow": 117
+      },
+      "revenue_policy_navigation_1based": [
+        162
+      ],
+      "comparison_prompt": {
+        "page_1based": 11,
+        "status": "issuer_marks_restatement_yes",
+        "visual_check": true
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2023-H2"
+      }
+    },
+    {
+      "exchange": "SZSE",
+      "issuer_code": "300012",
+      "issuer_name": "华测检测",
+      "year": 2024,
+      "org_id": "9900008369",
+      "file": "300012-2024.pdf",
+      "announcement_id": "1223121668",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2025-04-18/1223121668.PDF",
+      "sha256": "e6ffd7d3d56bf7953f1106ac2efff20b0e3c1e350c5999664ecefbeb2df48475",
+      "bytes": 1643776,
+      "pdf_pages": 276,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 103,
+        "income_statement": 108,
+        "cash_flow": 111
+      },
+      "revenue_policy_navigation_1based": [
+        148
+      ],
+      "comparison_prompt": {
+        "page_1based": 10,
+        "status": "issuer_marks_restatement_no",
+        "visual_check": true
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2024-H2"
+      }
+    },
+    {
+      "exchange": "SSE",
+      "issuer_code": "600763",
+      "issuer_name": "通策医疗",
+      "year": 2022,
+      "org_id": "gssh0600763",
+      "file": "600763-2022.pdf",
+      "announcement_id": "1216652357",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2023-04-28/1216652357.PDF",
+      "sha256": "57595e651f299f68bd7c03a25e675440c2b813b9de15943a9c78807c6d3fcfe8",
+      "bytes": 5226924,
+      "pdf_pages": 214,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 72,
+        "income_statement": 77,
+        "cash_flow": 80
+      },
+      "revenue_policy_navigation_1based": [
+        112
+      ],
+      "comparison_prompt": {
+        "page_1based": 11,
+        "status": "issuer_explanation_not_applicable",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "period_classification_pending"
+      }
+    },
+    {
+      "exchange": "SSE",
+      "issuer_code": "600763",
+      "issuer_name": "通策医疗",
+      "year": 2023,
+      "org_id": "gssh0600763",
+      "file": "600763-2023.pdf",
+      "announcement_id": "1219833162",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2024-04-26/1219833162.PDF",
+      "sha256": "62f499a56d1d4d4865bec0f36fc462c6e9edaa3f3cadcbbd4bb7b88c3f79d4d7",
+      "bytes": 6208706,
+      "pdf_pages": 207,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 77,
+        "income_statement": 81,
+        "cash_flow": 85
+      },
+      "revenue_policy_navigation_1based": [
+        113,
+        114
+      ],
+      "comparison_prompt": {
+        "page_1based": 10,
+        "status": "issuer_explanation_not_applicable",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2023-H2"
+      }
+    },
+    {
+      "exchange": "SSE",
+      "issuer_code": "600763",
+      "issuer_name": "通策医疗",
+      "year": 2024,
+      "org_id": "gssh0600763",
+      "file": "600763-2024.pdf",
+      "announcement_id": "1223313625",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2025-04-26/1223313625.PDF",
+      "sha256": "1fb225f25c1de9472bca5f750933c8538aeaafccbe63570e7c1be44fce366248",
+      "bytes": 1779397,
+      "pdf_pages": 229,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 88,
+        "income_statement": 95,
+        "cash_flow": 99
+      },
+      "revenue_policy_navigation_1based": [
+        130
+      ],
+      "comparison_prompt": {
+        "page_1based": 7,
+        "status": "issuer_explanation_applicable",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2024-H2"
+      }
+    },
+    {
+      "exchange": "SSE",
+      "issuer_code": "603345",
+      "issuer_name": "安井食品",
+      "year": 2022,
+      "org_id": "9900028960",
+      "file": "603345-2022.pdf",
+      "announcement_id": "1216556384",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2023-04-25/1216556384.PDF",
+      "sha256": "c3e47d770802c61bf3c9d3f9ecce64248b2bfd2a364261ba4696344f3f9e6ab8",
+      "bytes": 5134427,
+      "pdf_pages": 225,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 92,
+        "income_statement": 96,
+        "cash_flow": 98
+      },
+      "revenue_policy_navigation_1based": [
+        129
+      ],
+      "comparison_prompt": {
+        "page_1based": 8,
+        "status": "issuer_explanation_applicable",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "period_classification_pending"
+      }
+    },
+    {
+      "exchange": "SSE",
+      "issuer_code": "603345",
+      "issuer_name": "安井食品",
+      "year": 2023,
+      "org_id": "9900028960",
+      "file": "603345-2023.pdf",
+      "announcement_id": "1219879952",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2024-04-27/1219879952.PDF",
+      "sha256": "cc8b1a5bf2ae6ad92bfa444d67e66ef07c201965a305e59e048fd53b93102047",
+      "bytes": 4242378,
+      "pdf_pages": 219,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 91,
+        "income_statement": 95,
+        "cash_flow": 97
+      },
+      "revenue_policy_navigation_1based": [
+        128
+      ],
+      "comparison_prompt": {
+        "page_1based": 8,
+        "status": "issuer_explanation_applicable",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2023-H2"
+      }
+    },
+    {
+      "exchange": "SSE",
+      "issuer_code": "603345",
+      "issuer_name": "安井食品",
+      "year": 2024,
+      "org_id": "9900028960",
+      "file": "603345-2024.pdf",
+      "announcement_id": "1223385636",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2025-04-29/1223385636.PDF",
+      "sha256": "91e063371871c8f84c6481b7ea54a144e108c0c337cbcc776947dfc55a7a30d7",
+      "bytes": 1870677,
+      "pdf_pages": 239,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 102,
+        "income_statement": 106,
+        "cash_flow": 109
+      },
+      "revenue_policy_navigation_1based": [
+        138
+      ],
+      "comparison_prompt": {
+        "page_1based": 9,
+        "status": "issuer_explanation_applicable",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2024-H2"
+      }
+    },
+    {
+      "exchange": "SSE",
+      "issuer_code": "603515",
+      "issuer_name": "欧普照明",
+      "year": 2022,
+      "org_id": "9900026533",
+      "file": "603515-2022.pdf",
+      "announcement_id": "1216620369",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2023-04-27/1216620369.PDF",
+      "sha256": "d28101effdc3e79ac35c596b37cfcca5ca147b73b2daaa47e8f6b9cde9fce11a",
+      "bytes": 3799349,
+      "pdf_pages": 206,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 67,
+        "income_statement": 74,
+        "cash_flow": 79
+      },
+      "revenue_policy_navigation_1based": [
+        64,
+        111,
+        112
+      ],
+      "comparison_prompt": {
+        "page_1based": 7,
+        "status": "issuer_explanation_applicable",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "period_classification_pending"
+      }
+    },
+    {
+      "exchange": "SSE",
+      "issuer_code": "603515",
+      "issuer_name": "欧普照明",
+      "year": 2023,
+      "org_id": "9900026533",
+      "file": "603515-2023.pdf",
+      "announcement_id": "1219880423",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2024-04-27/1219880423.PDF",
+      "sha256": "27749c9f4a8231b2ba681333694d1e37e73677390b012f78a15d47bad39af205",
+      "bytes": 3742343,
+      "pdf_pages": 213,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 72,
+        "income_statement": 77,
+        "cash_flow": 81
+      },
+      "revenue_policy_navigation_1based": [
+        69,
+        112,
+        113
+      ],
+      "comparison_prompt": {
+        "page_1based": 7,
+        "status": "issuer_explanation_applicable",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2023-H2"
+      }
+    },
+    {
+      "exchange": "SSE",
+      "issuer_code": "603515",
+      "issuer_name": "欧普照明",
+      "year": 2024,
+      "org_id": "9900026533",
+      "file": "603515-2024.pdf",
+      "announcement_id": "1223369296",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2025-04-29/1223369296.PDF",
+      "sha256": "8e7cb4cb16c6e7dfaafeb7341c4c51456c900be251b57809da62497be8ece0ba",
+      "bytes": 1411380,
+      "pdf_pages": 214,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 68,
+        "income_statement": 75,
+        "cash_flow": 79
+      },
+      "revenue_policy_navigation_1based": [
+        65,
+        109
+      ],
+      "comparison_prompt": {
+        "page_1based": 7,
+        "status": "issuer_explanation_applicable",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2024-H2"
+      }
+    },
+    {
+      "exchange": "SSE",
+      "issuer_code": "603868",
+      "issuer_name": "飞科电器",
+      "year": 2022,
+      "org_id": "9900026668",
+      "file": "603868-2022.pdf",
+      "announcement_id": "1216668222",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2023-04-28/1216668222.PDF",
+      "sha256": "c863e2d09c1cd35dc2f24c2d07c42144464207bf38f5eea1f5142fca1c7c8dc5",
+      "bytes": 3150607,
+      "pdf_pages": 159,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 57,
+        "income_statement": 61,
+        "cash_flow": 64
+      },
+      "revenue_policy_navigation_1based": [
+        86
+      ],
+      "comparison_prompt": {
+        "page_1based": 6,
+        "status": "issuer_explanation_not_applicable",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "period_classification_pending"
+      }
+    },
+    {
+      "exchange": "SSE",
+      "issuer_code": "603868",
+      "issuer_name": "飞科电器",
+      "year": 2023,
+      "org_id": "9900026668",
+      "file": "603868-2023.pdf",
+      "announcement_id": "1219288490",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2024-03-12/1219288490.PDF",
+      "sha256": "bcb89df8a9dc5683caa7ab8f46c4bc654c2c2047185193f659d3a88591827802",
+      "bytes": 3278808,
+      "pdf_pages": 171,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 63,
+        "income_statement": 67,
+        "cash_flow": 71
+      },
+      "revenue_policy_navigation_1based": [
+        94,
+        95
+      ],
+      "comparison_prompt": {
+        "page_1based": 6,
+        "status": "issuer_explanation_not_applicable",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2023-H2"
+      }
+    },
+    {
+      "exchange": "SSE",
+      "issuer_code": "603868",
+      "issuer_name": "飞科电器",
+      "year": 2024,
+      "org_id": "9900026668",
+      "file": "603868-2024.pdf",
+      "announcement_id": "1223423209",
+      "attachment_url": "https://static.cninfo.com.cn/finalpage/2025-04-30/1223423209.PDF",
+      "sha256": "e4e1e2a96d983227c8aa58c81a604ffe7dbdfa2dc893a1d5e65159bbc4dfae54",
+      "bytes": 1171267,
+      "pdf_pages": 168,
+      "main_table_start_pages_1based": {
+        "balance_sheet": 59,
+        "income_statement": 64,
+        "cash_flow": 67
+      },
+      "revenue_policy_navigation_1based": [
+        90,
+        91
+      ],
+      "comparison_prompt": {
+        "page_1based": 6,
+        "status": "issuer_explanation_not_applicable",
+        "visual_check": false
+      },
+      "industry": {
+        "status": "association_index_located_prior_precheck",
+        "period": "2024-H2"
+      }
+    }
+  ]
+}
