@@ -294,6 +294,9 @@ class BusinessPolicy(FrozenContract):
     revenue_metric: Literal["total_revenue", "net_sales", "total_operating_revenue"] | None
     max_period_day_difference: int | None = Field(default=None, ge=0, strict=True)
     divergence_threshold: FinancialDecimal | None = None
+    r06_input_basis: Literal["same_report_annual_statement_columns"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     receivable_days_increase: FinancialDecimal | None = None
     inventory_days_increase: FinancialDecimal | None = None
     goodwill_equity_threshold: FinancialDecimal | None = None

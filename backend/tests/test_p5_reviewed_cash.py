@@ -7,7 +7,10 @@ from pathlib import Path
 import pytest
 from scripts.p5_admit_reviewed_cash import cash_fact, checked_evidence
 
+from app.diligence.contracts import FactsSnapshot
 from app.diligence.inputs import DiligenceInputs
+from app.diligence.inventory import inspect_rule
+from app.rules.catalog import RULES
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKET = ROOT / "docs/evaluation/p5/development-expansion-v3"
@@ -76,3 +79,17 @@ def test_amazon_2025_closing_keeps_restricted_cash_scope():
     ]
     assert len(matching) == 1
     assert str(matching[0].value) == "90106"
+
+
+def test_cash_inventory_accepts_a_closing_instant_for_the_same_duration_end():
+    inputs = DiligenceInputs.model_validate_json(
+        (BASE / "r05-admission-v1/amzn-2025/inputs.json").read_bytes()
+    )
+    data = inputs.target.snapshot.model_dump(mode="json")
+    closing = next(row for row in data["facts"] if row["metric_code"] == "cash_at_end_of_period")
+    closing["period"].update(kind="point_in_time", start=None)
+    snapshot = FactsSnapshot.model_validate(data)
+    rule = next(rule for rule in RULES if rule.code == "R05")
+    readiness = inspect_rule(snapshot, rule)
+    coverage = next(row for row in readiness.inputs if row.role == "closing")
+    assert coverage.ready and str(coverage.fact_ids[0]) == closing["fact_id"]

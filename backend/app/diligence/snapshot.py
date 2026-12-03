@@ -326,7 +326,13 @@ async def _read_transaction(
                         Fact.period_end == p.end,
                     )
                     for p in analysis.periods
-                )
+                ),
+                and_(
+                    Fact.metric_code == "cash_at_end_of_period",
+                    Fact.period_type == "point_in_time",
+                    Fact.period_start.is_(None),
+                    Fact.period_end.in_([p.end for p in analysis.periods if p.kind == "duration"]),
+                ),
             )
         )
         .limit(resources.max_facts + 1)

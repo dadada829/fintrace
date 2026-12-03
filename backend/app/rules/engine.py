@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal, localcontext
+from fractions import Fraction
 from typing import Literal, Self
 
 from pydantic import model_validator
@@ -24,6 +25,8 @@ from app.diligence.inputs import DiligenceInputs
 from app.diligence.peers import PeerComparison, compare_peers
 from app.diligence.protocol import ComputationGuard
 from app.facts.calculations import check_equation
+from app.facts.metric_dict import ANNUAL_COMPARISON_CODES
+from app.facts.models import Scope
 from app.grounding.text import verify_text_numbers
 from app.rules.catalog import rule_catalog
 from app.rules.equations import as_fact_view, compute_equation, decimal_context
@@ -77,7 +80,7 @@ class Selection:
         matches = [
             f
             for f in self.bundle.target.snapshot.facts
-            if f.metric_code == code and f.period == period
+            if f.metric_code == code and f.matches_period(period)
         ]
         if len(matches) != 1:
             raise InputUnavailableError(
@@ -155,10 +158,60 @@ def r06_growth(
     revenue_growth = (current_revenue - prior_revenue) / _positive(prior_revenue)
     cash_growth = (current_cfo - prior_cfo) / _positive(prior_cfo)
     gap = revenue_growth - cash_growth
-    return gap > threshold, (
+    # Both growth rates subtract one, so those terms cancel in the comparison.
+    exact_gap = Fraction(current_revenue) / Fraction(prior_revenue) - Fraction(
+        current_cfo
+    ) / Fraction(prior_cfo)
+    return exact_gap > Fraction(threshold), (
         ("revenue_growth", revenue_growth),
         ("cfo_growth", cash_growth),
         ("growth_divergence", gap),
+    )
+
+
+def _same_report_r06_inputs(
+    select: Selection, prior: AnalysisPeriod
+) -> tuple[Decimal, Decimal, Decimal, Decimal]:
+    policy = select.bundle.policy
+    revenue = ANNUAL_COMPARISON_CODES.get(policy.revenue_metric or "")
+    if revenue is None:
+        raise InputUnavailableError("policy_unconfigured", "同报告同比缺少已登记的收入列口径")
+
+    scope = select.bundle.target.snapshot.analysis
+    if len(scope.documents) != 1 or scope.scope != Scope.CONSOLIDATED or scope.currency != "CNY":
+        raise InputUnavailableError(
+            "source_identity_unavailable", "同报告同比须绑定一份年报及其人民币合并口径"
+        )
+    if any(
+        period.start != date(period.end.year, 1, 1) or period.end != date(period.end.year, 12, 31)
+        for period in (select.period, prior)
+    ):
+        raise InputUnavailableError("period_incomparable", "所选期间不属于连续自然财年")
+
+    cash = ANNUAL_COMPARISON_CODES["cfo_operating"]
+    current_revenue = select.fact("current_revenue", revenue[0])
+    prior_revenue = select.fact("prior_revenue", revenue[1], prior)
+    current_cash = select.fact("current_cfo", cash[0])
+    prior_cash = select.fact("prior_cfo", cash[1], prior)
+    for current, comparative in ((current_revenue, prior_revenue), (current_cash, prior_cash)):
+        first, second = current.source, comparative.source
+        if (
+            first.kind != "table_cell"
+            or second.kind != "table_cell"
+            or (first.table_id, first.table_ordinal, first.row)
+            != (second.table_id, second.table_ordinal, second.row)
+            or first.col == second.col
+            or first.cell_id == second.cell_id
+            or (current.unit, current.scale) != (comparative.unit, comparative.scale)
+        ):
+            raise InputUnavailableError(
+                "source_identity_unavailable", "年度本期和比较期须来自同一报表行的两列原格"
+            )
+    return (
+        current_revenue.value * current_revenue.scale,
+        prior_revenue.value * prior_revenue.scale,
+        current_cash.value * current_cash.scale,
+        prior_cash.value * prior_cash.scale,
     )
 
 
@@ -326,17 +379,16 @@ def _numeric(
     if code == "R06":
         threshold = _threshold(policy.divergence_threshold)
         previous_period = select.previous()
-        current_revenue, old_revenue = (
-            select.revenue("current_revenue"),
-            select.revenue("prior_revenue", previous_period),
-        )
-        current_cash, old_cash = (
-            select.value("current_cfo", "cfo_operating"),
-            select.value("prior_cfo", "cfo_operating", previous_period),
-        )
-        triggered, measures = r06_growth(
-            current_revenue, old_revenue, current_cash, old_cash, threshold
-        )
+        if policy.r06_input_basis == "same_report_annual_statement_columns":
+            values = _same_report_r06_inputs(select, previous_period)
+        else:
+            values = (
+                select.revenue("current_revenue"),
+                select.revenue("prior_revenue", previous_period),
+                select.value("current_cfo", "cfo_operating"),
+                select.value("prior_cfo", "cfo_operating", previous_period),
+            )
+        triggered, measures = r06_growth(*values, threshold)
         return (
             triggered,
             tuple(select.measure(name, value, "ratio") for name, value in measures),

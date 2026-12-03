@@ -336,6 +336,16 @@ class SnapshotFact(FrozenContract):
     source_format: Name
     source: CellSource
 
+    def matches_period(self, period: AnalysisPeriod) -> bool:
+        if self.period == period:
+            return True
+        return (
+            self.metric_code == "cash_at_end_of_period"
+            and self.period.kind is PeriodType.POINT_IN_TIME
+            and period.kind is PeriodType.DURATION
+            and self.period.end == period.end
+        )
+
     @model_validator(mode="after")
     def same_source_value(self) -> Self:
         note = self.source.qualified_note_value()
@@ -416,7 +426,7 @@ class FactsSnapshot(FrozenContract):
                 self.analysis.currency,
             ):
                 raise ValueError("事实主体/口径/币种超出分析范围")
-            if fact.period not in self.analysis.periods:
+            if not any(fact.matches_period(period) for period in self.analysis.periods):
                 raise ValueError("事实期间超出分析范围")
         object.__setattr__(self, "facts", tuple(sorted(self.facts, key=lambda f: str(f.fact_id))))
         object.__setattr__(self, "gaps", tuple(sorted(self.gaps, key=lambda g: g.sha256)))

@@ -54,11 +54,11 @@ def inspect_rule(
     for requirement in definition.inputs:
         groups: dict[AnalysisPeriod, list[SnapshotFact]] = defaultdict(list)
         for fact in snapshot.facts:
-            if (
-                fact.metric_code in requirement.metric_codes
-                and fact.period.kind == requirement.period_kind
-            ):
-                groups[fact.period].append(fact)
+            if fact.metric_code not in requirement.metric_codes:
+                continue
+            for period in snapshot.analysis.periods:
+                if period.kind == requirement.period_kind and fact.matches_period(period):
+                    groups[period].append(fact)
         ambiguous = any(len(facts) != 1 for facts in groups.values())
         insufficient = len(groups) < requirement.periods_required
         # 同一角色的跨期单位/量级不一致不在盘点时自动归一化。
