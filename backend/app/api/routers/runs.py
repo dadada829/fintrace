@@ -106,6 +106,7 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
             from app.diligence.upload_input import (
                 UPLOAD_INPUT,
                 UploadedDocumentRequest,
+                annual_analysis_periods,
                 authorize_document,
                 reviewed_source,
             )
@@ -125,9 +126,10 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
                     or not manager.file.p7.upload_input_policy_file
                 ):
                     raise ForbiddenError("当前部署未开放上传材料尽调")
-                (document,) = prepared.target.snapshot.analysis.documents
+                scope = prepared.target.snapshot.analysis
+                (document,) = scope.documents
                 await authorize_document(session, request, creator, document.doc_id)
-                await reviewed_source(
+                reviewed = await reviewed_source(
                     session,
                     request,
                     UploadedDocumentRequest(
@@ -136,6 +138,10 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
                         source_version=document.version,
                     ),
                 )
+                if scope.entity_id != reviewed.entity_id or set(scope.periods) != set(
+                    annual_analysis_periods(reviewed.fiscal_year)
+                ):
+                    raise ValidationError("冻结分析主体或期间与原件审核不符，请重新登记")
                 writer = execution_config.get("p7_report_writer")
                 if writer is None:
                     raise ValidationError("上传年报的尽调需要成文配置、模型用量及调用额度")

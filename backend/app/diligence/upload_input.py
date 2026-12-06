@@ -62,6 +62,14 @@ class UploadPolicy(BaseModel):
     budget_limits: dict[str, str]
 
 
+def annual_analysis_periods(year: int) -> tuple[AnalysisPeriod, ...]:
+    return (
+        AnalysisPeriod(kind="duration", start=date(year - 1, 1, 1), end=date(year - 1, 12, 31)),
+        AnalysisPeriod(kind="duration", start=date(year, 1, 1), end=date(year, 12, 31)),
+        AnalysisPeriod(kind="point_in_time", start=None, end=date(year, 12, 31)),
+    )
+
+
 async def authorize_document(
     session: AsyncSession,
     request: Request,
@@ -138,16 +146,11 @@ async def register_uploaded_input(
         else None
     )
     year = reviewed.fiscal_year
-    periods = (
-        AnalysisPeriod(kind="duration", start=date(year - 1, 1, 1), end=date(year - 1, 12, 31)),
-        AnalysisPeriod(kind="duration", start=date(year, 1, 1), end=date(year, 12, 31)),
-        AnalysisPeriod(kind="point_in_time", start=None, end=date(year, 12, 31)),
-    )
     analysis = AnalysisScope(
         entity_id=reviewed.entity_id,
         scope="consolidated",
         currency="CNY",
-        periods=periods,
+        periods=annual_analysis_periods(year),
         documents=(
             DocumentRef(
                 doc_id=source.doc_id,
