@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { chromium } from "../frontend/node_modules/playwright-core/index.mjs";
 
 const [manifest, phase] = process.argv.slice(2);
-const { base, pdf, sha, owner, owner_p7: operator, peer, peer_product: peerProduct, reference, targets, out, unreviewed_pdf: unreviewedPdf } = JSON.parse(await readFile(manifest, "utf8"));
+const { base, pdf, sha, owner, owner_p7: operator, peer, peer_product: peerProduct, reference, targets, out, unreviewed_pdf: unreviewedPdf, run_id: publishedRun, doc_id: publishedDoc, rejected_runs: rejectedRuns = [], historical } = JSON.parse(await readFile(manifest, "utf8"));
 const { ticker, fiscal_year: fiscalYear, source_version: sourceVersion, issuer_name: issuer, exchange_namespace: market } = reference.review;
 const pageNumber = reference.page;
 const save = (name, data) => writeFile(join(out, `${name}.json`), JSON.stringify(data, null, 2), { flag: "wx" });
@@ -254,12 +254,26 @@ async function finishChain() {
   await save("run-completed", stable);
   assert.equal(eventRecords.filter(({ event }) => event === "diligence_report_published").length, 1, `Run ${stable.status}, report ${stable.report.state}`);
 
+  await inspectPublishedReport(run.run_id, doc);
+  await page.goto(`${base}/tasks/${run.run_id}/replay`);
+  const replayRequest = page.waitForResponse((r) => httpOK(r, "GET", `${runPath}/replay/page`));
+  await page.getByLabel("访问令牌", { exact: true }).fill(operator);
+  await page.getByRole("button", { name: "进入工作台" }).click();
+  await page.getByText(/冻结水位/).first().waitFor();
+  const replayed = await data(await page.request.get(base + runPath, { headers: authorization(operator) }));
+  assert.equal(replayed.event_watermark, stable.event_watermark);
+  assert.equal((await data(replayRequest)).watermark, stable.event_watermark);
+  await save("replay-stability", { before: stable.event_watermark, after: replayed.event_watermark });
+}
+
+async function inspectPublishedReport(runId, doc) {
+  const runPath = `${p7}/runs/${runId}`;
   await page.getByRole("link", { name: "打开报告", exact: true }).click();
   const reportResponse = await page.request.get(base + runPath + "/report", { headers: authorization(operator) });
   assert.equal(reportResponse.status(), 200);
   const report = await data(reportResponse);
   await save("new-report", report);
-  assert.equal(report.source_run_id, run.run_id);
+  assert.equal(report.source_run_id, runId);
   assert.equal(report.payload.reader.sections.length, 6);
   assert.equal(report.payload.report.analysis_scope.documents[0].doc_id, doc);
   assert.equal(report.payload.report.analysis_scope.documents[0].file_sha256, sha);
@@ -284,15 +298,48 @@ async function finishChain() {
   assert.equal(original.status(), 200);
   assert.equal(digest(await original.body()), sha);
   await screenshot("report-original-cell");
-  await page.goto(`${base}/tasks/${run.run_id}/replay`);
-  const replayRequest = page.waitForResponse((r) => httpOK(r, "GET", `${runPath}/replay/page`));
-  await page.getByLabel("访问令牌", { exact: true }).fill(operator);
-  await page.getByRole("button", { name: "进入工作台" }).click();
-  await page.getByText(/冻结水位/).first().waitFor();
-  const replayed = await data(await page.request.get(base + runPath, { headers: authorization(operator) }));
-  assert.equal(replayed.event_watermark, stable.event_watermark);
-  assert.equal((await data(replayRequest)).watermark, stable.event_watermark);
-  await save("replay-stability", { before: stable.event_watermark, after: replayed.event_watermark });
+  return { run_id: runId, doc_id: doc, sha256: sha, page: pageNumber, sections: report.payload.reader.sections.length };
+}
+
+async function inspectPublication() {
+  const signIn = await page.request.post(base + "/api/v1/product-session", {
+    headers: { "x-fintrace-request": "1" }, data: { token: owner },
+  });
+  assert.equal(signIn.status(), 200);
+  async function openTask(runId) {
+    await page.goto(`${base}/tasks/${runId}`);
+    await page.getByLabel("访问令牌", { exact: true }).fill(operator);
+    await page.getByRole("button", { name: "进入工作台" }).click();
+  }
+  for (const runId of rejectedRuns) {
+    await openTask(runId);
+    await page.getByText("任务未完成，正文尚未发布", { exact: true }).waitFor();
+    assert.equal(await page.getByRole("link", { name: "打开报告", exact: true }).count(), 0);
+  }
+  let historicalReport;
+  if (historical) {
+    const path = `${base}${p7}/runs/${historical.run_id}`;
+    const get = (suffix = "") => page.request.get(path + suffix, { headers: authorization(operator) });
+    await openTask(historical.run_id);
+    const before = await data(get());
+    const response = await get("/report");
+    assert.equal(response.status(), 200);
+    const report = await data(response);
+    const promptVersion = report.payload.reader.generation.prompt_version;
+    assert.equal(promptVersion, "p7-report-writer-prompt-v3");
+    assert.equal(report.published_sha256, historical.sha256);
+    assert.equal(report.source_run_id, historical.run_id);
+    await page.getByRole("link", { name: "打开报告", exact: true }).click();
+    await page.locator(".report-body__section").last().waitFor();
+    assert.equal(await page.locator(".report-body__section").count(), 6);
+    const after = await data(get());
+    assert.equal(after.event_watermark, before.event_watermark);
+    historicalReport = { run_id: historical.run_id, prompt_version: promptVersion,
+      sha256: report.published_sha256, sections: 6, event_watermark: after.event_watermark };
+  }
+  await openTask(publishedRun);
+  const publication = await inspectPublishedReport(publishedRun, publishedDoc);
+  await save("browser-publication", { ...publication, rejected_runs_without_report_link: rejectedRuns, historical_report: historicalReport });
 }
 
 try {
@@ -330,6 +377,8 @@ try {
       await save("unreviewed-source", unreviewed);
     }
     await page.context().storageState({ path: storageState });
+  } else if (phase === "publication") {
+    await inspectPublication();
   } else {
     await finishChain();
   }

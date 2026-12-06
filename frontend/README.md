@@ -73,6 +73,24 @@ node scripts/p7_v1_browser_check.mjs <manifest> http://127.0.0.1:3002 tmp/fintra
 
 获取浏览器脚本使用合成候选和错误响应。P7 浏览器脚本使用本地隔离后端复验任务、回放与续读，并独立重放已有的已校验模型成文回执，用于验证六节正文和证据导航。成文回执重放无需调用模型。开发模式下也可将 `FINTRACE_RENDER_ORIGIN` 设置为 Next 直连地址，让脚本只对 API 走同源代理。
 
+### 正文发布门槛复验
+
+沿用飞科电器 2024 空库复验留下的隔离数据库与已审核原件。`--reviewed` 指向包含 `source-review.json` 和本地部署私有配置的目录，默认使用 `tmp/fintrace-v1-reviewed-flyco-2024-02`。数据库应为本机独立的 `fintrace_cold_*` 实例。每轮新建独立存储目录和 Run，保留既有回执。使用 `--browser` 前先在 `frontend` 完成构建。
+
+```powershell
+$publicationCheck = "tmp/p7-publication-$(Get-Date -Format yyyyMMdd-HHmmss)"
+& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_report_publication_check.py --out $publicationCheck --browser
+```
+
+从已提交候选运行。本地 HTTPS 替身执行三条失败与一条成功用例。`summary.json` 绑定提交、脚本、审核配置、隔离配置和原件摘要，并记录各 Run 的发布结果。`--browser` 同时验证本次六节正文、第 64 页原件和历史 v3 正文的只读兼容。替身运行无需模型密钥。
+
+真实模型冒烟需要明确授权。调用前查验 `gpt-5.4-mini-2026-03-17` 的官方可用性和标准单价，把核实的每百万输入与输出 token 美元单价传给 `--openai-prices`。以下示例对应 0.75 和 4.50 美元。模型版本固定，输入上限 22,000 token，输出上限 8,000 token，最坏费用上限 0.0525 美元。当前候选的浏览器通过回执和 `FINTRACE_SMOKE_OPENAI_API_KEY` 均为启动条件。脚本复核本地证据包摘要后仅发送一次，按返回用量估算费用。请求结果或费用不明时保留待对账回执。
+
+```powershell
+$passingMatrixSummary = Join-Path $publicationCheck "summary.json"
+& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_report_publication_check.py --authorize-openai $passingMatrixSummary --openai-prices 0.75 4.50 --out "tmp/p7-openai-$(Get-Date -Format yyyyMMdd-HHmmss)"
+```
+
 ### V1 验收记录
 
 - 类型检查与 Lint 通过，前端单测 201 项通过。隔离真实 API 集成串行复验 53 项通过、1 项跳过。

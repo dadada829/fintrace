@@ -58,7 +58,7 @@ def initialize(admin_url, out):
             config.attributes["connection"] = conn
             command.upgrade(config, "head")
             counts = {
-                table: conn.scalar(text(f"SELECT count(*) FROM {table}"))  # noqa: S608
+                table: conn.scalar(text(f"SELECT count(*) FROM {table}"))
                 for table in (
                     "documents",
                     "facts",
@@ -171,7 +171,7 @@ def write_base_config(private):
         yaml.safe_dump(config.model_dump(mode="json"), stream, allow_unicode=True)
 
 
-def add_local_writer(app, out, fiscal_year):
+def add_local_writer(app, out, fiscal_year, *, prepare_response=None):
     @app.post("/v1/chat/completions", include_in_schema=False)
     async def write(body: dict):
         assert body["model"] == "local-cold-writer" and body["stream"] is False
@@ -237,8 +237,9 @@ def add_local_writer(app, out, fiscal_year):
             }
             for key, value in paragraphs.items()
         ]
+        receipt_dir = out if prepare_response is None else prepare_response(body, pack, sections)
         save(
-            out / "local-writer-call.json",
+            receipt_dir / "local-writer-call.json",
             {
                 "provider": "loopback deterministic substitute",
                 "claim": revenue,
@@ -321,10 +322,9 @@ def local_certificate(private):
 
 def serve(private, phase, config_path):
     import uvicorn
-    from fastapi import FastAPI
-
     from app.config.settings import EnvSettings
     from app.main import create_app
+    from fastapi import FastAPI
 
     setup = json.loads((private / "server.json").read_bytes())
     port = setup["port"]
@@ -332,19 +332,17 @@ def serve(private, phase, config_path):
     model_url = f"https://127.0.0.1:{model_port}/v1"
     env = EnvSettings(
         _env_file=None,
-        **{
-            "env": "test",
-            "database_url": setup["database_url"],
-            "config_file": config_path,
-            "redis_enabled": False,
-            "llm_base_url": model_url,
-            "llm_model": "local-cold-writer",
-            "llm_api_key": "local-test-only",
-            "embedding_api_key": None,
-            "rerank_api_key": None,
-            "embedding_base_url": f"http://127.0.0.1:{port}/local-model/v1",
-            "rerank_base_url": f"http://127.0.0.1:{port}/local-model/v1",
-        },
+        env="test",
+        database_url=setup["database_url"],
+        config_file=config_path,
+        redis_enabled=False,
+        llm_base_url=model_url,
+        llm_model="local-cold-writer",
+        llm_api_key="local-test-only",
+        embedding_api_key=None,
+        rerank_api_key=None,
+        embedding_base_url=f"http://127.0.0.1:{port}/local-model/v1",
+        rerank_base_url=f"http://127.0.0.1:{port}/local-model/v1",
     )
     app = create_app(env, load_db_overrides=False)
     if phase == "finish":
