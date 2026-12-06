@@ -161,7 +161,7 @@ class ActionExecutor:
                     worker_instance=self._instance,
                     fencing_token=fencing_token,
                     error=str(exc),
-                    confirmed_not_sent=True,
+                    confirmed_not_sent=not isinstance(action, DiligenceAction),
                 )
             return
         if isinstance(action, RetrievalAction):

@@ -58,6 +58,63 @@ def test_model_terms_are_presented_as_business_language():
     )
 
 
+def test_financial_amount_requires_the_paragraphs_reference():
+    bundle = inputs()
+    report = analyze_diligence(bundle)
+    facts = bundle.facts()
+    prior, current = sorted(
+        (
+            claim
+            for claim in report.claims
+            if claim.source_id in facts and facts[claim.source_id].metric_code == "net_sales"
+        ),
+        key=lambda claim: claim.period.end,
+    )[-2:]
+    metrics = build_metrics(report, bundle)
+    kwargs = {
+        "report": report,
+        "inputs": bundle,
+        "metrics": metrics,
+        "allowed_numbers": _number_set(report, metrics),
+    }
+    assert current.value != prior.value
+    paragraph = ReaderParagraph(
+        text=f"本期销售收入为 {current.value} 百万美元。", claim_ids=(current.claim_id,)
+    )
+    _validate_text(paragraph, **kwargs)
+    mismatched = paragraph.model_copy(update={"text": f"本期销售收入为 {prior.value} 百万美元。"})
+    _validate_text(mismatched, evidence_binding=False, **kwargs)
+    with pytest.raises(ValueError, match="缺少对应引用"):
+        _validate_text(mismatched, **kwargs)
+
+
+@pytest.mark.parametrize(
+    "text,allowed",
+    [
+        ("未评估事项均无风险。", False),
+        ("现有资料不能完成评估但认为无风险。", False),
+        ("证据不足。不能据此认定为无风险。", True),
+        ("条件仍未满足，不能据此排除风险。", True),
+    ],
+)
+def test_unassessed_risk_requires_negation_of_the_actual_conclusion(text, allowed):
+    bundle = inputs()
+    report = analyze_diligence(bundle)
+    metrics = build_metrics(report, bundle)
+    kwargs = {
+        "report": report,
+        "inputs": bundle,
+        "metrics": metrics,
+        "allowed_numbers": _number_set(report, metrics),
+    }
+    paragraph = ReaderParagraph(text=f"检查覆盖与可用证据以本次研究范围为准。{text}")
+    if allowed:
+        _validate_text(paragraph, **kwargs)
+    else:
+        with pytest.raises(ValueError, match="写成无风险"):
+            _validate_text(paragraph, **kwargs)
+
+
 @pytest.mark.parametrize(
     "metric_code,direction,valid",
     [

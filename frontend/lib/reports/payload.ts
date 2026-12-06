@@ -420,6 +420,7 @@ export const readerGenerationSchema = z.object({
     "p7-report-writer-prompt-v1",
     "p7-report-writer-prompt-v2",
     "p7-report-writer-prompt-v3",
+    "p7-report-writer-prompt-v4",
   ]),
   usage: z.object({
     prompt_tokens: z.number().int().nonnegative(),

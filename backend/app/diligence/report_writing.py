@@ -38,7 +38,7 @@ from app.runs.metering import MeteredContext
 from app.runs.usage import ProviderProfile
 
 READER_SCHEMA_VERSION: Literal["p7-report-reader-v1"] = "p7-report-reader-v1"
-PROMPT_VERSION: Literal["p7-report-writer-prompt-v3"] = "p7-report-writer-prompt-v3"
+PROMPT_VERSION: Literal["p7-report-writer-prompt-v4"] = "p7-report-writer-prompt-v4"
 WRITER_CONFIG_VERSION: Literal["p7-report-writer-v1"] = "p7-report-writer-v1"
 REPORT_SECTION_KEYS = (
     "scope",
@@ -93,10 +93,19 @@ DIRECTION_UP = ("增长", "上升", "增加", "提高", "扩大", "改善")
 DIRECTION_DOWN = ("下降", "减少", "降低", "收窄", "恶化", "下滑")
 DIRECTION_FLAT = ("持平", "不变", "没有变化", "基本稳定", "保持稳定", "大致相同")
 RISK_FREE = ("无风险", "没有风险", "不存在风险", "风险为零", "排除风险")
+RISK_NEGATION = re.compile(
+    r"(?:不(?:能|可|足以|得)|无法|尚难)(?:仅?据此|根据现有(?:证据|材料))?"
+    r"(?:认定|判断|证明|推断|说明|得出结论|视为|认为|表明)?"
+    r"(?:为|是|属于)?[“「]?\s*$"
+    r"|(?:不代表|并非|不等同于|不意味着)(?:为|是)?[“「]?\s*$"
+)
 CAUSAL_OVERREACH = ("归因于", "这是因为", "由此导致", "因此导致", "已确认原因")
 UNRESOLVED_HINTS = ("缺少", "未提供", "待补", "不足", "无法判断", "未评估", "尚不能", "未能")
 
 _NUMBER = re.compile(r"(?<![0-9A-Za-z_.])-?\d[\d,]*(?:\.\d+)?")
+_FINANCIAL_UNIT = re.compile(
+    r"\s*(?:[%％]|个百分点|(?:万|亿|千|百万|十亿)?(?:元|美金|美元|欧元|港元|CNY|USD|EUR|HKD))"
+)
 
 BUSINESS_TERMS: tuple[tuple[str, str], ...] = (
     ("million USD", "百万美元"),
@@ -435,6 +444,7 @@ class ReaderGeneration(FrozenContract):
         "p7-report-writer-prompt-v1",
         "p7-report-writer-prompt-v2",
         "p7-report-writer-prompt-v3",
+        "p7-report-writer-prompt-v4",
     ] = PROMPT_VERSION
     usage: ReaderUsage
 
@@ -689,7 +699,8 @@ def build_writing_prompt(report: DiligenceAnalysis, inputs: DiligenceInputs) -> 
         "每个指标的方向词必须与该指标的中文名称写在同一分句并分别对应；"
         "多指标比较时逐项写明“某指标增长/下降/持平”，不得用一句总述替多个指标下方向结论；"
         "两项数值相等时只能写持平或不变，不能写增长或下降。"
-        "每个含数字的段落必须带 claim_refs 或 metric_refs。规则陈述引用 rule_codes。"
+        "每个财务数值必须出现在该段引用的 claim_refs 或 metric_refs 中，不能借用其他期间的数值。"
+        "规则陈述引用 rule_codes。"
         "规则未触发只能写成“在现有标准和证据范围内未触发”，不能写成“无风险”；"
         "未评估、证据不足不能写成反证。成因只能作为待核实事项，不能写成已确认事实。"
         "不要输出 Markdown、HTML、代码块或表格，只输出一个 JSON 对象。"
@@ -720,10 +731,8 @@ def _strip_fences(raw: str) -> str:
     return text
 
 
-def _number_set(report: DiligenceAnalysis, metrics: tuple[ReaderMetric, ...]) -> set[Decimal]:
-    allowed: set[Decimal] = {Decimal(0)}
-    for claim in report.claims:
-        allowed.add(claim.value)
+def _metric_numbers(metrics: Iterable[ReaderMetric]) -> set[Decimal]:
+    allowed: set[Decimal] = set()
     for metric in metrics:
         allowed.add(metric.value)
         # 正文展示的是已舍入的 display；校验允许该展示值，但仍不允许模型另算新值。
@@ -732,6 +741,11 @@ def _number_set(report: DiligenceAnalysis, metrics: tuple[ReaderMetric, ...]) ->
         )
         if re.fullmatch(r"-?\d+(?:\.\d+)?", displayed):
             allowed.add(Decimal(displayed))
+    return allowed
+
+
+def _metadata_numbers(report: DiligenceAnalysis) -> set[Decimal]:
+    allowed: set[Decimal] = {Decimal(0)}
     for period in report.analysis_scope.periods:
         for value in (period.start, period.end):
             if value is not None:
@@ -750,6 +764,11 @@ def _number_set(report: DiligenceAnalysis, metrics: tuple[ReaderMetric, ...]) ->
     ):
         allowed.add(Decimal(count))
     return allowed
+
+
+def _number_set(report: DiligenceAnalysis, metrics: tuple[ReaderMetric, ...]) -> set[Decimal]:
+    claim_values = {claim.value for claim in report.claims}
+    return _metadata_numbers(report) | _metric_numbers(metrics) | claim_values
 
 
 def _extract_numbers(text: str) -> set[Decimal]:
@@ -924,6 +943,7 @@ def _validate_text(
     metrics: tuple[ReaderMetric, ...],
     allowed_numbers: set[Decimal],
     legacy: bool = False,
+    evidence_binding: bool = True,
 ) -> None:
     text = paragraph.text.strip()
     if any(char in text for char in ("<", ">", "```", "**")):
@@ -939,10 +959,24 @@ def _validate_text(
     magnitudes = {
         value for metric in decreases for value in (abs(metric.value), abs(_decimal(metric.value)))
     }
-    unknown = _extract_numbers(text) - allowed_numbers - magnitudes
+    numbers = _extract_numbers(text)
+    unknown = numbers - allowed_numbers - magnitudes
     if unknown:
         raise ValueError("正文包含未登记或未计算的数字")
     numeric_text = _RULE_CODE.sub("", text)
+    if evidence_binding and numbers:
+        claim_ids = set(paragraph.claim_ids)
+        values = {claim.value for claim in report.claims if claim.claim_id in claim_ids}
+        values |= _metric_numbers(referenced) | magnitudes
+        # Dates and counts are report metadata. A number with a financial unit still
+        # needs a claim or metric even if it happens to match a date or count.
+        unit_numbers = {
+            Decimal(match.group().replace(",", ""))
+            for match in _NUMBER.finditer(numeric_text)
+            if _FINANCIAL_UNIT.match(numeric_text, match.end())
+        }
+        if ((numbers - _metadata_numbers(report)) | unit_numbers) - values:
+            raise ValueError("正文数值缺少对应引用")
     for match in _NUMBER.finditer(numeric_text):
         value = Decimal(match.group().replace(",", ""))
         if value not in magnitudes:
@@ -953,7 +987,12 @@ def _validate_text(
     for phrase in RISK_FREE:
         for match in re.finditer(phrase, text):
             prefix = text[max(0, match.start() - 20) : match.start()]
-            if not re.search(r"[不未无非]", prefix):
+            negated = (
+                RISK_NEGATION.search(prefix)
+                if evidence_binding
+                else re.search(r"[不未无非]", prefix)
+            )
+            if not negated:
                 raise ValueError("正文把未触发或未评估写成无风险")
     if any(phrase in text for phrase in CAUSAL_OVERREACH) and not paragraph.hypothesis_ids:
         raise ValueError("正文把未经核实的成因写成已确认事实")
@@ -1079,7 +1118,7 @@ def validate_reader_document(
     version = reader.generation.prompt_version
     legacy_units = version == "p7-report-writer-prompt-v1"
     # 方向校验在 v3 收紧；已发布的 v1/v2 报告只做只读兼容，不重写产物。
-    direction_legacy = version != PROMPT_VERSION
+    direction_legacy = version in ("p7-report-writer-prompt-v1", "p7-report-writer-prompt-v2")
     expected_metrics = build_metrics(report, inputs)
     if legacy_units:
         # 已发布 v1 的单位是历史事实；只读兼容，不重写产物，也不用于新成文。
@@ -1119,6 +1158,7 @@ def validate_reader_document(
                 metrics=reader.metrics,
                 allowed_numbers=_number_set(report, reader.metrics),
                 legacy=direction_legacy,
+                evidence_binding=version == PROMPT_VERSION,
             )
     _validate_coverage(reader.sections, report)
 
@@ -1178,9 +1218,14 @@ async def write_reader(
     )
     try:
         bound = context.sender(settings.profile).bind(settings.profile.endpoint, body)
-        async with httpx.AsyncClient(transport=transport, timeout=settings.timeout_s) as client:
-            response = await bound(client, headers={"Authorization": "Bearer " + api_key})
-        response.raise_for_status()
+        try:
+            async with httpx.AsyncClient(transport=transport, timeout=settings.timeout_s) as client:
+                response = await bound(client, headers={"Authorization": "Bearer " + api_key})
+            response.raise_for_status()
+        except httpx.HTTPStatusError as exc:
+            raise ValueError(f"报告成文服务返回 HTTP {exc.response.status_code}") from None
+        except httpx.RequestError:
+            raise ValueError("报告成文服务响应不可用，用量以服务端对账为准") from None
         payload = response.json()
         choices = payload.get("choices")
         if (

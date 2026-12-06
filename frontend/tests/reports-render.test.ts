@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 
 import { reportDocumentSchema } from "@/lib/api/schemas";
 import { buildIndexes } from "@/lib/reports/business";
-import { parseReportPayload } from "@/lib/reports/payload";
+import { parseReportPayload, readerSchema } from "@/lib/reports/payload";
 
 import { Claims } from "@/features/reports/Claims";
 import { ClaimView } from "@/features/reports/ClaimView";
@@ -442,10 +442,10 @@ describe("报告正文", () => {
     const v2Text = visibleText(html(createElement(ReportBody, { reader: v2, indexes })));
     expect(v2Text).toContain("这份历史报告的期间变化方向表述尚需复核");
     expect(v2Text).not.toContain("毛利率变化表述尚需复核");
-    const current = {
+    const current = readerSchema.parse({
       ...reader,
-      generation: { ...reader.generation, prompt_version: "p7-report-writer-prompt-v3" as const },
-    };
+      generation: { ...reader.generation, prompt_version: "p7-report-writer-prompt-v4" },
+    });
     const currentText = visibleText(html(createElement(ReportBody, { reader: current, indexes })));
     expect(currentText).toContain("正文已生成");
     expect(currentText).not.toContain("这份历史报告");
