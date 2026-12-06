@@ -14,6 +14,7 @@ import json
 import re
 from collections import defaultdict
 from collections.abc import Iterable
+from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any, Literal
 from urllib.parse import urlsplit
@@ -28,10 +29,12 @@ from app.diligence.contracts import (
     FinancialDecimal,
     FrozenContract,
     Name,
+    NumericClaim,
     Sha256,
+    SnapshotFact,
 )
 from app.diligence.inputs import DiligenceInputs
-from app.facts.metric_dict import by_code
+from app.facts.metric_dict import ANNUAL_COMPARISON_CODES, by_code
 from app.rules.catalog import rule_catalog
 from app.runs.canonical import canonical_json
 from app.runs.metering import MeteredContext
@@ -145,6 +148,7 @@ def readable_text(text: str) -> str:
 
 
 _RULE_CODE = re.compile(r"R(?:0[1-9]|1[0-3])")
+_ANNUAL_CASH_CODES = ANNUAL_COMPARISON_CODES["cfo_operating"]
 
 
 def _decimal(value: Decimal) -> Decimal:
@@ -784,16 +788,29 @@ def _extract_numbers(text: str) -> set[Decimal]:
 
 def _claim_comparisons(
     claim_ids: tuple[UUID, ...], report: DiligenceAnalysis, inputs: DiligenceInputs
-) -> list[tuple[str, tuple[str, ...], Decimal, Decimal]]:
+) -> tuple[list[tuple[str, tuple[str, ...], Decimal, Decimal]], bool]:
     """把同一指标的相邻两期登记值配成（名称、别名、本期、上期）。
 
     期间与时点不混算；只有单位、币种和期间类型一致的两期才构成方向比较。
     """
+    if not claim_ids:
+        return [], False
     facts = inputs.facts()
+    cited_ids = set(claim_ids)
+    annual_cash: list[tuple[NumericClaim, SnapshotFact]] = []
     by_metric: dict[str, list[Any]] = defaultdict(list)
     for claim in report.claims:
-        if claim.claim_id in claim_ids:
-            by_metric[_metric_code(claim, facts) or ""].append(claim)
+        if claim.claim_id not in cited_ids:
+            continue
+        code = _metric_code(claim, facts)
+        if (
+            code in _ANNUAL_CASH_CODES
+            and claim.source_id is not None
+            and (fact := facts.get(claim.source_id)) is not None
+        ):
+            annual_cash.append((claim, fact))
+        else:
+            by_metric[code or ""].append(claim)
     comparisons: list[tuple[str, tuple[str, ...], Decimal, Decimal]] = []
     for code, claims in by_metric.items():
         if (
@@ -814,16 +831,58 @@ def _claim_comparisons(
             comparisons.append(
                 (label, tuple(sorted(aliases, key=len, reverse=True)), current.value, prior.value)
             )
-    return comparisons
+    if annual_cash and "cfo_operating" not in by_metric:
+        cash = _same_report_cash_comparison(annual_cash)
+        if cash is not None:
+            comparisons.append(cash)
+    return comparisons, bool(annual_cash)
+
+
+def _same_report_cash_comparison(
+    claims: list[tuple[NumericClaim, SnapshotFact]],
+) -> tuple[str, tuple[str, ...], Decimal, Decimal] | None:
+    """Bind the two explicitly referenced annual cash-flow cells to one registered metric."""
+    by_code_and_role = {fact.metric_code: (claim, fact) for claim, fact in claims}
+    if len(claims) != 2 or set(by_code_and_role) != set(_ANNUAL_CASH_CODES):
+        return None
+    (current, current_fact), (prior, prior_fact) = (
+        by_code_and_role[code] for code in _ANNUAL_CASH_CODES
+    )
+    if (
+        (current.entity_id, current.scope, current.currency, current.unit, current.scale)
+        != (prior.entity_id, prior.scope, prior.currency, prior.unit, prior.scale)
+        or current.scope != "consolidated"
+        or current.currency != "CNY"
+        or current.period.end.year != prior.period.end.year + 1
+        or any(
+            claim.period.kind != "duration"
+            or claim.period.start != date(claim.period.end.year, 1, 1)
+            or claim.period.end != date(claim.period.end.year, 12, 31)
+            for claim in (current, prior)
+        )
+    ):
+        return None
+    first, second = current_fact.source, prior_fact.source
+    if (
+        first.kind != "table_cell"
+        or second.kind != "table_cell"
+        or (first.doc_id, first.file_sha256, first.table_id, first.table_ordinal, first.row)
+        != (second.doc_id, second.file_sha256, second.table_id, second.table_ordinal, second.row)
+        or first.col == second.col
+        or first.cell_id == second.cell_id
+    ):
+        return None
+    definition = by_code("cfo_operating")
+    if definition is None:
+        return None
+    return definition.name_cn, (definition.name_cn, *definition.aliases), current.value, prior.value
 
 
 def _claim_pairs(
     claim_ids: tuple[UUID, ...], report: DiligenceAnalysis, inputs: DiligenceInputs
 ) -> list[tuple[Decimal, Decimal]]:
-    return [
-        (current, prior)
-        for _label, _aliases, current, prior in _claim_comparisons(claim_ids, report, inputs)
-    ]
+    comparisons, _ = _claim_comparisons(claim_ids, report, inputs)
+    return [(current, prior) for _label, _aliases, current, prior in comparisons]
 
 
 def _direction_kind(current: Decimal, prior: Decimal) -> str:
@@ -899,11 +958,14 @@ def _check_comparison_clause(
 
 
 def _validate_claim_directions(
-    text: str, comparisons: list[tuple[str, tuple[str, ...], Decimal, Decimal]]
+    text: str,
+    comparisons: list[tuple[str, tuple[str, ...], Decimal, Decimal]],
+    *,
+    require_metric_name: bool = False,
 ) -> None:
-    if not comparisons:
+    if not comparisons and not require_metric_name:
         return
-    if len(comparisons) == 1:
+    if len(comparisons) == 1 and not require_metric_name:
         _label, _aliases, current, prior = comparisons[0]
         _check_directions(_direction_mentions(text), current, prior)
         return
@@ -997,12 +1059,10 @@ def _validate_text(
     if any(phrase in text for phrase in CAUSAL_OVERREACH) and not paragraph.hypothesis_ids:
         raise ValueError("正文把未经核实的成因写成已确认事实")
     if not legacy:
-        comparisons = (
-            _claim_comparisons(paragraph.claim_ids, report, inputs) if paragraph.claim_ids else []
-        )
+        comparisons, annual_cash = _claim_comparisons(paragraph.claim_ids, report, inputs)
         known = {item[0] for item in comparisons}
         comparisons.extend(item for item in _metric_comparisons(referenced) if item[0] not in known)
-        _validate_claim_directions(text, comparisons)
+        _validate_claim_directions(text, comparisons, require_metric_name=annual_cash)
     point_values = {
         _decimal(metric.value) for metric in referenced if metric.unit == "percentage_point"
     }
