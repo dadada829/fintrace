@@ -18,7 +18,8 @@ const ID = "a91c0b3d-3065-4e6e-90b5-8c852a1a57c3";
 const NOW = "2026-11-09T00:00:00Z";
 const candidate = (n) => ({ candidate_id: String(n), source_record_sha256: String(n).repeat(64),
   title: `示例公司（合成测试）2024 年年度报告${n ? "（修订版）" : ""}`,
-  fiscal_year: 2024, disclosed_at: "2025-04-30T00:00:00Z", revision_kind: n ? "revised" : "original", attachment_id: String(n) });
+  fiscal_year: 2024, disclosed_at: "2025-04-30T00:00:00Z", revision_kind: n ? "revised" : "original",
+  source_id: "cninfo", attachment_id: `finalpage/2025-04-30/fixture-${n}.PDF` });
 const original = () => ({ acquisition_id: ID, request_id: ID, run_id: ID, issuer_name: "示例公司（合成测试）",
   intent: { issuer: { namespace: "cn-sse", value: "600000" }, fiscal_year: 2024, as_of: NOW },
   stage: "awaiting_confirmation", reason: null, version: 3, run_status: "running", cancel_requested: false,
@@ -38,11 +39,13 @@ let createMode = "drop";
 let controlMode = "drop";
 let listError = false;
 let coverage = true;
+let listStatus = 503;
 const ok = (data) => ({ status: 200, contentType: "application/json", body: JSON.stringify({ code: "OK", message: "success", data, trace_id: "synthetic-ui" }) });
 await page.route("**/api/v1/**", async (route) => {
   const request = route.request();
   const url = new URL(request.url());
   const pathname = url.pathname;
+  if (pathname.endsWith("/product-documents")) return route.fulfill({ status: 401, json: { code: "SYS_1004", message: "合成未登录", data: null } });
   if (request.method() === "POST" && pathname.endsWith("/report-acquisitions")) {
     creates.push(request.postDataJSON());
     if (createMode === "drop") return route.abort("failed");
@@ -66,15 +69,16 @@ await page.route("**/api/v1/**", async (route) => {
     return route.fulfill(ok(job));
   }
   if (pathname.endsWith("/candidates")) return route.fulfill(ok({ acquisition_id: ID, version: job.version,
-    discovery: { coverage_complete: coverage, candidates: [candidate(0), candidate(1)] }, eligible: [candidate(0), candidate(1)],
-    selection: { status: "awaiting_confirmation", reason: "合成多版本候选" } }));
+    discovery: { coverage_complete: coverage, candidates: job.stage === "not_found" ? [] : [candidate(0), candidate(1)] },
+    eligible: job.stage === "not_found" ? [] : [candidate(0), candidate(1)],
+    selection: { status: job.stage === "not_found" ? "not_found" : "awaiting_confirmation", reason: "合成发现记录" } }));
   if (pathname.endsWith("/events")) {
     const after = Number(url.searchParams.get("after"));
     cursorRequests.push(after);
     return route.fulfill(ok({ events: after === 0 ? [{ event_id: 7, event_type: "acquisition_paused", data: { synthetic: true }, created_at: NOW }] : [], next_cursor: 7 }));
   }
   if (pathname.endsWith("/report-acquisitions")) {
-    if (listError) return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ code: "INF_1001", message: "合成服务暂不可用", data: null }) });
+    if (listError) return route.fulfill({ status: listStatus, contentType: "application/json", body: JSON.stringify({ code: "INF_1001", message: "合成服务暂不可用", data: null }) });
     return route.fulfill(ok({ acquisitions: [], limit: 50 }));
   }
   if (pathname.endsWith(`/${ID}`)) return route.fulfill(ok(job));
@@ -92,6 +96,7 @@ async function noOverflow() {
 }
 try {
   await page.goto(`${values.base}/acquisitions`);
+  await page.getByRole("button", { name: "获取官方年报", exact: true }).click();
   await page.getByLabel("访问令牌", { exact: true }).fill("isolated-synthetic-ui-token-0123456789");
   await page.getByRole("button", { name: "进入工作台", exact: true }).click();
   await visible("还没有获取记录");
@@ -107,6 +112,8 @@ try {
   createMode = "accept";
   await page.getByRole("button", { name: "重试同一请求", exact: true }).click();
   await page.getByRole("heading", { name: "核对年报版本", exact: true }).waitFor();
+  assert.equal(await page.getByRole("link", { name: "打开候选原件" }).count(), 2);
+  assert.match(await page.getByRole("link", { name: "打开候选原件" }).first().getAttribute("href"), /^https:\/\/static\.cninfo\.com\.cn\//);
   assert.equal(creates.length, 2);
   assert.deepEqual(creates[0], creates[1]);
   checks.push("creation-disconnect-retries-identical-frozen-request; keyboard-field-order");
@@ -160,6 +167,12 @@ try {
   coverage = true;
   checks.push("incomplete-coverage-remains-unconfirmable");
 
+  job = { ...original(), stage: "not_found", run_status: "failed", reason: "no_qualified_annual_report" };
+  await loadDetail();
+  await page.getByRole("heading", { name: "未找到合格年报" }).waitFor();
+  assert.equal(await page.getByRole("radio").count(), 0);
+  checks.push("no-qualified-candidate-shows-specific-state");
+
   job = original(); posts = [];
   await loadDetail();
   assert.equal(posts.length, 0);
@@ -192,12 +205,19 @@ try {
   checks.push("four-viewports-and-mobile-confirmation-have-no-horizontal-overflow");
 
   listError = true;
-  await page.getByRole("link", { name: "返回年报获取", exact: true }).click();
+  await page.getByRole("link", { name: "返回财报与获取", exact: true }).click();
   await visible("合成服务暂不可用");
   assert.equal(await page.getByText("还没有获取记录", { exact: true }).count(), 0);
   await noOverflow();
   await page.screenshot({ path: path.join(values.out, "synthetic-list-error-mobile.png"), fullPage: true });
   checks.push("list-failure-is-visible-and-never-rendered-as-empty");
+  listStatus = 403;
+  await page.getByRole("button", { name: "刷新列表" }).click();
+  await visible("当前身份未开通此操作");
+  listStatus = 401;
+  await page.getByRole("button", { name: "刷新列表" }).click();
+  await page.getByText(/会话失效/).waitFor();
+  checks.push("forbidden-and-expired-identity-are-distinct");
   assert.deepEqual(errors, []);
   await writeFile(path.join(values.out, "synthetic-result.json"), JSON.stringify({ passed: true,
     scope: "isolated synthetic browser scenarios; no official requests; not independent G1/G2",

@@ -4,10 +4,66 @@ Next.js 16 App Router + TypeScript。实施依据见
 [P7 前端实施方案](../docs/plans/2026-11-02-p7-frontend-implementation-plan.md)，
 F0 交付与验证见 [F0 实施记录](../docs/implementation/2026-11-02-p7-frontend-f0.md)。
 
+## V1 本地入口
+
+从仓库根目录打开两个 PowerShell 终端。后端使用本地部署提供的配置、资料与访问令牌。
+
+```powershell
+cd frontend
+npm run build -- --webpack
+npm run start
+```
+
+```powershell
+# 仓库根目录。按本地后端实际监听地址修改 --backend
+& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_same_origin_proxy.py --listen 127.0.0.1:3002 --frontend 127.0.0.1:3000 --backend 127.0.0.1:8000
+```
+
+打开 [本地工作台](http://127.0.0.1:3002)。财报问答和上传沿用产品会话，尽调、审批与签核沿用 P7 内存令牌。浏览器中的产品 Cookie 由后端签发。测试写操作或 SSE 时使用同源代理入口。
+
+开发时可用 `npm run dev -- --webpack` 并直接打开 3000 端口查看页面。录屏时通过同源代理访问 `next start`，以避免开发服务器的热更新 WebSocket 中断页面初始化。
+
+| 页面 | 现有真实接口 |
+| --- | --- |
+| 财报与获取 | `/product-session`、`/product-documents`、`/documents`、`/ingest-jobs/{id}`、`/documents/{id}/processing`、`/report-acquisitions` 与候选、确认、继续、取消接口 |
+| 财报问答 | `/answers`、`/conversations` 与轮次、`/memory-preferences`、授权原件 `/product-documents/{id}/source-pdf` |
+| 创建与任务 | `/p7/inputs`、`/p7/inputs/from-document`、`/p7/report-writer`、`/p7/preparation-options`、`/p7/preparations` 及确认和启动、`/p7/runs` 及快照、事件、SSE、回放 |
+| 报告与治理 | `/p7/runs/{id}/report`、引用、计算依赖与原件接口、`/p7/approvals`、`/p7/signoffs` |
+
+创建页从 `/p7/report-writer` 读取成文配置是否可用。从上传材料交接需要审核登记的 A 股年报、映射到当前 P7 操作者的产品会话，以及配置 `p7.upload_input_policy_file` 和 `p7.upload_input_policy_sha256`。初次登记使用该文件内的业务政策、资源上界和预算上限。创建事务重新核对文档权限、版本和成文预算。
+
+### 空库复验
+
+需要带项目所需扩展的本机 PostgreSQL、后端 venv 和 Chrome。先在 `frontend` 用锁定依赖构建。在仓库根目录运行以下命令，每次使用一个新 `--out` 目录。
+
+```powershell
+& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_empty_library_check.py --admin postgresql://postgres@127.0.0.1:15547/postgres --out tmp/fintrace-cold-rerun
+```
+
+脚本从 `template0` 新建数据库、迁移到 head、启动 `next start` 和同源代理，再通过浏览器上传。部署审核范围在上传后用新文档和发行主体 ID 绑定到预审原件。正文使用脚本的环回模型替身，问答与事实生产走确定性路径。脚本保留数据库及回执；`private/` 中有本地验收凭据。
+
+浏览器复测从仓库根目录执行。若 Chrome 不在默认位置，可设置 `FINTRACE_BROWSER`。输出放在仓库的忽略目录。
+
+```powershell
+node scripts/acquisition_browser_check.mjs --base http://127.0.0.1:3000 --out tmp/fintrace-v1-acquisition
+node scripts/p7_v1_browser_check.mjs <manifest> http://127.0.0.1:3002 tmp/fintrace-v1-browser
+```
+
+获取浏览器脚本使用合成候选和错误响应。P7 浏览器脚本使用本地隔离后端复验任务、回放与续读，并独立重放已有的已校验模型成文回执，用于验证六节正文和证据导航。成文回执重放无需调用模型。开发模式下也可将 `FINTRACE_RENDER_ORIGIN` 设置为 Next 直连地址，让脚本只对 API 走同源代理。
+
+### V1 验收记录
+
+- 类型检查与 Lint 通过，前端单测 201 项通过。隔离真实 API 集成串行复验 53 项通过、1 项跳过。
+- P7 浏览器通过同源入口复验八阶段任务、历史规则底稿、预算拦截和权限反馈。终态 Run 从游标 1 接续，155 条事件连续，浏览只读回放的前后水位相同。后端 P7 契约测试 16 项通过。
+- 使用已授权的欧普照明 2024 年报在隔离环境复验同会话营业收入与同比。第 75 页本期和比较期均能打开原格。复杂披露的第 112 页为段落区域，第 113 页为整页定位。披露使用本地模型替身，外部付费调用为零。
+- 年报获取 12 个浏览器场景使用合成候选。另有 4 项后端定向集成测试通过，涉及确认、缺候选及成文发布链路，其中使用供应商替身。现有模型成文回执用于报告排版和引用复验。
+- 上一轮 Webpack 构建完成页面生成后，Next.js 安全门令命令以非零退出。本轮将 Next.js 锁定到 16.4.5 后，同一构建命令退出码为 0。
+- 欧普照明 2024 从 `template0` 冷启动验收退出码为 0。上传写入 223 条事实，同会话查到营业收入 7,096,343,305.89 元和同比 −8.96%，第 75 页两列原格可回查。Run `16429287-ce88-4f1b-a3a2-5b807aa1ba22` 的 159 条事件连续，发布一次，六节正文使用本地 HTTPS 模型替身生成并通过服务端校验。该轮审核身份由验收脚本绑定。
+
 ## 边界
 
 - FastAPI 是唯一业务 API 与权限执行点；前端不复制审批、财务计算或预算规则。
-- 浏览器只请求同源 `/api/v1/*`，由 `next.config.ts` 的 rewrites 转发到 `FINTRACE_API_ORIGIN`
+- 浏览器只请求同源 `/api/v1/*`，只读预览可由 `next.config.ts` 的 rewrites 转发到 `FINTRACE_API_ORIGIN`
   （服务端环境变量，默认 `http://127.0.0.1:8000`，不进入浏览器产物）。
 - 操作者令牌只在标签页内存中（`lib/auth/session-store.ts`），不进 URL、Web Storage、Cookie、日志；
   刷新后需重新认证。401 清空会话；身份切换中止在途请求并丢弃迟到响应。
