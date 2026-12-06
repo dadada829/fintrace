@@ -16,6 +16,7 @@ from uuid import uuid4
 
 import httpx
 import psycopg
+import yaml
 from alembic import command
 from alembic.config import Config
 from psycopg import sql
@@ -26,10 +27,8 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "backend"
 sys.path.insert(0, str(BACKEND))
-SHA = "8e7cb4cb16c6e7dfaafeb7341c4c51456c900be251b57809da62497be8ece0ba"
 OWNER = "cold-owner"
 PEER = "cold-peer"
-ISSUER = "欧普照明股份有限公司"
 
 
 def save(path, value):
@@ -109,58 +108,16 @@ async def principals(url, tokens):
         await engine.dispose()
 
 
-def configure_finish(config, setup, private):
-    from app import __version__
-    from app.config.models import AShareProfile, P7Section
-    from app.facts.metric_dict import ANNUAL_COMPARISON_CODES
-    from app.rag.hydration import LOCATOR_VERSION
+def write_base_config(private):
+    from app.config.models import ConfigFile
 
-    receipt = json.loads((Path(setup["out"]) / "upload-processing.json").read_bytes())
-    job = receipt["facts"]
-    if (
-        job["source_file_sha256"],
-        job["entity_namespace"],
-        job["entity_value"],
-        job["status"],
-    ) != (
-        SHA,
-        "cn-sse",
-        "603515",
-        "succeeded",
-    ):
-        raise ValueError("The fresh Fact job does not match the reviewed report")
-    # Existing A-share admission binds its review to database-local IDs. Bind the
-    # reviewed original after upload using this real job, with no replayed records.
-    config.answer_synthesis.a_share_profile = AShareProfile.model_validate(
-        {
-            "policy_version": "cold-browser-reviewed-original-v1",
-            "reports": [
-                {
-                    "doc_id": receipt["doc_id"],
-                    "entity_id": job["entity_id"],
-                    "sha256": SHA,
-                    "source_version": 1,
-                    "parser_version": __version__,
-                    "locator_version": LOCATOR_VERSION,
-                    "exchange_namespace": "cn-sse",
-                    "ticker": "603515",
-                    "fiscal_year": 2024,
-                    "issuer_name": ISSUER,
-                    "official_report_ref": "reviewed original cover and page 75",
-                    "nonfinancial_industry_ref": "reviewed original business description",
-                }
-            ],
-            "metric_codes": ["total_revenue", *ANNUAL_COMPARISON_CODES],
-            "annual_yoy_same_report_enabled": True,
-        }
-    )
     policy = json.loads((ROOT / "docs/evaluation/p5/business-policy-v1.json").read_bytes())
     policy.update(
         revenue_metric="total_revenue",
         max_period_day_difference=1,
         divergence_threshold="0.05",
         r06_input_basis="same_report_annual_statement_columns",
-        threshold_basis="沿用既有欧普照明同版年报隔离验收政策，R06 阈值为五个百分点。",
+        threshold_basis="沿用既有同版年报隔离验收政策，R06 阈值为五个百分点。",
     )
     resources = json.loads((ROOT / "docs/evaluation/p5/aapl-2025-resources.json").read_bytes())
     resources.update(
@@ -179,14 +136,42 @@ def configure_finish(config, setup, private):
             "budget_limits": {"tokens": "30000", "tool_calls": "1", "replans": "2"},
         },
     )
-    config.p7 = P7Section(
-        enabled=True,
-        upload_input_policy_file=str(path),
-        upload_input_policy_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+    access = private / "access.json"
+    config = ConfigFile(
+        storage={"data_dir": str(private / "app-data"), "min_free_mb": 0},
+        ingest={
+            "auto_facts_enabled": True,
+            "auto_embed_enabled": False,
+            "ocr_enabled": False,
+            "product_models_enabled": False,
+            "product_access_file": str(access),
+            "product_access_sha256": hashlib.sha256(access.read_bytes()).hexdigest(),
+        },
+        governance={
+            "enabled": True,
+            "mcp_enabled": False,
+            "audit_chain_id": "cold-browser",
+            "audit_anchor_dir": str(private / "anchor"),
+        },
+        p7={
+            "enabled": True,
+            "upload_input_policy_file": str(path),
+            "upload_input_policy_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        },
+        runs={
+            "inline_worker": True,
+            "workflow_enabled": True,
+            "diligence_enabled": True,
+            "fake_provider_dir": str(private / "provider"),
+            "sse_poll_s": 0.15,
+        },
+        answer_presentation={"enabled": True, "v2_enabled": True},
     )
+    with (private / "base-config.yaml").open("x", encoding="utf-8") as stream:
+        yaml.safe_dump(config.model_dump(mode="json"), stream, allow_unicode=True)
 
 
-def add_local_writer(app, out):
+def add_local_writer(app, out, fiscal_year):
     @app.post("/v1/chat/completions", include_in_schema=False)
     async def write(body: dict):
         assert body["model"] == "local-cold-writer" and body["stream"] is False
@@ -196,12 +181,12 @@ def add_local_writer(app, out):
             for claim in pack["claims"]
             if claim["kind"] != "calculation"
             and claim["label"] == "营业收入"
-            and claim["period"]["end"] == "2024-12-31"
+            and claim["period"]["end"] == f"{fiscal_year}-12-31"
         )
         rule = next(
             row
             for row in pack["rules"]
-            if row["code"] == "R06" and row["period"]["end"] == "2024-12-31"
+            if row["code"] == "R06" and row["period"]["end"] == f"{fiscal_year}-12-31"
         )
         outcome = {
             "triggered": "在本次证据范围内触发",
@@ -334,12 +319,10 @@ def local_certificate(private):
     return cert_path, key_path
 
 
-def serve(private, phase):
+def serve(private, phase, config_path):
     import uvicorn
     from fastapi import FastAPI
 
-    from app.config.manager import ConfigManager
-    from app.config.models import ConfigFile
     from app.config.settings import EnvSettings
     from app.main import create_app
 
@@ -347,11 +330,12 @@ def serve(private, phase):
     port = setup["port"]
     model_port = port + 2
     model_url = f"https://127.0.0.1:{model_port}/v1"
-    access = private / "access.json"
-    env = EnvSettings.model_validate(
-        {
+    env = EnvSettings(
+        _env_file=None,
+        **{
             "env": "test",
             "database_url": setup["database_url"],
+            "config_file": config_path,
             "redis_enabled": False,
             "llm_base_url": model_url,
             "llm_model": "local-cold-writer",
@@ -360,42 +344,14 @@ def serve(private, phase):
             "rerank_api_key": None,
             "embedding_base_url": f"http://127.0.0.1:{port}/local-model/v1",
             "rerank_base_url": f"http://127.0.0.1:{port}/local-model/v1",
-        }
+        },
     )
-    config = ConfigFile(
-        storage={"data_dir": str(private / "app-data"), "min_free_mb": 0},
-        ingest={
-            "auto_facts_enabled": True,
-            "auto_embed_enabled": False,
-            "ocr_enabled": False,
-            "product_models_enabled": False,
-            "product_access_file": str(access),
-            "product_access_sha256": hashlib.sha256(access.read_bytes()).hexdigest(),
-        },
-        governance={
-            "enabled": True,
-            "mcp_enabled": False,
-            "audit_chain_id": "cold-browser",
-            "audit_anchor_dir": str(private / "anchor"),
-        },
-        p7={"enabled": True},
-        runs={
-            "inline_worker": True,
-            "workflow_enabled": True,
-            "diligence_enabled": True,
-            "fake_provider_dir": str(private / "provider"),
-            "sse_poll_s": 0.15,
-        },
-        answer_presentation={"enabled": True, "v2_enabled": True},
-    )
-    if phase == "finish":
-        configure_finish(config, setup, private)
-    app = create_app(env, config=ConfigManager(env, file_config=config), load_db_overrides=False)
+    app = create_app(env, load_db_overrides=False)
     if phase == "finish":
         cert, key = local_certificate(private)
         os.environ["SSL_CERT_FILE"] = str(cert)
         mock = FastAPI()
-        add_local_writer(mock, Path(setup["out"]))
+        add_local_writer(mock, Path(setup["out"]), setup["fiscal_year"])
 
         async def serve_both():
             backend = uvicorn.Server(
@@ -475,31 +431,42 @@ def verify_publication(database_url, out):
         engine.dispose()
 
 
-def run(args):
+def prepare_upload(args, out, private):
     import pymupdf
 
-    node = shutil.which("node")
-    if node is None:
-        raise RuntimeError("Node.js is required for browser acceptance")
-    out = (ROOT / args.out).resolve()
-    out.mkdir(parents=True)
-    private = out / "private"
-    private.mkdir()
-    pdf = Path(args.pdf).resolve()
-    if hashlib.sha256(pdf.read_bytes()).hexdigest() != SHA:
-        raise ValueError("The selected PDF differs from the reviewed 603515 2024 original")
+    references = json.loads((ROOT / "scripts/fixtures/p7_annual_cold_reference.json").read_bytes())
+    reference = references[args.case]
+    review = reference["review"]
+    default_pdf = (
+        BACKEND
+        / "var/fintrace-v1-v0b-preflight"
+        / f"{review['ticker']}-{review['fiscal_year']}.pdf"
+    )
+    pdf = Path(args.pdf or default_pdf).resolve()
+    if hashlib.sha256(pdf.read_bytes()).hexdigest() != review["sha256"]:
+        raise ValueError("The selected PDF differs from the frozen original")
     with pymupdf.open(pdf) as original:
-        cover = original[0].get_text()
-        assert all(value in cover for value in (ISSUER, "603515", "2024 年年度报告"))
-        page = original[74]
+        cover = "".join(original[0].get_text().split())
+        assert all(
+            value in cover
+            for value in (
+                review["issuer_name"],
+                review["ticker"],
+                f"{review['fiscal_year']}年年度报告",
+            )
+        )
+        page = original[reference["page"] - 1]
+        assert "合并利润表" in page.get_text()
         targets = {}
-        for amount in ("7,096,343,305.89", "7,794,988,062.81"):
+        for amount in (reference["revenue"], reference["prior_revenue"]):
             targets[amount] = [tuple(rect) for rect in page.search_for(amount)]
             assert targets[amount]
+    save(out / "review-request.json", review)
+    save(out / "reference.json", {"case": args.case, **reference, "targets": targets})
+
     database_url = initialize(args.admin, out)
     tokens = {name: secrets.token_urlsafe(40) for name in (OWNER, PEER)}
     asyncio.run(principals(database_url, tokens))
-    # The two sessions remain distinct, with an explicit service-side governance mapping.
     product = {name: secrets.token_urlsafe(40) for name in tokens}
     save(
         private / "access.json",
@@ -515,29 +482,61 @@ def run(args):
             ]
         },
     )
-    backend = args.port + 1
-    frontend = args.port + 2
-    base = f"http://127.0.0.1:{args.port}"
+    write_base_config(private)
     save(
         private / "server.json",
-        {"database_url": database_url, "port": backend, "out": str(out)},
-    )
-    manifest = private / "browser.json"
-    save(
-        manifest,
         {
-            "base": base,
+            "database_url": database_url,
+            "port": args.port + 1,
+            "out": str(out),
+            "fiscal_year": review["fiscal_year"],
+        },
+    )
+    save(
+        private / "browser.json",
+        {
+            "base": f"http://127.0.0.1:{args.port}",
             "pdf": str(pdf),
-            "sha": SHA,
+            "sha": review["sha256"],
             "out": str(out),
             "owner": product[OWNER],
             "owner_p7": tokens[OWNER],
             "peer": tokens[PEER],
             "peer_product": product[PEER],
-            "issuer": ISSUER,
+            "reference": reference,
             "targets": targets,
+            "unreviewed_pdf": str(Path(args.unreviewed_pdf).resolve())
+            if args.unreviewed_pdf
+            else None,
         },
     )
+
+
+def run(args):
+    node = shutil.which("node")
+    if node is None:
+        raise RuntimeError("Node.js is required for browser acceptance")
+    out = (ROOT / args.out).resolve()
+    private = out / "private"
+    if args.reviewed_config:
+        phase = "finish"
+        config_path = Path(args.reviewed_config).resolve()
+        receipt = json.loads((out / "source-review.json").read_bytes())
+        if hashlib.sha256(config_path.read_bytes()).hexdigest() != receipt["config_sha256"]:
+            raise ValueError("Deployment YAML does not match the operations review receipt")
+    else:
+        phase = "upload"
+        out.mkdir(parents=True)
+        private.mkdir()
+        prepare_upload(args, out, private)
+        config_path = private / "base-config.yaml"
+
+    manifest = private / "browser.json"
+    setup = json.loads((private / "server.json").read_bytes())
+    backend = setup["port"]
+    frontend = backend + 1
+    proxy_port = backend - 1
+    base = f"http://127.0.0.1:{proxy_port}"
     node_env = {
         **os.environ,
         "TEMP": str(private),
@@ -556,7 +555,7 @@ def run(args):
                 "-p",
                 str(frontend),
             ],
-            out / "next-start.log",
+            out / f"next-start-{phase}.log",
             cwd=ROOT / "frontend",
             env=node_env,
         )
@@ -569,61 +568,56 @@ def run(args):
                 "utf8",
                 "scripts/p7_same_origin_proxy.py",
                 "--listen",
-                f"127.0.0.1:{args.port}",
+                f"127.0.0.1:{proxy_port}",
                 "--frontend",
                 f"127.0.0.1:{frontend}",
                 "--backend",
                 f"127.0.0.1:{backend}",
             ],
-            out / "proxy.log",
+            out / f"proxy-{phase}.log",
         )
         wait_http(base + "/ask", proxy)
-        for phase in ("upload", "finish"):
-            with ExitStack() as server:
-                process = start(
-                    server,
-                    [
-                        sys.executable,
-                        "-X",
-                        "utf8",
-                        str(Path(__file__)),
-                        "serve",
-                        str(private),
-                        phase,
-                    ],
-                    out / f"backend-{phase}.log",
-                    cwd=BACKEND,
-                )
-                wait_http(f"http://127.0.0.1:{backend}/healthz", process)
-                subprocess.run(
-                    [
-                        node,
-                        "scripts/p7_empty_library_browser.mjs",
-                        str(manifest),
-                        phase,
-                    ],
-                    cwd=ROOT,
-                    env=node_env,
-                    check=True,
-                )
-            if args.upload_only:
-                break
-    if not args.upload_only:
-        verify_publication(database_url, out)
+        process = start(
+            stack,
+            [
+                sys.executable,
+                "-X",
+                "utf8",
+                str(Path(__file__)),
+                "serve",
+                str(private),
+                phase,
+                str(config_path),
+            ],
+            out / f"backend-{phase}.log",
+            cwd=BACKEND,
+        )
+        wait_http(f"http://127.0.0.1:{backend}/healthz", process)
+        subprocess.run(
+            [node, "scripts/p7_empty_library_browser.mjs", str(manifest), phase],
+            cwd=ROOT,
+            env=node_env,
+            check=True,
+        )
+    if phase == "finish":
+        verify_publication(setup["database_url"], out)
     print(out)
 
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "serve":
-        serve(Path(sys.argv[2]), sys.argv[3])
+        serve(Path(sys.argv[2]), sys.argv[3], sys.argv[4])
     else:
         parser = argparse.ArgumentParser(description=__doc__)
         parser.add_argument("--admin", default="postgresql://postgres@127.0.0.1:15547/postgres")
-        parser.add_argument(
-            "--pdf",
-            default=str(BACKEND / "var/fintrace-v1-v0b-preflight/603515-2024.pdf"),
-        )
+        parser.add_argument("--case", choices=("opple-2024", "flyco-2024"), default="opple-2024")
+        parser.add_argument("--pdf")
+        parser.add_argument("--unreviewed-pdf")
         parser.add_argument("--out", required=True)
         parser.add_argument("--port", type=int, default=3920)
-        parser.add_argument("--upload-only", action="store_true")
+        operation = parser.add_mutually_exclusive_group(required=True)
+        operation.add_argument("--upload-only", action="store_true")
+        operation.add_argument(
+            "--reviewed-config", help="Resume with the independently reviewed YAML"
+        )
         run(parser.parse_args())

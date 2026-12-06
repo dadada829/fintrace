@@ -30,17 +30,39 @@ npm run start
 | 创建与任务 | `/p7/inputs`、`/p7/inputs/from-document`、`/p7/report-writer`、`/p7/preparation-options`、`/p7/preparations` 及确认和启动、`/p7/runs` 及快照、事件、SSE、回放 |
 | 报告与治理 | `/p7/runs/{id}/report`、引用、计算依赖与原件接口、`/p7/approvals`、`/p7/signoffs` |
 
-创建页从 `/p7/report-writer` 读取成文配置是否可用。从上传材料交接需要审核登记的 A 股年报、映射到当前 P7 操作者的产品会话，以及配置 `p7.upload_input_policy_file` 和 `p7.upload_input_policy_sha256`。初次登记使用该文件内的业务政策、资源上界和预算上限。创建事务重新核对文档权限、版本和成文预算。
+创建页从 `/p7/report-writer` 读取成文配置是否可用。从上传材料交接需要审核登记的 A 股年报、映射到当前 P7 操作者的产品会话，以及配置 `p7.upload_input_policy_file` 和 `p7.upload_input_policy_sha256`。初次登记使用该文件内的业务政策、资源上界和预算上限。创建事务重新核对文档权限、版本、期间和成文预算。
+
+### 上传年报审核登记
+
+这里使用现有 `answer_synthesis.a_share_profile` 静态配置。部署审核人员持有目标库读权限，并通过已有的部署流程发布配置。`--reviewer` 用于回执标识，实际授权沿用数据库和部署文件的权限。普通操作者可上传和确认发行主体，使用管理员授予的产品会话和 P7 创建权限提交尽调。普通操作者没有发布审核配置的权限，也没有用于授予原件审核资格的 Web API。
+
+1. 上传原件并等待 Fact 作业成功。运营审核人员独立取得同版官方 PDF，复核封面、证券市场和代码、财年、版本及非金融行业依据。审核请求的字段见 [工程复验样例](../scripts/fixtures/p7_annual_cold_reference.json) 中的 `review` 对象。
+2. 指定现有部署 YAML、审核请求、官方 PDF 及两个新输出文件。将 `FINTRACE_ENV` 和 `FINTRACE_DATABASE_URL` 显式设为目标隔离实例。命令以只读事务比对保留原件字节、已摄取版本、稳定发行人标识及年度事实，用库内实际 ID 生成现有配置所需的登记。审核回执包含审核人、依据、时间、原件身份和新 YAML 摘要。
+3. 通过现有部署流程将新 YAML 设为 `FINTRACE_CONFIG_FILE` 并重启服务。已有配置的审核条目和能力开关保留。首次登记默认启用营业收入及同报告同比，其余实验能力沿用默认值。现有生产环境开关仍会拒绝启用 A 股实验配置。
+4. 普通操作者从导入页打开「核对尽调登记」。服务端用 `/p7/inputs/from-document` 复核当前文档及审核资格，然后按已登记政策建立输入。创建时复核同一份材料和当前治理权限。
 
 ### 空库复验
 
-需要带项目所需扩展的本机 PostgreSQL、后端 venv 和 Chrome。先在 `frontend` 用锁定依赖构建。在仓库根目录运行以下命令，每次使用一个新 `--out` 目录。
+需要带项目所需扩展的本机 PostgreSQL、后端 venv 和 Chrome。先在 `frontend` 用锁定依赖构建。以下是飞科电器 2024 的分阶段命令。先上传，再由审核人员独立执行同一个运营命令，最后通过正常部署配置继续。`--official-pdf` 应指向审核人员拿到的官方副本。
 
 ```powershell
-& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_empty_library_check.py --admin postgresql://postgres@127.0.0.1:15547/postgres --out tmp/fintrace-cold-rerun
+$out = "tmp/fintrace-cold-$(Get-Date -Format yyyyMMdd-HHmmss)"
+$official = "backend/var/fintrace-v1-v0b-preflight/603868-2024.pdf"
+& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_empty_library_check.py --upload-only `
+  --case flyco-2024 --out $out --unreviewed-pdf backend/var/fintrace-v1-v0b-preflight/603868-2023.pdf
+
+$env:FINTRACE_ENV = "test"
+$env:FINTRACE_DATABASE_URL = (Get-Content "$out/private/server.json" -Raw | ConvertFrom-Json).database_url
+& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_review_annual_pdf.py `
+  --config "$out/private/base-config.yaml" --request "$out/review-request.json" `
+  --official-pdf $official --reviewer "local-deployment-review" `
+  --output "$out/private/reviewed-config.yaml" --receipt "$out/source-review.json"
+
+& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_empty_library_check.py --out $out `
+  --reviewed-config "$out/private/reviewed-config.yaml"
 ```
 
-脚本从 `template0` 新建数据库、迁移到 head、启动 `next start` 和同源代理，再通过浏览器上传。部署审核范围在上传后用新文档和发行主体 ID 绑定到预审原件。正文使用脚本的环回模型替身，问答与事实生产走确定性路径。脚本保留数据库及回执；`private/` 中有本地验收凭据。
+脚本从 `template0` 新建数据库、迁移到 head、启动 `next start` 和同源代理。正文使用本地 HTTPS 模型替身，问答与事实生产走实际确定性路径。复验欧普时换用 `--case opple-2024` 和 `603515-2024.pdf`，可以省略第二份未审核 PDF。脚本保留数据库和回执，`private/` 含本地验收凭据。
 
 浏览器复测从仓库根目录执行。若 Chrome 不在默认位置，可设置 `FINTRACE_BROWSER`。输出放在仓库的忽略目录。
 
@@ -59,6 +81,7 @@ node scripts/p7_v1_browser_check.mjs <manifest> http://127.0.0.1:3002 tmp/fintra
 - 年报获取 12 个浏览器场景使用合成候选。另有 4 项后端定向集成测试通过，涉及确认、缺候选及成文发布链路，其中使用供应商替身。现有模型成文回执用于报告排版和引用复验。
 - 上一轮 Webpack 构建完成页面生成后，Next.js 安全门令命令以非零退出。本轮将 Next.js 锁定到 16.4.5 后，同一构建命令退出码为 0。
 - 欧普照明 2024 从 `template0` 冷启动验收退出码为 0。上传写入 223 条事实，同会话查到营业收入 7,096,343,305.89 元和同比 −8.96%，第 75 页两列原格可回查。Run `16429287-ce88-4f1b-a3a2-5b807aa1ba22` 的 159 条事件连续，发布一次，六节正文使用本地 HTTPS 模型替身生成并通过服务端校验。该轮审核身份由验收脚本绑定。
+- 第二家公司工程复验通过。飞科电器 2024 与巨潮资讯原件字节一致，空库上传写入 214 条事实。只读审核登记后，同会话查到营业收入 4,147,209,853.76 元和同比 −18.03%，第 64 页两列原格可回查。Run `6673aa8b-b9e8-4146-b59d-fe9e2f53cba1` 使用本地 HTTPS 模型替身生成六节正文，校验后发布一次，续读水位 159。欧普回归也通过同一登记流程，新 Run `179c0c72-4c77-45e9-aabd-6585de68e6f9` 发布一次。飞科 2023 可读原件但未获审核，登记返回 422。错误版本或摘要均返回 422，正例提交前尽调 Run 数为零。正式独立验收和供应商模型验证仍单列。
 
 ## 边界
 

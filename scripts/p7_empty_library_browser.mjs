@@ -5,7 +5,9 @@ import { dirname, join } from "node:path";
 import { chromium } from "../frontend/node_modules/playwright-core/index.mjs";
 
 const [manifest, phase] = process.argv.slice(2);
-const { base, pdf, sha, owner, owner_p7: operator, peer, peer_product: peerProduct, issuer, targets, out } = JSON.parse(await readFile(manifest, "utf8"));
+const { base, pdf, sha, owner, owner_p7: operator, peer, peer_product: peerProduct, reference, targets, out, unreviewed_pdf: unreviewedPdf } = JSON.parse(await readFile(manifest, "utf8"));
+const { ticker, fiscal_year: fiscalYear, source_version: sourceVersion, issuer_name: issuer, exchange_namespace: market } = reference.review;
+const pageNumber = reference.page;
 const save = (name, data) => writeFile(join(out, `${name}.json`), JSON.stringify(data, null, 2), { flag: "wx" });
 const digest = (data) => createHash("sha256").update(data).digest("hex");
 const browser = await chromium.launch({ executablePath: process.env.FINTRACE_BROWSER ?? "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
@@ -40,6 +42,18 @@ async function pollProduct(path, isDone) {
     await new Promise((resolve) => setTimeout(resolve, 1500));
   }
   throw new Error(`${path} did not finish: ${JSON.stringify(last)}`);
+}
+
+async function uploadPdf(path, expectedSha, prefix) {
+  await page.locator('input[type="file"]').setInputFiles(path);
+  const uploaded = page.waitForResponse((r) => httpOK(r, "POST", "/documents"));
+  await page.getByRole("button", { name: /上传/ }).click();
+  const { job_id } = await data(uploaded);
+  await save(`${prefix}-start`, { sha: expectedSha, job_id });
+  const ingested = await pollProduct(`/ingest-jobs/${job_id}`, (state) => !["pending", "running"].includes(state.status));
+  await save(`${prefix}-ingest`, ingested);
+  assert.equal(ingested.status, "succeeded");
+  return { doc_id: ingested.doc_id, source_sha256: expectedSha, source_version: 1 };
 }
 
 async function collectEvents(path, after = 0, stopAfter = Infinity) {
@@ -79,8 +93,8 @@ async function openAskCell(trigger, name) {
   await trigger.focus();
   await trigger.press("Enter");
   const reader = page.getByRole("complementary", { name: "来源原文" });
-  await reader.getByRole("img", { name: "PDF 第 75 页" }).waitFor();
-  const marker = reader.getByRole("note", { name: "PDF 目标区域，第 75 页" });
+  await reader.getByRole("img", { name: `PDF 第 ${pageNumber} 页` }).waitFor();
+  const marker = reader.getByRole("note", { name: `PDF 目标区域，第 ${pageNumber} 页` });
   await marker.waitFor();
   assert.equal(await reader.evaluate((panel) => panel.contains(document.activeElement)), true);
   await reader.getByRole("button", { name: "回到目标" }).click();
@@ -111,7 +125,7 @@ async function finishChain() {
   const handoffPath = await importHandoff.getAttribute("href");
   const handoff = new URL(handoffPath, base);
   assert.equal(handoff.pathname, "/tasks/new");
-  assert.deepEqual(Object.fromEntries(handoff.searchParams), { doc, sha, version: "1" });
+  assert.deepEqual(Object.fromEntries(handoff.searchParams), { doc, sha, version: String(sourceVersion) });
   await page.getByRole("link", { name: "选择此财报提问" }).click();
   await page.waitForURL(`**/ask?doc=${doc}`);
   const response = page.waitForResponse((r) => httpOK(r, "POST", "/conversations"));
@@ -130,8 +144,10 @@ async function finishChain() {
     return { article, submitted };
   }
 
-  const current = await ask("欧普照明 2024 年合并营业收入是多少？", /7,?096,?343,?305\.89/);
-  const comparison = await ask("那同比下降了多少？", /8\.96\s*[%％]/);
+  const current = await ask(`${reference.short_name} ${fiscalYear} 年合并营业收入是多少？`,
+    new RegExp(reference.revenue.replaceAll(",", ",?").replace(".", "\\.")));
+  const comparison = await ask("那同比下降了多少？",
+    new RegExp(reference.yoy_percent.replace(".", "\\.") + "\\s*[%％]"));
   const conversation = await page.request.get(`${base}/api/v1${turnPath}`, { headers: { "X-FinTrace-Answer-View": "1" } });
   assert.equal(conversation.status(), 200);
   const receipt = await data(conversation);
@@ -144,14 +160,14 @@ async function finishChain() {
     const ref = segment.source_refs.find((ref) => {
       const source = answer.sources.find((item) => item.source_ref === ref);
       const locator = source?.locators[answer.answer_view.preferred_locators?.[ref] ?? 0];
-      return source?.doc_id === doc && source?.document_hash === sha && locator?.page_no === 75 &&
+      return source?.doc_id === doc && source?.document_hash === sha && locator?.page_no === pageNumber &&
         locator.row_idx !== null && locator.col_idx !== null && locator.bbox && boxes.some(([x1, y1, x2, y2]) => {
           const x = (x1 + x2) / 2, y = (y1 + y2) / 2;
           return locator.bbox[0] <= x && x <= locator.bbox[2] && locator.bbox[1] <= y && y <= locator.bbox[3];
         });
     });
-    assert.ok(ref, `No cited cell overlays ${amount} on page 75`);
-    const trigger = comparison.article.getByRole("button", { name: `${ref} · 数值原格 · 文件第 75 页`, exact: true }).first();
+    assert.ok(ref, `No cited cell overlays ${amount} on page ${pageNumber}`);
+    const trigger = comparison.article.getByRole("button", { name: `${ref} · 数值原格 · 文件第 ${pageNumber} 页`, exact: true }).first();
     areas.push({ amount, ref, region: await openAskCell(trigger, index === 0 ? "ask-yoy-current" : "ask-yoy-prior") });
   }
   assert.ok(areas[0].region && areas[1].region && areas[0].region !== areas[1].region);
@@ -163,9 +179,21 @@ async function finishChain() {
   await page.getByLabel("访问令牌", { exact: true }).fill(operator);
   await page.getByRole("button", { name: "进入工作台" }).click();
   const endpoint = base + p7 + "/inputs/from-document";
-  const source = { doc_id: doc, source_sha256: sha, source_version: 1 };
-  const wrong = await page.request.post(endpoint, { headers: authorization(operator), data: { ...source, source_version: 2 } });
+  const source = { doc_id: doc, source_sha256: sha, source_version: sourceVersion };
+  const wrong = await page.request.post(endpoint, { headers: authorization(operator), data: { ...source, source_version: sourceVersion + 1 } });
   assert.equal(wrong.status(), 422);
+  const rejected = { wrong_version: { status: wrong.status(), body: await wrong.json() } };
+  if (unreviewedPdf) {
+    const unreviewed = JSON.parse(await readFile(join(out, "unreviewed-source.json"), "utf8"));
+    const original = await page.request.get(`${base}/api/v1/product-documents/${unreviewed.doc_id}/source-pdf?sha256=${unreviewed.source_sha256}`);
+    assert.equal(original.status(), 200);
+    assert.equal(digest(await original.body()), unreviewed.source_sha256);
+    const refused = await page.request.post(endpoint, { headers: authorization(operator), data: unreviewed });
+    assert.equal(refused.status(), 422);
+    const refusal = await refused.json();
+    assert.equal(refusal.details.reason, "profile_source_unverified");
+    rejected.unreviewed = { source: unreviewed, readable: original.status(), status: refused.status(), body: refusal };
+  }
   const outsider = await browser.newContext();
   const productSignIn = await outsider.request.post(base + "/api/v1/product-session", {
     headers: { "x-fintrace-request": "1" }, data: { token: peerProduct },
@@ -179,8 +207,8 @@ async function finishChain() {
   const input = await data(registered);
   await save("registered-input", input);
   assert.deepEqual(input.source, source);
-  assert.equal(input.fiscal_year, 2024);
-  assert.equal(input.ticker, "603515");
+  assert.equal(input.fiscal_year, fiscalYear);
+  assert.equal(input.ticker, ticker);
   assert.equal(input.input.entity_id, uploaded.facts.entity_id);
   const malformed = await page.request.post(endpoint, { headers: authorization(operator), data: { ...source, source_sha256: "0".repeat(64) } });
   assert.equal(malformed.status(), 422);
@@ -195,7 +223,10 @@ async function finishChain() {
     headers: authorization(operator), data: { ...runPayload, budget_limits: { ...runPayload.budget_limits, tokens: "29999" } },
   });
   assert.equal(noBudget.status(), 422);
-  await save("rejected", { wrong_version: await wrong.json(), wrong_digest: await malformed.json(),
+  const beforeCreate = await data(await page.request.get(base + p7 + "/runs?kind=due_diligence", { headers: authorization(operator) }));
+  assert.equal(beforeCreate.items.length, 0);
+  await save("rejected", { ...rejected, wrong_digest: { status: malformed.status(), body: await malformed.json() },
+    runs_before_create: beforeCreate.items.length,
     unauthorized_source: unauthorizedSource, unauthorized_run: unauthorizedRun, no_budget: await noBudget.json() });
 
   await page.getByText(`PDF SHA-256 ${sha}`, { exact: true }).waitFor();
@@ -241,13 +272,13 @@ async function finishChain() {
   await screenshot("new-report-mobile");
   await page.setViewportSize({ width: 1440, height: 960 });
 
-  const sourceLink = page.locator("article.citation").filter({ hasText: /7,096,343,305\.89/ })
-    .filter({ hasText: /PDF 第 75 页 · 区域定位/ }).first().getByRole("link", { name: "查看原文" });
+  const sourceLink = page.locator("article.citation").filter({ hasText: reference.revenue })
+    .filter({ hasText: `PDF 第 ${pageNumber} 页 · 区域定位` }).first().getByRole("link", { name: "查看原文" });
   await page.getByRole("navigation", { name: "报告目录" }).getByText("数字与来源").click();
   const sourceFile = `/sources/${doc}/file`;
   const ranged = page.waitForResponse((r) => httpOK(r, "GET", sourceFile));
   await sourceLink.click();
-  await page.getByRole("note", { name: "PDF 目标区域，第 75 页" }).waitFor();
+  await page.getByRole("note", { name: `PDF 目标区域，第 ${pageNumber} 页` }).waitFor();
   assert.equal((await ranged).headers().etag, `"${sha}"`);
   const original = await page.request.get(base + runPath + sourceFile, { headers: authorization(operator) });
   assert.equal(original.status(), 200);
@@ -273,23 +304,16 @@ try {
     }
     await save("next-routes", pages);
     await signInProduct();
-    await page.locator('input[type="file"]').setInputFiles(pdf);
-    const uploaded = page.waitForResponse((r) => httpOK(r, "POST", "/documents"));
-    await page.getByRole("button", { name: /上传/ }).click();
-    const { job_id } = await data(uploaded);
-    await save("upload-start", { sha, job_id });
-    const ingested = await pollProduct(`/ingest-jobs/${job_id}`, (state) => !["pending", "running"].includes(state.status));
-    await save("ingest-completed", ingested);
-    assert.equal(ingested.status, "succeeded");
+    const ingested = await uploadPdf(pdf, sha, "upload");
     await page.goto(`${base}/acquisitions/import?doc=${ingested.doc_id}`);
     const processing = (statuses) => pollProduct(`/documents/${ingested.doc_id}/processing`, (state) => statuses.includes(state.facts.status));
     let state = await processing(["awaiting_entity", "succeeded", "failed"]);
     if (state.facts.status === "awaiting_entity") {
       await save("upload-issuer-pending", state.facts);
-      await page.getByLabel("证券市场").selectOption("cn-sse");
-      await page.getByLabel("证券代码").fill("603515");
+      await page.getByLabel("证券市场").selectOption(market);
+      await page.getByLabel("证券代码").fill(ticker);
       await page.getByLabel("发行人正式名称").fill(issuer);
-      await page.getByLabel("原件核对依据").fill("已核对同版 PDF 封面的公司代码、发行人全称及 2024 年年度报告标题。");
+      await page.getByLabel("原件核对依据").fill(`已核对同版 PDF 封面的公司代码、发行人全称及 ${fiscalYear} 年年度报告标题。`);
       const confirmed = page.waitForResponse((r) => httpOK(r, "POST", "/confirm-entity"));
       await page.getByRole("button", { name: "确认主体并继续" }).click();
       await save("upload-issuer-confirmed", await data(confirmed));
@@ -300,6 +324,11 @@ try {
     assert.ok(state.facts.result.commit.written > 0);
     await page.getByRole("link", { name: "核对尽调登记" }).waitFor();
     await page.screenshot({ path: join(out, "upload.png"), fullPage: true });
+    if (unreviewedPdf) {
+      await page.goto(`${base}/acquisitions/import`);
+      const unreviewed = await uploadPdf(unreviewedPdf, digest(await readFile(unreviewedPdf)), "unreviewed");
+      await save("unreviewed-source", unreviewed);
+    }
     await page.context().storageState({ path: storageState });
   } else {
     await finishChain();
