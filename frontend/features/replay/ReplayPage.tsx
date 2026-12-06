@@ -725,10 +725,12 @@ export function ReplayPage({ runId }: { runId: string }) {
         <span aria-hidden="true">/</span>
         <span>运行回放</span>
       </nav>
-      <div className="page-header">
-        <h1>
-          运行回放 <code title={runId}>{shortId(runId)}</code>
-        </h1>
+      <div className="v1-page-header">
+        <div>
+          <p className="page-kicker">READ-ONLY REPLAY</p>
+          <h1>历史回放</h1>
+          <p>按冻结水位查看任务 <code title={runId}>{shortId(runId)}</code> 的执行记录。</p>
+        </div>
         <div className="page-header__actions">
           <Link className="button button--small" href={`/tasks/${runId}`}>
             返回任务详情
@@ -736,11 +738,6 @@ export function ReplayPage({ runId }: { runId: string }) {
           <Link className="button button--small" href={`/approvals?run_id=${runId}`}>
             审批与签核
           </Link>
-          {snapshot?.report.readable ? (
-            <Link className="button button--small button--primary" href={`/reports/${runId}`}>
-              阅读报告
-            </Link>
-          ) : null}
           <button type="button" className="button button--small" onClick={retry}>
             刷新历史
           </button>

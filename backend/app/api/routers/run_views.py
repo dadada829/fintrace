@@ -17,6 +17,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
+from anyio import CancelScope
 from fastapi import Depends, Header, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
@@ -60,6 +61,12 @@ from app.db.models.runs import Run, RunStatus
 from app.diligence import context_audit as context
 from app.diligence import report_reader as report
 from app.diligence import source_reader as sources
+from app.diligence.report_writing import writer_settings
+from app.diligence.upload_input import (
+    UploadedDocumentRequest,
+    UploadedInputReview,
+    register_uploaded_input,
+)
 from app.errors import (
     ConfigError,
     ForbiddenError,
@@ -188,6 +195,29 @@ async def list_inputs_endpoint(
 
     async with _read_transaction(runtime) as session:
         return await input_access.list_authorized_inputs(session, principal)
+
+
+@router.get("/p7/report-writer", summary="P7 成文是否已配置")
+async def report_writer_endpoint(
+    request: Request,
+    principal: Principal = Depends(current_principal),
+) -> dict[str, bool]:
+    _runtime(request)
+    principal.require(Permission.CREATE_RUN)
+    return {"configured": writer_settings(request.app.state.config) is not None}
+
+
+@router.post("/p7/inputs/from-document", summary="登记同一份已授权并通过审核的上传年报")
+async def uploaded_input_endpoint(
+    request: Request,
+    body: UploadedDocumentRequest,
+    principal: Principal = Depends(current_principal),
+    _origin: None = Depends(same_origin),
+) -> UploadedInputReview:
+    runtime = _runtime(request)
+    principal.require(Permission.CREATE_RUN)
+    async with runtime.factory() as session, session.begin():
+        return await register_uploaded_input(session, request, principal, body)
 
 
 @router.get("/p7/runs", summary="P7 可见运行列表（键集分页）")
@@ -647,24 +677,21 @@ async def stream_run_events(
         while not await request.is_disconnected():
             try:
                 # 长连接必须逐批重验：撤权/禁用在下一次授权检查后生效。
-                fresh = await runtime.principal_for_token(token)
-                async with _read_transaction(runtime) as session:
-                    current_run = await load_run_for_view(session, fresh, run_id)
-                    if current > current_run.event_seq:
-                        yield format_sse(
-                            "cursor_out_of_range",
-                            {
-                                "schema_version": RUN_EVENT_SCHEMA,
-                                "watermark": current_run.event_seq,
-                            },
+                # Finish returning the batch's DB connections if ASGI cancels on disconnect.
+                with CancelScope(shield=True):
+                    fresh = await runtime.principal_for_token(token)
+                    async with _read_transaction(runtime) as session:
+                        current_run = await load_run_for_view(session, fresh, run_id)
+                        watermark = current_run.event_seq
+                        terminal = (
+                            current_run.status.value in TERMINAL_RUN_STATUSES
+                            and current >= watermark
                         )
-                        return
-                    events = await read_model.raw_events_after(session, run_id, current)
-                    terminal = (
-                        current_run.status.value in TERMINAL_RUN_STATUSES
-                        and current >= current_run.event_seq
-                    )
-                    watermark = current_run.event_seq
+                        events = (
+                            await read_model.raw_events_after(session, run_id, current)
+                            if current <= watermark
+                            else []
+                        )
             except (UnauthorizedError, ForbiddenError, NotFoundError):
                 yield format_sse(
                     "authorization_changed",
@@ -676,6 +703,12 @@ async def stream_run_events(
                 yield format_sse(
                     "stream_error",
                     {"schema_version": RUN_EVENT_SCHEMA, "retry": "manual"},
+                )
+                return
+            if current > watermark:
+                yield format_sse(
+                    "cursor_out_of_range",
+                    {"schema_version": RUN_EVENT_SCHEMA, "watermark": watermark},
                 )
                 return
             for event in events:

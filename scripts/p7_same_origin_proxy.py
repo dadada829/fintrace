@@ -152,7 +152,8 @@ class ProxyHandler(BaseHTTPRequestHandler):
                     data = response.read(min(CHUNK, remaining))
                     remaining -= len(data)
                 else:
-                    data = response.read(CHUNK)
+                    # SSE and Next streaming responses can remain open between small writes.
+                    data = response.read1(CHUNK)
                 if not data:
                     break
                 if chunked:

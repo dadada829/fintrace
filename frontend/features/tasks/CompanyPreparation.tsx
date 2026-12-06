@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { isApiError } from "@/lib/api/errors";
@@ -8,6 +9,8 @@ import {
   type Preparation, type PreparationBudget, type PreparationOptions,
 } from "@/lib/api/preparations";
 import { useSessionStore } from "@/lib/auth/session";
+import { isReportWriterConfigured } from "@/lib/api/reports";
+import { modelBudgetError, suggestedBudget } from "@/lib/tasks/create-options";
 
 const STATUS = {
   pending: "准备已受理", running: "正在核对材料", waiting_dependency: "等待材料环境就绪",
@@ -19,7 +22,9 @@ const DIMENSIONS = [
 ] as const;
 
 /** 每次查看最多轮询 5 分钟；用户可手动刷新。离开视图立即取消。 */
-export function CompanyPreparation({ onCreated }: { onCreated: (id: string) => void }) {
+const ZERO_BUDGET = { tokens: "0", tool_calls: "0", replans: "0" };
+
+export function CompanyPreparation({ onCreated, writerProblem }: { onCreated: (id: string) => void; writerProblem?: string | null }) {
   const store = useSessionStore();
   const [options, setOptions] = useState<PreparationOptions | null>(null);
   const [issuer, setIssuer] = useState("");
@@ -30,11 +35,13 @@ export function CompanyPreparation({ onCreated }: { onCreated: (id: string) => v
   const [busy, setBusy] = useState(false);
   const [paused, setPaused] = useState(false);
   const [refresh, setRefresh] = useState(0);
-  const [budget, setBudget] = useState<PreparationBudget>({ tokens: "0", tool_calls: "0", replans: "0" });
+  const [editedBudget, setBudget] = useState<PreparationBudget | null>(null);
   const [uncertainStart, setUncertainStart] = useState(false);
   const [requestId, setRequestId] = useState<string | null>(null);
   const lifetime = useRef<AbortController | null>(null);
   const onCreatedRef = useRef(onCreated);
+  const budget = editedBudget ?? suggestedBudget({ budget_limits: task?.authorization?.budget_limits ?? ZERO_BUDGET }, "model");
+  const budgetUnavailable = !!modelBudgetError("model", task?.authorization?.budget_limits ?? ZERO_BUDGET);
   useEffect(() => { onCreatedRef.current = onCreated; }, [onCreated]);
 
   useEffect(() => {
@@ -113,17 +120,22 @@ export function CompanyPreparation({ onCreated }: { onCreated: (id: string) => v
   }
 
   async function start() {
-    if (!task || busy || task.status !== "ready") return;
+    if (!task || busy || task.status !== "ready" || writerProblem) return;
     for (const { key, label } of DIMENSIONS) {
       if (!/^\d+$/.test(budget[key])) { setError(`${label}须为非负整数。`); return; }
       if (BigInt(budget[key]) > BigInt(task.authorization?.budget_limits[key] ?? "0")) {
         setError(`${label}超过授权上限，请修改后重试。`); return;
       }
     }
+    const problem = modelBudgetError("model", budget);
+    if (problem) { setError(problem); return; }
     setBusy(true); setError(null);
     try {
-      const run = await store.run((session) => startPreparation(task.preparation_id,
-        { revision: task.revision, budget_limits: budget }, session), lifetime.current?.signal);
+      const run = await store.run(async (session) => {
+        if (!await isReportWriterConfigured(session)) return null;
+        return startPreparation(task.preparation_id, { revision: task.revision, budget_limits: budget }, session);
+      }, lifetime.current?.signal);
+      if (!run) { setError("服务端缺少成文模型配置。请联系管理员。"); return; }
       onCreated(run.run_id);
     } catch (failure) {
       if (!lifetime.current?.signal.aborted) {
@@ -135,10 +147,11 @@ export function CompanyPreparation({ onCreated }: { onCreated: (id: string) => v
   }
 
   const company = options?.companies.find((item) => item.issuer === issuer);
-  return <section aria-labelledby="company-prepare-title" className="create-form">
-    <h2 id="company-prepare-title">从公司准备</h2>
+  return <div className="create-form">
     <p className="muted">选择公司和财年，核对已有材料的六项财务核查覆盖。材料准备完成后，由你明确启动尽调。</p>
-    {closed || (options && options.modes.length === 0) ? <p role="status">当前尚无已开放的完整六项材料。你仍可从现有分析材料创建任务。</p> : null}
+    {closed || (options && options.modes.length === 0) ? (
+      <p className="notice notice--warning" role="status">当前尚无已开放的完整六项材料。可先<Link href="/acquisitions">准备官方年报或导入材料</Link>。</p>
+    ) : null}
     {!options && !closed && !error ? <p role="status">正在读取可选公司…</p> : null}
     {options && options.modes.length > 0 && !task ? <form onSubmit={(event) => { event.preventDefault(); void prepare(); }}>
       <fieldset className="fieldset" disabled={busy || requestId !== null}>
@@ -192,18 +205,20 @@ export function CompanyPreparation({ onCreated }: { onCreated: (id: string) => v
       {task.authorization && task.status === "waiting_review" ? <button type="button" className="button" disabled={busy} onClick={() => void confirm()}>核验已有授权回执</button> : null}
       {task.status === "ready" ? <form onSubmit={(event) => { event.preventDefault(); void start(); }}>
         <fieldset className="fieldset" disabled={busy || uncertainStart}>
-          <legend>确认启动预算</legend><p>默认零模型预算，交付确定性规则报告。授权上限是用量限额。</p>
+          <legend>确认材料与成文预算</legend>
+          <p>财年 {task.fiscal_year} · 准备修订 {task.revision}。成文通过校验并发布后可在线阅读。</p>
+          {budgetUnavailable ? <p role="status">当前授权缺少成文额度。请联系授权方核对。</p> : null}
           <div className="budget-grid">{DIMENSIONS.map(({ key, label }) => <label className="budget-field" key={key}>
             {label}（上限 {task.authorization?.budget_limits[key] ?? "0"}）
-            <input type="text" inputMode="numeric" autoComplete="off" value={budget[key]} onChange={(event) => setBudget((current) => ({ ...current, [key]: event.target.value }))} />
+            <input type="text" inputMode="numeric" autoComplete="off" value={budget[key]} onChange={(event) => setBudget({ ...budget, [key]: event.target.value })} />
           </label>)}</div>
         </fieldset>
-        <button type="submit" className="button button--primary" disabled={busy}>{busy ? "正在提交启动…" : uncertainStart ? "重试并找回原任务" : "明确启动尽调"}</button>
+        <button type="submit" className="button button--primary" disabled={busy || !!writerProblem || budgetUnavailable}>{busy ? "正在提交启动…" : uncertainStart ? "重试并找回原任务" : "启动尽调并生成报告"}</button>
       </form> : null}
       <details><summary>查看冻结来源</summary><p>信息截止：{task.as_of}</p><ul>{task.candidates.filter((item) => item.candidate_id === task.selected).flatMap((item) => item.documents).map((doc) => <li key={doc.doc_id}>文档 {doc.doc_id} · 版本 {doc.version} · SHA-256 {doc.file_sha256}</li>)}</ul></details>
       {paused ? <p role="status">自动刷新已暂停。可手动刷新继续查看。</p> : null}
       <button type="button" className="button" disabled={busy} onClick={() => { setPaused(false); setRefresh((v) => v + 1); }}>刷新状态</button>
     </div> : null}
     {error ? <p className="notice notice--warning" role="alert">{error}</p> : null}
-  </section>;
+  </div>;
 }

@@ -92,7 +92,7 @@ export function createDueDiligenceRun(
       budget_limits: input.budget_limits,
     },
     createdRunSchema,
-    options,
+    { ...options, productSession: true },
   );
 }
 

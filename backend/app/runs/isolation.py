@@ -67,6 +67,14 @@ _SCHEMA_QUERIES = (
 )
 
 
+async def schema_digest(session: Any, schema_name: str) -> str:
+    definitions = []
+    for sql in _SCHEMA_QUERIES:
+        rows = (await session.execute(text(sql), {"schema": schema_name})).all()
+        definitions.append([list(item) for item in rows])
+    return hashlib.sha256(receipt_json(definitions).encode()).hexdigest()
+
+
 async def snapshot_environment(
     factory: Factory,
     *,
@@ -116,10 +124,7 @@ async def snapshot_environment(
             )
             if privileged or create_schema or create_database_objects or default_read_only != "on":
                 raise EnvironmentMismatchError("检索连接必须使用受限只读角色与只读默认事务")
-        definitions = []
-        for sql in _SCHEMA_QUERIES:
-            rows = (await session.execute(text(sql), {"schema": schema_name})).all()
-            definitions.append([list(item) for item in rows])
+        schema_sha256 = await schema_digest(session, schema_name)
         tables = (
             await session.execute(
                 text(
@@ -174,7 +179,7 @@ async def snapshot_environment(
             "role": role,
             "schema_name": schema_name,
             "search_path": list(search_path),
-            "schema_sha256": hashlib.sha256(receipt_json(definitions).encode()).hexdigest(),
+            "schema_sha256": schema_sha256,
             "tables": contents,
             "migration_revisions": revisions,
         }

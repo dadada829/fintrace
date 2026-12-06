@@ -187,7 +187,7 @@ describe("整页读者视图", () => {
     expect(text).toContain("391,035 USD");
     expect(text).toContain("申报文件");
     expect(text).toContain("未完成独立核验");
-    expect(text).toContain("尽调报告");
+    expect(text).toContain("规则核查底稿");
   });
 });
 
@@ -454,7 +454,7 @@ describe("报告正文", () => {
   it("历史报告没有正文时明确提示，不以两段说明冒充完整报告", () => {
     const legacy = visibleText(html(createElement(ReportBody, { indexes })));
     expect(legacy).toContain("正文未生成");
-    expect(legacy).toContain("尚未生成连贯的报告正文");
+    expect(legacy).toContain("没有可阅读的模型正文");
     expect(legacy).not.toContain("正文已生成");
   });
 });

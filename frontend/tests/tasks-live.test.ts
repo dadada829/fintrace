@@ -101,6 +101,7 @@ async function run(
     sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
     onUpdate?: (state: LiveState) => void;
     maxRetries?: number;
+    previous?: LiveState;
   } = {},
 ): Promise<{ states: LiveState[]; error: unknown }> {
   const states: LiveState[] = [];
@@ -115,6 +116,7 @@ async function run(
       now: () => NOW,
       sleep: extra.sleep ?? (async () => {}),
       maxRetries: extra.maxRetries,
+      previous: extra.previous,
       onUpdate: (state) => {
         states.push(state);
         extra.onUpdate?.(state);
@@ -322,6 +324,30 @@ describe("任务实时状态机", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).kind).toBe("unauthorized");
     expect(last(states).stopReason).toBe("unauthorized");
+  });
+
+  it("手动继续同一 Run 从已应用游标启动并保留事件", async () => {
+    const first = harness((url) => {
+      if (url.pathname.endsWith("/events")) return eventPage([1, 2], 0, 2);
+      if (url.pathname.endsWith("/stream")) return streamResponse([]);
+      return envelope(snapshot({ event_watermark: 2 }));
+    });
+    const previous = last((await run(first.fetchImpl, { maxRetries: 0 })).states);
+    expect(previous.stopReason).toBe("error");
+    let snapshots = 0;
+    const next = harness((url) => {
+      if (url.pathname.endsWith("/events")) throw new Error("不得从头重读事件");
+      if (url.pathname.endsWith("/stream")) {
+        expect(url.searchParams.get("after")).toBe("2");
+        return streamResponse([sseEvent(2, "step_started"), sseEvent(3, "run_succeeded"), ": terminal\n\n"]);
+      }
+      return envelope(++snapshots === 1
+        ? snapshot({ event_watermark: 2 })
+        : snapshot({ status: "succeeded", event_watermark: 3 }));
+    });
+    const resumed = await run(next.fetchImpl, { previous });
+    expect(resumed.error).toBeNull();
+    expect(last(resumed.states).events.map((item) => item.event_id)).toEqual([1, 2, 3]);
   });
 
   it("中止后不再应用迟到的快照响应", async () => {

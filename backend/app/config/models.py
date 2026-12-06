@@ -384,6 +384,14 @@ class P7Section(_Section):
     """P7 读取面开关；默认关闭，关闭时保持 P4/P6 既有端点行为。"""
 
     enabled: bool = False
+    upload_input_policy_file: str | None = None
+    upload_input_policy_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def upload_policy_pair(self) -> P7Section:
+        if bool(self.upload_input_policy_file) != bool(self.upload_input_policy_sha256):
+            raise ValueError("上传尽调政策文件和摘要须同时登记")
+        return self
 
 
 class PreparationSection(_Section):
@@ -469,6 +477,7 @@ class AShareReport(_Section):
     fiscal_year: int = Field(ge=1990, le=2099)
     official_report_ref: str = Field(min_length=1)
     nonfinancial_industry_ref: str = Field(min_length=1)
+    issuer_name: str | None = Field(default=None, min_length=1, max_length=256)
 
 
 class AShareProfile(_Section):

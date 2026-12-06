@@ -43,6 +43,7 @@ export const candidateSchema = z.object({
   disclosed_at: z.string(),
   revision_kind: z.enum(["original", "revised"]),
   attachment_id: z.string(),
+  source_id: z.literal("cninfo").optional(),
 });
 export const candidatesSchema = z.object({
   acquisition_id: z.uuid(),

@@ -2,21 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { useSession, useSessionStore } from "@/lib/auth/session";
 
 import { SignInForm } from "./SignInForm";
+import { StudyContext, type Study } from "./StudyContext";
 
 /** 报告/回放从任务进入，保留任务上下文。 */
 const NAV_ITEMS = [
-  { href: "/tasks", label: "任务", compactLabel: "任务", icon: "tasks" },
+  { href: "/", label: "研究首页", compactLabel: "首页", icon: "home" },
+  { href: "/ask", label: "财报问答", compactLabel: "问答", icon: "ask" },
   {
     href: "/acquisitions",
-    label: "年报获取",
-    compactLabel: "年报",
+    label: "财报与获取",
+    compactLabel: "知识库",
     icon: "acquisitions",
   },
+  { href: "/tasks", label: "任务与报告", compactLabel: "任务", icon: "tasks" },
   {
     href: "/approvals",
     label: "审批与签核",
@@ -28,7 +31,7 @@ const NAV_ITEMS = [
 function NavIcon({
   name,
 }: {
-  name: "tasks" | "acquisitions" | "approvals" | "logout";
+  name: (typeof NAV_ITEMS)[number]["icon"] | "logout";
 }) {
   return (
     <svg
@@ -43,7 +46,11 @@ function NavIcon({
       aria-hidden="true"
       focusable="false"
     >
-      {name === "tasks" ? (
+      {name === "home" ? (
+        <path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6" />
+      ) : name === "ask" ? (
+        <path d="M21 15a3 3 0 0 1-3 3H9l-6 3V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3ZM7 8h10M7 13h7" />
+      ) : name === "tasks" ? (
         <>
           <rect x="4" y="3" width="16" height="18" rx="3" />
           <path d="m8 9 1 1 2-2M14 9h2M8 15h8" />
@@ -71,8 +78,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const session = useSession();
   const store = useSessionStore();
+  const [study, setStudy] = useState<Study | null>(null);
 
-  if (pathname === "/ask") return children;
+  const hasOwnAccess = pathname === "/" || pathname === "/ask" ||
+    pathname === "/acquisitions" || pathname === "/acquisitions/import";
+  const area = pathname === "/tasks/new" ? "创建尽调" : pathname.endsWith("/replay") ? "历史回放"
+    : pathname === "/acquisitions/import" ? "导入财报" : pathname.startsWith("/reports/") ? "财务尽调报告"
+    : NAV_ITEMS.find((item) => item.href === pathname ||
+    (item.href !== "/" && pathname.startsWith(`${item.href}/`)))?.label ??
+    "研究工作台";
 
   return (
     <div className="shell">
@@ -80,20 +94,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         跳到主要内容
       </a>
       <aside className="sidebar" aria-label="工作台侧栏">
-        <header className="sidebar__brand" aria-label="FinTrace 尽调工作台">
-          <span className="sidebar__mark" aria-hidden="true">
-            F
-          </span>
+        <header className="sidebar__brand" aria-label="FinTrace 研究工作台">
+          <span className="sidebar__mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 19V7h18m0 0-4 5-3-2-7 6m14-9v5"/></svg></span>
           <span className="sidebar__identity" aria-hidden="true">
             <strong>FinTrace</strong>
-            <span>尽调工作台</span>
+            <span>RESEARCH STUDIO</span>
           </span>
         </header>
+        <p className="sidebar__label">工作台</p>
         <nav
           id="primary-nav"
           className="sidenav"
           aria-label="主导航"
-          hidden={!session.signedIn}
         >
           <ul>
             {NAV_ITEMS.map((item) => {
@@ -123,6 +135,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             })}
           </ul>
         </nav>
+        {study ? (
+          <section className="sidebar-study" aria-label="本次研究">
+            <p className="sidebar__label">本次研究</p>
+            <div><strong>{study.name}</strong>{study.detail ? <small>{study.detail}</small> : null}</div>
+          </section>
+        ) : null}
         <footer className="sidebar__footer">
           {session.signedIn ? (
             <button
@@ -131,18 +149,27 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => store.signOut("user")}
             >
               <NavIcon name="logout" />
-              <span>退出</span>
+              <span>退出任务身份</span>
             </button>
           ) : null}
+          <p>A 股非金融公司<br />年度报告研究工作台</p>
         </footer>
       </aside>
+      <div className="workspace-bar">
+        <Link href="/">研究工作台</Link>
+        <strong>{area}</strong>
+      </div>
       <main id="main" className="workspace" tabIndex={-1}>
         {/* epoch 作 key：身份切换/退出时整棵工作区重挂载，旧数据与订阅一并释放。 */}
-        {session.signedIn ? (
+        <StudyContext.Provider value={setStudy}>
+        {hasOwnAccess ? (
+          <div>{children}</div>
+        ) : session.signedIn ? (
           <div key={session.epoch}>{children}</div>
         ) : (
           <SignInForm />
         )}
+        </StudyContext.Provider>
       </main>
     </div>
   );

@@ -256,7 +256,12 @@ async def read_snapshot(
             )
             result = await _read_transaction(
                 session,
-                binding,
+                SourceEnvironment(
+                    binding_sha256=binding.fingerprint,
+                    schema_sha256=binding.schema_sha256,
+                    migration_revisions=tuple(binding.migration_revisions),
+                    validation_version="p5-qualified-cell-v1",
+                ),
                 analysis,
                 decimal_policy,
                 resources,
@@ -269,7 +274,7 @@ async def read_snapshot(
 
 async def _read_transaction(
     session: AsyncSession,
-    binding: EnvironmentBinding,
+    environment: SourceEnvironment,
     analysis: AnalysisScope,
     decimal_policy: DecimalPolicy,
     resources: ResourcePolicy,
@@ -422,12 +427,7 @@ async def _read_transaction(
     snapshot = FactsSnapshot(
         analysis=_with_subject_name(analysis, tuple(originals)),
         decimal_policy=decimal_policy,
-        environment=SourceEnvironment(
-            binding_sha256=binding.fingerprint,
-            schema_sha256=binding.schema_sha256,
-            migration_revisions=tuple(binding.migration_revisions),
-            validation_version="p5-qualified-cell-v1",
-        ),
+        environment=environment,
         facts=tuple(qualified),
         gaps=tuple(gaps),
     )

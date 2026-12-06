@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useSessionStore } from "@/lib/auth/session";
 
@@ -20,11 +20,12 @@ export function useRunLive(runId: string | null): {
   const store = useSessionStore();
   const [generation, setGeneration] = useState(0);
   const [entry, setEntry] = useState<{ key: string; state: LiveState } | null>(null);
+  const latest = useRef<LiveState | null>(null);
   const key = runId === null ? null : `${runId}:${generation}`;
 
   const initial = useMemo(() => (runId === null ? null : initialLiveState(runId)), [runId]);
   const state: LiveState | null =
-    runId === null || initial === null ? null : entry?.key === key ? entry.state : initial;
+    runId === null || initial === null ? null : entry?.state.runId === runId ? entry.state : initial;
 
   useEffect(() => {
     if (runId === null || key === null) return;
@@ -36,8 +37,12 @@ export function useRunLive(runId: string | null): {
             runId,
             token: session.token,
             signal: session.signal,
+            previous: latest.current,
             onUpdate: (next) => {
-              if (!controller.signal.aborted) setEntry({ key, state: next });
+              if (!controller.signal.aborted) {
+                latest.current = next;
+                setEntry({ key, state: next });
+              }
             },
           }),
         controller.signal,

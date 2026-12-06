@@ -11,12 +11,85 @@ import {
   type AcquisitionInput,
 } from "@/lib/api/acquisitions";
 import { ApiError } from "@/lib/api/errors";
-import { useSessionStore } from "@/lib/auth/session";
+import { SignInForm } from "@/components/SignInForm";
+import { ProductAccess, type ProductMaterial } from "@/components/ProductAccess";
+import { useSession, useSessionStore } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/ui/format";
 import { AcquisitionError } from "./AcquisitionError";
 import { MARKET_LABELS, acquisitionStatus } from "./model";
 
 export function AcquisitionsPage() {
+  const session = useSession();
+  const [official, setOfficial] = useState(false);
+  return (
+    <section aria-labelledby="acquisition-title">
+      <header className="v1-page-header">
+        <div>
+          <p className="page-kicker">SOURCES</p>
+          <h1 id="acquisition-title">财报与获取</h1>
+          <p className="page-description">管理 A 股非金融公司年报，查看原件与材料准备状态。</p>
+        </div>
+        <div className="page-header__actions">
+          <Link className="button" href="/acquisitions/import">导入财报</Link>
+            <button className="button button--primary" type="button" aria-controls="official-acquisition"
+              aria-expanded={official} onClick={() => { setOfficial(true); document.getElementById("official-acquisition")?.scrollIntoView({ block: "nearest" }); }}>获取官方年报</button>
+        </div>
+      </header>
+      <section className="panel filing-list" aria-label="授权财报">
+        <ProductAccess>{(documents) => <FilingList documents={documents} />}</ProductAccess>
+        <div className="filing-list-foot">
+          问答材料按当前产品身份授权显示。<Link href="/acquisitions/import">核对解析、索引、主体和事实</Link>
+          {" · "}<Link href="/tasks/new">查看已登记的尽调材料</Link>
+        </div>
+      </section>
+      <section id="official-acquisition" className="panel official-entry" aria-label="获取官方年报">
+        <header className="v1-panel-head">
+          <div><h2>获取官方年报</h2><p className="muted">独立于问答，按证券市场、代码和财年发起。</p></div>
+          <button className="button" type="button" aria-expanded={official} onClick={() => setOfficial(!official)}>
+            {official ? "收起获取信息" : "填写获取信息"}
+          </button>
+        </header>
+        {session.signedIn ? <OfficialAcquisitions key={session.epoch} showForm={official} />
+          : official || session.notice === "expired" ? <SignInForm /> : null}
+        <p className="filing-list-foot">核对候选版本与原件后，按获取进度处理需要确认的事项。</p>
+      </section>
+    </section>
+  );
+}
+
+function FilingList({ documents }: { documents: ProductMaterial[] }) {
+  const [keyword, setKeyword] = useState("");
+  const visible = documents.filter((document) => (document.filename ?? document.doc_id).toLocaleLowerCase().includes(keyword.trim().toLocaleLowerCase()));
+  return (
+    <>
+      <div className="filing-list-head">
+        <input type="search" aria-label="搜索文件名" placeholder="搜索已授权文件名" value={keyword} onChange={(event) => setKeyword(event.target.value)} />
+        <small className="muted">A 股 · 非金融 · 年报</small>
+      </div>
+      {visible.length ? (
+        <div className="table-scroll" role="region" aria-label="当前授权财报" tabIndex={0}>
+          <table className="table">
+            <thead><tr><th scope="col">财报</th><th scope="col">财年 / 版本</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+            <tbody>{visible.map((file) => (
+              <tr key={file.doc_id}>
+                <th scope="row"><span className="file-token" aria-hidden="true">{file.filename?.toLowerCase().endsWith(".pdf") ? "PDF" : "年报"}</span>{file.filename ?? "已登记财报"}</th>
+                <td><Link href={`/acquisitions/import?doc=${file.doc_id}`}>核对材料</Link></td>
+                <td><span className="badge badge--ok">已授权问答</span></td>
+                <td className="filing-actions"><Link href={`/ask?doc=${file.doc_id}`}>用它提问</Link>
+                  {file.filename?.toLowerCase().endsWith(".pdf") && /^[a-f0-9]{64}$/.test(file.source_sha256 ?? "") ? (
+                    <a href={`/api/v1/product-documents/${encodeURIComponent(file.doc_id)}/source-pdf?sha256=${file.source_sha256}`}
+                      target="_blank" rel="noopener noreferrer">原件 ↗</a>
+                  ) : null}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      ) : <p className="v1-panel-body muted" role="status">{documents.length ? "没有匹配的已授权文件。" : "当前没有已授权财报。"}</p>}
+    </>
+  );
+}
+
+function OfficialAcquisitions({ showForm }: { showForm: boolean }) {
   const store = useSessionStore();
   const router = useRouter();
   const [items, setItems] = useState<Acquisition[] | null>(null);
@@ -94,22 +167,15 @@ export function AcquisitionsPage() {
   }
 
   return (
-    <section aria-labelledby="acquisition-title">
-      <header className="page-header">
-        <div>
-          <h1 id="acquisition-title">年报获取</h1>
-          <p className="page-description">
-            从官方公告取得年报全文，核对公司与财年，保留来源记录。
-          </p>
-        </div>
-      </header>
+    <section aria-label="官方年报获取">
       <section
         className="panel acquisition-create"
         aria-labelledby="create-title"
+        hidden={!showForm}
       >
-        <h2 id="create-title">获取一份年报</h2>
+        <h2 id="create-title">获取官方年报</h2>
         <p className="muted">
-          使用六位股票代码定位公司。当前来源处于开发验收阶段。
+          使用六位证券代码定位公司。若服务返回多个合格版本，请核对原件后确认。
         </p>
         <form onSubmit={submit}>
           <fieldset className="acquisition-fields" disabled={busy || retry}>
@@ -131,7 +197,7 @@ export function AcquisitionsPage() {
                 inputMode="numeric"
                 pattern="[0-9]{6}"
                 maxLength={6}
-                placeholder="例如 600519"
+                placeholder="六位证券代码"
                 required
                 autoComplete="off"
                 title="请输入六位股票代码"
@@ -144,7 +210,7 @@ export function AcquisitionsPage() {
                 type="number"
                 min={1990}
                 max={2100}
-                defaultValue={2025}
+                placeholder="四位财年"
                 required
               />
             </label>

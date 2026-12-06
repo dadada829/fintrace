@@ -594,7 +594,7 @@ function SignoffDetailPanel({ runId }: { runId: string }) {
           </dd>
         </div>
         <div className="kv__item">
-          <dt>可阅读正文</dt>
+          <dt>可读取发布产物</dt>
           <dd>{item.can_read ? "是" : "否"}</dd>
         </div>
         <div className="kv__item">
@@ -604,16 +604,11 @@ function SignoffDetailPanel({ runId }: { runId: string }) {
       </dl>
       <div className="actions">
         <Link className="button button--small" href={`/tasks/${item.run_id}`}>
-          任务详情
+          查看交付概览
         </Link>
         <Link className="button button--small" href={`/tasks/${item.run_id}/replay`}>
-          运行回放
+          历史只读回放
         </Link>
-        {item.can_read ? (
-          <Link className="button button--small button--primary" href={`/reports/${item.run_id}`}>
-            阅读报告正文
-          </Link>
-        ) : null}
       </div>
 
       <h4>签核历史（只读）</h4>
@@ -699,14 +694,24 @@ export function ApprovalsPage() {
   useEffect(() => {
     const controller = new AbortController();
     store
-      .run((session) => listSignoffs({ limit: 100 }, session), controller.signal)
-      .then((page) => {
+      .run(async (session) => {
+        if (runFilter) {
+          try {
+            return [(await getSignoff(runFilter, session)).item];
+          } catch (cause) {
+            if (isApiError(cause) && cause.kind === "not_found") return [];
+            throw cause;
+          }
+        }
+        return (await listSignoffs({ limit: 100 }, session)).items;
+      }, controller.signal)
+      .then((items) => {
         if (controller.signal.aborted) return;
         setSignoffResult({
           key: signoffKey,
           load: {
             phase: "ready",
-            items: runFilter ? page.items.filter((item) => item.run_id === runFilter) : page.items,
+            items,
           },
         });
       })
@@ -725,21 +730,21 @@ export function ApprovalsPage() {
   }, [store, signoffKey, runFilter]);
 
   const refresh = useCallback(() => setReloadKey((value) => value + 1), []);
-  const pendingCount = listLoad.phase === "ready" ? listLoad.pending.length : 0;
 
   return (
     <section className="approvals-page" aria-labelledby="approvals-title">
-      <div className="page-header">
-        <h1 id="approvals-title">审批与签核</h1>
+      <header className="v1-page-header">
+        <div>
+          <p className="page-kicker">GOVERNANCE</p>
+          <h1 id="approvals-title">审批与签核</h1>
+          <p>查看工具动作许可和已发布报告的人工签核状态。</p>
+        </div>
         <div className="page-header__actions">
           <button type="button" className="button" onClick={refresh}>
             刷新
           </button>
         </div>
-      </div>
-      <p className="muted">
-        处理需要你确认的工具操作，或审阅并签核已发布报告。批准工具操作与确认报告内容分别记录。
-      </p>
+      </header>
       {runFilter ? (
         <p className="notice">
           当前只显示任务 <code>{shortId(runFilter)}</code> 的审批与签核。{" "}
@@ -747,10 +752,13 @@ export function ApprovalsPage() {
         </p>
       ) : null}
 
-      <section aria-labelledby="tool-approvals-title">
-        <h2 id="tool-approvals-title">工具动作许可</h2>
+      <div className="v1-two-panels approvals-panels">
+      <section className="panel" aria-labelledby="tool-approvals-title">
+        <header className="v1-panel-head"><h2 id="tool-approvals-title">工具动作许可</h2></header>
+        <div className="v1-panel-body">
         <p className="muted">
-          待办 {pendingCount} 项。决定理由必填；批准不等于动作已执行，执行状态以工具调用回执为准。
+          {listLoad.phase === "ready" ? `本页待办 ${listLoad.pending.length} 项。 ` : ""}
+          决定理由必填。工具执行状态以调用回执为准。
         </p>
         {listLoad.phase === "loading" ? <StatusView state="loading" /> : null}
         {listLoad.phase === "error" ? (
@@ -886,10 +894,12 @@ export function ApprovalsPage() {
             ) : null}
           </details>
         ) : null}
+        </div>
       </section>
 
-      <section aria-labelledby="signoffs-title">
-        <h2 id="signoffs-title">报告内容签核</h2>
+      <section className="panel" aria-labelledby="signoffs-title">
+        <header className="v1-panel-head"><h2 id="signoffs-title">报告内容签核</h2></header>
+        <div className="v1-panel-body">
         <p className="muted">
           只对已发布报告的固定版本作内容决定；阅读与签核不依赖启用导出执行，也不会触发外部发送。
         </p>
@@ -958,7 +968,9 @@ export function ApprovalsPage() {
             <SignoffDetailPanel runId={selectedSignoff} />
           </section>
         ) : null}
+        </div>
       </section>
+      </div>
     </section>
   );
 }

@@ -19,6 +19,7 @@ from typing import Any
 
 from fastapi import Header, Query, Request
 from sqlalchemy import select, text
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import StreamingResponse
 
 from app.api.envelope import make_router
@@ -99,11 +100,51 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
         if body.diligence is not None:
             if not runtime.config.diligence_enabled:
                 raise ValidationError("P5 尽调能力当前未启用")
+            from app.db.models.diligence import DiligenceInput
             from app.diligence.creation import create_diligence
             from app.diligence.store import load_inputs
+            from app.diligence.upload_input import (
+                UPLOAD_INPUT,
+                UploadedDocumentRequest,
+                authorize_document,
+                reviewed_source,
+            )
 
             async with runtime.factory() as session:
                 prepared = await load_inputs(session, body.diligence.input_sha256)
+
+            async def verify_uploaded_input(session: AsyncSession) -> None:
+                row = await session.get(
+                    DiligenceInput, prepared.sha256, with_for_update={"read": True}
+                )
+                if row is None or row.prepared_by != UPLOAD_INPUT:
+                    return
+                if (
+                    creator is None
+                    or manager is None
+                    or not manager.file.p7.upload_input_policy_file
+                ):
+                    raise ForbiddenError("当前部署未开放上传材料尽调")
+                (document,) = prepared.target.snapshot.analysis.documents
+                await authorize_document(session, request, creator, document.doc_id)
+                await reviewed_source(
+                    session,
+                    request,
+                    UploadedDocumentRequest(
+                        doc_id=document.doc_id,
+                        source_sha256=document.file_sha256,
+                        source_version=document.version,
+                    ),
+                )
+                writer = execution_config.get("p7_report_writer")
+                if writer is None:
+                    raise ValidationError("上传年报的尽调需要成文配置、模型用量及调用额度")
+                required_tokens = writer["profile"]["tokens_per_input"]
+                if limits[BudgetDimension.TOKENS] < required_tokens:
+                    raise ValidationError(
+                        f"模型用量上限至少需要 {required_tokens} tokens，才能预留本次成文调用"
+                    )
+
             if (
                 prepared.attribution is not None
                 and not runtime.config.diligence_attribution_enabled
@@ -130,6 +171,7 @@ async def create_run(request: Request, body: CreateRunRequest) -> RunView:
                 execution_config=execution_config,
                 trace_id=get_trace_id(),
                 creator=creator,
+                input_precondition=verify_uploaded_input,
             )
         else:
             if body.workflow is None:

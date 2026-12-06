@@ -1,6 +1,6 @@
 /**
  * 类型化同源请求。只访问本站 `/api/v1`，令牌放在 Authorization header，
- * 不进入 URL、不使用 Cookie、不允许缓存与重定向。
+ * 不进入 URL、不允许缓存与重定向。上传材料交接可携带同源产品会话。
  */
 import { z } from "zod";
 
@@ -14,6 +14,7 @@ export interface RequestOptions {
   signal?: AbortSignal;
   fetchImpl?: typeof fetch;
   baseUrl?: string;
+  productSession?: boolean;
 }
 
 function schemaVersionOf(data: unknown): string | null {
@@ -111,7 +112,7 @@ async function requestJson<T extends z.ZodType>(
       headers,
       body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
       cache: "no-store",
-      credentials: "omit",
+      credentials: options.productSession ? "same-origin" : "omit",
       redirect: "error",
       signal: options.signal,
     });

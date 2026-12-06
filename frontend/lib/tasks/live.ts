@@ -83,6 +83,7 @@ export interface LiveDeps {
   token: string;
   signal: AbortSignal;
   onUpdate: (state: LiveState) => void;
+  previous?: LiveState | null;
   fetchImpl?: typeof fetch;
   baseUrl?: string;
   now?: () => Date;
@@ -222,7 +223,10 @@ export async function runLiveSession(deps: LiveDeps): Promise<void> {
   const maxRetries = deps.maxRetries ?? DEFAULT_MAX_RETRIES;
   const request = { token, signal, fetchImpl, baseUrl: deps.baseUrl };
 
-  let state = initialLiveState(runId);
+  const previous = deps.previous;
+  let state = previous?.runId === runId && !previous.cleared
+    ? { ...previous, stopReason: null, failure: null }
+    : initialLiveState(runId);
   /** 缺号后重连的次数；游标一旦前进就重置，避免无限循环。 */
   let gapReconnects = 0;
 
@@ -412,7 +416,8 @@ export async function runLiveSession(deps: LiveDeps): Promise<void> {
       ),
       created_at: null,
       received_at: markSynced(),
-    };    if (event.event_id <= state.cursor) {
+    };
+    if (event.event_id <= state.cursor) {
       // 重连时服务端会重发已应用事件；按 (run_id, event_id) 去重。
       return "continue";
     }
@@ -448,13 +453,18 @@ export async function runLiveSession(deps: LiveDeps): Promise<void> {
       }
     }
     await applyEvent(event);
+    const p5StepChanged =
+      (event.type === "step_started" || event.type === "step_failed") &&
+      state.snapshot?.steps.some((step) => step.operation === "p5.local@2" && step.step_id === event.payload.step_id);
     if (
       event.type === "run_succeeded" ||
       event.type === "run_failed" ||
       event.type === "run_canceled" ||
       event.type === "cancel_requested" ||
       event.type === "workflow_suspended" ||
-      event.type === "resume_requested"
+      event.type === "resume_requested" ||
+      (state.snapshot?.kind === "due_diligence" &&
+        (event.type === "plan_committed" || event.type === "diligence_artifact_saved" || p5StepChanged))
     ) {
       // 终态/挂起/恢复都以服务端快照为准，不根据事件名猜业务状态。
       const snapshot = await refreshSnapshot();

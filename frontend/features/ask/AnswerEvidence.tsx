@@ -11,6 +11,7 @@ type Locator = {
   bbox: number[] | null;
   row_idx: number | null;
   col_idx: number | null;
+  block_order?: number | null;
   source_anchor: string | null;
 };
 
@@ -68,6 +69,13 @@ export type Answer = {
 
 export type EvidenceSelection = { source: Source; citation?: Citation; pdf: boolean; preferred?: number };
 
+function locatorKind(locator?: Locator): "table_cell" | "narrative" | "page" {
+  if (locator?.row_idx != null && locator.col_idx != null) return "table_cell";
+  return locator?.block_order != null || locator?.source_anchor ? "narrative" : "page";
+}
+
+const locatorLabels = { table_cell: "数值原格", narrative: "段落定位", page: "整页定位" };
+
 const statusLabels: Record<string, string> = {
   sufficient: "证据充分", insufficient: "证据不足", ambiguous: "待澄清", conflicting: "证据冲突",
 };
@@ -100,11 +108,12 @@ export function AnswerEvidence({ answer, onSource }: { answer: Answer; onSource:
       if (!source || !view?.source_refs.includes(ref)) return null;
       const citation = sourceCitation(source, citations);
       const position = preferred[ref];
-      const defaultPage = position === undefined ? null : source.locators[position]?.page_no;
-      const page = defaultPage ?? source.locators.find((locator) => locator.page_no !== null)?.page_no;
+      const locator = source.locators[position ?? 0];
+      const page = locator?.page_no ?? source.locators.find((item) => item.page_no !== null)?.page_no;
       return (
         <button key={ref} className="button button--quiet" type="button" onClick={(event) => onSource({ source, citation, pdf: view.pdf_source_refs.includes(ref), preferred: preferred[ref] }, event.currentTarget)}>
-          {ref} · {ref in preferred ? "数值原格 · " : ""}{page == null ? "查看片段" : `文件第 ${page} 页`}
+          {ref} · {page == null && !locator?.source_anchor ? "查看片段" : locatorLabels[locatorKind(locator)]}
+          {page == null ? "" : ` · 文件第 ${page} 页`}
         </button>
       );
     });
@@ -146,7 +155,7 @@ export function AnswerEvidence({ answer, onSource }: { answer: Answer; onSource:
   );
 }
 
-export function EvidenceReader({ selection, onClose }: { selection: EvidenceSelection; onClose: () => void }) {
+export function EvidenceReader({ selection, onClose, onExpired }: { selection: EvidenceSelection; onClose: () => void; onExpired: () => void }) {
   const { source, citation, pdf } = selection;
   const pages = source.locators.filter((locator) => (locator.page_no ?? 0) > 0);
   const [index, setIndex] = useState(() => Math.max(0, pages.findIndex((page) => page === source.locators[selection.preferred ?? 0])));
@@ -154,6 +163,8 @@ export function EvidenceReader({ selection, onClose }: { selection: EvidenceSele
   const [failed, setFailed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const locator = pages[index];
+  const kind = locatorKind(locator);
+  const bbox = kind === "page" ? null : locator?.bbox ?? null;
   const preferred = source.locators[selection.preferred ?? 0];
   const htmlAnchors = new Set(source.locators.map((location) => location.source_anchor).filter(Boolean));
 
@@ -165,6 +176,10 @@ export function EvidenceReader({ selection, onClose }: { selection: EvidenceSele
     void (async () => {
       try {
         const response = await productPdf(source.doc_id, source.document_hash, controller.signal);
+        if (!controller.signal.aborted && response.status === 401) {
+          onExpired();
+          return;
+        }
         if (response.status !== 200 || response.headers.get("ETag") !== `"${source.document_hash}"` || response.headers.get("Content-Type") !== "application/pdf") {
           throw new Error("PDF unavailable");
         }
@@ -175,11 +190,17 @@ export function EvidenceReader({ selection, onClose }: { selection: EvidenceSele
       }
     })();
     return () => controller.abort();
-  }, [pdf, source.doc_id, source.document_hash]);
+  }, [pdf, source.doc_id, source.document_hash, onExpired]);
 
   return (
-    <aside className="ask-reader" aria-label="来源原文">
+    <aside className="ask-reader" aria-label="来源原文" onKeyDown={(event) => {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        event.preventDefault();
+        onClose();
+      }
+    }}>
       <header><h2 ref={heading} tabIndex={-1}>{source.label}</h2><button type="button" className="button button--quiet" onClick={onClose}>关闭原文</button></header>
+      {locator && <p>{locatorLabels[kind]}{bbox ? "" : " · 无区域坐标"}</p>}
       {citation && <blockquote>{citation.quote}</blockquote>}
       {!pages.length && [...htmlAnchors].map((anchor) => <p key={anchor}><small>源锚点 · {anchor}</small></p>)}
       {!pages.length && preferred?.row_idx != null && preferred.col_idx != null && (
@@ -192,13 +213,13 @@ export function EvidenceReader({ selection, onClose }: { selection: EvidenceSele
         {pages.length > 1 && <label className="ask-field">引文位置
           <select value={index} onChange={(event) => setIndex(Number(event.target.value))}>
             {pages.map((position, positionIndex) => <option key={positionIndex} value={positionIndex}>
-              文件第 {position.page_no} 页{position.row_idx === null ? "" : ` · 行 ${position.row_idx + 1}`}{position.col_idx === null ? "" : ` · 列 ${position.col_idx + 1}`} · 引文 {positionIndex + 1}
+              文件第 {position.page_no} 页 · {locatorLabels[locatorKind(position)]}{position.row_idx === null ? "" : ` · 行 ${position.row_idx + 1}`}{position.col_idx === null ? "" : ` · 列 ${position.col_idx + 1}`} · 引文 {positionIndex + 1}
             </option>)}
           </select>
         </label>}
         <PdfSourceViewer key={index} data={data} source={{
           doc_id: source.doc_id, citation_no: index + 1, page_count: locator.page_no,
-          target: { page_no: locator.page_no, bbox: locator.bbox, precision: locator.bbox ? "region" : "page", kind: locator.col_idx === null ? "page" : "table_cell" },
+          target: { page_no: locator.page_no, bbox, precision: bbox ? "region" : "page", kind },
         }} summary={{ label: source.source_ref, period: "原文引文", value: null, unit: null }} />
       </>}
     </aside>

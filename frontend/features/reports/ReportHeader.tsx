@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 /**
  * 报告首屏：分析对象、报告期间、可用状态与一句结论。
  *
@@ -15,9 +16,11 @@ import { summarizeReport } from "@/lib/reports/summary";
 export function ReportHeader({
   payload,
   documentNames = [],
+  delivery,
 }: {
   payload: ReportViewPayload;
   documentNames?: DocumentName[];
+  delivery?: { runId: string; version: number; hasReader: boolean };
 }) {
   const scope = payload.analysis_scope;
   const summary = summarizeReport(payload);
@@ -57,12 +60,25 @@ export function ReportHeader({
 
   return (
     <>
-      <header className="report-heading">
+      <header className="v1-page-header report-heading">
+        <div>
+          <p className="page-kicker">{delivery?.hasReader === false ? "PUBLISHED WORKSHEET" : "PUBLISHED REPORT"}</p>
+          <h1 className="report-title" id="report-title">{delivery?.hasReader === false ? "规则核查底稿" : "财务尽调报告"}</h1>
+          <p><span className="visually-hidden">分析对象 </span>{name ?? "本报告未记录企业名称"} · <span className="visually-hidden">报告期间 </span>{periodText(primary)} · {delivery ? `版本 ${delivery.version} · ` : ""}{SCOPE_LABELS[scope.scope]} · {scope.currency}</p>
+        </div>
+        {delivery ? <div className="page-header__actions">
+          <Link className="button" href={`/tasks/${delivery.runId}`}>返回任务</Link>
+          <Link className="button" href={`/approvals?run_id=${delivery.runId}#signoffs-title`}>查看签核</Link>
+        </div> : null}
+      </header>
+      <section className="report-delivery-summary" aria-label="范围与覆盖">
+        <span className={`badge badge--${summary.unassessedItems ? "warning" : "ok"}`}>{summary.unassessedItems ? "已发布 · 部分未评估" : "已发布"}</span>
+        <h2>{findingsText}{summary.unassessedItems ? "，部分检查缺少评估条件" : ""}</h2>
+        <p className="report-lede">{resultText}。{cannotText}</p>
+        <details className="report-coverage">
+          <summary>覆盖统计与说明</summary>
         <div className="report-heading__top">
           <div className="report-heading__identity">
-            <h1 className="report-title" id="report-title">
-              财务尽调报告
-            </h1>
             <dl className="report-meta">
               <div className="report-meta__item">
                 <dt>分析对象</dt>
@@ -87,25 +103,8 @@ export function ReportHeader({
               </div>
             </dl>
           </div>
-          <div className="report-badges">
-            <span
-              className={`badge badge--${summary.status === "completed" ? "ok" : "warning"}`}
-            >
-              <span className="visually-hidden">
-                报告状态：{summary.status === "completed" ? "完整" : "降级"}。{" "}
-              </span>
-              {summary.status === "completed" ? "分析已完成" : "部分分析未完成"}
-            </span>
-            <span className="badge badge--note">已发布</span>
-          </div>
         </div>
 
-        <p className="report-lede">
-          {resultText}，{findingsText}。{cannotText}
-        </p>
-
-        <details className="report-coverage">
-          <summary>覆盖统计与说明</summary>
           {name ? (
             <p className="report-name-source">名称取自本报告使用的申报文件。</p>
           ) : null}
@@ -148,7 +147,7 @@ export function ReportHeader({
               : "报告状态为降级（部分分析未完成）：部分检查因缺少判断标准、输入或合格核验证据而未评估。"}
           </p>
         </details>
-      </header>
+      </section>
     </>
   );
 }

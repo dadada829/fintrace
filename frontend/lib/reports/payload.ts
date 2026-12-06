@@ -274,7 +274,7 @@ export type DocumentRef = z.infer<typeof documentRefSchema>;
 export const subjectNameSchema = z.object({
   schema_version: z.literal("p5-subject-name-v1"),
   name: z.string().min(1).max(256),
-  source: z.literal("sec-registrant-name"),
+  source: z.enum(["sec-registrant-name", "ifrs-entity-name", "cn-pdf-issuer-name"]),
   document_sha256: sha256,
 });
 export type SubjectName = z.infer<typeof subjectNameSchema>;

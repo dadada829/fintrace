@@ -117,7 +117,12 @@ async def list_documents(request: Request) -> dict[str, Any]:
         ).all()
         return {
             "documents": [
-                {"doc_id": str(d.doc_id), "filename": d.filename, "source_sha256": d.file_hash}
+                {
+                    "doc_id": str(d.doc_id),
+                    "filename": d.filename,
+                    "source_sha256": d.file_hash,
+                    "source_version": d.version,
+                }
                 for d in rows
             ]
         }

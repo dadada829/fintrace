@@ -23,11 +23,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  devIndicators: false,
   reactStrictMode: true,
-  async redirects() {
-    // 根路径直接进入任务页；放在路由层，避免被页面内的认证门挡住。
-    return [{ source: "/", destination: "/tasks", permanent: false }];
-  },
   async rewrites() {
     return [{ source: "/api/v1/:path*", destination: `${apiOrigin}/api/v1/:path*` }];
   },

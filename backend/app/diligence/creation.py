@@ -1,6 +1,7 @@
 """Trusted prepared-input reference -> atomic idempotent run creation."""
 
 import hashlib
+from collections.abc import Awaitable, Callable
 from typing import Any
 from uuid import UUID
 
@@ -49,6 +50,7 @@ async def create_diligence(
     execution_config: dict[str, Any],
     trace_id: str | None = None,
     creator: Principal | None = None,
+    input_precondition: Callable[[AsyncSession], Awaitable[None]] | None = None,
 ) -> Run:
     if creator is not None:
         # 创建幂等键按认证主体隔离；匿名旧入口保留原命名空间。
@@ -105,6 +107,8 @@ async def create_diligence(
             budget_limits=budget_limits,
             expected_inputs=inputs,
         )
+        if input_precondition is not None:
+            await input_precondition(session)
 
     return await core.create_run(
         factory,

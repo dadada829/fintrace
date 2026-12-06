@@ -185,13 +185,12 @@ export function AcquisitionDetail({ id }: { id: string }) {
   }
 
   const job = data?.job;
+  const originalSelected = job ? Boolean(job.confirmation) || data?.candidates.selection?.status === "selected" : false;
   return (
     <section aria-labelledby="acquisition-detail-title">
-      <Link href="/acquisitions" className="acquisition-back">
-        返回年报获取
-      </Link>
-      <header className="page-header">
+      <header className="v1-page-header">
         <div>
+          <p className="page-kicker">OFFICIAL SOURCES</p>
           <h1 id="acquisition-detail-title">
             {job
               ? `${job.issuer_name} ${job.intent.fiscal_year} 年年度报告`
@@ -204,6 +203,8 @@ export function AcquisitionDetail({ id }: { id: string }) {
             </p>
           ) : null}
         </div>
+        <div className="page-header__actions">
+        <Link href="/acquisitions" className="button">返回财报与获取</Link>
         <button
           className="button"
           type="button"
@@ -211,6 +212,7 @@ export function AcquisitionDetail({ id }: { id: string }) {
         >
           刷新进度
         </button>
+        </div>
       </header>
       <AcquisitionError error={error} />
       {!data && !error ? <p role="status">正在读取获取进度…</p> : null}
@@ -243,6 +245,8 @@ export function AcquisitionDetail({ id }: { id: string }) {
               信息截止 {formatDateTime(job.intent.as_of)} · 提交于{" "}
               {formatDateTime(job.created_at)}
             </p>
+            {originalSelected ? <p><span className="badge badge--ok">已选原件</span>{job.access_granted
+              ? <span className="badge badge--ok">已摄取并核对报告身份</span> : null}</p> : null}
             {notice ? <p role="status">{notice}</p> : null}
             <AcquisitionError error={commandError} />
             {pendingCommand ? (
@@ -308,10 +312,10 @@ export function AcquisitionDetail({ id }: { id: string }) {
                   >
                     <legend className="sr-only">选择年报全文</legend>
                     {data.candidates.eligible.map((candidate) => (
-                      <label
-                        className="input-option"
+                      <div
                         key={`${candidate.candidate_id}:${candidate.source_record_sha256}`}
                       >
+                      <label className="input-option">
                         <input
                           type="radio"
                           name="candidate"
@@ -324,10 +328,15 @@ export function AcquisitionDetail({ id }: { id: string }) {
                             披露日期 {candidate.disclosed_at.slice(0, 10)} ·{" "}
                             {candidate.revision_kind === "revised"
                               ? "来源标记为修订版"
-                              : "原始披露"}
+                              : "原始披露"} · {candidate.source_id === "cninfo" ? "巨潮资讯" : "来源未标注"}
                           </span>
                         </span>
                       </label>
+                      {candidate.source_id === "cninfo" && /^(?:[A-Za-z0-9_-]+\/)+[A-Za-z0-9_.-]+\.pdf$/i.test(candidate.attachment_id) ? (
+                        <a className="button button--small" target="_blank" rel="noopener noreferrer"
+                          href={`https://static.cninfo.com.cn/${candidate.attachment_id}`}>打开候选原件</a>
+                      ) : null}
+                      </div>
                     ))}
                   </fieldset>
                   <label className="acquisition-reason">
@@ -373,9 +382,14 @@ export function AcquisitionDetail({ id }: { id: string }) {
                   ? "原件已可用"
                   : "原件已保留，来源暂不可用"}
               </h2>
-              <p>
-                已核对报告所属公司、财年与全文身份。财务事实和检索索引尚未因此就绪。
-              </p>
+              <p>已选原件并完成解析与报告身份核对。本次官方获取只负责摄取原件。</p>
+              <p>索引、事实和问答授权请在财报处理页核对。尽调登记请在创建尽调时核对。</p>
+              {job.consumption_allowed && job.doc_id ? (
+                <div className="actions">
+                  <Link className="button" href={`/acquisitions/import?doc=${job.doc_id}`}>核对授权与处理状态</Link>
+                  <Link className="button" href="/tasks/new">准备尽调材料</Link>
+                </div>
+              ) : null}
               {!job.consumption_allowed ? (
                 <p role="status">
                   来源恢复前，暂停通过本次获取进行新的消费；原有独立授权不受影响。

@@ -1,239 +1,162 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { StatusView } from "@/components/StatusView";
 import { ApiError, isApiError } from "@/lib/api/errors";
 import { listRuns } from "@/lib/api/runs";
-import { runStatusSchema, type RunStatus, type RunSummary } from "@/lib/api/schemas";
+import type { RunStatus, RunSummary } from "@/lib/api/schemas";
 import { useSessionStore } from "@/lib/auth/session";
-import { RUN_STATUS_LABELS, runKindLabel } from "@/lib/ui/labels";
-import { stateForError, type ViewState } from "@/lib/ui/states";
+import { formatDateTime } from "@/lib/ui/format";
+import { reportReadAccessLabel, runKindLabel } from "@/lib/ui/labels";
+import { stateForError } from "@/lib/ui/states";
 
-import { RunTable } from "./RunTable";
+import { RunStatusBadge } from "./RunStatusBadge";
+import { TaskRun } from "./TaskRun";
 
-const PAGE_SIZE = 100;
-const KINDS = ["due_diligence", "linear_audit", "governed_tools"] as const;
-type ReportFilter = "all" | "yes" | "no";
+const GROUPS = [
+  { label: "全部", statuses: [undefined] },
+  { label: "进行中", statuses: ["pending", "running"] },
+  { label: "需处理", statuses: ["running", "failed", "canceled"] },
+  { label: "已完成", statuses: ["succeeded"] },
+] as const satisfies readonly { label: string; statuses: readonly (RunStatus | undefined)[] }[];
 
-type Load =
-  | { phase: "loading" }
-  | { phase: "ready"; items: RunSummary[]; nextCursor: string | null }
-  | { phase: "error"; state: ViewState; error: ApiError };
+type Group = (typeof GROUPS)[number];
 
-function asApiError(error: unknown): ApiError {
-  return isApiError(error)
-    ? error
-    : new ApiError({ kind: "unavailable", message: "页面处理响应时出错" });
+type Query = { status?: RunStatus; cursor?: string };
+type Result = { key: string; items: RunSummary[]; queries: Query[] };
+
+function mergeRows(previous: RunSummary[], next: RunSummary[]): RunSummary[] {
+  const rows = new Map(previous.map((run) => [run.run_id, run]));
+  for (const run of next) rows.set(run.run_id, run);
+  return [...rows.values()].sort((a, b) => b.created_at.localeCompare(a.created_at) || b.run_id.localeCompare(a.run_id));
 }
 
 export function RunList() {
   const store = useSessionStore();
-  const filterId = useId();
-  const [status, setStatus] = useState<RunStatus | "">("");
-  const [kind, setKind] = useState<string>("");
-  const [reportFilter, setReportFilter] = useState<ReportFilter>("all");
-  const [reloadKey, setReloadKey] = useState(0);
-  // 结果绑定产生它的查询键；键变化（过滤/重试）时视为加载中，旧结果不再展示。
-  const queryKey = `${status}|${kind}|${reportFilter}|${reloadKey}`;
-  const reportAvailable =
-    reportFilter === "all" ? undefined : reportFilter === "yes" ? true : false;
-  const [result, setResult] = useState<{ key: string; load: Load } | null>(null);
-  const [moreState, setMoreState] = useState<{
-    key: string;
-    busy: boolean;
-    error: ApiError | null;
-  } | null>(null);
-  const load: Load = useMemo(
-    () => (result?.key === queryKey ? result.load : { phase: "loading" }),
-    [result, queryKey],
-  );
-  const more =
-    moreState?.key === queryKey ? moreState : { key: queryKey, busy: false, error: null };
-  const setLoad = useCallback(
-    (update: Load | ((current: Load) => Load)) =>
-      setResult((current) => {
-        const base: Load = current?.key === queryKey ? current.load : { phase: "loading" };
-        return { key: queryKey, load: typeof update === "function" ? update(base) : update };
-      }),
-    [queryKey],
-  );
-  const setMore = useCallback(
-    (value: { busy: boolean; error: ApiError | null }) =>
-      setMoreState({ key: queryKey, ...value }),
-    [queryKey],
-  );
+  const [group, setGroup] = useState<Group>(GROUPS[0]);
+  const [revision, setRevision] = useState(0);
+  const [selection, setSelection] = useState<string | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [failure, setFailure] = useState<{ key: string; error: ApiError } | null>(null);
+  const [more, setMore] = useState<string | null>(null);
+  const key = `${group.label}:${revision}`;
+  const data = result?.key === key ? result : null;
+  const error = failure?.key === key ? failure.error : null;
+  const viewState = error ? stateForError(error) : null;
+  const selected = data?.items.find((item) => item.run_id === selection) ?? data?.items[0];
 
   useEffect(() => {
-    // 过滤条件变化或重试时重新从第一页读取；旧请求在清理时中止，迟到响应被丢弃。
     const controller = new AbortController();
-    store
-      .run(
-        (session) =>
-          listRuns(
-            {
-              status: status || undefined,
-              kind: kind || undefined,
-              reportAvailable,
-              limit: PAGE_SIZE,
-            },
-            session,
-          ),
-        controller.signal,
-      )
-      .then((page) =>
-        setLoad({ phase: "ready", items: page.items, nextCursor: page.next_cursor ?? null }),
-      )
-      .catch((error: unknown) => {
-        const apiError = asApiError(error);
-        const state = stateForError(apiError);
-        if (state) setLoad({ phase: "error", state, error: apiError });
-      });
+    const statuses = group.statuses;
+    void read(statuses.map((status) => ({ status })));
+    async function read(queries: Query[]) {
+      try {
+        const page = await store.run((session) => fetchPages(queries, group, session), controller.signal);
+        setResult({ key, ...page });
+      } catch (cause) {
+        if (!controller.signal.aborted) setFailure({ key, error: asApiError(cause) });
+      }
+    }
     return () => controller.abort();
-  }, [store, status, kind, reportAvailable, setLoad]);
 
-  const loadMore = useCallback(() => {
-    if (load.phase !== "ready" || !load.nextCursor) return;
-    const cursor = load.nextCursor;
-    setMore({ busy: true, error: null });
-    store
-      .run((session) =>
-        listRuns(
-          {
-            status: status || undefined,
-            kind: kind || undefined,
-            reportAvailable,
-            cursor,
-            limit: PAGE_SIZE,
-          },
-          session,
-        ),
-      )
-      .then((page) => {
-        setLoad((current) => {
-          if (current.phase !== "ready" || current.nextCursor !== cursor) return current;
-          const seen = new Set(current.items.map((item) => item.run_id));
-          const appended = page.items.filter((item) => !seen.has(item.run_id));
-          return {
-            phase: "ready",
-            items: [...current.items, ...appended],
-            nextCursor: page.next_cursor ?? null,
-          };
-        });
-        setMore({ busy: false, error: null });
-      })
-      .catch((error: unknown) => {
-        const apiError = asApiError(error);
-        if (apiError.kind !== "aborted") setMore({ busy: false, error: apiError });
-      });
-  }, [load, status, kind, reportAvailable, store, setLoad, setMore]);
+  }, [store, group, key]);
 
-  const retry = useCallback(() => setReloadKey((key) => key + 1), []);
-  const kindId = `${filterId}-kind`;
-  const reportId = `${filterId}-report`;
+  async function loadMore() {
+    if (!data?.queries.length || more === key) return;
+    setMore(key);
+    setFailure(null);
+    try {
+      const page = await store.run((session) => fetchPages(data.queries, group, session));
+      setResult((prior) => prior?.key === key ? {
+        key,
+        items: mergeRows(prior.items, page.items),
+        queries: page.queries,
+      } : prior);
+    } catch (cause) {
+      setFailure({ key, error: asApiError(cause) });
+    } finally {
+      setMore((prior) => prior === key ? null : prior);
+    }
+  }
 
   return (
-    <section className="tasks-page" aria-labelledby={`${filterId}-title`}>
-      <div className="page-header">
+    <section className="tasks-page" aria-labelledby="tasks-title">
+      <header className="v1-page-header">
         <div>
-          <h1 id={`${filterId}-title`}>任务</h1>
-          <p className="page-description">发起财务分析、跟踪进度，完成后在这里阅读报告。</p>
+          <p className="page-kicker">DUE DILIGENCE WORKSPACE</p>
+          <h1 id="tasks-title">任务与报告</h1>
+          <p className="page-description">跟踪尽调进度、处理异常，查看已交付的报告。</p>
         </div>
-        <div className="page-header__actions">
-          <Link className="button button--primary" href="/tasks/new">
-            创建任务
-          </Link>
-        </div>
-      </div>
-
-      <div className="filters task-filters" role="group" aria-label="筛选任务">
-        <div className="filter-field">
-          <label htmlFor={filterId}>执行状态</label>
-          <select
-            id={filterId}
-            value={status}
-            onChange={(event) => {
-              const parsed = runStatusSchema.safeParse(event.target.value);
-              setStatus(parsed.success ? parsed.data : "");
-            }}
-          >
-            <option value="">全部</option>
-            {runStatusSchema.options.map((value) => (
-              <option key={value} value={value}>
-                {RUN_STATUS_LABELS[value]}
-              </option>
+        <Link className="button button--primary" href="/tasks/new">＋ 创建尽调</Link>
+      </header>
+      <div className="task-workbench">
+        <section className="panel task-list-panel" aria-labelledby="task-list-title">
+          <header className="task-panel-header">
+            <h2 id="task-list-title">尽调任务</h2>
+            <div className="actions">
+              {data ? <span className="badge badge--note">{data.items.length} 条</span> : null}
+              <button type="button" className="button button--small" onClick={() => setRevision((value) => value + 1)}>刷新</button>
+            </div>
+          </header>
+          <div className="task-view-switch" role="group" aria-label="按任务状态筛选">
+            {GROUPS.map((option) => (
+              <button type="button" className="button button--small" key={option.label} aria-pressed={group === option}
+                onClick={() => { setGroup(option); setSelection(null); }}>{option.label}</button>
             ))}
-          </select>
-        </div>
-        <div className="filter-field">
-          <label htmlFor={kindId}>任务类型</label>
-          <select id={kindId} value={kind} onChange={(event) => setKind(event.target.value)}>
-            <option value="">全部</option>
-            {KINDS.map((value) => (
-              <option key={value} value={value}>
-                {runKindLabel(value)}
-              </option>
+          </div>
+          <label className="task-search">
+            <span className="visually-hidden">搜索公司、代码或财年</span>
+            <input type="search" placeholder="搜索公司、代码或财年" disabled />
+            <small className="muted">任务接口暂未提供公司、代码或财年查询。</small>
+          </label>
+          {!data && !error ? <StatusView state="loading" /> : null}
+          {error && viewState ? <StatusView state={viewState} detail={error.message} traceId={error.traceId}
+            onRetry={data ? loadMore : () => setRevision((value) => value + 1)} /> : null}
+          {data && data.items.length === 0 ? (
+            <p role="status" className="muted">{data.queries.length ? "已载入的记录暂无匹配，可继续加载。" : "没有匹配的尽调任务。"}</p>
+          ) : null}
+          <ul className="task-card-list">
+            {data?.items.map((run) => (
+              <li key={run.run_id}>
+                <button className="task-card-row" type="button" aria-pressed={run.run_id === selected?.run_id}
+                  onClick={() => setSelection(run.run_id)}>
+                  <span className="task-glyph" aria-hidden="true">财</span>
+                  <span><strong>{runKindLabel(run.kind)}</strong><small>{formatDateTime(run.created_at)} · {run.run_id.slice(0, 8)}</small></span>
+                  <RunStatusBadge status={run.status} />
+                  <small className="task-card-report">报告 · {reportReadAccessLabel(run.report_read_access)}</small>
+                </button>
+              </li>
             ))}
-          </select>
-        </div>
-        <div className="filter-field">
-          <label htmlFor={reportId}>报告</label>
-          <select
-            id={reportId}
-            value={reportFilter}
-            onChange={(event) => {
-              const value = event.target.value;
-              setReportFilter(value === "yes" || value === "no" ? value : "all");
-            }}
-          >
-            <option value="all">全部</option>
-            <option value="yes">已发布报告</option>
-            <option value="no">未发布报告</option>
-          </select>
-        </div>
-        <button type="button" className="button" onClick={retry}>
-          刷新
-        </button>
+          </ul>
+          {data?.queries.length ? <button type="button" className="button" disabled={more === key} onClick={() => void loadMore()}>
+            {more === key ? "加载中…" : "加载更多"}
+          </button> : null}
+        </section>
+        {selected ? <TaskRun key={selected.run_id} runId={selected.run_id} embedded /> : (
+          <section className="panel task-empty-detail" aria-label="任务详情">
+            <h2>交付概览</h2><p className="muted">选择任务后查看报告状态与执行进度。</p>
+          </section>
+        )}
       </div>
-
-      {load.phase === "loading" ? <StatusView state="loading" /> : null}
-      {load.phase === "error" ? (
-        <StatusView
-          state={load.state}
-          detail={load.error.message}
-          traceId={load.error.traceId}
-          onRetry={retry}
-        />
-      ) : null}
-      {load.phase === "ready" && load.items.length === 0 ? <StatusView state="empty" /> : null}
-      {load.phase === "ready" && load.items.length > 0 ? (
-        <>
-          <p className="task-list-count" role="status">
-            当前显示 {load.items.length} 个任务{load.nextCursor ? "，可继续加载" : ""}。
-          </p>
-          <RunTable items={load.items} statusLabels={RUN_STATUS_LABELS} />
-          {more.error && stateForError(more.error) ? (
-            <StatusView
-              state={stateForError(more.error) ?? "unavailable"}
-              detail={more.error.message}
-              traceId={more.error.traceId}
-              onRetry={loadMore}
-            />
-          ) : null}
-          {load.nextCursor ? (
-            <button
-              type="button"
-              className="button"
-              onClick={loadMore}
-              disabled={more.busy}
-              aria-busy={more.busy}
-            >
-              {more.busy ? "加载中…" : "加载更多"}
-            </button>
-          ) : null}
-        </>
-      ) : null}
     </section>
   );
+}
+
+function asApiError(error: unknown): ApiError {
+  return isApiError(error) ? error : new ApiError({ kind: "unavailable", message: "任务记录暂时无法读取。" });
+}
+
+async function fetchPages(queries: Query[], group: Group, session: Parameters<typeof listRuns>[1]) {
+  const pages = await Promise.all(queries.map(async (query) => ({
+    status: query.status,
+    page: await listRuns({ ...query, kind: "due_diligence", limit: 40 }, session),
+  })));
+  return {
+    items: mergeRows([], pages.flatMap(({ page }) => page.items).filter((run) =>
+      group.label !== "需处理" || run.status !== "running" || run.workflow_phase === "suspended" || Boolean(run.cancel_requested_at),
+    )),
+    queries: pages.flatMap(({ page, status }) => page.next_cursor ? [{ status, cursor: page.next_cursor }] : []),
+  };
 }

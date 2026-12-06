@@ -1,4 +1,4 @@
-const apiPrefix = "/api/v1";
+import { API_PREFIX } from "@/lib/api/client";
 
 export class ProductError extends Error {
   constructor(message: string, readonly status: number) {
@@ -6,17 +6,20 @@ export class ProductError extends Error {
   }
 }
 
-export async function productApi<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  const response = await fetch(apiPrefix + path, {
+export async function productApi<T>(path: string, method = "GET", body?: unknown, signal?: AbortSignal): Promise<T> {
+  const multipart = body instanceof FormData;
+  const response = await fetch(API_PREFIX + path, {
     method,
     credentials: "same-origin",
     cache: "no-store",
     headers: {
       "X-FinTrace-Answer-View": "1",
       ...(method === "GET" ? {} : { "X-FinTrace-Request": "1" }),
-      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(body === undefined || multipart ? {} : { "Content-Type": "application/json" }),
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: multipart ? body : body === undefined ? undefined : JSON.stringify(body),
+    signal,
+    redirect: "error",
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok || payload?.code !== "OK") {
@@ -26,7 +29,7 @@ export async function productApi<T>(path: string, method = "GET", body?: unknown
 }
 
 export function productPdf(docId: string, sha256: string, signal: AbortSignal) {
-  return fetch(`${apiPrefix}/product-documents/${encodeURIComponent(docId)}/source-pdf?${new URLSearchParams({ sha256 })}`, {
+  return fetch(`${API_PREFIX}/product-documents/${encodeURIComponent(docId)}/source-pdf?${new URLSearchParams({ sha256 })}`, {
     credentials: "same-origin",
     cache: "no-store",
     signal,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 /**
  * 单个已核实发现：断言、严重度、证据强度、关联命题、数值与证据引用。
  */
@@ -9,6 +10,7 @@ import {
   claimAnchorId,
   claimNumberLabel,
   findingAnchorId,
+  formulaLabel,
   type ReportIndexes,
 } from "@/lib/reports/business";
 import {
@@ -16,20 +18,26 @@ import {
   HYPOTHESIS_STATUS_LABELS,
   SEVERITY_LABELS,
   SEVERITY_TONES,
+  valueText,
 } from "@/lib/reports/labels";
-import type { FindingView, HypothesisView } from "@/lib/reports/payload";
+import type { ClaimPayload, DocumentRef, FindingView, HypothesisView } from "@/lib/reports/payload";
+import { ClaimDetails } from "./ClaimDetails";
 
 export function FindingCard({
   finding,
   number,
   hypothesis,
   indexes,
+  r06,
 }: {
   finding: FindingView;
   number: number;
   hypothesis?: HypothesisView;
   indexes: ReportIndexes;
+  r06?: { runId: string; nameByDoc: Map<string, string | null>; documents: DocumentRef[]; claims: ClaimPayload[] };
 }) {
+  const [showInputs, setShowInputs] = useState(false);
+  const check = r06?.claims.find((claim) => claim.formula_id === "p5-rule:R06:growth_divergence") ?? r06?.claims[0];
   return (
     <article
       className="report-card"
@@ -58,10 +66,27 @@ export function FindingCard({
           对应命题：{hypothesis.statement}（{HYPOTHESIS_STATUS_LABELS[hypothesis.status]}）
         </p>
       ) : null}
+      {finding.verified && hypothesis?.kind === "observation" ? (
+        <p className="report-note">已核实的是财务观察。成因的核实情况见待核实事项及其证据。</p>
+      ) : null}
       {!finding.verified ? (
         <p className="report-note">
           该断言未核实，不作为已核实发现；重大断言须留作待核实命题。
         </p>
+      ) : null}
+
+      {r06?.claims.length ? (
+        <details className="report-block" onToggle={(event) => setShowInputs(event.currentTarget.open)}>
+          <summary>查看 R06 数值与计算原格</summary>
+          {r06.claims.map((claim) => (
+            <div key={claim.claim_id} className="report-block">
+              <p><strong>{formulaLabel(claim.formula_id)}</strong> · {valueText(claim.value, claim.unit, claim.currency)}</p>
+            </div>
+          ))}
+          {showInputs && check ? <ClaimDetails runId={r06.runId} claimId={check.claim_id}
+            claimNumber={indexes.claimNumber.get(check.claim_id)!}
+            documents={r06.documents} citationNumbers={indexes.citationNumber} nameByDoc={r06.nameByDoc} /> : null}
+        </details>
       ) : null}
 
       <div className="report-block">

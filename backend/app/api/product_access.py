@@ -140,24 +140,32 @@ class ProductAccessMiddleware(BaseHTTPMiddleware):
         # 仅新增明确经过 P7 治理认证的产品路由；它们使用治理令牌并在服务端映射读权。
         # 其余原产品控制面仍走下面的产品令牌及文档检查。
         p7_path = "/".join(route)
-        if bool(getattr(request.app.state, "p7_enabled", False)) and (
-            request.method == "GET" and p7_path == "p7/preparation-options"
-        ):
-            return await call_next(request)
-        if bool(getattr(request.app.state, "preparation_enabled", False)) and (
-            (
-                request.method == "GET"
-                and p7_path in {"p7/preparation-options", "p7/inputs", "p7/runs"}
+        if bool(getattr(request.app.state, "p7_enabled", False)):
+            p7_read = request.method == "GET" and (
+                p7_path in {"p7/preparation-options", "p7/inputs", "p7/report-writer", "p7/runs"}
+                or re.fullmatch(r"p7/signoffs/[0-9a-f-]{36}", p7_path)
+                or re.fullmatch(
+                    r"p7/runs/[0-9a-f-]{36}(?:/(?:events|stream|report|cost)"
+                    r"|/replay(?:/(?:page|attempts))?"
+                    r"|/(?:citations|claims)/[0-9a-f-]{36}"
+                    r"|/sources/[0-9a-f-]{36}/(?:file|pdf|html|text))?",
+                    p7_path,
+                )
             )
-            or (request.method == "POST" and p7_path in {"p7/preparations", "p7/runs"})
+            if p7_read or (
+                request.method == "POST" and p7_path in {"p7/inputs/from-document", "p7/runs"}
+            ):
+                request.state.product_access_entry = self.registry.authenticate(
+                    request.cookies.get("fintrace_product", "")
+                )
+                return await call_next(request)
+        if bool(getattr(request.app.state, "preparation_enabled", False)) and (
+            (request.method == "GET" and p7_path == "p7/preparation-options")
+            or (request.method == "POST" and p7_path == "p7/preparations")
             or (request.method == "GET" and re.fullmatch(r"p7/preparations/[0-9a-f-]{36}", p7_path))
             or (
                 request.method == "POST"
                 and re.fullmatch(r"p7/preparations/[0-9a-f-]{36}/(?:confirm|start)", p7_path)
-            )
-            or (
-                request.method == "GET"
-                and re.fullmatch(r"p7/runs/[0-9a-f-]{36}(?:/(?:events|report|cost))?", p7_path)
             )
         ):
             return await call_next(request)

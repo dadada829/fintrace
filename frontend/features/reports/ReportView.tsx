@@ -10,6 +10,7 @@ import { useMemo } from "react";
 import { ZodError } from "zod";
 
 import { StatusView } from "@/components/StatusView";
+import { useStudyCard } from "@/components/StudyContext";
 import type { ReportDocument } from "@/lib/api/schemas";
 import {
   isSupportedReportPayloadVersion,
@@ -37,6 +38,10 @@ export function ReportView({ report }: { report: ReportDocument }) {
       return { kind: "invalid" };
     }
   }, [report.payload]);
+  const scope = parsed.kind === "ok" ? parsed.data.report.analysis_scope : null;
+  const latest = scope?.periods.reduce((end, period) => period.end > end ? period.end : end, "");
+  useStudyCard(scope?.subject_name?.name,
+    latest ? `截至 ${latest} · 版本 ${report.version}` : `版本 ${report.version}`);
 
   if (parsed.kind !== "ok") {
     return (
@@ -61,7 +66,9 @@ export function ReportView({ report }: { report: ReportDocument }) {
 
   return (
     <div className="report-view">
-      <ReportHeader payload={parsed.data.report} documentNames={report.document_names} />
+      <ReportHeader payload={parsed.data.report} documentNames={report.document_names} delivery={{
+        runId: report.source_run_id, version: report.version, hasReader: Boolean(parsed.data.reader),
+      }} />
       <ReportPayload
         payload={parsed.data}
         runId={report.source_run_id}

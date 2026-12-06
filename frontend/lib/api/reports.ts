@@ -7,7 +7,7 @@
  */
 import { z } from "zod";
 
-import { apiGet, apiGetBytes } from "./client";
+import { apiGet, apiGetBytes, apiPost } from "./client";
 import type { RequestOptions } from "./client";
 import type {
   CitationView,
@@ -22,6 +22,7 @@ import {
   citationViewSchema,
   claimDocumentSchema,
   inputListPageSchema,
+  inputSummarySchema,
   reportDocumentSchema,
   sourceHtmlSchema,
   sourcePdfSchema,
@@ -34,6 +35,29 @@ import {
 export async function fetchInputs(options: RequestOptions): Promise<InputSummary[]> {
   const page = await apiGet("/p7/inputs", inputListPageSchema, options);
   return page.items;
+}
+
+export const uploadedSourceSchema = z.object({
+  doc_id: z.uuid(), source_sha256: z.string().regex(/^[a-f0-9]{64}$/), source_version: z.number().int().positive(),
+});
+export type UploadedSource = z.infer<typeof uploadedSourceSchema>;
+
+const uploadedInputSchema = z.object({
+  input: inputSummarySchema,
+  source: uploadedSourceSchema,
+  filename: z.string().nullable(),
+  ticker: z.string(),
+  fiscal_year: z.number().int(),
+});
+export type UploadedInput = z.infer<typeof uploadedInputSchema>;
+
+export function registerUploadedInput(source: UploadedSource, options: RequestOptions): Promise<UploadedInput> {
+  return apiPost("/p7/inputs/from-document", source, uploadedInputSchema, { ...options, productSession: true });
+}
+
+export async function isReportWriterConfigured(options: RequestOptions): Promise<boolean> {
+  const { configured } = await apiGet("/p7/report-writer", z.object({ configured: z.boolean() }), options);
+  return configured;
 }
 
 /**

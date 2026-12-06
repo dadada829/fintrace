@@ -147,13 +147,6 @@ export default function ReportPage() {
 
   return (
     <div className="report">
-      <nav className="breadcrumb" aria-label="位置">
-        <Link href="/tasks">任务</Link>
-        <span aria-hidden="true">/</span>
-        <Link href={`/tasks/${runId}`}>任务详情</Link>
-        <span aria-hidden="true">/</span>
-        <span>报告</span>
-      </nav>
       <article aria-labelledby="report-title">
         <ReportView report={load.report} />
       </article>

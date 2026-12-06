@@ -57,7 +57,7 @@ export function LiveIndicator({
       ) : null}
       {canReconnect ? (
         <button type="button" className="button button--small" onClick={onReconnect}>
-          重新连接
+          继续接收事件
         </button>
       ) : null}
     </div>

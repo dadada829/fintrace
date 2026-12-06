@@ -3,6 +3,7 @@
  * 重点：状态/阶段/事件/操作只来自服务端字段；失败与空态不互相冒充。
  */
 import { createElement } from "react";
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -11,11 +12,13 @@ import { LiveIndicator } from "@/features/tasks/LiveIndicator";
 import { RunActions } from "@/features/tasks/RunActions";
 import { StepsTable } from "@/features/tasks/StepsTable";
 import { TaskHeader } from "@/features/tasks/TaskHeader";
+import { DeliveryOverview } from "@/features/tasks/TaskDetail";
 import { WorkflowPanel } from "@/features/tasks/WorkflowPanel";
 import { ApiError } from "@/lib/api/errors";
 import type { RunSnapshot } from "@/lib/api/schemas";
 import type { LiveState } from "@/lib/tasks/live";
 import { initialLiveState } from "@/lib/tasks/live";
+import { parseReportPayload } from "@/lib/reports/payload";
 
 const NOW = "2026-11-04T10:00:00+00:00";
 
@@ -104,31 +107,32 @@ describe("任务详情渲染", () => {
     expect(html).not.toContain("阅读已发布报告");
   });
 
-  it("头部显示服务端状态与未发布说明，不给出会失败的链接", () => {
+  it("执行中的任务显示状态，不给出正式报告入口", () => {
     const html = render(createElement(TaskHeader, { snapshot: snapshot() }));
     expect(html).toContain("执行中");
     expect(html).toContain("财务尽调");
-    expect(html).toContain("尚未发布");
     expect(html).not.toContain("/reports/");
+    const overview = render(createElement(DeliveryOverview, { snapshot: snapshot(), delivery: null }));
+    expect(overview).toContain("尚未发布");
+    expect(overview).not.toContain("/reports/");
   });
 
-  it("已发布报告给出阅读入口", () => {
-    const html = render(
-      createElement(TaskHeader, {
-        snapshot: snapshot({
-          report: {
-            state: "published",
-            readable: true,
-            read_access: "granted",
-            version: 2,
-            artifact_id: "33333333-3333-4333-8333-333333333333",
-            published_sha256: "a".repeat(64),
-          },
-        }),
-      }),
-    );
-    expect(html).toContain("/reports/8a1d5f7c-0d1e-4a3b-9c2f-6b5a4d3e2f10");
-    expect(html).toContain("阅读已发布报告");
+  it("已发布但无 reader 的历史产物只给底稿入口", () => {
+    const payload = parseReportPayload(JSON.parse(readFileSync(new URL("./fixtures/p5-report-v3-dev.json", import.meta.url), "utf-8")));
+    const current = snapshot({
+      status: "succeeded",
+      report: { state: "published", readable: true, read_access: "granted", version: 2 },
+    });
+    const overview = render(createElement(DeliveryOverview, { snapshot: current, delivery: { phase: "ready", payload } }));
+    expect(overview).toContain("/reports/8a1d5f7c-0d1e-4a3b-9c2f-6b5a4d3e2f10");
+    expect(overview).toContain("查看规则底稿");
+    expect(overview).not.toContain("打开报告");
+    const failed = render(createElement(DeliveryOverview, {
+      snapshot: current,
+      delivery: { phase: "error", message: "正文校验失败" },
+    }));
+    expect(failed).toContain("正文校验失败");
+    expect(failed).not.toContain("/reports/");
   });
 
   it("工作流阶段与阻塞原因按服务端字段展示", () => {
@@ -236,7 +240,7 @@ describe("任务详情渲染", () => {
       }),
     );
     expect(running).toContain("取消任务");
-    expect(running).toContain("恢复任务");
+    expect(running).toContain("恢复后台任务");
 
     const terminal = render(
       createElement(RunActions, {
@@ -248,7 +252,7 @@ describe("任务详情渲染", () => {
     );
     expect(terminal).toContain("已进入终态，没有可用的写操作");
     expect(terminal).not.toContain("取消任务");
-    expect(terminal).not.toContain("恢复任务");
+    expect(terminal).not.toContain("恢复后台任务");
   });
 
   it("已登记取消时按钮禁用并说明等待收敛", () => {

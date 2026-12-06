@@ -20,7 +20,7 @@ function capped(value: string, suggestion: bigint): string {
 }
 
 /** Visible, finite defaults, always bounded by the selected input's server allowance. */
-export function suggestedBudget(input: InputSummary, mode: ReportMode): TaskBudget {
+export function suggestedBudget(input: Pick<InputSummary, "budget_limits">, mode: ReportMode): TaskBudget {
   return {
     tokens: mode === "model" ? capped(input.budget_limits.tokens, 30000n) : "0",
     tool_calls: mode === "model" ? capped(input.budget_limits.tool_calls, 1n) : "0",
@@ -30,6 +30,6 @@ export function suggestedBudget(input: InputSummary, mode: ReportMode): TaskBudg
 
 export function modelBudgetError(mode: ReportMode, budget: TaskBudget): string | null {
   return mode === "model" && (!positive(budget.tokens) || !positive(budget.tool_calls))
-    ? "生成报告正文需要模型用量和调用次数都大于 0。请选择有可用额度的材料，或改为仅做规则检查。"
+    ? "生成报告正文需要模型用量和调用次数都大于 0。请选择有可用额度的材料。"
     : null;
 }

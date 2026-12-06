@@ -107,7 +107,7 @@ export function RunActions({
             disabled={pending !== null}
             aria-busy={pending === "resume"}
           >
-            {pending === "resume" ? "提交中…" : "恢复任务"}
+            {pending === "resume" ? "提交中…" : "恢复后台任务"}
           </button>
         ) : null}
       </div>

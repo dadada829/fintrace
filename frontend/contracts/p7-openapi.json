@@ -1233,6 +1233,180 @@
         "title": "ApiResponse[SourceTextView]",
         "type": "object"
       },
+      "ApiResponse_UploadedInputReview_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UploadedInputReview"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[UploadedInputReview]",
+        "type": "object"
+      },
+      "ApiResponse_dict_": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null",
+            "title": "Data"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[dict]",
+        "type": "object"
+      },
+      "ApiResponse_dict_str__bool__": {
+        "properties": {
+          "code": {
+            "description": "错误码，成功固定为 OK",
+            "title": "Code",
+            "type": "string"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "boolean"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "业务数据，失败时为 null",
+            "title": "Data"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "结构化补充信息（已脱敏），仅失败时可能出现",
+            "title": "Details"
+          },
+          "message": {
+            "description": "人类可读的简短说明",
+            "title": "Message",
+            "type": "string"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "全链路追踪 ID，与后端日志一致",
+            "title": "Trace Id"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiResponse[dict[str, bool]]",
+        "type": "object"
+      },
       "ApprovalCallView": {
         "additionalProperties": false,
         "properties": {
@@ -3538,6 +3712,52 @@
         "title": "PlanStepRequest",
         "type": "object"
       },
+      "PreparationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "fiscal_year": {
+            "maximum": 2200.0,
+            "minimum": 1900.0,
+            "title": "Fiscal Year",
+            "type": "integer"
+          },
+          "issuer": {
+            "pattern": "^(sec-cik:[1-9][0-9]{0,9}|lei:[A-Z0-9]{18}[0-9]{2}|cn-(sse|szse|bse):[0-9]{6})$",
+            "title": "Issuer",
+            "type": "string"
+          },
+          "mode": {
+            "const": "financial-six-checks-v1",
+            "default": "financial-six-checks-v1",
+            "title": "Mode",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id",
+          "issuer",
+          "fiscal_year"
+        ],
+        "title": "PreparationRequest",
+        "type": "object"
+      },
       "ReplayAttemptsPage": {
         "additionalProperties": false,
         "properties": {
@@ -5676,6 +5896,27 @@
         "title": "SourceTextView",
         "type": "object"
       },
+      "StartRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "budget_limits": {
+            "additionalProperties": true,
+            "title": "Budget Limits",
+            "type": "object"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "budget_limits"
+        ],
+        "title": "StartRequest",
+        "type": "object"
+      },
       "StepState": {
         "additionalProperties": false,
         "properties": {
@@ -5747,6 +5988,71 @@
           "attempt"
         ],
         "title": "StepState",
+        "type": "object"
+      },
+      "UploadedDocumentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "doc_id": {
+            "format": "uuid",
+            "title": "Doc Id",
+            "type": "string"
+          },
+          "source_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Sha256",
+            "type": "string"
+          },
+          "source_version": {
+            "minimum": 1.0,
+            "title": "Source Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "doc_id",
+          "source_sha256",
+          "source_version"
+        ],
+        "title": "UploadedDocumentRequest",
+        "type": "object"
+      },
+      "UploadedInputReview": {
+        "properties": {
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "fiscal_year": {
+            "title": "Fiscal Year",
+            "type": "integer"
+          },
+          "input": {
+            "$ref": "#/components/schemas/InputSummaryView"
+          },
+          "source": {
+            "$ref": "#/components/schemas/UploadedDocumentRequest"
+          },
+          "ticker": {
+            "title": "Ticker",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "source",
+          "filename",
+          "ticker",
+          "fiscal_year"
+        ],
+        "title": "UploadedInputReview",
         "type": "object"
       },
       "ValidationError": {
@@ -5822,6 +6128,63 @@
           "goal"
         ],
         "title": "WorkflowRequest",
+        "type": "object"
+      },
+      "app__preparation__contracts__ConfirmRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          },
+          "evidence_revision": {
+            "anyOf": [
+              {
+                "maximum": 2.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Revision"
+          },
+          "evidence_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Evidence Sha256",
+            "type": "string"
+          },
+          "item_id": {
+            "enum": [
+              "document_selection",
+              "authorization",
+              "evidence_revision",
+              "acquisition_candidate"
+            ],
+            "title": "Item Id",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "item_id",
+          "evidence_sha256"
+        ],
+        "title": "ConfirmRequest",
         "type": "object"
       }
     }
@@ -5976,6 +6339,279 @@
           }
         },
         "summary": "P7 当前主体可用的已登记输入与预算天花板",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/inputs/from-document": {
+      "post": {
+        "operationId": "uploaded_input_endpoint_api_v1_p7_inputs_from_document_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadedDocumentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_UploadedInputReview_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "登记同一份已授权并通过审核的上传年报",
+        "tags": [
+          "p7"
+        ]
+      }
+    },
+    "/api/v1/p7/preparation-options": {
+      "get": {
+        "operationId": "options_api_v1_p7_preparation_options_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Options",
+        "tags": [
+          "preparation"
+        ]
+      }
+    },
+    "/api/v1/p7/preparations": {
+      "post": {
+        "operationId": "create_api_v1_p7_preparations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreparationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create",
+        "tags": [
+          "preparation"
+        ]
+      }
+    },
+    "/api/v1/p7/preparations/{preparation_id}": {
+      "get": {
+        "operationId": "get_preparation_api_v1_p7_preparations__preparation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preparation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Preparation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Preparation",
+        "tags": [
+          "preparation"
+        ]
+      }
+    },
+    "/api/v1/p7/preparations/{preparation_id}/confirm": {
+      "post": {
+        "operationId": "confirm_api_v1_p7_preparations__preparation_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preparation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Preparation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__preparation__contracts__ConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm",
+        "tags": [
+          "preparation"
+        ]
+      }
+    },
+    "/api/v1/p7/preparations/{preparation_id}/start": {
+      "post": {
+        "operationId": "start_api_v1_p7_preparations__preparation_id__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preparation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Preparation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RunView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start",
+        "tags": [
+          "preparation"
+        ]
+      }
+    },
+    "/api/v1/p7/report-writer": {
+      "get": {
+        "operationId": "report_writer_endpoint_api_v1_p7_report_writer_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_dict_str__bool__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "P7 成文是否已配置",
         "tags": [
           "p7"
         ]

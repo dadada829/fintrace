@@ -120,9 +120,13 @@ function resultSentence(payload: ReportViewPayload, summary: ReturnType<typeof s
 export function FindingsList({
   payload,
   indexes,
+  runId,
+  nameByDoc,
 }: {
   payload: ReportViewPayload;
   indexes: ReportIndexes;
+  runId?: string;
+  nameByDoc?: Map<string, string | null>;
 }) {
   const summary = summarizeReport(payload);
   const findingById = new Map(payload.findings.map((finding) => [finding.finding_id, finding]));
@@ -227,6 +231,13 @@ export function FindingsList({
                 number={number}
                 hypothesis={hypothesisById.get(finding.hypothesis_id)}
                 indexes={indexes}
+                r06={runId && nameByDoc ? {
+                  runId,
+                  nameByDoc,
+                  documents: payload.analysis_scope.documents,
+                  claims: payload.claims.filter((claim) => finding.claim_ids.includes(claim.claim_id) &&
+                    claim.formula_id?.startsWith("p5-rule:R06:")),
+                } : undefined}
               />
             );
           })}

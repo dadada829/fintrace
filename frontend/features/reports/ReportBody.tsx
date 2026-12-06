@@ -24,6 +24,15 @@ import type {
   ReaderView,
 } from "@/lib/reports/payload";
 
+export const READER_CHAPTERS = {
+  scope: { label: "范围与材料", kicker: "SCOPE" },
+  executive_summary: { label: "执行摘要", kicker: "SUMMARY" },
+  financial_analysis: { label: "财务表现", kicker: "FINANCIALS" },
+  checks_and_findings: { label: "检查与发现", kicker: "CHECKS" },
+  unresolved: { label: "待补材料", kicker: "OPEN ITEMS" },
+  methodology: { label: "方法与限制", kicker: "METHOD" },
+};
+
 function ParagraphEvidence({
   paragraph,
   indexes,
@@ -105,15 +114,18 @@ function ParagraphEvidence({
 
 function ReaderSection({
   section,
+  number,
   indexes,
   metricNumber,
 }: {
   section: ReaderSectionView;
+  number: number;
   indexes: ReportIndexes;
   metricNumber: Map<string, number>;
 }) {
   return (
     <section className="report-body__section" id={readerSectionAnchorId(section.key)}>
+      <p className="page-kicker">{String(number).padStart(2, "0")} / {READER_CHAPTERS[section.key].kicker}</p>
       <h3>{section.title}</h3>
       {section.paragraphs.map((paragraph, index) => (
         <div className="report-body__paragraph" key={`${section.key}-${index}`}>
@@ -146,10 +158,7 @@ export function ReportBody({
           <span className="badge badge--warning">正文未生成</span>
         </div>
         <p className="report-note report-note--warning">
-          本报告提供规则检查结果，尚未生成连贯的报告正文。你仍可阅读下方的检查结果、财务数值和原文证据。
-        </p>
-        <p className="report-note">
-          如需报告正文，请在“创建任务”中选择“分析并生成报告正文”，并确认模型用量额度。
+          这份已发布底稿提供规则检查结果、财务数值和原文证据。没有可阅读的模型正文。
         </p>
       </section>
     );
@@ -161,11 +170,12 @@ export function ReportBody({
 
   return (
     <section className="report-section" id="report-body" aria-labelledby="report-body-title">
-      <div className="report-section__head">
-        <h2 className="report-section__title" id="report-body-title">
-          报告正文
-        </h2>
-        <span className="badge badge--ok">正文已生成</span>
+      <div className="report-reader-notice">
+        <div className="report-section__head">
+          <h2 className="report-section__title" id="report-body-title">报告正文</h2>
+          <span className="badge badge--ok">正文已生成</span>
+        </div>
+        <p className="report-reader-note">正文已通过服务端校验。可展开各段依据，核对已登记的数字、计算和原文。</p>
       </div>
 
       {reader.generation.prompt_version === "p7-report-writer-prompt-v1" ? (
@@ -178,15 +188,12 @@ export function ReportBody({
         </p>
       ) : null}
 
-      <p className="report-lede report-body__lede">
-        阅读分析结论与财务变化。每段下方的“查看本段依据”可展开数值、计算和原文核查入口。
-      </p>
-
       <div className="report-body">
-        {reader.sections.map((section) => (
+        {reader.sections.map((section, index) => (
           <ReaderSection
             key={section.key}
             section={section}
+            number={index + 1}
             indexes={indexes}
             metricNumber={metricNumber}
           />

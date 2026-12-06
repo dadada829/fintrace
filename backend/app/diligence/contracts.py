@@ -121,7 +121,7 @@ class SubjectNameSnapshot(FrozenContract):
 
     schema_version: Literal["p5-subject-name-v1"] = "p5-subject-name-v1"
     name: str = Field(min_length=1, max_length=256)
-    source: Literal["sec-registrant-name", "ifrs-entity-name"]
+    source: Literal["sec-registrant-name", "ifrs-entity-name", "cn-pdf-issuer-name"]
     document_sha256: Sha256
 
     @model_validator(mode="after")
@@ -160,8 +160,11 @@ class AnalysisScope(FrozenContract):
             ]
             if len(matched) != 1:
                 raise ValueError("企业名称必须绑定本范围内唯一冻结文件")
-            if matched[0].source_kind != "html_filing":
-                raise ValueError("申报主体名称只能绑定 HTML 申报文件")
+            expected_kind = (
+                "native_pdf" if self.subject_name.source == "cn-pdf-issuer-name" else "html_filing"
+            )
+            if matched[0].source_kind != expected_kind:
+                raise ValueError("申报主体名称与冻结文件格式不一致")
         object.__setattr__(self, "periods", tuple(sorted(self.periods, key=lambda p: p.sha256)))
         object.__setattr__(
             self, "documents", tuple(sorted(self.documents, key=lambda d: str(d.doc_id)))

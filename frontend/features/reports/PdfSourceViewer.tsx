@@ -416,7 +416,7 @@ export function PdfSourceViewer({ source, data, summary }: Props) {
       </div>
 
       <div className="pdf-summary" aria-label="目标摘要">
-        <span className="pdf-target-chip">目标区域</span>
+        <span className="pdf-target-chip">{box && !boxUnavailable ? "目标区域" : "目标页"}</span>
         <strong>{summary.label}</strong>
         <span>· {summary.period}</span>
         {summary.value ? (

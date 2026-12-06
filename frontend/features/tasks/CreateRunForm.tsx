@@ -10,7 +10,6 @@ import {
   hasModelAllowance,
   modelBudgetError,
   suggestedBudget,
-  type ReportMode,
   type TaskBudget,
 } from "@/lib/tasks/create-options";
 
@@ -52,21 +51,23 @@ export function CreateRunForm({
   inputs,
   onSubmit,
   onCreated,
+  writerProblem,
 }: {
   inputs: InputSummary[];
   onSubmit: (input: CreateRunInput) => Promise<SubmitResult>;
   onCreated: (runId: string) => void;
+  writerProblem?: string | null;
 }) {
   const preferred = inputs.find((item) => item.subject_name && hasModelAllowance(item)) ??
     inputs.find(hasModelAllowance) ?? inputs[0];
   const [selected, setSelected] = useState(preferred?.input_sha256 ?? "");
-  const [mode, setMode] = useState<ReportMode>("model");
   const [budget, setBudget] = useState<TaskBudget>(() => preferred
     ? suggestedBudget(preferred, "model")
     : { tokens: "0", tool_calls: "0", replans: "0" });
   const [requestId, setRequestId] = useState<string | null>(null);
   const [phase, setPhase] = useState<"idle" | "submitting" | "accepted">("idle");
   const [validation, setValidation] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
 
   const input = inputs.find((item) => item.input_sha256 === selected) ?? null;
@@ -74,6 +75,7 @@ export function CreateRunForm({
 
   function validate(): string | null {
     if (!input) return "请选择一个已登记输入。";
+    if (!confirmed) return "请确认所选材料、期间和用量上限。";
     for (const dimension of DIMENSIONS) {
       const raw = budget[dimension.key].trim();
       if (!/^\d+$/.test(raw)) return `${dimension.label} 必须是非负十进制整数。`;
@@ -82,7 +84,7 @@ export function CreateRunForm({
         return `${dimension.label} 超过该输入的服务端上限 ${ceilingText}。`;
       }
     }
-    return modelBudgetError(mode, budget);
+    return modelBudgetError("model", budget) ?? writerProblem ?? null;
   }
 
   async function submit(): Promise<void> {
@@ -121,16 +123,10 @@ export function CreateRunForm({
   const retryable = failure?.kind === "network" || failure?.kind === "unavailable";
   const locked = phase !== "idle" || (retryable && requestId !== null);
 
-  function changeMode(next: ReportMode) {
-    setMode(next);
-    if (input) setBudget(suggestedBudget(input, next));
-    setValidation(null);
-  }
-
   return (
     <form
       className="create-form"
-      aria-labelledby="create-title"
+      aria-labelledby="registered-title"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
@@ -152,7 +148,8 @@ export function CreateRunForm({
                 checked={selected === item.input_sha256}
                 onChange={() => {
                   setSelected(item.input_sha256);
-                  setBudget(suggestedBudget(item, mode));
+                  setBudget(suggestedBudget(item, "model"));
+                  setConfirmed(false);
                   setValidation(null);
                 }}
               />
@@ -165,8 +162,8 @@ export function CreateRunForm({
                   期间 {periods || "未提供"} · {item.document_count} 份文件
                 </span>
                 <span className="input-option__meta">
-                  {hasModelAllowance(item) ? "有模型调用额度" : "当前仅支持规则检查"}
-                  {" · 材料编号 "}{item.input_sha256.slice(0, 10)}
+                  {hasModelAllowance(item) ? "有模型调用额度" : "缺少成文额度"}
+                  {" · 材料编号 "}{item.input_sha256.slice(0, 10)} · 授权版本 {item.grant_version}
                 </span>
               </span>
             </label>
@@ -185,30 +182,16 @@ export function CreateRunForm({
         </details>
       ) : null}
 
+      <div className="create-review" aria-label="本次交付说明">
+        <p className="page-kicker">交付内容</p>
+        <strong>生成财务尽调报告</strong>
+        <p>按已登记范围完成检查，正文通过服务端校验后发布。</p>
+      </div>
+      <details className="create-budget">
+      <summary>查看预算与校验要求</summary>
       <fieldset className="fieldset" disabled={locked}>
-        <legend>2. 选择交付内容</legend>
-        <label className="input-option">
-          <input type="radio" name="report-mode" value="model" checked={mode === "model"} onChange={() => changeMode("model")} />
-          <span className="input-option__body">
-            <strong>分析并生成报告正文</strong>
-            <span className="muted">请求后台模型整理摘要、财务变化、检查结果和待补材料，完成后可在线阅读。</span>
-          </span>
-        </label>
-        <label className="input-option">
-          <input type="radio" name="report-mode" value="rules" checked={mode === "rules"} onChange={() => changeMode("rules")} />
-          <span className="input-option__body">
-            <strong>仅做规则检查</strong>
-            <span className="muted">查看数值、勾稽结果和证据，不生成连贯的报告正文，不调用成文模型。</span>
-          </span>
-        </label>
-      </fieldset>
-
-      <fieldset className="fieldset" disabled={locked}>
-        <legend>3. 确认用量上限</legend>
-        <p className="muted">以下是本次任务最多允许使用的额度，不是费用报价。实际用量在任务完成后查看。</p>
-        {mode === "model" && input && !hasModelAllowance(input) ? (
-          <p className="notice notice--warning" role="status">这份材料没有模型调用额度。请选择其他材料，或切换为“仅做规则检查”。</p>
-        ) : null}
+        <legend>2. 确认成文与用量上限</legend>
+        <p className="muted">交付目标为通过服务端校验并发布的模型正文。实际用量可在任务页查看。</p>
         <div className="budget-grid">
           {DIMENSIONS.map((dimension) => (
             <label className="budget-field" key={dimension.key}>
@@ -223,10 +206,10 @@ export function CreateRunForm({
                 inputMode="numeric"
                 autoComplete="off"
                 value={budget[dimension.key]}
-                readOnly={mode === "rules" && dimension.key !== "replans"}
                 onChange={(event) => {
                   setBudget((current) => ({ ...current, [dimension.key]: event.target.value }));
                   setValidation(null);
+                  setConfirmed(false);
                 }}
                 aria-describedby={`budget-${dimension.key}-hint`}
               />
@@ -237,12 +220,13 @@ export function CreateRunForm({
           ))}
         </div>
       </fieldset>
+      </details>
 
-      <div className="create-review" aria-label="本次交付说明">
-        <strong>{mode === "model" ? "本次请求：财务分析与报告正文" : "本次请求：规则检查结果"}</strong>
-        <p>分析对象：{input?.subject_name ?? "企业名称未登记"}。材料不足的部分会在结果中说明；任务执行完成不代表全部尽调事项已完成。</p>
-        {mode === "model" ? <p className="muted">模型用量上限 {budget.tokens} tokens · 调用上限 {budget.tool_calls} 次。生成仍需后台模型配置可用，额度不足可能导致任务失败。</p> : null}
-      </div>
+      <p className="muted">模型用量上限 {budget.tokens} tokens · 调用上限 {budget.tool_calls} 次。</p>
+      {input && !hasModelAllowance(input) ? (
+        <p className="notice notice--warning" role="status">这份材料缺少模型或调用额度。请选择有成文额度的材料，或请管理员调整授权。</p>
+      ) : null}
+      <label><input type="checkbox" checked={confirmed} disabled={locked} onChange={(event) => setConfirmed(event.target.checked)} /> 已确认材料、期间和用量上限</label>
 
       {validation ? (
         <p className="notice notice--warning" role="alert">
@@ -270,12 +254,12 @@ export function CreateRunForm({
       ) : null}
 
       <div className="actions">
-        <button type="submit" className="button button--primary" disabled={phase !== "idle"}>
+        <button type="submit" className="button button--primary" disabled={phase !== "idle" || !confirmed || !!writerProblem || !input || !hasModelAllowance(input)}>
           {phase === "submitting"
             ? "提交中…"
             : retryable && requestId
               ? "核对创建结果"
-              : mode === "model" ? "开始分析并生成报告" : "开始规则检查"}
+              : "开始分析并生成报告"}
         </button>
         <Link className="button" href="/tasks">
           返回任务列表

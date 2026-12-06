@@ -19,6 +19,7 @@ export const MARKET_LABELS = {
   "cn-bse": "北京证券交易所",
 };
 export function acquisitionStatus(job: Acquisition): string {
+  if (job.stage === "not_found") return STAGES.not_found!;
   if (job.run_status === "failed") return "获取失败";
   if (job.run_status === "canceled") return "已取消";
   if (job.cancel_requested) return "正在取消";

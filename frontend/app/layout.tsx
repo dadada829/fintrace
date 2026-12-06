@@ -5,6 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { SessionProvider } from "@/lib/auth/session";
 
 import "./globals.css";
+import "./v1.css";
 
 export const metadata: Metadata = {
   title: "FinTrace 尽调工作台",
