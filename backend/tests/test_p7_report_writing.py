@@ -9,6 +9,7 @@ import pytest
 
 from app.diligence.action import DiligenceAction
 from app.diligence.analysis import analyze_diligence
+from app.diligence.contracts import Finding, Hypothesis, RuleOutcome
 from app.diligence.creation import create_diligence
 from app.diligence.report_writing import (
     ReaderDocument,
@@ -210,6 +211,89 @@ def test_prompt_uses_registered_percentage_point_display():
     assert change["display"] == "0.70 个百分点"
     assert change["unit"] == "percentage_point"
     assert "不能写成“X%”" in system
+
+
+def test_prompt_exposes_reader_refs_and_keeps_rule_measures_out_of_drafts():
+    bundle = inputs()
+    report = analyze_diligence(bundle)
+    hypothesis = Hypothesis(
+        hypothesis_id=uuid4(),
+        revision=1,
+        predecessor_sha256=None,
+        kind="observation",
+        statement="待核查观察",
+        status="open",
+        evidence=(),
+        reason="等待证据",
+    )
+    finding = Finding(
+        finding_id=uuid4(),
+        hypothesis_id=hypothesis.hypothesis_id,
+        assertion=hypothesis.statement,
+        severity="low",
+        evidence_strength="insufficient",
+        verified=False,
+        claim_ids=(),
+        citation_ids=(),
+    )
+    report = report.model_copy(update={"hypotheses": (hypothesis,), "findings": (finding,)})
+    system, payload = build_writing_prompt(report, bundle)
+    _, legacy_payload = build_writing_prompt(report, bundle, legacy_evidence=True)
+    pack = json.loads(payload)
+    legacy = json.loads(legacy_payload)
+    aliases = {item["ref"] for item in pack["hypotheses"]}
+    assert legacy["hypotheses"] and len(aliases) == len(legacy["hypotheses"])
+    assert all(item["hypothesis_id"] not in payload for item in legacy["hypotheses"])
+    assert all(item["hypothesis_ref"] in aliases for item in pack["findings"])
+    assert any(rule["measures"] for rule in legacy["rules"])
+    assert all("measures" not in rule for rule in pack["rules"])
+    assert "未评估不能写成未触发" in system
+
+
+@pytest.mark.parametrize(
+    ("statement", "rejected"),
+    [
+        ("收入成本毛利勾稽缺少毛利数据，未触发。", True),
+        ("R04未触发。", True),
+        ("收入成本毛利勾稽缺少毛利数据，尚未评估。", False),
+        ("R04 未评估，R01 在现有证据范围内未触发。", False),
+        ("R04 缺少毛利数据，无法判断是否未触发。", False),
+    ],
+)
+def test_unassessed_rule_cannot_be_reported_as_clear(statement, rejected):
+    bundle = inputs()
+    report = analyze_diligence(bundle)
+    report = report.model_copy(
+        update={
+            "rules": tuple(
+                rule.model_copy(
+                    update={
+                        "outcome": RuleOutcome.UNASSESSED,
+                        "reason": "missing_input",
+                        "measures": (),
+                    }
+                )
+                if rule.code == "R04"
+                else rule
+                for rule in report.rules
+            )
+        }
+    )
+    metrics = build_metrics(report, bundle)
+    paragraph = ReaderParagraph(
+        text="本次按冻结材料核查合并财务报表。" + statement, rule_codes=("R04", "R01")
+    )
+    arguments = {
+        "report": report,
+        "inputs": bundle,
+        "metrics": metrics,
+        "allowed_numbers": _number_set(report, metrics),
+    }
+    if rejected:
+        with pytest.raises(ValueError, match=r"规则状态与证据不符.*R04"):
+            _validate_text(paragraph, **arguments)
+    else:
+        _validate_text(paragraph, **arguments)
 
 
 @pytest.mark.parametrize("direction,valid", [("减少", True), ("增加", False), ("变化为", False)])

@@ -572,7 +572,7 @@ def _ref_maps(report: DiligenceAnalysis, inputs: DiligenceInputs) -> dict[str, d
     }
 
 
-def _rule_rows(report: DiligenceAnalysis) -> tuple[dict[str, Any], ...]:
+def _rule_rows(report: DiligenceAnalysis, *, include_measures: bool) -> tuple[dict[str, Any], ...]:
     titles = {rule.code: rule.title for rule in rule_catalog()}
     return tuple(
         {
@@ -582,10 +582,16 @@ def _rule_rows(report: DiligenceAnalysis) -> tuple[dict[str, Any], ...]:
             "outcome": rule.outcome.value,
             "reason": rule.reason,
             "explanation": rule.explanation,
-            "measures": [
-                {"name": measure.name, "value": str(measure.value), "unit": measure.unit}
-                for measure in rule.measures
-            ],
+            **(
+                {
+                    "measures": [
+                        {"name": measure.name, "value": str(measure.value), "unit": measure.unit}
+                        for measure in rule.measures
+                    ]
+                }
+                if include_measures
+                else {}
+            ),
         }
         for rule in report.rules
     )
@@ -608,7 +614,9 @@ def _limitations(report: DiligenceAnalysis) -> tuple[str, ...]:
     return tuple(rows)
 
 
-def build_writing_prompt(report: DiligenceAnalysis, inputs: DiligenceInputs) -> tuple[str, str]:
+def build_writing_prompt(
+    report: DiligenceAnalysis, inputs: DiligenceInputs, *, legacy_evidence: bool = False
+) -> tuple[str, str]:
     refs = _ref_maps(report, inputs)
     claim_rows = _claim_rows(report, inputs)
     metrics = build_metrics(report, inputs)
@@ -671,9 +679,41 @@ def build_writing_prompt(report: DiligenceAnalysis, inputs: DiligenceInputs) -> 
             }
             for metric in metrics
         ],
-        "rules": _rule_rows(report),
-        "findings": [finding.model_dump(mode="json") for finding in report.findings],
-        "hypotheses": [hypothesis.model_dump(mode="json") for hypothesis in report.hypotheses],
+        "rules": _rule_rows(report, include_measures=legacy_evidence),
+        "findings": [finding.model_dump(mode="json") for finding in report.findings]
+        if legacy_evidence
+        else [
+            {
+                "hypothesis_ref": refs["hypotheses"][finding.hypothesis_id],
+                "assertion": finding.assertion,
+                "severity": finding.severity,
+                "evidence_strength": finding.evidence_strength,
+                "verified": finding.verified,
+                "claim_refs": [refs["claims"][key] for key in finding.claim_ids],
+                "citation_refs": [refs["citations"][key] for key in finding.citation_ids],
+            }
+            for finding in report.findings
+        ],
+        "hypotheses": [hypothesis.model_dump(mode="json") for hypothesis in report.hypotheses]
+        if legacy_evidence
+        else [
+            {
+                "ref": refs["hypotheses"][item.hypothesis_id],
+                "kind": item.kind,
+                "statement": item.statement,
+                "status": item.status.value,
+                "reason": item.reason,
+                "evidence": [
+                    {
+                        "polarity": evidence.polarity,
+                        "judgment": evidence.judgment,
+                        "citation_refs": [refs["citations"][key] for key in evidence.citation_ids],
+                    }
+                    for evidence in item.evidence
+                ],
+            }
+            for item in report.hypotheses
+        ],
         "gaps": [
             {
                 "token": gap,
@@ -705,21 +745,37 @@ def build_writing_prompt(report: DiligenceAnalysis, inputs: DiligenceInputs) -> 
         "两项数值相等时只能写持平或不变，不能写增长或下降。"
         "每个财务数值必须出现在该段引用的 claim_refs 或 metric_refs 中，不能借用其他期间的数值。"
         "规则陈述引用 rule_codes。"
-        "规则未触发只能写成“在现有标准和证据范围内未触发”，不能写成“无风险”；"
-        "未评估、证据不足不能写成反证。成因只能作为待核实事项，不能写成已确认事实。"
-        "不要输出 Markdown、HTML、代码块或表格，只输出一个 JSON 对象。"
-        "不要使用 consolidated、million、claims、metrics、gaps、limitations、unassessed、"
-        "degraded、findings、outcome clear、unqualified_evidence、policy_unconfigured 等内部术语；"
-        "金额写成“X 百万美元”或“X 美元”，不要写成 million USD。"
-        "输出结构："
-        '{"sections":[{"key":"scope|executive_summary|financial_analysis|checks_and_findings|'
-        'unresolved|methodology","paragraphs":[{"text":"中文段落","claim_refs":["c001"],'
-        '"metric_refs":["m01"],"citation_refs":["q01"],"rule_codes":["R04"],'
-        '"hypothesis_refs":[]}]}]}。'
-        "六个 key 必须各出现一次且按上述顺序；每节 1-4 段；每段 60-800 字。"
-        "executive_summary 和 checks_and_findings 至少各有一段引用 claim 或 metric；"
-        "scope 要写明对象、期间、口径、币种和材料范围；unresolved 要写明缺什么材料或标准。"
-        f"章节要求：{json.dumps(SECTION_REQUIREMENTS, ensure_ascii=False)}"
+        + (
+            ""
+            if legacy_evidence
+            else (
+                "仅在本段描述该事项本身时，将 hypotheses 中对应的 ref 放入 hypothesis_refs；"
+                "没有对应 ref 就留空。"
+                "已核实的观察不能作为成因已确认的依据，不得写内部事项编号。"
+                "rule_codes 只支持描述规则结论和未评估原因。"
+                "规则中间计算、背离差额或政策阈值若没有对应的"
+                "正文数值引用，只写非数值的规则结论，不自行换算、补算或借同值的其他引用。"
+                "每条规则必须按所述期间的 outcome 陈述；未评估不能写成未触发。"
+            )
+        )
+        + (
+            "规则未触发只能写成“在现有标准和证据范围内未触发”，不能写成“无风险”；"
+            "未评估、证据不足不能写成反证。成因只能作为待核实事项，不能写成已确认事实。"
+            "不要输出 Markdown、HTML、代码块或表格，只输出一个 JSON 对象。"
+            "不要使用 consolidated、million、claims、metrics、gaps、limitations、unassessed、"
+            "degraded、findings、outcome clear、unqualified_evidence、"
+            "policy_unconfigured 等内部术语；"
+            "金额写成“X 百万美元”或“X 美元”，不要写成 million USD。"
+            "输出结构："
+            '{"sections":[{"key":"scope|executive_summary|financial_analysis|checks_and_findings|'
+            'unresolved|methodology","paragraphs":[{"text":"中文段落","claim_refs":["c001"],'
+            '"metric_refs":["m01"],"citation_refs":["q01"],"rule_codes":["R04"],'
+            '"hypothesis_refs":[]}]}]}。'
+            "六个 key 必须各出现一次且按上述顺序；每节 1-4 段；每段 60-800 字。"
+            "executive_summary 和 checks_and_findings 至少各有一段引用 claim 或 metric；"
+            "scope 要写明对象、期间、口径、币种和材料范围；unresolved 要写明缺什么材料或标准。"
+            f"章节要求：{json.dumps(SECTION_REQUIREMENTS, ensure_ascii=False)}"
+        )
     )
     user = json.dumps(pack, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return system, user
@@ -997,6 +1053,39 @@ def _metric_comparisons(
     return rows
 
 
+def _validate_unassessed_rule_conclusions(text: str, report: DiligenceAnalysis) -> None:
+    if "未触发" not in text:
+        return
+    outcomes: dict[str, set[str]] = defaultdict(set)
+    for rule in report.rules:
+        outcomes[rule.code].add(rule.outcome.value)
+    unassessed = {code for code, states in outcomes.items() if states == {"unassessed"}}
+    if not unassessed:
+        return
+
+    names = {rule.title: rule.code for rule in rule_catalog()}
+    rule_mentions = r"(?<![A-Za-z0-9])R\d{2}(?![A-Za-z0-9])|" + "|".join(
+        map(re.escape, sorted(names, key=len, reverse=True))
+    )
+    for clause in re.split(r"[。；;！？\n]", text):
+        for conclusion in re.finditer("未触发", clause):
+            prefix = clause[: conclusion.start()]
+            mentions = list(re.finditer(rule_mentions, prefix))
+            if not mentions:
+                continue
+            mention = mentions[-1]
+            code = names.get(mention.group(), mention.group())
+            # A rule with both evaluated and unevaluated periods needs explicit temporal
+            # disambiguation. Only reject a conclusion unavailable in every recorded period.
+            qualifier = prefix[mention.end() :]
+            negated = RISK_NEGATION.search(qualifier) or re.search(
+                r"(?:不能|无法|尚不能|未能)(?:据此)?(?:判断|确认|认定|判定)(?:是否|为)?\s*$",
+                qualifier,
+            )
+            if code in unassessed and not negated:
+                raise ValueError(f"正文规则状态与证据不符：{code} 未评估，不能写成未触发")
+
+
 def _validate_text(
     paragraph: ReaderParagraph,
     *,
@@ -1058,6 +1147,8 @@ def _validate_text(
                 raise ValueError("正文把未触发或未评估写成无风险")
     if any(phrase in text for phrase in CAUSAL_OVERREACH) and not paragraph.hypothesis_ids:
         raise ValueError("正文把未经核实的成因写成已确认事实")
+    if evidence_binding:
+        _validate_unassessed_rule_conclusions(text, report)
     if not legacy:
         comparisons, annual_cash = _claim_comparisons(paragraph.claim_ids, report, inputs)
         known = {item[0] for item in comparisons}
