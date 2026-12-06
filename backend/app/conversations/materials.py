@@ -31,6 +31,11 @@ _STOCK_SHORT_NAME_ROW = re.compile(
     r"(?:股票|证券)代码\s*[:：]?\s*([0-9]{6})",
     re.IGNORECASE,
 )
+_COVER_STOCK_SHORT_NAME_ROW = re.compile(
+    r"公司代码\s*[:：]\s*([0-9]{6})\s+公司简称\s*[:：]\s*(\*?ST\s*)?"
+    r"([\u3400-\u9fff][\u3400-\u9fffA-Za-z0-9]{1,19})",
+    re.IGNORECASE,
+)
 
 
 def _a_share_name_stem(name: str) -> str:
@@ -38,13 +43,16 @@ def _a_share_name_stem(name: str) -> str:
     return match[1] if match else ""
 
 
-def _stock_short_name(text: str, code: str) -> str | None:
+def _stock_short_name(text: str, code: str, *, cover: bool = False) -> str | None:
     # Accept a complete issuer declaration row. A short-name field alone does
     # not establish which security the disclosure describes.
-    match = _STOCK_SHORT_NAME_ROW.fullmatch(" ".join(text.split()))
-    if match is None or match[3] != code:
-        return None
-    return (match[1] or "").strip() + match[2]
+    normalized = " ".join(text.split())
+    match = _STOCK_SHORT_NAME_ROW.fullmatch(normalized)
+    if match is not None and match[3] == code:
+        return (match[1] or "").strip() + match[2]
+    if cover and (match := _COVER_STOCK_SHORT_NAME_ROW.fullmatch(normalized)) and match[1] == code:
+        return (match[2] or "").strip() + match[3]
+    return None
 
 
 async def _declared_stock_short_names(
@@ -54,7 +62,7 @@ async def _declared_stock_short_names(
     if not verified:
         return {}
     rows = await db.execute(
-        select(Block.doc_id, Block.text)
+        select(Block.doc_id, Block.text, Block.page_no)
         .join(Page, and_(Page.doc_id == Block.doc_id, Page.page_no == Block.page_no))
         .join(Document, Document.doc_id == Block.doc_id)
         .where(
@@ -64,12 +72,16 @@ async def _declared_stock_short_names(
             Block.bbox.is_not(None),
             Document.source_kind == SourceKind.NATIVE_PDF,
             Page.text_layer_ok.is_(True),
-            or_(Block.text.startswith("股票简称"), Block.text.startswith("证券简称")),
+            or_(
+                Block.text.startswith("股票简称"),
+                Block.text.startswith("证券简称"),
+                and_(Block.page_no == 1, Block.text.startswith("公司代码")),
+            ),
         )
     )
     candidates: dict[UUID, set[str]] = defaultdict(set)
-    for doc_id, text in rows:
-        if text and (alias := _stock_short_name(text, verified[doc_id])):
+    for doc_id, text, page_no in rows:
+        if text and (alias := _stock_short_name(text, verified[doc_id], cover=page_no == 1)):
             candidates[doc_id].add(alias)
     return {
         doc_id: next(iter(aliases)) for doc_id, aliases in candidates.items() if len(aliases) == 1

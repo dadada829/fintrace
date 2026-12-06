@@ -88,6 +88,13 @@ def test_stock_short_name_requires_the_bound_security_code(row, expected):
     assert _stock_short_name(row, "000725") == expected
 
 
+def test_cover_short_name_requires_cover_and_bound_security_code():
+    row = "公司代码：603868 公司简称：飞科电器"
+    assert _stock_short_name(row, "603868", cover=True) == "飞科电器"
+    assert _stock_short_name(row, "603868") is None
+    assert _stock_short_name(row, "603869", cover=True) is None
+
+
 def store(
     result,
     *,
