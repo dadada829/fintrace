@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { chromium } from "../frontend/node_modules/playwright-core/index.mjs";
 
 const [manifest, phase] = process.argv.slice(2);
-const { base, pdf, sha, owner, owner_p7: operator, peer, peer_product: peerProduct, reference, targets, out, unreviewed_pdf: unreviewedPdf, run_id: publishedRun, doc_id: publishedDoc, rejected_runs: rejectedRuns = [], historical } = JSON.parse(await readFile(manifest, "utf8"));
+const { base, pdf, sha, owner, owner_p7: operator, peer, peer_product: peerProduct, reference, targets, out, unreviewed_pdf: unreviewedPdf, run_id: publishedRun, doc_id: publishedDoc, rejected_runs: rejectedRuns = [], historical, cash_reference: cashReference } = JSON.parse(await readFile(manifest, "utf8"));
 const { ticker, fiscal_year: fiscalYear, source_version: sourceVersion, issuer_name: issuer, exchange_namespace: market } = reference.review;
 const pageNumber = reference.page;
 const save = (name, data) => writeFile(join(out, `${name}.json`), JSON.stringify(data, null, 2), { flag: "wx" });
@@ -272,6 +272,7 @@ async function inspectPublishedReport(runId, doc) {
   const reportResponse = await page.request.get(base + runPath + "/report", { headers: authorization(operator) });
   assert.equal(reportResponse.status(), 200);
   const report = await data(reportResponse);
+  const reportUrl = `${base}/reports/${runId}`;
   await save("new-report", report);
   assert.equal(report.source_run_id, runId);
   assert.equal(report.payload.reader.sections.length, 6);
@@ -298,7 +299,19 @@ async function inspectPublishedReport(runId, doc) {
   assert.equal(original.status(), 200);
   assert.equal(digest(await original.body()), sha);
   await screenshot("report-original-cell");
-  return { run_id: runId, doc_id: doc, sha256: sha, page: pageNumber, sections: report.payload.reader.sections.length };
+  if (cashReference) {
+    await page.getByRole("link", { name: "返回报告", exact: true }).click();
+    await page.waitForURL(reportUrl);
+    await page.getByRole("navigation", { name: "报告目录" }).getByText("数字与来源").click();
+    const cashLink = page.locator("article.citation").filter({ hasText: cashReference.amount })
+      .filter({ hasText: `PDF 第 ${cashReference.page} 页 · 区域定位` }).first().getByRole("link", { name: "查看原文" });
+    const cashRange = page.waitForResponse((r) => httpOK(r, "GET", sourceFile));
+    await cashLink.click();
+    await page.getByRole("note", { name: `PDF 目标区域，第 ${cashReference.page} 页` }).waitFor();
+    assert.equal((await cashRange).headers().etag, `"${sha}"`);
+    await screenshot("report-cash-flow-cell");
+  }
+  return { run_id: runId, doc_id: doc, sha256: sha, page: pageNumber, cash_page: cashReference?.page, sections: report.payload.reader.sections.length };
 }
 
 async function inspectPublication() {

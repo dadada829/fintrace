@@ -96,7 +96,7 @@ def load_case(fixture):
     finally:
         engine.dispose()
 
-    system, user = build_writing_prompt(report, inputs)
+    system, user = build_writing_prompt(report, inputs, legacy_evidence=True)
     writer = config["p7_report_writer"]
     body = {
         "model": writer["profile"]["model"],

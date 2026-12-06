@@ -12,14 +12,17 @@ import subprocess
 import sys
 import time
 from contextlib import ExitStack
+from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 import certifi
 import httpx
 import uvicorn
 import yaml
+from dotenv import dotenv_values
 from fastapi import FastAPI, HTTPException
 from p7_empty_library_check import (
     ROOT,
@@ -34,6 +37,9 @@ from sqlalchemy.engine import make_url
 
 SHA = "e4e1e2a96d983227c8aa58c81a604ffe7dbdfa2dc893a1d5e65159bbc4dfae54"
 MODEL = "gpt-5.4-mini-2026-03-17"
+TOKENFLUX_MODEL = "deepseek-flash"
+TOKENFLUX_BASE = "https://tokenflux.dev/v1"
+SMOKE_KEY_ENV = "FINTRACE_PUBLICATION_SMOKE_PROVIDER_KEY"
 INPUT_LIMIT = 22000
 OUTPUT_LIMIT = 8000
 MAX_COST = Decimal("0.0525")
@@ -42,6 +48,10 @@ SCRIPT = Path(__file__).resolve()
 CASE_SCRIPTS = (
     "scripts/p7_empty_library_check.py",
     "scripts/p7_empty_library_browser.mjs",
+)
+REPLAY_SCRIPTS = (
+    "scripts/p7_report_direction_replay.py",
+    "scripts/p7_report_original_repair.py",
 )
 CASES = {
     "wrong-amount": "正文数值缺少对应引用",
@@ -77,31 +87,52 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def frozen_candidate():
+def frozen_candidate(*, tokenflux=False, local_worktree=False, repair_replay=False):
     paths = (
         "backend",
         "frontend",
-        SCRIPT.relative_to(ROOT).as_posix(),
         *CASE_SCRIPTS,
         "scripts/p7_same_origin_proxy.py",
         "scripts/fixtures/p7_annual_cold_reference.json",
     )
+    paths += (SCRIPT.relative_to(ROOT).as_posix(),)
+    if repair_replay and not local_worktree:
+        paths += REPLAY_SCRIPTS
     pending = subprocess.check_output(
         ["git", "status", "--porcelain", "--untracked-files=all", "--", *paths],
         cwd=ROOT,
     )
-    if pending:
+    if pending and not local_worktree:
         raise ValueError(
             "Commit the publication candidate before producing or using its receipt"
         )
     head = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
-    return {
+    identity = {
         "commit": head,
         "script_sha256": digest(SCRIPT),
+        **({"provider": "tokenflux"} if tokenflux else {}),
         "fixture_script_sha256": {name: digest(ROOT / name) for name in CASE_SCRIPTS},
     }
+    if repair_replay:
+        identity["repair_script_sha256"] = {
+            name: digest(ROOT / name) for name in REPLAY_SCRIPTS
+        }
+    if local_worktree:
+        untracked = subprocess.check_output(
+            ["git", "ls-files", "--others", "--exclude-standard", "--", *paths],
+            cwd=ROOT,
+        )
+        if untracked:
+            raise ValueError(
+                "Untracked application files cannot be included in this local matrix"
+            )
+        diff = subprocess.check_output(
+            ["git", "diff", "--binary", "HEAD", "--", *paths], cwd=ROOT
+        )
+        identity["local_worktree_diff_sha256"] = hashlib.sha256(diff).hexdigest()
+    return identity
 
 
 def reviewed_fixture(path):
@@ -166,10 +197,10 @@ def fixture_size(body):
     )
 
 
-def openai_payload(body):
+def provider_payload(body, *, tokenflux=False):
     if (
         set(body) != {"model", "messages", "max_tokens", "temperature", "stream"}
-        or body["model"] != MODEL
+        or body["model"] != (TOKENFLUX_MODEL if tokenflux else MODEL)
         or body["stream"] is not False
         or body["max_tokens"] != 16000
         or body["temperature"] != 0
@@ -194,15 +225,21 @@ def openai_payload(body):
         )
     ):
         raise HTTPException(422, "Unexpected evidence pack")
-    # Apply the tighter authorization cap when translating to GPT-5.4 Chat Completions.
-    outbound = {
-        **body,
-        "max_completion_tokens": OUTPUT_LIMIT,
-        "store": False,
-        "reasoning_effort": "none",
-        "service_tier": "default",
-    }
-    del outbound["max_tokens"]
+    if tokenflux:
+        outbound = {
+            **body,
+            "max_tokens": OUTPUT_LIMIT,
+            "thinking": {"type": "disabled"},
+        }
+    else:
+        outbound = {
+            **body,
+            "max_completion_tokens": OUTPUT_LIMIT,
+            "store": False,
+            "reasoning_effort": "none",
+            "service_tier": "default",
+        }
+        del outbound["max_tokens"]
     bound = fixture_size(outbound)
     if bound > INPUT_LIMIT:
         raise HTTPException(422, "Input token ceiling could not be established")
@@ -214,7 +251,7 @@ def evidence_digest(body):
     return hashlib.sha256(data.encode()).hexdigest()
 
 
-def local_response(case, out):
+def local_response(case, out, *, tokenflux=False):
     def prepare(body, pack, sections):
         if case == "wrong-amount":
             finance = sections[2]["paragraphs"][0]
@@ -247,7 +284,8 @@ def local_response(case, out):
         elif case == "missing-section":
             assert sections.pop()["key"] == "methodology"
         try:
-            _, bound = openai_payload({**body, "model": MODEL})
+            model = TOKENFLUX_MODEL if tokenflux else MODEL
+            _, bound = provider_payload({**body, "model": model}, tokenflux=tokenflux)
             preflight = {
                 "input_token_upper_bound": bound,
                 "evidence_sha256": evidence_digest(body),
@@ -259,7 +297,7 @@ def local_response(case, out):
             {
                 "case": case,
                 "sections": [section["key"] for section in sections],
-                "openai_preflight": preflight,
+                "tokenflux_preflight" if tokenflux else "openai_preflight": preflight,
                 "pack_fields": sorted(pack),
             },
         )
@@ -296,10 +334,88 @@ def openai_budget(prices):
     )
 
 
-def add_openai(app, out, marker, api_key, *, budget, evidence_sha256):
+def tokenflux_budget(quote_path):
+    if quote_path is None:
+        raise ValueError(
+            "The current TokenFlux group quote and confirmed charge ceiling are required"
+        )
+    quote = read(quote_path)
+    rate_fields = ("input", "cache_read", "cache_write", "output")
+    try:
+        source = urlsplit(quote["source"])
+        if (
+            quote["model"] != TOKENFLUX_MODEL
+            or not quote["group"].strip()
+            or quote["billing_unit"] not in {"credits", "USD"}
+            or quote["verified_on"] != datetime.now(UTC).astimezone().date().isoformat()
+            or source.scheme != "https"
+            or source.hostname not in {"tokenflux.dev", "tokenflux.com"}
+            or source.username
+            or source.password
+            or source.query
+            or source.fragment
+        ):
+            raise ValueError(
+                "Quote must identify today's official TokenFlux group tariff"
+            )
+        rates = {key: Decimal(quote["per_million"][key]) for key in rate_fields}
+        fixed, ceiling = (
+            Decimal(quote[key]) for key in ("fixed_per_request", "approved_ceiling")
+        )
+        if not all(
+            amount.is_finite() and amount >= 0
+            for amount in (*rates.values(), fixed, ceiling)
+        ):
+            raise ValueError(
+                "TokenFlux prices and ceiling must be finite and nonnegative"
+            )
+        input_rate = rates["input"] + rates["cache_read"] + rates["cache_write"]
+        worst = (
+            estimated_fee(INPUT_LIMIT, OUTPUT_LIMIT, (input_rate, rates["output"]))
+            + fixed
+        )
+    except (
+        KeyError,
+        AttributeError,
+        InvalidOperation,
+        OverflowError,
+        TypeError,
+    ) as exc:
+        raise ValueError("Incomplete TokenFlux group quote or charge ceiling") from exc
+    if worst > ceiling:
+        raise ValueError("TokenFlux worst-case cost exceeds the approved ceiling")
+    return {
+        "model": TOKENFLUX_MODEL,
+        "max_requests": 1,
+        "max_input_tokens": INPUT_LIMIT,
+        "max_output_tokens": OUTPUT_LIMIT,
+        "max_usd": str(worst) if quote["billing_unit"] == "USD" else None,
+        "billing_unit": quote["billing_unit"],
+        "worst_case_charge": str(worst),
+        "approved_ceiling": str(ceiling),
+        "quote_group": quote["group"],
+        "quote_source": quote["source"],
+        "quote_sha256": digest(quote_path),
+        "verified_on": quote["verified_on"],
+        "input_upper_rate": str(input_rate),
+        "output_rate": str(rates["output"]),
+        "fixed_per_request": str(fixed),
+    }
+
+
+def add_provider(
+    app, out, marker, api_key, *, budget, evidence_sha256, tokenflux=False
+):
+    provider, model, base = (
+        ("TokenFlux", TOKENFLUX_MODEL, TOKENFLUX_BASE)
+        if tokenflux
+        else ("OpenAI", MODEL, "https://api.openai.com/v1")
+    )
+    receipt_path = out / ("tokenflux-call.json" if tokenflux else "openai-call.json")
+
     @app.post("/v1/chat/completions", include_in_schema=False)
     async def write(body: dict):
-        outbound, bound = openai_payload(body)
+        outbound, bound = provider_payload(body, tokenflux=tokenflux)
         if evidence_digest(body) != evidence_sha256:
             raise HTTPException(
                 422, "The evidence pack differs from the passing matrix"
@@ -308,11 +424,14 @@ def add_openai(app, out, marker, api_key, *, budget, evidence_sha256):
             save(
                 marker,
                 {
-                    "model": MODEL,
+                    "provider": provider,
+                    "model": model,
                     "input_token_upper_bound": bound,
                     "max_output_tokens": OUTPUT_LIMIT,
                     "evidence_sha256": evidence_sha256,
                     "max_usd": budget["max_usd"],
+                    "worst_case_charge": budget.get("worst_case_charge"),
+                    "billing_unit": budget.get("billing_unit"),
                 },
             )
         except FileExistsError as exc:
@@ -321,32 +440,45 @@ def add_openai(app, out, marker, api_key, *, budget, evidence_sha256):
             ) from exc
         start_time = time.monotonic()
         tls = ssl.create_default_context(cafile=certifi.where())
+        returned_model = request_id = usage = None
         try:
             async with httpx.AsyncClient(
                 verify=tls, timeout=120, trust_env=False
             ) as client:
                 response = await client.post(
-                    "https://api.openai.com/v1/chat/completions",
+                    base + "/chat/completions",
                     headers={"Authorization": f"Bearer {api_key}"},
                     json=outbound,
                 )
                 response.raise_for_status()
                 payload = response.json()
+                returned_model = payload.get("model")
+                request_id = response.headers.get("x-request-id") or payload.get("id")
                 usage = payload["usage"]
                 prompt, completion = usage["prompt_tokens"], usage["completion_tokens"]
                 if (
-                    payload["model"] != MODEL
+                    returned_model != model
                     or not 0 < prompt <= INPUT_LIMIT
                     or not 0 <= completion <= OUTPUT_LIMIT
                     or usage["total_tokens"] != prompt + completion
                 ):
-                    raise ValueError("Unexpected OpenAI model or token usage")
-        except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:
+                    raise ValueError("Unexpected provider model or token usage")
+        except (
+            httpx.HTTPError,
+            AttributeError,
+            KeyError,
+            TypeError,
+            ValueError,
+        ) as exc:
             save(
-                out / "openai-call.json",
+                receipt_path,
                 {
-                    "provider": "OpenAI",
+                    "provider": provider,
                     "requests": 1,
+                    "returned_model": returned_model
+                    if isinstance(returned_model, str)
+                    else None,
+                    "request_id": request_id,
                     "elapsed_s": round(time.monotonic() - start_time, 3),
                     "error": type(exc).__name__,
                     "status": getattr(
@@ -356,21 +488,41 @@ def add_openai(app, out, marker, api_key, *, budget, evidence_sha256):
                 },
             )
             raise HTTPException(
-                502, "OpenAI request failed or usage is unknown"
+                502, "Provider request failed or usage is unknown"
             ) from None
+        estimated = (
+            None
+            if tokenflux
+            else estimated_fee(prompt, completion, budget["prices_usd_per_million"])
+        )
+        charge_upper_bound = (
+            (
+                estimated_fee(
+                    prompt,
+                    completion,
+                    (budget["input_upper_rate"], budget["output_rate"]),
+                )
+                + Decimal(budget["fixed_per_request"])
+            )
+            if tokenflux
+            else None
+        )
         save(
-            out / "openai-call.json",
+            receipt_path,
             {
-                "provider": "OpenAI",
+                "provider": provider,
                 "requests": 1,
                 "model": payload["model"],
                 "prompt_tokens": prompt,
                 "completion_tokens": completion,
-                "estimated_usd": estimated_fee(
-                    prompt, completion, budget["prices_usd_per_million"]
-                ),
+                "estimated_usd": estimated,
+                "charge_upper_bound": charge_upper_bound,
+                "billing_unit": budget.get("billing_unit"),
+                "billing_status": "actual_charge_not_queried"
+                if tokenflux
+                else "estimate",
                 "elapsed_s": round(time.monotonic() - start_time, 3),
-                "request_id": response.headers.get("x-request-id"),
+                "request_id": request_id,
             },
         )
         return payload
@@ -390,19 +542,39 @@ def serve(setup_path):
     mock = FastAPI()
     if setup["real"]:
         _, out = next(case_dirs)
-        add_openai(
+        add_provider(
             mock,
             out,
             Path(setup["marker"]),
-            os.environ.pop("FINTRACE_SMOKE_OPENAI_API_KEY"),
+            os.environ.pop(SMOKE_KEY_ENV),
             budget=setup["openai_budget"],
             evidence_sha256=setup["evidence_sha256"],
+            tokenflux=setup.get("tokenflux", False),
         )
     else:
+        replay = (
+            read(private / "repair-fixtures.json")
+            if setup.get("repair_replay")
+            else None
+        )
 
         def prepare(body, pack, sections):
             case, out = next(case_dirs)
-            return local_response(case, out)(body, pack, sections)
+            if replay is not None and case in replay["drafts"]:
+                assert evidence_digest(body) == replay["evidence_sha256"]
+                raw = replay["drafts"][case]
+                save(
+                    out / "response-fixture.json",
+                    {
+                        "case": case,
+                        "draft_sha256": hashlib.sha256(raw.encode()).hexdigest(),
+                        "evidence_sha256": replay["evidence_sha256"],
+                    },
+                )
+                return out, raw
+            return local_response(case, out, tokenflux=setup.get("tokenflux", False))(
+                body, pack, sections
+            )
 
         add_local_writer(mock, None, 2024, prepare_response=prepare)
     env = EnvSettings(
@@ -412,7 +584,9 @@ def serve(setup_path):
         config_file=setup["config_path"],
         redis_enabled=False,
         llm_base_url=f"https://127.0.0.1:{model_port}/v1",
-        llm_model=MODEL if setup["real"] else "local-cold-writer",
+        llm_model=setup["openai_budget"]["model"]
+        if setup["real"]
+        else "local-cold-writer",
         llm_api_key="local-test-only",
         embedding_api_key=None,
         rerank_api_key=None,
@@ -468,7 +642,9 @@ def sql_receipt(engine, run_id):
         return events, [dict(row) for row in rows]
 
 
-def create_case(client, engine, input_sha, case, directory, source, budget):
+def create_case(
+    client, engine, input_sha, case, directory, source, budget, expected_errors
+):
     response = client.post(
         "/p7/runs",
         json={
@@ -493,7 +669,7 @@ def create_case(client, engine, input_sha, case, directory, source, budget):
     report = client.get(path + "/report")
     events, rows = sql_receipt(engine, run_id)
     event_types = [event["type"] for event in events]
-    expected = CASES.get(case)
+    expected = expected_errors.get(case)
     step_failures = [event for event in events if event["type"] == "step_failed"]
     model_settled = [
         event["event_id"] for event in events if event["type"] == "model_call_settled"
@@ -501,7 +677,7 @@ def create_case(client, engine, input_sha, case, directory, source, budget):
     diagnostic = sorted(
         {
             reason
-            for reason in CASES.values()
+            for reason in expected_errors.values()
             if reason
             and any(
                 reason in event["payload"].get("error", "") for event in step_failures
@@ -559,9 +735,10 @@ def create_case(client, engine, input_sha, case, directory, source, budget):
             == payload["published_sha256"]
         )
         assert len(reader["sections"]) == 6 and payload["source_run_id"] == run_id
-        assert reader["generation"]["actual_model"] == (
-            MODEL if case == "openai" else "local-cold-writer"
+        expected_model = {"openai": MODEL, "tokenflux": TOKENFLUX_MODEL}.get(
+            case, "local-cold-writer"
         )
+        assert reader["generation"]["actual_model"] == expected_model
         report_body = payload["payload"]["report"]
         unassessed = sorted(
             {
@@ -601,7 +778,9 @@ def check_revenue_anchors(report):
     }
 
 
-def passing_candidate(path, candidate, review_binding, approved):
+def passing_candidate(
+    path, candidate, review_binding, approved, *, preflight_key="openai_preflight"
+):
     matrix = read(path)
     if (
         matrix.get("schema_version") != RECEIPT_VERSION
@@ -615,13 +794,22 @@ def passing_candidate(path, candidate, review_binding, approved):
             "Passing receipt does not match the current candidate and reviewed deployment"
         )
     cases = matrix["cases"]
+    expected_cases = CASES
+    tokenflux = preflight_key == "tokenflux_preflight"
+    if tokenflux:
+        from p7_report_original_repair import REPAIR_CASES
+
+        expected_cases = {**CASES, **REPAIR_CASES}
     if (
-        [row["case"] for row in cases] != list(CASES)
-        or len({row["run_id"] for row in cases}) != 4
-        or matrix["after"] - matrix["before"] != 1
+        [row["case"] for row in cases] != list(expected_cases)
+        or len({row["run_id"] for row in cases}) != len(expected_cases)
+        or matrix["after"] - matrix["before"]
+        != sum(error is None for error in expected_cases.values())
     ):
-        raise ValueError("Passing receipt does not contain four distinct matrix Runs")
-    for row, expected in zip(cases, CASES.values(), strict=True):
+        raise ValueError(
+            "Passing receipt does not contain the required distinct matrix Runs"
+        )
+    for row, expected in zip(cases, expected_cases.values(), strict=True):
         if expected:
             if not (
                 row["report_http"] == 404
@@ -655,9 +843,16 @@ def passing_candidate(path, candidate, review_binding, approved):
         and browser.get("doc_id") == approved["doc_id"]
         and browser.get("sections") == 6
         and browser.get("page") == 64
+        and (
+            not tokenflux
+            or (
+                browser.get("cash_page") == 67
+                and matrix.get("cash_reference", {}).get("page") == 67
+            )
+        )
         and browser.get("sha256") == SHA
         and browser.get("rejected_runs_without_report_link")
-        == [row["run_id"] for row in cases[:-1]]
+        == [row["run_id"] for row in cases if not row["publication_count"]]
         and browser.get("historical_report", {}).get("prompt_version")
         == "p7-report-writer-prompt-v3"
         and matrix.get("isolated_config_sha256")
@@ -666,15 +861,27 @@ def passing_candidate(path, candidate, review_binding, approved):
         raise ValueError(
             "Passing receipt requires the verified browser matrix and its isolated configuration"
         )
-    preflight = matrix.get("openai_preflight") or {}
+    preflight = matrix.get(preflight_key) or {}
     bound = preflight.get("input_token_upper_bound")
     if (
         type(bound) is not int
         or not 0 < bound <= INPUT_LIMIT
         or not re.fullmatch(r"[a-f0-9]{64}", preflight.get("evidence_sha256", ""))
     ):
-        raise ValueError("Passing receipt has no verified OpenAI input token budget")
+        raise ValueError("Passing receipt has no verified provider input token budget")
     return matrix
+
+
+def tokenflux_key():
+    settings = {**dotenv_values(ROOT / "backend/.env", interpolate=False), **os.environ}
+    if (
+        settings.get("FINTRACE_LLM_BASE_URL", "").rstrip("/") != TOKENFLUX_BASE
+        or settings.get("FINTRACE_LLM_MODEL") != TOKENFLUX_MODEL
+    ):
+        raise ValueError(
+            "The project's configured provider must be TokenFlux deepseek-flash"
+        )
+    return settings.get("FINTRACE_LLM_API_KEY") or ""
 
 
 def run(args):
@@ -683,23 +890,58 @@ def run(args):
         raise ValueError(
             "Use a new directory under the repository's ignored tmp directory"
         )
-    marker = fixture / "private" / "openai-publication-smoke-used.json"
-    real = bool(args.authorize_openai)
-    candidate = frozen_candidate()
+    matrix_path = args.authorize_tokenflux or args.authorize_openai
+    real = bool(matrix_path)
+    if real and (args.local_worktree or args.repair_replay):
+        raise ValueError(
+            "Local worktree and replay modes cannot authorize a provider request"
+        )
+    tokenflux = args.tokenflux or bool(args.authorize_tokenflux)
+    if args.authorize_openai and tokenflux:
+        raise ValueError("Select one provider for the smoke test")
+    preflight_key = "tokenflux_preflight" if tokenflux else "openai_preflight"
+    require_repair_binding = args.repair_replay or bool(args.authorize_tokenflux)
+    candidate = frozen_candidate(
+        tokenflux=tokenflux,
+        local_worktree=args.local_worktree,
+        repair_replay=require_repair_binding,
+    )
+    marker_name = (
+        f"tokenflux-publication-{candidate['commit']}-used.json"
+        if tokenflux
+        else "openai-publication-smoke-used.json"
+    )
+    marker = fixture / "private" / marker_name
     review, connection, config, review_binding = reviewed_fixture(fixture)
     approved = review["approved_report"]
     openai_plan = matrix = None
+    child_env = {**os.environ}
+    child_env.pop(SMOKE_KEY_ENV, None)
     if real:
         matrix = passing_candidate(
-            args.authorize_openai, candidate, review_binding, approved
+            matrix_path,
+            candidate,
+            review_binding,
+            approved,
+            preflight_key=preflight_key,
         )
-        openai_plan = openai_budget(args.openai_prices)
+        openai_plan = (
+            tokenflux_budget(args.tokenflux_quote)
+            if tokenflux
+            else openai_budget(args.openai_prices)
+        )
         if marker.exists():
             raise ValueError(
-                "The single OpenAI request authorization has already been consumed"
+                "The single provider request authorization has already been consumed"
             )
-        if not os.environ.get("FINTRACE_SMOKE_OPENAI_API_KEY", "").strip():
-            raise ValueError("An OpenAI API key is required before creating a Run")
+        key = (
+            tokenflux_key()
+            if tokenflux
+            else os.environ.get("FINTRACE_SMOKE_OPENAI_API_KEY", "")
+        )
+        if not key.strip():
+            raise ValueError("A provider API key is required before creating a Run")
+        child_env[SMOKE_KEY_ENV] = key
         chrome = Path(
             os.environ.get(
                 "FINTRACE_BROWSER",
@@ -730,7 +972,18 @@ def run(args):
         "source_sha256": approved["sha256"],
         "source_version": approved["source_version"],
     }
-    cases = ("openai",) if real else tuple(CASES)
+    expected_errors = CASES.copy()
+    replay = None
+    if args.repair_replay:
+        from p7_report_original_repair import REPAIR_CASES, prepare_repair
+
+        diagnosis, replay = prepare_repair(fixture)
+        expected_errors.update(REPAIR_CASES)
+        save(out / "original-diagnostic.json", diagnosis)
+        save(private / "repair-fixtures.json", replay)
+    cases = (
+        (("tokenflux" if tokenflux else "openai"),) if real else tuple(expected_errors)
+    )
     case_dirs = [(case, out / case) for case in cases]
     for _, directory in case_dirs:
         directory.mkdir()
@@ -743,9 +996,11 @@ def run(args):
             "cases": case_dirs,
             "config_path": config_path,
             "real": real,
+            "tokenflux": tokenflux,
+            "repair_replay": args.repair_replay,
             "marker": marker,
             "openai_budget": openai_plan,
-            "evidence_sha256": matrix["openai_preflight"]["evidence_sha256"]
+            "evidence_sha256": matrix[preflight_key]["evidence_sha256"]
             if real
             else None,
         },
@@ -758,6 +1013,10 @@ def run(args):
             "Publication validation already running"
         )
         if real:
+            if marker.exists():
+                raise ValueError(
+                    "The single provider request authorization has already been consumed"
+                )
             for row in matrix["cases"]:
                 events, published = sql_receipt(engine, row["run_id"])
                 settled = [
@@ -778,6 +1037,7 @@ def run(args):
             stack,
             [sys.executable, "-X", "utf8", str(Path(__file__)), "serve", str(setup)],
             private / "backend.log",
+            env=child_env,
         )
         base = f"http://127.0.0.1:{args.port}"
         wait_http(base + "/healthz", process)
@@ -803,6 +1063,12 @@ def run(args):
                 and registered["input"]["entity_id"] == approved["entity_id"]
             )
             input_sha = registered["input"]["input_sha256"]
+            if replay is not None:
+                assert input_sha == replay["input_sha256"]
+            if real and tokenflux and input_sha != matrix.get("input_sha256"):
+                raise ValueError(
+                    "The registered input differs from the passing TokenFlux matrix"
+                )
             save(
                 out / "input.json",
                 {
@@ -817,7 +1083,14 @@ def run(args):
                 try:
                     results.append(
                         create_case(
-                            client, engine, input_sha, case, directory, source, budget
+                            client,
+                            engine,
+                            input_sha,
+                            case,
+                            directory,
+                            source,
+                            budget,
+                            expected_errors,
                         )
                     )
                 except AssertionError:
@@ -831,11 +1104,27 @@ def run(args):
             raise AssertionError(
                 f"Unexpected results for {', '.join(failures)}; see per-run result.json"
             )
-        assert after - before == 1
+        expected_publications = 2 if args.repair_replay else 1
+        assert after - before == expected_publications
         browser_receipt = None
+        cash_reference = (
+            replay["cash_reference"]
+            if replay
+            else matrix.get("cash_reference")
+            if matrix
+            else None
+        )
         if real or args.browser:
             browser_receipt = verify_browser(
-                stack, private, out, args.port, browser, results, source, historical
+                stack,
+                private,
+                out,
+                args.port,
+                browser,
+                results,
+                source,
+                historical,
+                cash_reference=cash_reference,
             )
         summary = {
             "schema_version": RECEIPT_VERSION,
@@ -845,19 +1134,33 @@ def run(args):
             "browser": browser_receipt,
             "source_sha256": SHA,
             "doc_id": source["doc_id"],
+            "input_sha256": input_sha,
+            "cash_reference": cash_reference,
             "before": before,
             "after": after,
             "cases": results,
             "external_requests": int(real),
         }
         if not real:
-            summary["openai_preflight"] = read(out / "valid/response-fixture.json")[
-                "openai_preflight"
+            summary[preflight_key] = read(out / "valid/response-fixture.json")[
+                preflight_key
             ]
+            if replay is not None:
+                assert (
+                    summary[preflight_key]["evidence_sha256"]
+                    == replay["evidence_sha256"]
+                )
         else:
-            summary["openai_budget"] = openai_plan
-            summary["passing_matrix_sha256"] = digest(args.authorize_openai)
-        if frozen_candidate() != candidate:
+            summary["tokenflux_budget" if tokenflux else "openai_budget"] = openai_plan
+            summary["passing_matrix_sha256"] = digest(matrix_path)
+        if (
+            frozen_candidate(
+                tokenflux=tokenflux,
+                local_worktree=args.local_worktree,
+                repair_replay=require_repair_binding,
+            )
+            != candidate
+        ):
             raise ValueError(
                 "Publication candidate changed while the matrix was running"
             )
@@ -865,7 +1168,18 @@ def run(args):
     print(out.relative_to(ROOT))
 
 
-def verify_browser(stack, private, out, port, browser, results, source, historical):
+def verify_browser(
+    stack,
+    private,
+    out,
+    port,
+    browser,
+    results,
+    source,
+    historical,
+    *,
+    cash_reference=None,
+):
     node = shutil.which("node")
     if not node:
         raise RuntimeError("Browser verification requires Node.js and a built frontend")
@@ -876,6 +1190,7 @@ def verify_browser(stack, private, out, port, browser, results, source, historic
         "NEXT_TELEMETRY_DISABLED": "1",
     }
     env.pop("FINTRACE_SMOKE_OPENAI_API_KEY", None)
+    env.pop(SMOKE_KEY_ENV, None)
     frontend = start(
         stack,
         [
@@ -919,7 +1234,12 @@ def verify_browser(stack, private, out, port, browser, results, source, historic
             "owner_p7": browser["owner_p7"],
             "reference": browser["reference"],
             "run_id": results[-1]["run_id"],
-            "rejected_runs": [result["run_id"] for result in results[:-1]],
+            "rejected_runs": [
+                result["run_id"]
+                for result in results
+                if not result["publication_count"]
+            ],
+            "cash_reference": cash_reference,
             "sha": SHA,
             "doc_id": source["doc_id"],
             "historical": historical,
@@ -946,7 +1266,31 @@ if __name__ == "__main__":
         parser.add_argument("--port", type=int, default=4011)
         parser.add_argument("--browser", action="store_true")
         parser.add_argument(
+            "--repair-replay",
+            action="store_true",
+            help="Also run the five local archived-draft repair cases",
+        )
+        parser.add_argument(
+            "--local-worktree",
+            action="store_true",
+            help="Run the local matrix before committing the current changes",
+        )
+        approvals = parser.add_mutually_exclusive_group()
+        approvals.add_argument(
             "--authorize-openai", type=Path, metavar="PASSING_MATRIX_SUMMARY"
+        )
+        approvals.add_argument(
+            "--authorize-tokenflux", type=Path, metavar="PASSING_MATRIX_SUMMARY"
+        )
+        parser.add_argument(
+            "--tokenflux-quote",
+            type=Path,
+            help="Verified current group tariff and charge ceiling",
+        )
+        parser.add_argument(
+            "--tokenflux",
+            action="store_true",
+            help="Verify the local matrix for the TokenFlux profile",
         )
         parser.add_argument(
             "--openai-prices",

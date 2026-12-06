@@ -39,18 +39,27 @@ def save(path, value):
 
 def initialize(admin_url, out):
     admin = make_url(admin_url)
-    if admin.host not in {"127.0.0.1", "localhost", "::1"} or admin.database != "postgres":
-        raise ValueError("Choose a loopback PostgreSQL maintenance database named postgres")
+    if (
+        admin.host not in {"127.0.0.1", "localhost", "::1"}
+        or admin.database != "postgres"
+    ):
+        raise ValueError(
+            "Choose a loopback PostgreSQL maintenance database named postgres"
+        )
     database = f"fintrace_cold_{uuid4().hex[:12]}"
     with psycopg.connect(
         admin.set(drivername="postgresql").render_as_string(hide_password=False),
         autocommit=True,
     ) as conn:
         conn.execute(
-            sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(database))
+            sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(
+                sql.Identifier(database)
+            )
         )
     target = admin.set(database=database)
-    engine = create_engine(target.set(drivername="postgresql+psycopg"), hide_parameters=True)
+    engine = create_engine(
+        target.set(drivername="postgresql+psycopg"), hide_parameters=True
+    )
     try:
         with engine.begin() as conn:
             config = Config(str(BACKEND / "alembic.ini"))
@@ -74,7 +83,9 @@ def initialize(admin_url, out):
                 {
                     "database": database,
                     "template": "template0",
-                    "head": conn.execute(text("SELECT version_num FROM alembic_version"))
+                    "head": conn.execute(
+                        text("SELECT version_num FROM alembic_version")
+                    )
                     .scalars()
                     .all(),
                     "counts": counts,
@@ -82,7 +93,9 @@ def initialize(admin_url, out):
             )
     finally:
         engine.dispose()
-    return target.set(drivername="postgresql+asyncpg").render_as_string(hide_password=False)
+    return target.set(drivername="postgresql+asyncpg").render_as_string(
+        hide_password=False
+    )
 
 
 async def principals(url, tokens):
@@ -111,7 +124,9 @@ async def principals(url, tokens):
 def write_base_config(private):
     from app.config.models import ConfigFile
 
-    policy = json.loads((ROOT / "docs/evaluation/p5/business-policy-v1.json").read_bytes())
+    policy = json.loads(
+        (ROOT / "docs/evaluation/p5/business-policy-v1.json").read_bytes()
+    )
     policy.update(
         revenue_metric="total_revenue",
         max_period_day_difference=1,
@@ -119,7 +134,9 @@ def write_base_config(private):
         r06_input_basis="same_report_annual_statement_columns",
         threshold_basis="沿用既有同版年报隔离验收政策，R06 阈值为五个百分点。",
     )
-    resources = json.loads((ROOT / "docs/evaluation/p5/aapl-2025-resources.json").read_bytes())
+    resources = json.loads(
+        (ROOT / "docs/evaluation/p5/aapl-2025-resources.json").read_bytes()
+    )
     resources.update(
         profile="cold-reviewed-annual-pdf",
         basis=["单份已审核的年报原件"],
@@ -237,7 +254,10 @@ def add_local_writer(app, out, fiscal_year, *, prepare_response=None):
             }
             for key, value in paragraphs.items()
         ]
-        receipt_dir = out if prepare_response is None else prepare_response(body, pack, sections)
+        prepared = (
+            out if prepare_response is None else prepare_response(body, pack, sections)
+        )
+        receipt_dir, raw = prepared if isinstance(prepared, tuple) else (prepared, None)
         save(
             receipt_dir / "local-writer-call.json",
             {
@@ -254,7 +274,11 @@ def add_local_writer(app, out, fiscal_year, *, prepare_response=None):
             "choices": [
                 {
                     "finish_reason": "stop",
-                    "message": {"content": json.dumps({"sections": sections}, ensure_ascii=False)},
+                    "message": {
+                        "content": raw
+                        if raw is not None
+                        else json.dumps({"sections": sections}, ensure_ascii=False)
+                    },
                 }
             ],
             "usage": {
@@ -275,7 +299,9 @@ def local_certificate(private):
     from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "FinTrace cold loopback")])
+    subject = x509.Name(
+        [x509.NameAttribute(NameOID.COMMON_NAME, "FinTrace cold loopback")]
+    )
     now = datetime.now(UTC)
     certificate = (
         x509.CertificateBuilder()
@@ -290,7 +316,9 @@ def local_certificate(private):
             critical=True,
         )
         .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
-        .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
+        .add_extension(
+            x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False
+        )
         .add_extension(
             x509.KeyUsage(
                 digital_signature=True,
@@ -305,7 +333,9 @@ def local_certificate(private):
             ),
             critical=True,
         )
-        .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
+        .add_extension(
+            x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False
+        )
         .sign(key, hashes.SHA256())
     )
     cert_path, key_path = private / "loopback.pem", private / "loopback-key.pem"
@@ -390,7 +420,9 @@ def stop(process):
 def wait_http(url, process):
     for _ in range(120):
         if process.poll() is not None:
-            raise RuntimeError(f"Server exited with code {process.returncode} before {url}")
+            raise RuntimeError(
+                f"Server exited with code {process.returncode} before {url}"
+            )
         try:
             if httpx.get(url, timeout=1, trust_env=False).status_code == 200:
                 return
@@ -432,7 +464,9 @@ def verify_publication(database_url, out):
 def prepare_upload(args, out, private):
     import pymupdf
 
-    references = json.loads((ROOT / "scripts/fixtures/p7_annual_cold_reference.json").read_bytes())
+    references = json.loads(
+        (ROOT / "scripts/fixtures/p7_annual_cold_reference.json").read_bytes()
+    )
     reference = references[args.case]
     review = reference["review"]
     default_pdf = (
@@ -520,8 +554,13 @@ def run(args):
         phase = "finish"
         config_path = Path(args.reviewed_config).resolve()
         receipt = json.loads((out / "source-review.json").read_bytes())
-        if hashlib.sha256(config_path.read_bytes()).hexdigest() != receipt["config_sha256"]:
-            raise ValueError("Deployment YAML does not match the operations review receipt")
+        if (
+            hashlib.sha256(config_path.read_bytes()).hexdigest()
+            != receipt["config_sha256"]
+        ):
+            raise ValueError(
+                "Deployment YAML does not match the operations review receipt"
+            )
     else:
         phase = "upload"
         out.mkdir(parents=True)
@@ -607,8 +646,12 @@ if __name__ == "__main__":
         serve(Path(sys.argv[2]), sys.argv[3], sys.argv[4])
     else:
         parser = argparse.ArgumentParser(description=__doc__)
-        parser.add_argument("--admin", default="postgresql://postgres@127.0.0.1:15547/postgres")
-        parser.add_argument("--case", choices=("opple-2024", "flyco-2024"), default="opple-2024")
+        parser.add_argument(
+            "--admin", default="postgresql://postgres@127.0.0.1:15547/postgres"
+        )
+        parser.add_argument(
+            "--case", choices=("opple-2024", "flyco-2024"), default="opple-2024"
+        )
         parser.add_argument("--pdf")
         parser.add_argument("--unreviewed-pdf")
         parser.add_argument("--out", required=True)

@@ -91,6 +91,28 @@ $passingMatrixSummary = Join-Path $publicationCheck "summary.json"
 & backend/.venv/Scripts/python.exe -X utf8 scripts/p7_report_publication_check.py --authorize-openai $passingMatrixSummary --openai-prices 0.75 4.50 --out "tmp/p7-openai-$(Get-Date -Format yyyyMMdd-HHmmss)"
 ```
 
+飞科 TokenFlux 方向校验可从原 Run 的结算回执离线复现。原句引用同一合并现金流量表的 2024 年和 2023 年两格。原段落通过后，完整原稿仍因独立的无效事项引用被拒绝。以下复验从隔离库读取原稿，无外部模型调用。
+
+```powershell
+& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_report_direction_replay.py
+& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_report_publication_check.py --local-worktree --tokenflux --browser --out "tmp/p7-direction-matrix-$(Get-Date -Format yyyyMMdd-HHmmss)"
+```
+
+整稿离线诊断逐段使用发布校验，先隔离事项引用，再检查被引用错误遮住的数值错误。writer 提供正文可引用的事项别名，规则内部计算和政策阈值由报告的结构化区域展示。复验用同一冻结尽调输入运行原四项矩阵，并追加原稿、修正版、未知事项引用和缺证据的规则数值四个本地用例。浏览器核对修正版六节正文及第 64、67 页原格。
+
+原稿逐段回放覆盖 14 段。新校验下首轮有 5 段被拒，引用对齐后仍有 3 段数值问题和 1 段规则状态问题，修正版逐段错误为零。R04 独立负例保持修正版的章节和引用，只把缺少毛利数据的「未评估」改成「未触发」。离线矩阵不使用外部模型。
+
+```powershell
+& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_report_original_repair.py --out "tmp/p7-original-diagnostic-$(Get-Date -Format yyyyMMdd-HHmmss).json"
+& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_report_publication_check.py --tokenflux --repair-replay --browser --out "tmp/p7-repair-matrix-$(Get-Date -Format yyyyMMdd-HHmmss)"
+```
+
+TokenFlux 真实复验需要本次明确授权、同一提交的九项矩阵回执和当前分组报价。报价 JSON 放在忽略目录，字段为 `model`（`deepseek-flash`）、`group`、`verified_on`（当地日期 `YYYY-MM-DD`）、`source`（TokenFlux 官方报价页）、`billing_unit`（`credits` 或 `USD`）、`per_million`（`input`、`cache_read`、`cache_write`、`output`）、`fixed_per_request` 和同单位的 `approved_ceiling`。最坏费用按 22,000 输入 token 计入输入和两项缓存费率，再计入 8,000 输出 token 和单次固定费用。报价或授权缺失时，真实复验停在创建 Run 之前。
+
+```powershell
+& backend/.venv/Scripts/python.exe -X utf8 scripts/p7_report_publication_check.py --authorize-tokenflux $passingTokenFluxMatrixSummary --tokenflux-quote tmp/p7-tokenflux-current-quote.json --out "tmp/p7-tokenflux-smoke-$(Get-Date -Format yyyyMMdd-HHmmss)"
+```
+
 ### V1 验收记录
 
 - 类型检查与 Lint 通过，前端单测 201 项通过。隔离真实 API 集成串行复验 53 项通过、1 项跳过。
