@@ -5,12 +5,13 @@ from __future__ import annotations
 import re
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date
 from statistics import median
 from typing import Any
 
 from app.ingest.html_authority import section_authority
-from app.ingest.models import BBox, StatementKind, TableData
+from app.ingest.models import BBox, Extractor, StatementKind, TableData
 from app.ingest.normalize import (
     chinese_amount_declaration,
     detect_explicit_currency,
@@ -22,6 +23,7 @@ from app.ingest.periods import is_note_reference_heading
 from app.ingest.statements import (
     STATEMENT_TITLE,
     chinese_scoped_statement_title,
+    chinese_statement_continuation,
     is_statement_title_line,
 )
 from app.observability.logging import get_logger
@@ -39,6 +41,7 @@ _DATE = re.compile(
 )
 _YEAR_TOKEN = re.compile(r"(?:19|20)\d{2}")
 _CALENDAR_END = rf"{_YEAR_TOKEN.pattern}年12月31日"
+_STATEMENT_YEAR_END = re.compile(rf"({_YEAR_TOKEN.pattern})年(\d{{1,2}})月(\d{{1,2}})日(?:止年度)?")
 _CALENDAR_END_PAIR = re.compile(rf"({_CALENDAR_END})({_CALENDAR_END})")
 _CN_COLUMN_DATE = re.compile(rf"{_YEAR_TOKEN.pattern}年(?:\d{{1,2}}月\d{{1,2}}日|度)")
 _CASH_FLOW_TITLES = {"合并现金流量表", "母公司现金流量表"}
@@ -300,8 +303,38 @@ def bind_detached_balance_heading(
         table.unit_source = "inherited"
 
 
-def detached_cash_flow_heading(lines: list[tuple[str, BBox]], page_height: float) -> str | None:
-    """Recognize a cash-flow title at the foot of a page with no table below it."""
+@dataclass(frozen=True)
+class DetachedCashFlowHeading:
+    title: str
+    presentation: tuple[int, str, int] | None = None  # calendar year, unit, scale
+
+
+def _cash_flow_presentation(texts: Sequence[str]) -> tuple[int, str, int] | None:
+    years = {
+        int(match[1])
+        for text in texts
+        if (match := _CALENDAR_YEAR_CAPTION.fullmatch("".join(text.split())))
+    }
+    declarations = [parsed for text in texts if (parsed := chinese_amount_declaration(text))]
+    currencies = set().union(*(parsed[0] for parsed in declarations))
+    scales = set().union(*(parsed[1] for parsed in declarations))
+    units = {
+        (unit, scale)
+        for text in texts
+        if chinese_amount_declaration(text)
+        for unit, scale in (detect_unit_scale(text),)
+        if unit is not None and scale is not None
+    }
+    if len(years) != 1 or currencies != {"CNY"} or len(scales) != 1 or len(units) != 1:
+        return None
+    unit, scale = units.pop()
+    return (years.pop(), unit, scale) if scales == {scale} else None
+
+
+def detached_cash_flow_heading(
+    lines: list[tuple[str, BBox]], page_height: float
+) -> DetachedCashFlowHeading | None:
+    """Omit the page number; only a title or a complete fiscal caption may follow it."""
     headings = [
         (title, box)
         for text, box in lines
@@ -311,17 +344,79 @@ def detached_cash_flow_heading(lines: list[tuple[str, BBox]], page_height: float
     if len(headings) != 1:
         return None
     title, heading = headings[0]
-    if any(
-        box.y0 >= heading.y1 and not re.fullmatch(r"\d+(?:\s*/\s*\d+)?", text)
+    tail = [
+        text
         for text, box in lines
+        if box.y0 >= heading.y1 and not re.fullmatch(r"\d+(?:\s*/\s*\d+)?", text)
+    ]
+    if not tail:
+        return DetachedCashFlowHeading(title)
+    if any(
+        not _CALENDAR_YEAR_CAPTION.fullmatch("".join(text.split()))
+        and chinese_amount_declaration(text) is None
+        for text in tail
     ):
         return None
-    return title
+    presentation = _cash_flow_presentation(tail)
+    return DetachedCashFlowHeading(title, presentation) if presentation else None
+
+
+def _cash_flow_opening_columns(table: TableData, year: int) -> dict[int, str]:
+    if len(table.grid) < 2 or any(table.label_column >= len(row) for row in table.grid[:2]):
+        return {}
+    header = ["".join((value or "").split()) for value in table.grid[0]]
+    opening = "".join((table.grid[1][table.label_column] or "").split())
+    if header[table.label_column] != "项目" or not re.fullmatch(
+        r"(?:一[、.])?经营活动(?:产生的)?现金流量[:：]?", opening
+    ):
+        return {}
+    labels = (f"{year}年度", f"{year - 1}年度")
+    if any(header.count(label) != 1 for label in labels):
+        return {}
+    current, prior = (header.index(label) for label in labels)
+    if not table.label_column < current < prior:
+        return {}
+    return dict(zip((current, prior), labels, strict=True))
+
+
+def bind_cash_flow_header_stub(
+    table: TableData, lines: list[tuple[str, BBox]], page_height: float
+) -> None:
+    """Keep the printed year columns when the ruled footer grid has no amount rows yet."""
+    box = table.table_bbox
+    if (
+        table.extractor is not Extractor.PDF_LINES
+        or box is None
+        or table.n_rows != 2
+        or table.context_error
+    ):
+        return
+    heading = detached_cash_flow_heading(
+        [(text, bounds) for text, bounds in lines if bounds.y1 <= box.y0], page_height
+    )
+    if (
+        heading is None
+        or heading.presentation is None
+        or heading.title != table.title
+        or any(value for col, value in enumerate(table.grid[1]) if col != table.label_column)
+    ):
+        return
+    year, unit, scale = heading.presentation
+    columns = _cash_flow_opening_columns(table, year)
+    if (
+        not columns
+        or (table.currency, table.unit, table.scale) != ("CNY", unit, scale)
+        or (table.period_labels and table.period_labels != columns)
+    ):
+        return
+    table.period_labels = columns
+    table.header_rows = 1
+    table.quality.extraction_parameters["cash_flow_header_stub"] = 1
 
 
 def bind_detached_cash_flow_heading(
     tables: Sequence[TableData],
-    title: str,
+    heading: DetachedCashFlowHeading,
     lines: list[tuple[str, BBox]],
     page_height: float,
 ) -> None:
@@ -334,44 +429,41 @@ def bind_detached_cash_flow_heading(
             or table.page_no < 2
             or box is None
             or box.y0 > page_height * 0.25
-            or table.currency != "CNY"
-            or table.scale is None
-            or len(table.grid) < 2
-            or any(table.label_column >= len(row) for row in table.grid[:2])
-        ):
-            continue
-        header = [re.sub(r"\s+", "", value or "") for value in table.grid[0]]
-        opening = re.sub(r"\s+", "", table.grid[1][table.label_column] or "")
-        if (
-            header[table.label_column] != "项目"
-            or not re.fullmatch(r"(?:一[、.])?经营活动(?:产生的)?现金流量[:：]?", opening)
         ):
             continue
         preamble = [text for text, bounds in lines if bounds.y1 <= box.y0]
-        years = {
-            int(match[1])
-            for text in preamble
-            if (match := _CALENDAR_YEAR_CAPTION.fullmatch(re.sub(r"\s+", "", text)))
-        }
-        if len(years) != 1 or any(chinese_scoped_statement_title(text) for text in preamble):
+        if any(chinese_scoped_statement_title(text) for text in preamble):
             continue
-        year = years.pop()
-        columns = sorted(table.period_labels.items())
-        expected = (f"{year}年度", f"{year - 1}年度")
-        if tuple(label for _, label in columns) != expected or any(
-            col >= len(header) or header[col] != label for col, label in columns
+        local = _cash_flow_presentation(preamble)
+        if (
+            heading.presentation is not None
+            and local is None
+            and any(
+                _CALENDAR_YEAR_CAPTION.fullmatch("".join(text.split()))
+                or chinese_amount_declaration(text) is not None
+                for text in preamble
+            )
+        ):
+            continue  # The next page prints an incomplete or conflicting declaration.
+        if heading.presentation is not None and local not in {None, heading.presentation}:
+            continue
+        presentation = heading.presentation or local
+        if presentation is None:
+            continue
+        year, unit, scale = presentation
+        columns = _cash_flow_opening_columns(table, year)
+        if (
+            not columns
+            or table.period_labels != columns
+            or table.currency not in {None, "CNY"}
+            or (table.unit is not None and (table.unit, table.scale) != (unit, scale))
         ):
             continue
-        declarations = [
-            parsed for text in preamble
-            if (parsed := chinese_amount_declaration(text)) is not None
-        ]
-        currencies = set().union(*(parsed[0] for parsed in declarations))
-        scales = set().union(*(parsed[1] for parsed in declarations))
-        if currencies != {"CNY"} or scales != {table.scale}:
-            continue
-        table.title = title
+        table.title = heading.title
         table.preceding_statement_page = table.page_no - 1
+        table.unit, table.scale, table.currency = unit, scale, "CNY"
+        if heading.presentation is not None and local is None:
+            table.unit_source = "inherited"
 
 
 def _native_statement_header(
@@ -500,6 +592,31 @@ def annotate_pdf_context(
                         table.title = match.group(0)
                         if chinese_scoped_statement_title(text):
                             statement_top = title_box.y1
+                            if chinese_statement_continuation(text, table.title):
+                                table.quality.extraction_parameters["statement_continuation"] = 1
+                            # Some audited statements print their date just above the title.
+                            statement_captions = {
+                                (date_text, date_match.groups())
+                                for date_text, box in lines
+                                if 0 <= title_box.y0 - box.y1 <= 45
+                                and bbox.x0 <= (box.x0 + box.x1) / 2 <= bbox.x1
+                                and (
+                                    date_match := _STATEMENT_YEAR_END.fullmatch(
+                                        "".join(date_text.split())
+                                    )
+                                )
+                                is not None
+                            }
+                            if len(statement_captions) == 1:
+                                date_text, (caption_year, caption_month, caption_day) = (
+                                    statement_captions.pop()
+                                )
+                                table.quality.extraction_parameters.update(
+                                    statement_period_end=(
+                                        f"{caption_year}-{int(caption_month):02d}-{int(caption_day):02d}"
+                                    ),
+                                    statement_period_text=date_text,
+                                )
                     else:
                         # 已核对的管理层摘要仍可分类，但正文描述不能取得主表资格。
                         table.title = text

@@ -27,13 +27,14 @@ from app.ingest.pdf_context import (
     _joined_year_end_columns,
     _text_column_edges,
     annotate_pdf_context,
+    bind_cash_flow_header_stub,
     bind_detached_balance_heading,
     bind_detached_cash_flow_heading,
     detached_balance_heading,
     detached_cash_flow_heading,
 )
 from app.ingest.pdf_labels import restore_wrapped_income_labels, signed_income_label
-from app.ingest.periods import annotate_annual_balance_columns, source_column_roles
+from app.ingest.periods import annotate_annual_relative_columns, source_column_roles
 from app.ingest.store import build_cell_rows, build_table_row
 
 
@@ -142,7 +143,7 @@ def test_detached_cash_flow_heading_requires_printed_period_and_currency_on_next
         ("97 / 219", BBox(296, 772, 328, 781)),
     ]
     title = detached_cash_flow_heading(footer, 842)
-    assert title == "合并现金流量表"
+    assert title is not None and title.title == "合并现金流量表"
     assert (
         detached_cash_flow_heading([*footer, ("营业收入 100", BBox(90, 769, 230, 780))], 842)
         is None
@@ -176,6 +177,158 @@ def test_detached_cash_flow_heading_requires_printed_period_and_currency_on_next
     bind_detached_cash_flow_heading([table, clipped], title, preamble, 842)
     assert (table.title, table.preceding_statement_page) == ("合并现金流量表", 97)
     assert clipped.title is None
+
+
+_CASH_FLOW_FOOTER = [
+    ("合并现金流量表", BBox(260, 689, 350, 700)),
+    ("2024 年1—12 月", BBox(260, 705, 350, 716)),
+    ("单位：元 币种：人民币", BBox(415, 720, 530, 730)),
+]
+
+
+@pytest.mark.parametrize("conflict", [None, "foreign", "period", "scope", "partial_unit"])
+def test_detached_cash_flow_uses_footer_caption_only_with_compatible_opening(conflict):
+    heading = detached_cash_flow_heading(_CASH_FLOW_FOOTER, 842)
+    assert heading is not None and heading.presentation == (2024, "元", 1)
+    table = TableData(
+        grid=[
+            ["项目", "2024年度", "2023年度"],
+            ["一、经营活动产生的现金流量：", None, None],
+            ["经营活动产生的现金流量净额", "100", "50"],
+        ],
+        table_bbox=BBox(84, 103, 537, 760),
+        page_no=77,
+        period_labels={1: "2024年度", 2: "2023年度"},
+    )
+    preamble = []
+    if conflict == "foreign":
+        table.currency = "USD"
+    elif conflict == "period":
+        table.period_labels[1] = "2025年度"
+    elif conflict == "scope":
+        preamble = [("母公司现金流量表", BBox(260, 70, 350, 80))]
+    elif conflict == "partial_unit":
+        preamble = [("单位：万元", BBox(415, 81, 530, 91))]
+    bind_detached_cash_flow_heading([table], heading, preamble, 842)
+    if conflict is None:
+        assert (table.title, table.preceding_statement_page) == ("合并现金流量表", 76)
+        assert (table.unit, table.scale, table.currency, table.unit_source) == (
+            "元",
+            1,
+            "CNY",
+            "inherited",
+        )
+    else:
+        assert table.title is None and table.preceding_statement_page is None
+
+
+@pytest.mark.parametrize("change", [None, "shift", "scope", "missing_caption"])
+def test_cash_flow_footer_grid_keeps_the_next_pages_original_amount_cell(change):
+    left = TableData(
+        grid=[["项目", "2024年度", "2023年度"], ["一、经营活动产生的现金流量：", None, None]],
+        title="合并现金流量表",
+        statement_kind=StatementKind.CASH_FLOW,
+        extractor=Extractor.PDF_LINES,
+        table_bbox=BBox(84, 731, 537, 760),
+        cell_bboxes={(0, 1): BBox(280, 731, 429, 745), (0, 2): BBox(429, 731, 537, 745)},
+        header_rows=1,
+        pages=[90],
+        page_no=90,
+        currency="CNY",
+        unit="元",
+        scale=1,
+    )
+    bind_cash_flow_header_stub(
+        left, _CASH_FLOW_FOOTER[1:] if change == "missing_caption" else _CASH_FLOW_FOOTER, 842
+    )
+    amount = BBox(290 if change == "shift" else 280, 76, 429, 102)
+    right = TableData(
+        ordinal=1,
+        grid=[["销售商品、提供劳务收到的现 金", "100", "50"]],
+        pages=[91],
+        page_no=91,
+        extractor=Extractor.PDF_LINES,
+        title="母公司现金流量表" if change == "scope" else None,
+        table_bbox=BBox(84, 76, 537, 750),
+        cell_bboxes={(0, 1): amount, (0, 2): BBox(429, 76, 537, 102)},
+    )
+    result = ParseResult(
+        source_kind=SourceKind.NATIVE_PDF,
+        pages=[
+            PageData(page_no=90, height=842, tables=[left]),
+            PageData(page_no=91, height=842, tables=[right]),
+        ],
+    )
+    merge_continuations(result)
+    if change is not None:
+        assert result.tables == [left, right]
+        return
+    assert result.tables == [left]
+    assert left.period_labels == {1: "2024年度", 2: "2023年度"}
+    assert left.grid[-1][1:] == ["100", "50"]
+    assert left.row_pages[-1] == [91]
+    assert left.cell_bboxes[2, 1] == amount
+    assert left.row_origins[-1] == {
+        "table_ordinal": 1,
+        "row": 0,
+        "columns": {"0": 0, "1": 1, "2": 2},
+    }
+
+
+@pytest.mark.parametrize("change", [None, "tail_amount", "parent_equity", "next_statement"])
+def test_split_equity_total_completes_only_label_and_keeps_original_pages(change):
+    label = (
+        "归属于母公司的所有者权益（或股东权益）合"
+        if change == "parent_equity"
+        else "所有者权益（或股东权益）合"
+    )
+    dates = {1: "2025年12月31日", 2: "2024年12月31日"}
+    amount = BBox(287, 751, 415, 765)
+    left = TableData(
+        grid=[["负债合计", "300", "200"], [label, "500", "400"]],
+        title="合并资产负债表",
+        page_no=78,
+        pages=[78],
+        extractor=Extractor.PDF_LINES,
+        statement_kind=StatementKind.BALANCE_SHEET,
+        period_labels=dates,
+        numeric_column_edges={1: 410, 2: 530},
+        table_bbox=BBox(84, 76, 536, 765),
+        cell_bboxes={(1, 0): BBox(84, 751, 254, 765), (1, 1): amount},
+        currency="CNY",
+    )
+    right = TableData(
+        ordinal=1,
+        grid=[
+            ["项目", *dates.values()],
+            ["计", "42" if change == "tail_amount" else "", ""],
+            ["负债和所有者权益（或股东 权益）总计", "800", "600"],
+        ],
+        title="母公司资产负债表" if change == "next_statement" else None,
+        page_no=79,
+        pages=[79],
+        extractor=Extractor.PDF_LINES,
+        header_rows=2,
+        period_labels=dates,
+        numeric_column_edges=dict(left.numeric_column_edges),
+        table_bbox=BBox(84, 76, 536, 133),
+        cell_bboxes={(1, 0): BBox(84, 90, 254, 104)},
+    )
+    result = ParseResult(
+        source_kind=SourceKind.NATIVE_PDF,
+        pages=[
+            PageData(page_no=78, height=842, tables=[left]),
+            PageData(page_no=79, height=842, tables=[right]),
+        ],
+    )
+    merge_continuations(result)
+    if change is not None:
+        assert left.grid[1][0] == label
+        return
+    assert left.grid[1] == [label + "计", "500", "400"]
+    assert left.raw_overrides[1, 0] == label
+    assert left.cell_bboxes[1, 1] == amount and left.row_pages[1] == [78]
+    assert left.grid[2][0] == "计" and left.row_pages[2] == [79]
 
 
 @pytest.mark.parametrize(
@@ -661,10 +814,10 @@ def test_annual_balance_uses_geometry_for_relative_headers_and_continuation():
     ]
     missing_report_period = deepcopy(first)
     del missing_report_period.quality.extraction_parameters["report_period_text"]
-    annotate_annual_balance_columns(missing_report_period)
+    annotate_annual_relative_columns(missing_report_period)
     assert missing_report_period.period_labels == {}
 
-    annotate_annual_balance_columns(first)
+    annotate_annual_relative_columns(first)
     result = ParseResult(source_kind=SourceKind.NATIVE_PDF, pages=pages)
     merge_continuations(result)
     assert result.tables == [first]
@@ -674,6 +827,85 @@ def test_annual_balance_uses_geometry_for_relative_headers_and_continuation():
         1: date(2024, 12, 31),
         3: date(2023, 12, 31),
     }
+
+
+@pytest.mark.parametrize(
+    ("title", "kind", "headers", "period_start"),
+    [
+        ("合并资产负债表", StatementKind.BALANCE_SHEET, ["本年年末数", "上年年末数"], None),
+        ("合并现金流量表", StatementKind.CASH_FLOW, ["本年金额", "上年金额"], date(2024, 1, 1)),
+    ],
+)
+def test_relative_annual_short_continuation(title, kind, headers, period_start):
+    def table(page, heading, label):
+        result = TableData(
+            grid=[["项目", "附注", *headers], [label, "七、20", "1000", "900"]],
+            statement_kind=kind,
+            extractor=Extractor.PDF_LINES,
+            header_rows=1,
+            pages=[page],
+            page_no=page,
+            ordinal=page,
+            currency="CNY",
+            unit="元",
+            scale=1,
+            table_bbox=BBox(50, 130, 550, 340),
+            cell_bboxes={
+                (0, 2): BBox(350, 131, 450, 145),
+                (0, 3): BBox(450, 131, 550, 145),
+                (1, 2): BBox(350, 151, 450, 165),
+                (1, 3): BBox(450, 151, 550, 165),
+            },
+        )
+        peers = [
+            ("2024 年 12 月 31 日", [48, 72, 151, 84]),
+            (heading, [240, 105, 350, 117]),
+            ("1000", [414, 152, 445, 163]),
+            ("900", [517, 152, 545, 163]),
+        ]
+        annotate_pdf_context(
+            result,
+            {
+                "blocks": [
+                    {"lines": [{"spans": [{"text": text}], "bbox": box} for text, box in peers]}
+                ]
+            },
+        )
+        without_calendar = deepcopy(result)
+        annotate_annual_relative_columns(without_calendar)
+        assert without_calendar.period_labels == {}
+        result.quality.extraction_parameters["accounting_year_text"] = "会计年度为公历年度"
+        conflicting_report = deepcopy(result)
+        conflicting_report.quality.extraction_parameters.update(
+            report_period_start="2025-01-01",
+            report_period_end="2025-12-31",
+            report_period_text="2025 年度",
+        )
+        annotate_annual_relative_columns(conflicting_report)
+        assert conflicting_report.period_labels == {}
+        annotate_annual_relative_columns(result)
+        return result
+
+    first = table(1, title, "资产总计" if period_start is None else "经营活动产生的现金流量净额")
+    tail = table(
+        2, f"{title} - 续", "权益合计" if period_start is None else "期末现金及现金等价物余额"
+    )
+    result = ParseResult(
+        source_kind=SourceKind.NATIVE_PDF,
+        pages=[
+            PageData(page_no=1, height=842, tables=[first]),
+            PageData(page_no=2, height=842, tables=[tail]),
+        ],
+    )
+    merge_continuations(result)
+
+    assert result.tables == [first]
+    assert first.row_pages[-1] == [2]
+    assert first.grid[-1][2:] == ["1000", "900"]
+    periods = detect_period_columns(first)
+    assert periods[2].period_end == date(2024, 12, 31) and periods[2].period_start == period_start
+    assert periods[3].period_end == date(2023, 12, 31)
+    assert periods[3].period_start == (date(2023, 1, 1) if period_start else None)
 
 
 @pytest.mark.parametrize("breaks", [None, "another_page", "separate_amount", "outside_amount"])

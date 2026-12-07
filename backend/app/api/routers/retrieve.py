@@ -38,6 +38,7 @@ from __future__ import annotations
 import time
 import uuid
 from collections.abc import Awaitable, Callable, Collection, Mapping
+from contextlib import suppress
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -52,6 +53,7 @@ from app.api.schemas.retrieve import (
     RetrieveRequest,
     bundle_to_model,
 )
+from app.config.models import AShareProfile, AShareReport
 from app.db.models.ingest import Document
 from app.db.models.jobs import IngestJob, JobStatus
 from app.errors import (
@@ -64,6 +66,14 @@ from app.errors import (
 from app.facts.metric_dict import by_code
 from app.facts.official_reference import OfficialReferenceManifest
 from app.observability.logging import get_logger
+from app.rag.a_share_statement import (
+    NOMINATION_TITLES,
+    TABLE_LEXICAL_POLICY,
+    TABLE_LEXICAL_REWRITE_POLICY,
+    StatementWindow,
+    read_statement_windows,
+)
+from app.rag.a_share_statement import TITLES as REBIND_TITLES
 from app.rag.annual_trend import read_annual_trend_facts
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY, corpus_digest, runtime_config
 from app.rag.disclosure_recall import DISCLOSURE_RRF_TOP_N, disclosure_metric
@@ -102,6 +112,7 @@ from app.rag.models import (
     RouteChannel,
     StructuredOutcome,
 )
+from app.rag.native_statement_probe import observe_native_statement
 from app.rag.query_analysis import (
     ExplicitConstraints,
     a_share_lexical_query,
@@ -161,9 +172,33 @@ class RetrievalDeps:
     authorize_read: Callable[[AsyncSession], Awaitable[None]] | None = None
     a_share_adaptive: bool = False
     a_share_rewrite: bool = False
+    native_statement_audit_report: AShareReport | None = None
+    native_statement_fallback: bool = False
     observe_ranking: (
         Callable[[RankingChain | None, dict[str, ChannelRun], RankingHydration | None], None] | None
     ) = None
+
+
+def a_share_retrieval_deps(
+    deps: RetrievalDeps,
+    profile: AShareProfile,
+    selected_docs: Collection[uuid.UUID],
+    authorize_read: Callable[[AsyncSession], Awaitable[None]],
+) -> RetrievalDeps:
+    report = None
+    if len(selected_docs) == 1 and (
+        profile.native_statement_audit_enabled or profile.native_statement_fallback_enabled
+    ):
+        (doc_id,) = selected_docs
+        report = next((item for item in profile.reports if item.doc_id == doc_id), None)
+    return replace(
+        deps,
+        authorize_read=authorize_read,
+        a_share_adaptive=profile.adaptive_retrieval_enabled,
+        a_share_rewrite=profile.lexical_rewrite_enabled,
+        native_statement_audit_report=report,
+        native_statement_fallback=profile.native_statement_fallback_enabled,
+    )
 
 
 def _deps(request: Request) -> RetrievalDeps:
@@ -311,11 +346,32 @@ async def _run_retrieval_chain(
         if statement_metric is None:
             # No safe statement lookup outside the registered direct-amount shape.
             return _RetrievalOutcome()
+        windows: tuple[StatementWindow, ...] = ()
+        source = deps.original_source
+        if source is not None and statement_metric.statement in NOMINATION_TITLES:
+            (doc_id,) = allowed
+            async with deps.session_factory() as session:
+                file_hash = await session.scalar(
+                    select(Document.file_hash).where(Document.doc_id == doc_id)
+                )
+            if file_hash and (raw := await source(doc_id, file_hash)) is not None:
+                # An unreadable original still reaches the normal integrity guard.
+                with suppress(ValueError, RuntimeError):
+                    windows = read_statement_windows(
+                        raw, source_sha256=file_hash, kind=statement_metric.statement
+                    )
+                if windows:
+
+                    async def same_source(doc: uuid.UUID, digest: str) -> bytes | None:
+                        return raw if (doc, digest) == (doc_id, file_hash) else None
+
+                    deps = replace(deps, original_source=same_source)
         fanout = await run_table_lexical(
             deps.session_factory,
             query=lexical,
             allowed_doc_ids=allowed,
             metric=statement_metric,
+            native_statement_windows=windows,
         )
         _guard_channel_failures(fanout)
         rrf = fuse_channels(fanout.ok_channels())
@@ -330,7 +386,7 @@ async def _run_retrieval_chain(
             config_ref={
                 **chain.config_ref,
                 "retrieval_policy": (
-                    "a-share-table-lexical-rewrite-v1" if rewrite else "a-share-table-lexical-v1"
+                    TABLE_LEXICAL_REWRITE_POLICY if rewrite else TABLE_LEXICAL_POLICY
                 ),
             },
         )
@@ -508,6 +564,7 @@ async def _hydrate_ranking(
             chunk_ids=_chunk_ids(chain),
             doc_ids=parsed.constraints.allowed_doc_ids,
             include_fiscal_notes=include_fiscal_notes,
+            include_source_entity=a_share_table_proof,
         )
     if a_share_table_proof:
         snapshot = await attach_original_pdf_context(
@@ -515,6 +572,10 @@ async def _hydrate_ranking(
             deps.original_source,
             parsed.constraints.allowed_doc_ids,
             a_share_table_proof=True,
+            a_share_native_rebind=(
+                (metric := by_code(parsed.constraints.metric_code or "")) is not None
+                and metric.statement in REBIND_TITLES
+            ),
         )
     else:
         snapshot = await attach_original_pdf_context(
@@ -524,6 +585,7 @@ async def _hydrate_ranking(
         allowed_doc_ids=parsed.constraints.allowed_doc_ids,
         parser_version=parser_version,
         a_share_table_proof=a_share_table_proof,
+        a_share_metric_code=parsed.constraints.metric_code if a_share_table_proof else None,
     )
     return hydrate_ranking_chain(snapshot, chain, context)
 
@@ -663,11 +725,20 @@ async def run_evidence_retrieval(
             ProbeReason.AMBIGUOUS_IDENTITY,
             reason_detail="原表回退需要指定一份已审核的报告",
         )
+    audit_report = (
+        deps.native_statement_audit_report
+        if not structured_only
+        and body.as_of is None
+        and deps.authorize_read is not None
+        and outcome.channel is RouteChannel.TABLE_FALLBACK
+        and outcome.reason is ProbeReason.FACT_ABSENT
+        else None
+    )
     source_loader = deps.original_source
-    if source_loader is not None and outcome.channel in {
-        RouteChannel.FACTS,
-        RouteChannel.CALCULATION,
-    }:
+    if source_loader is not None and (
+        outcome.channel in {RouteChannel.FACTS, RouteChannel.CALCULATION}
+        or audit_report is not None
+    ):
         originals: dict[tuple[uuid.UUID, str], bytes | None] = {}
 
         async def shared_source(doc_id: uuid.UUID, file_hash: str) -> bytes | None:
@@ -691,8 +762,16 @@ async def run_evidence_retrieval(
         if scope_resolved and outcome.channel in {RouteChannel.FACTS, RouteChannel.TABLE_FALLBACK}
         else ()
     )
+    native_audit = (
+        await observe_native_statement(
+            audit_report, parsed, deps.original_source, deadline=deadline, for_publication=True
+        )
+        if deps.native_statement_fallback and audit_report is not None and not esef_conflicts
+        else None
+    )
     if (
         scope_resolved
+        and native_audit is None
         and not esef_conflicts
         and not structured_only
         and outcome.channel in _RETRIEVAL_ROUTES
@@ -720,6 +799,12 @@ async def run_evidence_retrieval(
         "parser_version_binding": "explicit" if pinned else "app-version",
         "app_version": __version__,
     }
+    if native_audit is not None:
+        manifest_ref["native_statement_audit"] = {
+            **native_audit.receipt,
+            "status": native_audit.status,
+            "mode": "deterministic_fallback",
+        }
     if cutoff is not None and body.as_of is not None:
         manifest_ref["report_cutoff"] = {
             "as_of": body.as_of.isoformat(),
@@ -784,7 +869,7 @@ async def run_evidence_retrieval(
     channel_runs = retrieval.fanout.by_channel() if retrieval.fanout is not None else {}
     if deps.observe_ranking is not None:
         deps.observe_ranking(chain, channel_runs, retrieval.ranking_hydration)
-    return evaluate(
+    bundle = evaluate(
         EvaluationInput(
             parsed=parsed,
             outcome=outcome,
@@ -793,6 +878,7 @@ async def run_evidence_retrieval(
             statement_recheck=statement_recheck,
             esef_conflicts=esef_conflicts,
             official_references=deps.official_references,
+            native_statement=native_audit,
             chain=chain,
             calibrations=calibrations,
             channel_runs=channel_runs,
@@ -812,6 +898,19 @@ async def run_evidence_retrieval(
             + (structured_hydration.context_warnings if structured_hydration else ()),
         )
     )
+    if not deps.native_statement_fallback and audit_report is not None and not esef_conflicts:
+        audit = await observe_native_statement(
+            audit_report, parsed, deps.original_source, deadline=deadline
+        )
+        if audit is not None:
+            return replace(
+                bundle,
+                manifest_ref={
+                    **bundle.manifest_ref,
+                    "native_statement_audit": {**audit.receipt, "status": audit.status},
+                },
+            )
+    return bundle
 
 
 @router.post("/retrieve", summary="P3 证据检索：结构化优先 + 四路混合")

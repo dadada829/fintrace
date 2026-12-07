@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 from app import __version__
 from app.api.schemas.retrieve import RequirementModel
+from app.rag.cell_locator import table_cell_key
 from app.rag.hydration import LOCATOR_VERSION
 
 ANSWER_VIEW_HEADER = "X-FinTrace-Answer-View"
@@ -77,13 +78,14 @@ def with_answer_view(answer: dict[str, Any]) -> dict[str, Any]:
                 location = numeric["numeric_cell_locator"]
                 for ref in refs:
                     for position, locator in enumerate(sources[ref]["locators"]):
-                        table, row, col = (
+                        cell = table_cell_key(
                             locator["table_ordinal"],
                             locator["row_idx"],
                             locator["col_idx"],
+                            locator["page_no"],
+                            locator["bbox"],
                         )
-                        cell = f"table#{table}@r{row}c{col}"
-                        if cell == location:
+                        if cell is not None and cell == location:
                             preferred_locators[ref] = position
                             break
     view = AnswerView(

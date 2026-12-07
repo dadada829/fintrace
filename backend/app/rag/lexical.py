@@ -38,7 +38,9 @@ from app.db.models.ingest import Table, TableCell
 from app.facts.extractor import detect_scope
 from app.facts.metric_dict import MetricDef, normalize_label
 from app.facts.pdf_guard import strip_statement_label_number
+from app.ingest.models import Extractor
 from app.observability.logging import get_logger
+from app.rag.a_share_statement import StatementWindow
 from app.rag.bm25 import PARAMETERS, RANK_SQL, query_lexemes
 from app.rag.eps import EPS_METRICS, eps_metric_for_label, short_eps_metric
 from app.rag.lexical_filter import absorbed_or_filter
@@ -213,6 +215,12 @@ def build_lexical_stmt(
 
 def matches_statement_label(metric: MetricDef, label: str) -> bool:
     label = normalize_label(label)
+    # These two standard main-table rows can appear under a heading marked
+    # 其中. Match the entire label, never a suffix on other revenue/cost rows.
+    if metric.code == "total_revenue" and label in {"其中:营业收入", "其中：营业收入"}:
+        label = "营业收入"
+    if metric.code == "cost_of_revenue" and label in {"其中:营业成本", "其中：营业成本"}:
+        label = "营业成本"
     if metric.code == "cash_at_end_of_period":
         label = strip_statement_label_number(label)
     if metric.code == "cost_of_revenue" and re.fullmatch(
@@ -234,6 +242,7 @@ async def statement_rows(
     scoped_table_ids: Collection[uuid.UUID] = (),
     source_row_label: str | None = None,
     include_untitled_cash: bool = False,
+    native_statement_windows: Sequence[StatementWindow] = (),
 ) -> set[uuid.UUID]:
     # Hydration uses the first nonempty cell as the row label. A later text cell
     # can nominate the row here, but cannot qualify it for an answer.
@@ -247,8 +256,22 @@ async def statement_rows(
         statement_kind = or_(statement_kind, untitled_cash)
     else:
         untitled_cash = false()
+    native_rebind = (
+        and_(Table.extractor == Extractor.PDF_LINES, TableCell.page_no.is_not(None))
+        if native_statement_windows and len(doc_ids) == 1
+        else false()
+    )
     stmt = (
-        select(Chunk.chunk_id, Table.table_id, Table.title, TableCell.norm_text, untitled_cash)
+        select(
+            Chunk.chunk_id,
+            Table.table_id,
+            Table.title,
+            TableCell.norm_text,
+            untitled_cash,
+            native_rebind,
+            TableCell.page_no,
+            TableCell.bbox,
+        )
         .join(Table, Table.table_id == Chunk.table_id)
         .join(
             TableCell,
@@ -258,15 +281,21 @@ async def statement_rows(
             Chunk.doc_id.in_(doc_ids),
             Chunk.chunk_type == ChunkType.ROW.value,
             Table.doc_id == Chunk.doc_id,
-            statement_kind,
+            or_(statement_kind, native_rebind),
             TableCell.value_num.is_(None),
             TableCell.norm_text.is_not(None),
         )
     )
+    rows = (await session.execute(stmt)).all()
     return {
         chunk_id
-        for chunk_id, table_id, title, label, untitled in (await session.execute(stmt)).all()
-        if (detect_scope(title) is not None or table_id in scoped_table_ids or untitled)
+        for chunk_id, table_id, title, label, untitled, rebind, page, bbox in rows
+        if (
+            detect_scope(title) is not None
+            or table_id in scoped_table_ids
+            or untitled
+            or (rebind and any(window.contains(page, bbox) for window in native_statement_windows))
+        )
         and (
             normalize_label(label) == normalize_label(source_row_label)
             if source_row_label is not None
@@ -374,6 +403,7 @@ async def retrieve_lexical_channel(
     limit: int | None = None,
     statement_metric: MetricDef | None = None,
     include_untitled_cash: bool = False,
+    native_statement_windows: Sequence[StatementWindow] = (),
 ) -> LexicalChannelResult:
     """一路词法召回（Narrative 或 Table 空间）。
 
@@ -404,7 +434,11 @@ async def retrieve_lexical_channel(
         raise ValueError("allowed_doc_ids 为空：空集合不是全库（方案 F-01）")
     candidate_ids = (
         await statement_rows(
-            session, docs, statement_metric, include_untitled_cash=include_untitled_cash
+            session,
+            docs,
+            statement_metric,
+            include_untitled_cash=include_untitled_cash,
+            native_statement_windows=native_statement_windows,
         )
         if statement_metric
         else ()

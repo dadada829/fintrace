@@ -36,6 +36,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from app.facts.metric_dict import MetricDef
 from app.observability.logging import get_logger
 from app.observability.redaction import redact_text
+from app.rag.a_share_statement import StatementWindow
 from app.rag.disclosure_recall import retrieve_disclosure_narrative
 from app.rag.hydration import OriginalSourceLoader
 from app.rag.lexical import (
@@ -193,6 +194,7 @@ async def _run_lexical(
     limit: int,
     statement_metric: MetricDef | None = None,
     include_untitled_cash: bool = False,
+    native_statement_windows: Sequence[StatementWindow] = (),
 ) -> ChannelRun:
     channel = NARRATIVE_LEXICAL if space is EvidenceSpace.NARRATIVE else TABLE_LEXICAL
     try:
@@ -205,6 +207,7 @@ async def _run_lexical(
                 limit=limit,
                 statement_metric=statement_metric,
                 include_untitled_cash=include_untitled_cash,
+                native_statement_windows=native_statement_windows,
             )
     except Exception as exc:  # noqa: BLE001 — 单路故障必须隔离成状态，不拖死其余路
         return ChannelRun(
@@ -230,6 +233,7 @@ async def run_table_lexical(
     query: str,
     allowed_doc_ids: frozenset[uuid.UUID],
     metric: MetricDef,
+    native_statement_windows: Sequence[StatementWindow] = (),
 ) -> FanoutResult:
     """Use the existing statement-aware lexical channel without model calls."""
     run = await _run_lexical(
@@ -240,6 +244,7 @@ async def run_table_lexical(
         limit=DEFAULT_LIMITS[TABLE_LEXICAL],
         statement_metric=metric,
         include_untitled_cash=True,
+        native_statement_windows=native_statement_windows,
     )
     return FanoutResult(runs=(run,), embedding_shared=False)
 

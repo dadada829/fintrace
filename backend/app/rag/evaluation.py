@@ -399,6 +399,14 @@ class AnswerSlot:
 
 
 @dataclass(frozen=True, slots=True)
+class NativeStatementAudit:
+    status: str
+    receipt: Mapping[str, object]
+    item: EvidenceItem | None = None
+    request_gap: tuple[ProbeReason, str] | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class Requirement:
     """一个必需子需求及其满足情况（缺口逐条可机读）。"""
 
@@ -748,6 +756,7 @@ class EvaluationInput:
     statement_recheck: StatementRecheck | None = None
     esef_conflicts: tuple[EvidenceItem, ...] = ()
     official_references: OfficialReferenceManifest | None = None
+    native_statement: NativeStatementAudit | None = None
 
 
 def _constraints_view(parsed: ParsedQuery) -> dict[str, object]:
@@ -1153,10 +1162,16 @@ def _table_identity_gap(
       确认（排名分数不能替代尚未证明的指标身份）；都解析出但不符 = 不符。
 
     无法确认与不符同样不授予数值资格：保留引文、给缺口、返回 insufficient。
-    主体 entity 与口径 scope 无法从表格行确定性导出（NOTES 记录的身份
-    映射缺口）——不猜，冲突检测保持既定边界；请求未约束的维度不设门。
+    未绑定来源发行人的普通表格行不从问句补主体；已核实的来源绑定
+    不能与请求主体冲突。合并口径的进一步复核由原件标题提供。
     """
     constraints = parsed.constraints
+    if (
+        hydrated.source_entity_id is not None
+        and constraints.entity_id is not None
+        and hydrated.source_entity_id != constraints.entity_id
+    ):
+        return "ENTITY_MISMATCH：报表发行人与已确定的请求主体不符"
     if constraints.currency:
         if hydrated.currency is None:
             return f"UNIT_UNRESOLVED：表级 currency 缺失，无法确认请求币种 {constraints.currency}"
@@ -1638,6 +1653,7 @@ def qualify_table_item(
             value_source_tier=ValueSourceTier.TABLE_CELL if numeric_cell is not None else None,
             numeric_cell_locator=_cell_locator_str(numeric_cell) if numeric_cell else None,
             table_kind=hydrated.kind,
+            entity_id=hydrated.source_entity_id if numeric_cell is not None else None,
             metric_code=metric.code if numeric_cell is not None and metric else None,
             scope=scope.value if numeric_cell is not None and scope else None,
             period_type=(
@@ -1726,6 +1742,9 @@ def evaluate(input: EvaluationInput) -> EvidenceBundle:
     structured_items, structured_gaps = _structured_items(input)
     items.extend(structured_items)
     gaps.extend(structured_gaps)
+    native = input.native_statement
+    if native is not None and native.item is not None:
+        items.append(native.item)
 
     ranking = input.ranking_hydration
     retrieval_items: list[EvidenceItem] = []
@@ -1794,6 +1813,9 @@ def evaluate(input: EvaluationInput) -> EvidenceBundle:
     ):
         conflict_reasons += (REASON_STRUCTURED_CONFLICT,)
         conflict_gaps += ("同版报告存在同期间、同口径的互斥原表数值",)
+    if native is not None and native.status == "conflicting_amounts":
+        conflict_reasons += (REASON_STRUCTURED_CONFLICT,)
+        conflict_gaps += ("同版合并主表存在同期间、同科目的互斥金额格",)
     recheck = input.statement_recheck
     if recheck is not None and recheck.conflicts:
         if route is RouteChannel.CALCULATION:
@@ -2176,7 +2198,7 @@ def _check_numeric(
 ) -> tuple[bool, AnswerSlot | None, str | None, str | None]:
     """答案数值子需求：fact / calc / table_cell 三种合法来源。
 
-    table fallback 的数值是**概率证据**：同样要过实际评分路径的校准门
+    概率 table fallback 的数值要过实际评分路径的校准门
     （无校准 → `score_uncalibrated` → insufficient），不许把非空候选当充分。
     """
     request_gap = numeric_request_gap(input.parsed)
@@ -2209,6 +2231,16 @@ def _check_numeric(
                 return False, None, input.outcome.reason_detail, code
             return False, None, "确定性数值证据缺失（未水合或无输出）", code
         return True, _slot_of(candidates[0]), None, None
+
+    if (native := input.native_statement) is not None:
+        if native.request_gap is not None:
+            reason, detail = native.request_gap
+            return False, None, detail, reason.value
+        if native.item is not None:
+            return True, _slot_of(native.item), None, None
+        if native.status == "multiple_source_rows":
+            return False, None, "同版合并主表存在多个同科目原格", REASON_NUMERIC_CELL_AMBIGUOUS
+        return False, None, "原表未能证明所请求期间的唯一金额格", REASON_CANDIDATE_SHORTFALL
 
     # TABLE_FALLBACK：唯一答案格 + 校准门
     valued = [
@@ -2443,6 +2475,12 @@ def _health_of(input: EvaluationInput) -> RetrievalHealth:
     if input.ranking_hydration is not None and input.ranking_hydration.dropped:
         return RetrievalHealth.DEGRADED
     if input.structured_hydration is not None and input.structured_hydration.dropped:
+        return RetrievalHealth.DEGRADED
+    if input.native_statement is not None and input.native_statement.status in {
+        "audit_budget_exhausted",
+        "audit_unavailable",
+        "original_source_unavailable",
+    }:
         return RetrievalHealth.DEGRADED
     return RetrievalHealth.NORMAL
 

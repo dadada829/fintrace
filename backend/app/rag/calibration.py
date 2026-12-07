@@ -104,7 +104,15 @@ class TableLexicalBinding(BaseModel):
     intent: Literal["fact_query"]
     route: Literal["table_fallback"]
     retrieval_policy: (
-        Literal["a-share-table-lexical-v1", "a-share-table-lexical-rewrite-v1"] | None
+        Literal[
+            "a-share-table-lexical-v1",
+            "a-share-table-lexical-rewrite-v1",
+            "a-share-table-lexical-native-v2",
+            "a-share-table-lexical-rewrite-native-v2",
+            "a-share-table-lexical-native-v3",
+            "a-share-table-lexical-rewrite-native-v3",
+        ]
+        | None
     ) = None
     rrf_k: int = Field(gt=0)
     rrf_top_n: int = Field(gt=0)

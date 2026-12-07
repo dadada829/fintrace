@@ -121,7 +121,7 @@ CN_ANNUAL_REPORT_PERIOD = re.compile(
     r"(?P=year)\s*年\s*12\s*月\s*31\s*日"
 )
 CN_ACCOUNTING_YEAR = re.compile(
-    r"^\s*(?:本集团|本公司及本集团)会计年度采用公历年度\s*[，,]\s*即每年自\s*"
+    r"^\s*(?:本集团|本公司及本集团)会计年度(?:采用|为)公历年度\s*[，,]\s*即每年(?:自)?\s*"
     r"(?P<start_month>\d{1,2})\s*月\s*(?P<start_day>\d{1,2})\s*日\s*起\s*至\s*"
     r"(?P<end_month>\d{1,2})\s*月\s*(?P<end_day>\d{1,2})\s*日\s*止\s*。?",
     re.MULTILINE,
@@ -386,6 +386,10 @@ def detect_explicit_currency(text: str | None) -> str | None:
     return None
 
 
+CNY_AMOUNT_UNITS_BY_SCALE = {1: "元", 1_000: "千元", 10_000: "万元", 100_000_000: "亿元"}
+_CHINESE_AMOUNT_SCALES = {unit: scale for scale, unit in CNY_AMOUNT_UNITS_BY_SCALE.items()}
+
+
 def chinese_amount_declaration(text: str) -> tuple[frozenset[str], frozenset[int]] | None:
     """Read standalone Chinese statement currency and monetary-unit fields."""
     compact = re.sub(r"\s+", "", normalize_text(text)).strip("。;；")
@@ -411,7 +415,7 @@ def chinese_amount_declaration(text: str) -> tuple[frozenset[str], frozenset[int
         if (currency := detect_explicit_currency(match[0])) is not None
     )
     scales = {
-        {"元": 1, "千元": 1000, "万元": 10000, "亿元": 100000000}[match[1]]
+        _CHINESE_AMOUNT_SCALES[match[1]]
         for match in re.finditer(r"(亿?元|万元|千元)(?=$|[、，,;；]|币种|单位)", compact)
     }
     return currencies, frozenset(scales)

@@ -13,7 +13,7 @@ from app.ingest.periods import source_column_roles
 
 _PDF = frozenset({Extractor.PDF_LINES, Extractor.PDF_TEXT})
 _ENUMERATION = re.compile(
-    r"^(?:[一二三四五六七八九十]+[、.]|[（(][一二三四五六七八九十]+[）)]|\d+[、.])"
+    r"^(?:[一二三四五六七八九十]+[、.．]|[（(][一二三四五六七八九十]+[）)]|\d+[、.．])"
 )
 _NOTE = re.compile(r"^(?:\d{1,3}(?:\(\d{1,2}\))?|[()$¥￥])$")
 _CN_NOTE = re.compile(

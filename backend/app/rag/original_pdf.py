@@ -107,6 +107,25 @@ def read_pdf_regions(
     full-page 片段为 PDF 原页上下文；line 片段用于字形坐标与重复年份消歧。
     仅字层 PDF 可用，扫描页不猜文本；失败由上层记入上下文缺口。
     """
+    return _read_pdf_regions(
+        data, source_sha256=source_sha256, pages=pages, include_neighbors=include_neighbors
+    )
+
+
+def read_pdf_neighbors(data: bytes, source_sha256: str, page: int) -> tuple[OriginalPdfRegion, ...]:
+    """Read a bounded supplement window without caching PDF bytes in the worker."""
+    return _read_pdf_regions(
+        data, source_sha256=source_sha256, pages=frozenset({page}), include_neighbors=True
+    )
+
+
+def _read_pdf_regions(
+    data: bytes,
+    *,
+    source_sha256: str,
+    pages: frozenset[int],
+    include_neighbors: bool,
+) -> tuple[OriginalPdfRegion, ...]:
     require_source_digest(data, source_sha256)
     if not data.startswith(b"%PDF-"):
         return ()

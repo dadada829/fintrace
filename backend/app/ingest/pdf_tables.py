@@ -259,6 +259,7 @@ def extract_pages(
             from app.ingest.pdf_context import (
                 annotate_pdf_authority,
                 annotate_pdf_context,
+                bind_cash_flow_header_stub,
                 bind_detached_balance_heading,
                 bind_detached_cash_flow_heading,
                 detached_balance_heading,
@@ -296,6 +297,9 @@ def extract_pages(
                     bind_detached_cash_flow_heading(
                         tables, previous_cash_flow_heading, lines, page_data.height
                     )
+                for table in tables:
+                    if table.title in {"合并现金流量表", "母公司现金流量表"}:
+                        bind_cash_flow_header_stub(table, lines, page_data.height)
                 pending_cash_flow_heading = detached_cash_flow_heading(lines, page_data.height)
             if any(title in raw_text for title in ("合并资产负债表", "母公司资产负债表")):
                 pending_balance_heading = detached_balance_heading(
@@ -320,10 +324,10 @@ def extract_pages(
             if on_page is not None:
                 on_page(len(result.pages), doc.page_count)
 
-    if len(report_periods) == 1:
-        annual_context = next(iter(report_periods.values()))
-        if set(accounting_years) == {(1, 1, 12, 31)}:
-            annual_context.update(accounting_years[(1, 1, 12, 31)])
+    annual_context = next(iter(report_periods.values())).copy() if len(report_periods) == 1 else {}
+    if set(accounting_years) == {(1, 1, 12, 31)}:
+        annual_context.update(accounting_years[(1, 1, 12, 31)])
+    if annual_context:
         for table in result.tables:
             table.quality.extraction_parameters.update(annual_context)
 

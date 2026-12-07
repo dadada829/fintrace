@@ -699,6 +699,8 @@ async def complete_disclosure(
             )
             raise
         diagnostics.observe_supplement(supplement)
+        if supplement.reason == "reader_unavailable":
+            return compose(claim=claim, reason="composite_disclosure_unavailable")
         if supplement.reason in {
             "source_identity_conflict",
             "source_unavailable",

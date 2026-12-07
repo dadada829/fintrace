@@ -94,3 +94,36 @@ B 确认：标识／日期／复核范围／未参与候选修复或调参的声
 如暂时无法安排独立双人，可将另批标注用于开发验证，V0b 正式 Gold 保持待签收。先前「Codex 标注、项目负责人复核」仅适用于 ADR-0079 的已曝光开发六题，不能复制成 V0b 独立签收。
 
 2026-12-01，项目负责人确认目前仅一人。项目负责人可作为私有资料保管者确认覆盖范围，独立标注者 A 和独立复核者 B 暂无两名符合条件的签收人。V0b 保持未冻结。
+
+## G3 同报告补证题单交接
+
+2026-12-07 复用 G2 换源批次作为 G3 待审原件池。已复算 34 份原件的摘要，其中主选 16 份、备用 18 份。发行人与原件摘要均与本轮 G3 工程语料无交集。原件仍待资料保管者确认版本、行业与私有曝光。 [原件候选清单](../../backend/var/v1-g3-supplement-scoring-20261207/formal-intake.json)
+
+独立侧为每道题登记题号、报告 ID 和原件 SHA-256、请求摘要、预期完整或安全退出，以及是否属于补证受益组。标准答案逐项记录数值原格、披露的必要方面和限定、可替代见证、物理页及坐标。受益题附首次候选池缺失见证的记录，以及同版定位页或邻页中的可补原文。安全对照登记预计退出原因，覆盖错报告或版本、缺必要披露方面与无法补足的情况。
+
+独立标注与复核完成后，冻结题单、Gold、候选、授权语料和资源计划。按发布协议登记至少 10 道可补证题，固定其他开关，先保留两侧的首遍回执，再核对开启侧实际发布的新增引用。要求受益组净增至少 10 个百分点，原本正确的题和安全对照无回退。当前正式受益题签收为 0，等待资料与 Gold 签收，并按发布顺序完成 G1/G2。 [正式验收协议](fintrace-v1-acceptance.md)
+
+### 补证受益组资格预检
+
+签收后先用关闭补证的首遍候选池校验受益组。预检读取独立侧登记的定位页及必要方面，在同版原件的登记坐标核对原文，并检查首轮已有的替代见证和定位页前后一页内可补足的见证。任一登记受益题未取得资格，或合格题少于 10 道，命令输出逐题原因并以非零状态退出。资格回执用于确认配对分母，新增引文是否实际发布由开启侧另行判分。 [预检命令](../../scripts/fintrace_v1_g3_gap_qualify.py)
+
+| 输入 | 内容 |
+| --- | --- |
+| `--manifest` | 已有消融清单，开关为 `gap_retrieval_enabled`，登记题号、请求摘要及受益组。 |
+| `--gold` | 文件 SHA-256 对应清单的 `identity.gold_sha256`。每题提供 `id`、`doc_id`、`source_sha256`、`anchor_page` 和 `aspects`。各方面可登记多组等效见证，同组内的每条 `quote`、`page_no` 和 `bbox` 都须成立。 |
+| `--baseline` | 含 `initial-pool-index.json` 和 `http/` 的基线采集目录。预检逐题复算首遍回执及请求摘要，并从回执读取补证前的证据包。 |
+| `--originals` | 按 `<sha256>.pdf` 命名的原件目录。 |
+
+隔离工程采集器用 `--ablation gap_retrieval_enabled --initial-pool-only --qualification-manifest frozen.json` 生成索引。发起请求前对照清单核对源码和配置、语料、授权、资源计划、固定开关及题目。索引绑定清单摘要和每条首遍回执的 SHA-256。回放历史整理包时可改用 `--first-pool` 读取原格式。 [工程采集器](../../scripts/fintrace_v0b_g3_disclosure_eval.py)
+
+```powershell
+python scripts/fintrace_v1_g3_gap_qualify.py --manifest frozen.json --gold gold.json --baseline baseline --originals originals --output qualification.json
+```
+
+### 补证收益判分
+
+配对采集去掉 `--initial-pool-only`，并保留 `--qualification-manifest`，使同一采集目录归档开关两侧的首遍回执。给消融命令追加以下参数。判分重做受益组预检，绑定两侧的已评审响应和原始回执，并对照披露计划与首轮候选。开启侧实际声明引用的新增证据须匹配冻结缺项，并回读同版原件。无法归因的完整回答仍计入完整率，补证收益保持待证。 [判分实现](../../scripts/fintrace_v1_g3_gap_verify.py)
+
+```text
+--supplement-capture pair --supplement-gold gold.json --supplement-originals originals
+```

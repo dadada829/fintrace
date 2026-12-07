@@ -11,16 +11,19 @@
 
 from __future__ import annotations
 
+import time
 import uuid
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
+from hashlib import sha256
 from unittest.mock import AsyncMock
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.api.routers import retrieve as retrieve_router
+from app.config.models import AShareReport
 from app.facts.query import FactSource, FactView
 from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
 from app.rag.facts_scope import ScopedFactView
@@ -43,6 +46,7 @@ from app.rag.models import (
 from app.rag.rerank_stage import RerankStageResult, build_ranking_chain
 from app.rag.rrf import RankedCandidate, fuse_channels
 from tests.conftest import build_app, make_registry
+from tests.test_fintrace_native_statement_audit import native_report
 from tests.test_rag_evaluation import _table_row_hydrated
 
 DOC = uuid.UUID(int=0xD0C)
@@ -310,12 +314,16 @@ def test_a_share_table_route_uses_only_table_lexical_and_its_own_calibration(
         structured=structured,
     )
     registry = CalibrationRegistry()
-    policy = "a-share-table-lexical-rewrite-v1"
+    policy = "a-share-table-lexical-rewrite-native-v3"
     registry.register(
         ScoreCalibration(
             "lexical",
             min_relevant_score=0.8,
-            config_ref={"retrieval_policy": policy} if matching_calibration else {},
+            config_ref={
+                "retrieval_policy": policy
+                if matching_calibration
+                else "a-share-table-lexical-rewrite-native-v2"
+            },
         )
     )
     monkeypatch.setattr(
@@ -446,6 +454,93 @@ def test_a_share_hybrid_rewrite_preserves_the_original_query_and_allowed_scope(c
 # ---------------------------------------------------------------------------
 # 参数与范围错误（422）
 # ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("mode", "publish", "status", "sufficiency"),
+    [
+        ("off", False, None, "insufficient"),
+        ("ok", False, "unique_native_cell", "insufficient"),
+        ("ok", True, "unique_native_cell", "sufficient"),
+        ("same_amount_other_cell", True, "multiple_source_rows", "insufficient"),
+        ("other_amount", True, "conflicting_amounts", "conflicting"),
+        ("wrong_digest", True, "scan_incomplete", "insufficient"),
+        ("missing_page", True, "scan_incomplete", "insufficient"),
+        ("prior_year", True, "period_outside_columns", "insufficient"),
+    ],
+)
+async def test_native_statement_audit_and_publication(
+    monkeypatch, mode, publish, status, sufficiency
+):
+    raw = native_report(mode)
+    digest = "a" * 64 if mode == "wrong_digest" else sha256(raw).hexdigest()
+    report = AShareReport(
+        doc_id=DOC,
+        sha256=digest,
+        entity_id=_fact_view().entity_id,
+        source_version=1,
+        parser_version="test-parser-v1",
+        locator_version="locator-v1",
+        fiscal_year=2025,
+        exchange_namespace="cn-sse",
+        ticker="600001",
+        official_report_ref="fixture-report",
+        nonfinancial_industry_ref="fixture-industry",
+    )
+    _install_stubs(
+        monkeypatch,
+        outcome=StructuredOutcome(RouteChannel.TABLE_FALLBACK, ProbeReason.FACT_ABSENT),
+        structured=StructuredHydration(items=(), dropped=(), requested=0),
+    )
+    source = AsyncMock(return_value=raw)
+    deps = replace(
+        _fake_deps(),
+        original_source=source,
+        authorize_read=AsyncMock(),
+        native_statement_audit_report=report if mode != "off" else None,
+        native_statement_fallback=publish,
+    )
+    year = 2022 if mode == "prior_year" else 2025
+    body = retrieve_router.RetrieveRequest(
+        query=f"{year}年合并货币资金是多少",
+        allowed_doc_ids=[DOC],
+        entity_id=report.entity_id,
+        metric_code="cash_and_equivalents",
+        scope="consolidated",
+        currency="CNY",
+        period_end=date(year, 12, 31),
+    )
+    bundle = await retrieve_router.run_evidence_retrieval(
+        deps, body=body, deadline=time.monotonic() + 12
+    )
+    assert bundle.sufficiency == sufficiency
+    assert bool(bundle.answer_slots) is (sufficiency == "sufficient")
+    if publish:
+        assert bundle.ranking is None and not bundle.channel_diagnostics
+    if bundle.answer_slots:
+        (slot,) = bundle.answer_slots
+        (item,) = bundle.items
+        assert slot.value == Decimal("100.00") and slot.pair == "table/table_cell"
+        assert item.evidence_id == slot.evidence_id
+        cell = item.source_fragments[0]
+        assert cell.quote == "100.00" and cell.document_hash == digest
+        assert cell.locators[0].page_no == 2 and item.numeric_cell_locator.startswith("pdf:p2@")
+    elif publish:
+        assert not bundle.items
+    receipt = bundle.manifest_ref.get("native_statement_audit")
+    if status is None:
+        assert receipt is None
+        source.assert_not_awaited()
+        return
+    source.assert_awaited_once_with(DOC, digest)
+    assert isinstance(receipt, dict) and receipt["status"] == status
+    if status == "unique_native_cell":
+        assert receipt["amount_locator"]["page_no"] == 2
+        assert {"amount", "raw", "value"}.isdisjoint(receipt)
+    else:
+        assert "amount_locator" not in receipt
+    if mode == "wrong_digest":
+        assert receipt["reason"] == "source_digest_mismatch"
 
 
 class TestParameterErrors:

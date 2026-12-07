@@ -12,6 +12,27 @@ _SIGNED_INCOME_LABEL = re.compile(
     r"(营业利润|利润总额|净利润|归属于母公司股东的净利润)"
     r'[（(](?:净亏损|亏损总额|亏损)以["“‘\']?[-－−]["”’\']?号填列[）)]'
 )
+_EQUITY_TOTAL_STARTS = {"所有者权益(或股东权益)合", "股东权益(或所有者权益)合"}
+_BALANCE_CLOSINGS = {"负债和所有者权益(或股东权益)总计", "负债和股东权益(或所有者权益)总计"}
+
+
+def _compact_label(text: str) -> str:
+    return "".join(text.split()).replace("（", "(").replace("）", ")")
+
+
+def is_split_equity_total_start(label: str) -> bool:
+    return _compact_label(label) in _EQUITY_TOTAL_STARTS
+
+
+def split_equity_total_label(first: str, tail: str, closing: str) -> str | None:
+    """Join the exact split label once the caller has proved the page and column layout."""
+    if (
+        is_split_equity_total_start(first)
+        and tail == "计"
+        and _compact_label(closing) in _BALANCE_CLOSINGS
+    ):
+        return first + tail
+    return None
 
 
 def signed_income_label(text: str) -> str | None:

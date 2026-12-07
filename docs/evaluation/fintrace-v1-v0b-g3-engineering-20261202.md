@@ -436,3 +436,43 @@ if ($LASTEXITCODE) { throw 'AR-M5 natural gap qualification failed' }
 ```
 
 目前核实了 4 道工程受益题，覆盖 3 家发行人。正式 G3 独立计分为 0。正式受益组仍缺至少 10 道合格独立题的来源与 Gold 签收，包含逐方面见证、预期安全出口、原件和候选身份、分歧裁决及资源上限。[签收字段](fintrace-v1-v0b-signoff.md#gold-分工与回执)。
+
+### AR-M5 多方面缺口的候选选择（2026-12-07）
+
+固定 PDF 用例中，首轮同时缺确认时点和计量方法。原排序把两个补证名额都给定位页上的计量片段。逐次选择改为优先命中尚未有候选的缺失方面，平手沿用方面数、页距和原文顺序。确认时点在邻页时获得第二个名额，移至窗口之外后仍按原排序保留窗口内两段计量候选。候选仍经过现有方面选段、独立语义核验和发布前原件校验。169 项定向测试及本次范围的 Ruff、mypy 通过。 [补证实现](../../backend/app/answer/disclosure_supplement.py) · [回归用例](../../backend/tests/test_answer_disclosure_supplement.py)
+
+飞科电器 2022 年报以第 85 页「预计负债」标题作为固定首轮候选。旧排序返回第 85 页两段条件原文，漏掉计量见证。修复后同时保留第 85 页的确认条件与第 86 页的初始计量原文，两个片段的版面定位均通过同版 PDF 回读。该样例是固定候选池的真实 PDF 回归。 [双方面原件回执](../../backend/var/v1-g3-supplement-coverage-20261207/two-aspect-probe.json)
+
+冻结当前候选复跑过去 11 道工程题，共 22 次授权请求。关闭侧 5 道完整，开启侧 9 道完整，已有四道自然缺项均再次引用新增邻页见证。两道安全对照两侧均正确退出。2,116 条 Fact 和语料摘要前后一致，使用本地模型替身，外部调用 0。正式独立 G3 仍待签收。 [工程结果](../../backend/var/v1-g3-supplement-coverage-20261207/run/summary.json) · [四道邻页见证](../../backend/var/v1-g3-supplement-coverage-20261207/run/natural-benefit.json)
+
+### AR-M5 邻页原件读取的截止与取消（2026-12-07）
+
+用 80 ms 预算和人为延迟 250 ms 的 PDF 读取复现了同步解析越过截止时间仍返回补证候选。现在取原件前先取得补证读取名额，排队、取件、解析和授权复核共用原请求截止时间。原件页段由可取消的子进程解析，校验摘要及定位页，读取定位页和相邻页。读进程出错时走原件不可用出口，解析超期返回截止原因。 [补证执行](../../backend/app/answer/disclosure_supplement.py) · [原件读取](../../backend/app/rag/original_pdf.py)
+
+通过真子进程回归观察到在途读取可超时和取消，排队超期不触发 PDF 取件，随后请求可正常取得读取名额。故障用例确认读进程退出时不进入选段和生成。293 项定向测试及本次范围的 Ruff、mypy 通过。 [截止与取消回归](../../backend/tests/test_answer_disclosure_supplement.py)
+
+同一冻结 G3 题单在新的隔离 PostgreSQL 克隆上复跑 **22 次**。关闭侧 5 道完整，开启侧 9 道完整。四道工程自然缺项继续通过新增邻页见证回读，两道安全对照两侧均正确退出。2,116 条 Fact 和语料摘要前后一致，72 次本地替身调用，外部调用为 0。 [真库复跑](../../backend/var/v1-g3-supplement-deadline-20261207/run/summary.json) · [原件回查](../../backend/var/v1-g3-supplement-deadline-20261207/run/natural-benefit.json)
+
+### AR-M5 读取进程退出时的证据降级（2026-12-07）
+
+邻页读取子进程异常退出时，主进程重新核对已取 PDF 的摘要和当前授权。两项通过后，补证诊断记录 `reader_unavailable`，接口保留合格的数值 Fact 明细，并将联合回答标为披露证据不足。故障路径的答槽和发布引用为空。摘要冲突仍清除证据，授权撤回仍由权限检查拦截。174 项定向测试及本次范围的 Ruff、mypy 通过。 [补证实现](../../backend/app/answer/disclosure_supplement.py) · [联合回答执行](../../backend/app/answer/execution.py) · [故障回归](../../backend/tests/test_answer_disclosure_supplement.py)
+
+在两个隔离 PostgreSQL 克隆上，用飞科电器 2022 年报同一道题各执行补证开关配对，共 4 次授权请求。正常组开启补证后完整交付，新增第 86 页计量引用通过两次原件校验。故障组开启补证后让真实子进程主动退出，返回 HTTP 200 和披露证据不足，保留同一条数值 Fact，只发生首轮重排。两组关闭侧都安全退出。2,116 条 Fact 与语料摘要前后一致，外部调用为 0。 [故障注入与对照回执](../../backend/var/v1-g3-supplement-reader-failure-20261207/verification.json)
+
+### AR-M5 安全退出转完整交付的配对计分（2026-12-07）
+
+预登记受益题从安全退出变为正确完整回答时计为收益。受益组净增按新增完整题减去失去完整交付的题计算。安全退出变为技术失败仍触发回退拦截。26 项定向测试及本次范围的 Ruff 检查和格式检查通过。 [计分实现](../../scripts/fintrace_v1_rag_ablation.py) · [定向回归](../../backend/tests/test_fintrace_v1_rag_ablation.py)
+
+在新隔离 PostgreSQL 克隆上运行 4 道已曝光邻页受益题和 2 道安全对照，共 12 次授权请求。六对固定授权、查询、计划和初始候选及排序，仅切换补证。关闭侧 0/4 完整，开启侧 4/4 引用了原先缺失的同版邻页，发布引用均通过原件回查。两道对照每侧均 2/2 安全退出。按原始 HTTP 和原件审计重新计分，工程净增 4/4，零回退。2,116 条 Fact 和语料摘要前后一致，使用 32 次本地模型替身，外部调用 0。正式计分为 0，配对输出保留独立受益组分母不足的阻断。 [配对结果](../../backend/var/v1-g3-supplement-scoring-20261207/run/engineering-paired.json) · [新增引用回执](../../backend/var/v1-g3-supplement-scoring-20261207/run/natural-benefit.json) · [工程判分复现](../../backend/var/v1-g3-supplement-scoring-20261207/score_engineering.py) · [正式题单交接](fintrace-v1-v0b-signoff.md#g3-同报告补证题单交接)
+
+### AR-M5 补证受益组资格预检（2026-12-07）
+
+在新隔离 PostgreSQL 克隆上对同一题单采集 6 次关闭补证的首遍候选池，使用 12 次本地替身，外部调用为 0。离线预检用既有工程标注逐项对照初始候选与同版坐标，4/4 道工程受益题具备可补缺项。两道安全对照沿用预登记组别。2,116 条 Fact 与语料摘要前后一致。预检以受益组不足 10 道的原因退出，本次正式计分为 0。 [预检结果](../../backend/var/v1-g3-supplement-qualification-20261207/qualification-final.json) · [基线采集](../../backend/var/v1-g3-supplement-qualification-20261207/baseline/summary.json) · [正式输入格式](fintrace-v1-v0b-signoff.md#补证受益组资格预检)
+
+采集器校验冻结清单后写出首遍回执索引，预检可直接读取采集目录。用同一候选在另一隔离克隆重采 6 次请求，4/4 道工程受益题通过资格校验，唯一阻断项仍为受益组不足。授权摘要不一致的对照在发起请求前退出，修改请求正文的回执在预检中被拒。32 项定向测试及 Ruff 通过。 [采集索引](../../backend/var/v1-g3-supplement-sealed-baseline-20261207/baseline/initial-pool-index.json) · [直接预检结果](../../backend/var/v1-g3-supplement-sealed-baseline-20261207/qualification-final.json) · [授权对照](../../backend/var/v1-g3-supplement-sealed-baseline-20261207/authorization-reject.log) · [回执改动对照](../../backend/var/v1-g3-supplement-sealed-baseline-20261207/tampered-baseline.log)
+
+### AR-M5 从最终声明核验补证收益（2026-12-07）
+
+消融命令核对两侧首遍回执、同一检索计划与初始候选，并从开启侧发布声明追溯新增引用。引文须匹配冻结的必要缺项并通过同版 PDF 坐标回读，才计入补证净增。没有归因证据的完整回答仍计入完整率，同时留下待证项。
+
+沿用冻结的 4 道工程受益题和 2 道安全对照，在隔离 PostgreSQL 重跑 12 次。四道题均通过最终引用归因，净增 4/4，两道安全对照均正确退出，零回退。外部调用为 0，2,116 条 Fact 保持一致。另复制一份回执移除飞科电器 2022 年报的新增引文链接。该回答仍标记完整，净增降为 3/4，该题登记为无法归因。45 项定向测试及 Ruff 通过。正式受益组仍待签收，工程分母保留不足的阻断项。 [配对回执](../../backend/var/v1-g3-supplement-attribution-20261207/verified-engineering-pair-final.json) · [缺失链接对照](../../backend/var/v1-g3-supplement-attribution-20261207/unlinked-witness/paired.json)

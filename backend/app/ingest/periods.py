@@ -331,28 +331,50 @@ def numeric_column_for_header(
     return distances_by_index[0][1]
 
 
-def annotate_annual_balance_columns(table: TableData) -> None:
-    """Bind relative annual balance headers to the PDF's actual amount columns."""
+def annotate_annual_relative_columns(table: TableData) -> None:
+    """Bind relative annual headers using an original calendar-year witness and column geometry."""
     context = table.quality.extraction_parameters
     report_end = context.get("report_period_end")
+    statement_end = context.get("statement_period_end")
+    accounting_year = bool(context.get("accounting_year_text"))
+    if report_end is not None and statement_end is not None and report_end != statement_end:
+        return
+    annual_end = report_end if context.get("report_period_text") else statement_end
+    balance = table.title in {"合并资产负债表", "母公司资产负债表"}
+    flow = table.title in {"合并利润表", "母公司利润表", "合并现金流量表", "母公司现金流量表"}
     if (
         table.period_labels
         or table.context_error
         or table.source_authority == "mda"
-        or table.title not in {"合并资产负债表", "母公司资产负债表"}
-        or not isinstance(report_end, str)
-        or re.fullmatch(r"(?:19|20)\d{2}-12-31", report_end) is None
-        or context.get("report_period_start") != f"{report_end[:4]}-01-01"
-        or not context.get("report_period_text")
+        or table.extractor not in {Extractor.PDF_LINES, Extractor.PDF_TEXT}
+        or table.filing_period_end is not None
+        or not (balance or flow)
+        or not isinstance(annual_end, str)
+        or re.fullmatch(r"(?:19|20)\d{2}-12-31", annual_end) is None
         or not table.numeric_column_edges
     ):
         return
-    year = int(report_end[:4])
+    year = int(annual_end[:4])
+    if report_end is not None and context.get("report_period_start") != f"{year}-01-01":
+        return
+    if (report_end is None or flow) and not accounting_year:
+        return
     header = table.grid[: table.header_rows]
     if any(_year_of(cell) is not None for row in header for cell in row if cell):
         return  # Preserve an explicit period even if geometry could not align it.
-    labels = {"期末余额": year, "期初余额": year - 1}
-    assignments: dict[str, set[int]] = {label: set() for label in labels}
+    labels = (
+        {
+            "期末余额": year,
+            "期初余额": year - 1,
+            "本年年末数": year,
+            "上年年末数": year - 1,
+            "年末数": year,
+            "年初数": year - 1,
+        }
+        if balance
+        else {"本年金额": year, "上年金额": year - 1}
+    )
+    assignments: dict[int, set[int]] = {year: set(), year - 1: set()}
     columns = sorted(table.numeric_column_edges)
     for row, cells in enumerate(header):
         for col, raw in enumerate(cells):
@@ -362,12 +384,13 @@ def annotate_annual_balance_columns(table: TableData) -> None:
                 continue
             target = numeric_column_for_header(table, row, col, columns)
             if target is not None and abs(table.numeric_column_edges[target] - box.x1) <= 40:
-                assignments[label].add(target)
+                assignments[labels[label]].add(target)
     if any(len(targets) != 1 for targets in assignments.values()):
         return
-    mapped = {next(iter(targets)): labels[label] for label, targets in assignments.items()}
+    mapped = {next(iter(targets)): value for value, targets in assignments.items()}
     if len(mapped) == 2:
-        table.period_labels = {col: f"{value}年12月31日" for col, value in mapped.items()}
+        suffix = "年12月31日" if balance else "年1-12月"
+        table.period_labels = {col: f"{value}{suffix}" for col, value in mapped.items()}
 
 
 def _has_explicit_cn_annual_year(table: TableData, col: int, year: int) -> bool:

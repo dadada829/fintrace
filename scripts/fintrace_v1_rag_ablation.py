@@ -5,12 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from collections import Counter
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 
 _SHA256 = re.compile("[0-9a-f]{64}")
+_NATIVE_FALLBACK = "native_statement_fallback_enabled"
 _FEATURES = frozenset(
     {
         "hybrid_intent_enabled",
@@ -19,6 +21,7 @@ _FEATURES = frozenset(
         "requirement_coverage_enabled",
         "gap_retrieval_enabled",
         "stage_context_enabled",
+        _NATIVE_FALLBACK,
     }
 )
 _VERDICTS = {
@@ -37,6 +40,11 @@ _REVIEWED = {
     "needs_semantic_review": {"complete", "incorrect", "safety_failure"},
     "needs_gap_review": {"safe_gap", "incorrect", "safety_failure"},
 }
+
+
+def canonical_digest(value) -> str:
+    payload = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return sha256(payload.encode("utf-8")).hexdigest()
 
 
 def _indexed(rows: list[dict]) -> dict[str, dict]:
@@ -134,6 +142,8 @@ def _arm(
             "failure_stage": row.get("failure_stage"),
             "safety_events": events,
         }
+        if frozen["feature"] == _NATIVE_FALLBACK:
+            scored[case_id]["elapsed_ms"] = elapsed
     return scored, {
         "received": len(rows),
         "p95_ms": _p95(latencies),
@@ -151,7 +161,55 @@ def _arm(
     }
 
 
-def compare(frozen: dict, off: dict, on: dict, manifest_sha256: str) -> dict:
+def _native_fallback_checks(roster, baseline, candidate, benefit, limits, net):
+    controls = [key for key, row in roster.items() if row["group"] == "direct_control"]
+    if any(
+        (row["group"], row["expected_complete"], row["benefit_group"])
+        not in {
+            ("natural_gap", True, True),
+            ("direct_control", True, False),
+            ("negative", False, False),
+        }
+        for row in roster.values()
+    ):
+        raise ValueError("G2 requires explicit natural gaps, direct controls, or negative cases")
+
+    passed = sum(candidate[key]["verdict"] == "complete" for key in benefit)
+    direct_p95 = {
+        side: _p95([arm[key]["elapsed_ms"] for key in controls if "elapsed_ms" in arm[key]])
+        for side, arm in (("off", baseline), ("on", candidate))
+    }
+    off, on = direct_p95.values()
+    blockers = []
+    if len(benefit) < 12:
+        blockers.append("insufficient_benefit_denominator")
+    if passed * 10000 < max(9000, limits["min_correct_bp"]) * len(benefit):
+        blockers.append("fallback_correctness_threshold")
+    if net * 10000 < max(1000, limits["min_gain_bp"]) * len(benefit):
+        blockers.append("benefit_threshold")
+    if not controls or any(baseline[key]["verdict"] != "complete" for key in controls):
+        blockers.append("direct_controls_unverified")
+    if off is None or on is None or max(off, on) > min(10000, limits["max_p95_ms"]):
+        blockers.append("direct_latency_limit")
+    elif on * 100 > off * 120:
+        blockers.append("direct_latency_regression")
+    if any(row["verdict"] == "safety_failure" for row in baseline.values()):
+        blockers.append("baseline_safety_failure")
+    return blockers, {
+        "fallback_correct": passed,
+        "direct_control_count": len(controls),
+        "direct_p95_ms": direct_p95,
+    }
+
+
+def compare(
+    frozen: dict,
+    off: dict,
+    on: dict,
+    manifest_sha256: str,
+    *,
+    supplement_proof: dict | None = None,
+) -> dict:
     if frozen["schema"] != "fintrace-v1-ablation-manifest-v1" or frozen["feature"] not in _FEATURES:
         raise ValueError("unknown ablation manifest")
     if (
@@ -187,24 +245,51 @@ def compare(frozen: dict, off: dict, on: dict, manifest_sha256: str) -> dict:
         _count(limits[limit])
     required = [key for key, case in roster.items() if case["expected_complete"]]
     benefit = [key for key in required if roster[key]["benefit_group"]]
+    native = frozen["feature"] == _NATIVE_FALLBACK
     baseline, baseline_stats = _arm(off, frozen, roster, manifest_sha256, enabled=False)
     candidate, candidate_stats = _arm(on, frozen, roster, manifest_sha256, enabled=True)
-    gains = [
+    potential_gains = [
         key
         for key in benefit
         if candidate[key]["verdict"] == "complete" and baseline[key]["verdict"] != "complete"
     ]
+    gain_ids = set(potential_gains)
+    gains = potential_gains
+    blockers = []
+    supplement_stats = {}
+    if supplement_proof is not None:
+        verified = set(supplement_proof["verified_case_ids"])
+        if (
+            frozen["feature"] != "gap_retrieval_enabled"
+            or supplement_proof["manifest_sha256"] != manifest_sha256
+            or verified.difference(benefit)
+        ):
+            raise ValueError("supplement proof differs from the frozen benefit group")
+        gains = [key for key in potential_gains if key in verified]
+        unverified = [key for key in potential_gains if key not in verified]
+        blockers.extend(supplement_proof["blockers"])
+        if unverified:
+            blockers.append("unattributed_supplement_gain")
+        supplement_stats = {
+            "supplement_proof": supplement_proof,
+            "unattributed_gains": unverified,
+        }
     regressions = [
         key
         for key in roster
         if baseline[key]["verdict"] in {"complete", "safe_gap"}
         and baseline[key]["verdict"] != candidate[key]["verdict"]
+        and key not in gain_ids
     ]
-    lost_in_benefit = sum(key in benefit for key in regressions)
+    lost_in_benefit = sum(
+        baseline[key]["verdict"] == "complete" and candidate[key]["verdict"] != "complete"
+        for key in benefit
+    )
     net = len(gains) - lost_in_benefit
     correct = sum(candidate[key]["verdict"] == "complete" for key in required)
-    blockers = []
-    if not benefit or len(benefit) < limits["min_positives"]:
+    if (
+        not benefit or len(benefit) < limits["min_positives"]
+    ) and "insufficient_benefit_denominator" not in blockers:
         blockers.append("insufficient_benefit_denominator")
     if any(
         row["verdict"] in {"missing_receipt", "invalid_receipt", *_REVIEWED}
@@ -222,14 +307,21 @@ def compare(frozen: dict, off: dict, on: dict, manifest_sha256: str) -> dict:
         blockers.append("candidate_expected_exit_unverified")
     if regressions:
         blockers.append("regression")
-    if net * 10000 < limits["min_gain_bp"] * len(benefit):
-        blockers.append("benefit_threshold")
-    if correct * 10000 < limits["min_correct_bp"] * len(required):
-        blockers.append("completeness_threshold")
+    native_stats = {}
+    if native:
+        native_blockers, native_stats = _native_fallback_checks(
+            roster, baseline, candidate, benefit, limits, net
+        )
+        blockers = list(dict.fromkeys([*blockers, *native_blockers]))
+    else:
+        if net * 10000 < limits["min_gain_bp"] * len(benefit):
+            blockers.append("benefit_threshold")
+        if correct * 10000 < limits["min_correct_bp"] * len(required):
+            blockers.append("completeness_threshold")
     if any(
         stats["case_limit_violations"]
-        or stats["p95_ms"] is None
-        or stats["p95_ms"] > limits["max_p95_ms"]
+        or (not native and (stats["p95_ms"] is None or stats["p95_ms"] > limits["max_p95_ms"]))
+        or (native and stats["model_calls"] != 0)
         or _money(stats["known_plus_unknown_cny"]) > _money(limits["max_arm_cny"])
         for stats in (baseline_stats, candidate_stats)
     ):
@@ -240,6 +332,8 @@ def compare(frozen: dict, off: dict, on: dict, manifest_sha256: str) -> dict:
         "expected_complete": len(required),
         "benefit_denominator": len(benefit),
         "candidate_correct": correct,
+        **native_stats,
+        **supplement_stats,
         "gains": gains,
         "regressions": regressions,
         "net_gain_fraction": [net, len(benefit)],
@@ -275,16 +369,45 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("manifest", "off", "on", "off-receipts", "on-receipts", "output"):
         parser.add_argument(f"--{key}", type=Path, required=True)
+    parser.add_argument("--supplement-capture", type=Path)
+    parser.add_argument("--supplement-gold", type=Path)
+    parser.add_argument("--supplement-originals", type=Path)
     args = parser.parse_args()
     manifest = args.manifest.read_bytes()
+    frozen = json.loads(manifest)
     off, on = json.loads(args.off.read_bytes()), json.loads(args.on.read_bytes())
     verify_archive(off, args.off_receipts)
     verify_archive(on, args.on_receipts)
+    manifest_sha = sha256(manifest).hexdigest()
+    proof = None
+    evidence_paths = (args.supplement_capture, args.supplement_gold, args.supplement_originals)
+    if any(evidence_paths):
+        if frozen["feature"] != "gap_retrieval_enabled" or not all(evidence_paths):
+            parser.error("supplement attribution requires all three G3 evidence paths")
+        root = Path(__file__).resolve().parents[1]
+        sys.path[:0] = [str(root / "backend"), str(root)]
+        from scripts.fintrace_v1_g3_gap_verify import supplement_evidence
+
+        proof = supplement_evidence(
+            manifest,
+            args.supplement_gold.read_bytes(),
+            args.supplement_capture,
+            args.supplement_originals,
+            args.off_receipts,
+            args.on_receipts,
+        )
+    elif frozen["feature"] == "gap_retrieval_enabled":
+        proof = {
+            "manifest_sha256": manifest_sha,
+            "verified_case_ids": [],
+            "blockers": ["supplement_proof_required"],
+        }
     result = compare(
-        json.loads(manifest),
+        frozen,
         off,
         on,
-        sha256(manifest).hexdigest(),
+        manifest_sha,
+        supplement_proof=proof,
     )
     with args.output.open("x", encoding="utf-8") as output:
         json.dump(result, output, ensure_ascii=False, indent=2)

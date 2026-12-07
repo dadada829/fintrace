@@ -215,12 +215,7 @@ async def _run_turn(
         async def authorize_read(session: AsyncSession) -> None:
             await guard(session, "profile_read")
 
-        deps = replace(
-            deps,
-            authorize_read=authorize_read,
-            a_share_adaptive=profile.adaptive_retrieval_enabled,
-            a_share_rewrite=profile.lexical_rewrite_enabled,
-        )
+        deps = retrieve.a_share_retrieval_deps(deps, profile, selected, authorize_read)
     if resolution.r06:
 
         async def fetch_fact(fact_query: ParsedQuery) -> EvidenceBundleModel:

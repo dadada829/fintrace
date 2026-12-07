@@ -71,6 +71,23 @@ def test_intact_pdf_row_passes_with_source_cell():
     assert result.candidates[0].source_cell == (1, 1)
 
 
+def test_full_width_statement_item_number_keeps_the_original_amount_cell():
+    table = TableData(
+        grid=[["项目", "2025年度"], ["1．归属于母公司股东的净利润", "100"]],
+        title="合并利润表",
+        extractor=Extractor.PDF_LINES,
+        statement_kind=StatementKind.INCOME_STATEMENT,
+        quality=ExtractQuality(numeric_ratio=0.5),
+        header_rows=1,
+        unit="元",
+        scale=1,
+        currency="CNY",
+    )
+    (fact,) = extract_table(table, scope=Scope.CONSOLIDATED).candidates
+    assert fact.metric_code == "net_income_attributable_parent"
+    assert fact.source_cell == (1, 1)
+
+
 @pytest.mark.parametrize("has_span", [True, False])
 def test_merged_pdf_label_uses_same_row_anchor_and_keeps_amount_cells(has_span):
     table = TableData(

@@ -36,6 +36,7 @@ from app.config.manager import ConfigManager
 from app.db.models.ingest import Document
 from app.embed.jobs import Factory, digest
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY
+from app.rag.cell_locator import table_cell_key
 from app.rag.evaluation import LEGAL_VALUE_PAIRS
 from app.rag.hydration import normalize_quote, quote_hash
 
@@ -72,10 +73,15 @@ def _bind_slot(slot: AnswerSlotModel, item: EvidenceItemModel, expected_type: st
         raise PresentationUnavailableError("计算缺少公式或输入事实")
     if slot.source_type == "table":
         cells = {
-            f"table#{loc.table_ordinal}@r{loc.row_idx}c{loc.col_idx}"
+            key
             for fragment in item.source_fragments
             for loc in fragment.locators
-            if loc.table_ordinal is not None and loc.row_idx is not None and loc.col_idx is not None
+            if (
+                key := table_cell_key(
+                    loc.table_ordinal, loc.row_idx, loc.col_idx, loc.page_no, loc.bbox
+                )
+            )
+            is not None
         }
         if item.numeric_cell_locator not in cells:
             raise PresentationUnavailableError("表格数值缺少原格定位")

@@ -8,9 +8,12 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from app import __version__
+from app.answer.presentation import with_answer_view
 from app.answer.service import present_answer
 from app.api.routers.upload_product import render_answer
-from app.rag.hydration import normalize_quote, quote_hash
+from app.rag.cell_locator import pdf_cell_key
+from app.rag.hydration import LOCATOR_VERSION, normalize_quote, quote_hash
 from tests.test_upload_product_contracts import bundle, evidence
 
 
@@ -126,6 +129,38 @@ async def test_unsafe_numeric_does_not_fall_back_to_legacy_number(failure):
     assert "123.45" not in result["answer"]
     assert "123.46" not in result["answer"]
     assert "numeric" not in result["segments"][0]
+
+
+@pytest.mark.parametrize("matches", [True, False])
+async def test_native_pdf_amount_links_only_to_its_verified_box(matches):
+    item, slot = _case("table", "table_cell", "12.34", "万元", 10_000, "CNY")
+    fragment = item["source_fragments"][0]
+    fragment["parser_version"] = __version__
+    fragment["locator_version"] = LOCATOR_VERSION
+    locator = fragment["locators"][0]
+    bbox = [10.0, 20.0, 35.0, 30.0]
+    locator.update(page_no=78, bbox=bbox, table_ordinal=None, row_idx=None, col_idx=None)
+    item["numeric_cell_locator"] = pdf_cell_key(78 if matches else 79, bbox)
+    model = bundle(
+        route="table_fallback", sufficiency="sufficient", items=[item], answer_slots=[slot]
+    )
+    doc = uuid.UUID(fragment["doc_id"])
+    result = with_answer_view(
+        await present_answer(
+            model,
+            render_answer(model, []),
+            lambda: _source_db((doc, "a" * 64, 1, "年报.pdf")),
+            {doc},
+        )
+    )
+    if matches:
+        assert result["answer_mode"] == "deterministic"
+        assert Decimal(result["segments"][0]["numeric"]["exact_value"]) == Decimal("123400")
+        assert result["answer_view"]["pdf_source_refs"] == ["S1"]
+        assert result["answer_view"]["preferred_locators"] == {"S1": 0}
+    else:
+        assert result["answer_mode"] == "fallback" and not result["sources"]
+        assert result["answer_view"]["numeric_segment_indexes"] == []
 
 
 async def test_multiple_slots_keep_individual_periods_and_sources():

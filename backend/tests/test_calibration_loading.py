@@ -143,9 +143,13 @@ def lexical_binding():
     return bound
 
 
-def test_table_lexical_artifact_cannot_calibrate_text_or_model_paths(tmp_path):
+@pytest.mark.parametrize(
+    "policy", ["a-share-table-lexical-rewrite-v1", "a-share-table-lexical-rewrite-native-v3"]
+)
+def test_table_lexical_artifact_cannot_calibrate_text_or_model_paths(tmp_path, policy):
     bound = lexical_binding()
     config = bound["config_ref"]
+    config["retrieval_policy"] = policy
     train_rows, dev_rows = (
         [{**row, **bound, "path": "lexical", "actual_path": "lexical"} for row in rows(split)]
         for split in ("train", "dev")

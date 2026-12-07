@@ -5,26 +5,35 @@ import logging
 import time
 from dataclasses import replace
 from decimal import Decimal
+from functools import partial
 from hashlib import sha256
+from pathlib import Path
 from unittest.mock import AsyncMock
 from uuid import UUID
 
 import pymupdf
 import pytest
+from anyio import BrokenWorkerProcess, to_process
 
 from app.answer.disclosure_supplement import (
     _adjacent_lines,
     _classification_condition,
     _initial_measurement,
+    retrieve_disclosure_supplement,
 )
-from app.answer.planner import DisclosureAspect, DisclosureQuestion, has_disclosure_aspect_cue
+from app.answer.planner import (
+    DisclosureAspect,
+    DisclosureQuestion,
+    DisclosureRequirement,
+    has_disclosure_aspect_cue,
+)
 from app.api.product_budget import RequestModelBudget
 from app.api.product_quotes import coverage_quote_options, parse_quote_decision
 from app.api.routers import retrieve, upload_product
 from app.api.schemas.retrieve import SourceLocatorModel
 from app.errors import ForbiddenError
 from app.rag.hydration import normalize_quote, quote_hash
-from app.rag.original_pdf import OriginalPdfRegion
+from app.rag.original_pdf import OriginalPdfRegion, read_pdf_neighbors
 from tests.test_answer_a_share import _scope
 from tests.test_answer_composite import _case_request
 from tests.test_answer_synthesis import draft_payload, fake_provider, verification_payload
@@ -140,6 +149,9 @@ def _pdf(method: str) -> bytes:
         ("budget", "request_budget", 0),
         ("conflict", "source_identity_conflict", 1),
         ("missing_original", "source_unavailable", 1),
+        ("worker_failure", "reader_unavailable", 1),
+        ("worker_wrong_original", "source_identity_conflict", 1),
+        ("worker_revoked", None, 1),
         ("revoked", None, 1),
         ("cancelled", None, 1),
     ],
@@ -176,11 +188,15 @@ async def test_bounded_supplement_uses_original_report_and_one_selector(
     async def guard(_, step):
         if step == "profile_read":
             read_guards.append(step)
-            if mode == "revoked" and len(read_guards) == 2:
+            if mode in {"revoked", "worker_revoked"} and len(read_guards) == 2:
                 raise ForbiddenError("测试：原件读取后权限变化")
 
     original_data = (
-        None if mode == "missing_original" else _pdf("其他原件") if mode == "conflict" else raw
+        None
+        if mode == "missing_original"
+        else _pdf("其他原件")
+        if mode in {"conflict", "worker_wrong_original"}
+        else raw
     )
     loader = AsyncMock(return_value=original_data)
     if mode == "cancelled":
@@ -194,6 +210,10 @@ async def test_bounded_supplement_uses_original_report_and_one_selector(
     if mode == "budget":
         monkeypatch.setattr(
             RequestModelBudget, "reserve_disclosure_supplement", lambda _: "request_budget"
+        )
+    if mode in {"worker_failure", "worker_wrong_original", "worker_revoked"}:
+        monkeypatch.setattr(
+            to_process, "run_sync", AsyncMock(side_effect=BrokenWorkerProcess("fixture worker"))
         )
 
     selections = []
@@ -247,16 +267,23 @@ async def test_bounded_supplement_uses_original_report_and_one_selector(
     ]
     calls = fake_provider(monkeypatch, draft=draft, verdict=verification)
     caplog.set_level(logging.INFO, logger="app.answer.requirement_diagnostics")
-    if mode in {"revoked", "cancelled"}:
-        with pytest.raises(ForbiddenError if mode == "revoked" else asyncio.CancelledError):
+    if mode in {"revoked", "worker_revoked", "cancelled"}:
+        with pytest.raises(asyncio.CancelledError if mode == "cancelled" else ForbiddenError):
             await upload_product.product_answer(case.request, case.body)
         assert not calls and not selections
     else:
         result = await upload_product.product_answer(case.request, case.body)
         assert result["analysis"]["complete"] is (mode == "verified")
-        assert len(selections) == (0 if mode in {"conflict", "missing_original"} else 1)
-        if mode in {"conflict", "missing_original"}:
+        failed_source = mode in {"conflict", "missing_original", "worker_wrong_original"}
+        assert len(selections) == (0 if failed_source or mode == "worker_failure" else 1)
+        if failed_source:
             assert not result["evidence"]["items"] and not result["evidence"]["answer_slots"]
+        if mode == "worker_failure":
+            assert result["analysis"]["reason_code"] == "composite_disclosure_unavailable"
+            assert result["analysis"]["requirements"][0]["satisfied"] is True
+            assert len(read_guards) == 2
+            assert [item["source_type"] for item in result["evidence"]["items"]] == ["fact"]
+            assert not result["evidence"]["answer_slots"] and not result["citations"]
         if mode == "semantic_conflict":
             assert result["sufficiency"] == "conflicting"
             assert result["analysis"]["reason_code"] == "composite_disclosure_conflicting"
@@ -296,3 +323,163 @@ def test_supplement_uses_shared_request_ceiling():
     budget.reserve("rerank", Decimal("1"))
     assert budget.reserve_disclosure_supplement() == "request_budget"
     assert budget.receipt()["reserved_roles"] == ["rerank"]
+
+
+def _supplement_case(monkeypatch, raw, quote):
+    digest = sha256(raw).hexdigest()
+    case = _case_request(monkeypatch, disclosure=_TOPIC)
+    primary = case.text.items[0].source_fragments[0]
+    primary.document_hash = digest
+    primary.locators = [SourceLocatorModel(page_no=1, bbox=[45, 60, 400, 95])]
+    primary.quote = quote
+    primary.quote_normalized = normalize_quote(quote)
+    primary.quote_hash = quote_hash(primary.quote_normalized)
+    requirement = DisclosureRequirement(
+        requirement_ref="R01",
+        entity_id=case.numeric.items[0].entity_id,
+        doc_id=primary.doc_id,
+        source_sha256=digest,
+        source_version=primary.source_version,
+        parser_version=primary.parser_version,
+        locator_version=primary.locator_version,
+        topic_sha256=sha256(_TOPIC.encode()).hexdigest(),
+        aspects=DisclosureQuestion.parse(_TOPIC).aspects,
+        dependencies=(),
+        policy="test",
+    )
+    return case, requirement
+
+
+@pytest.mark.parametrize("recognition_page", [2, 3])
+async def test_two_neighbor_slots_prioritize_different_missing_aspects(
+    monkeypatch, recognition_page
+):
+    topic = "本公司开展安装合同业务。"
+    second_method = "安装合同亦可按照合同约定的价款进行初始计量。"
+    with pymupdf.open() as pdf:
+        anchor = pdf.new_page()
+        for y, quote in [(80, topic), (130, _METHOD), (180, second_method)]:
+            anchor.insert_text((50, y), quote, fontname="china-s")
+        if recognition_page == 3:
+            pdf.new_page().insert_text((50, 80), topic, fontname="china-s")
+        pdf.new_page().insert_text((50, 80), _TIMING, fontname="china-s")
+        raw = pdf.tobytes()
+    case, requirement = _supplement_case(monkeypatch, raw, topic)
+    digest = requirement.source_sha256
+    deadline = time.monotonic() + 5
+    budget = RequestModelBudget(deadline, Decimal("1"))
+    guard = AsyncMock()
+    loader = AsyncMock(return_value=raw)
+
+    supplement = await retrieve_disclosure_supplement(
+        case.text,
+        requirement,
+        question=_TOPIC,
+        factory=case.request.app.state.ingest.factory,
+        authorize_read=guard,
+        original_source=loader,
+        budget=budget,
+        deadline=deadline,
+    )
+
+    assert supplement.reason == "candidates_found"
+    assert supplement.anchor_page == 1
+    assert supplement.aspect_refs == _REFS[1:]
+    second = (_TIMING, 2, digest) if recognition_page == 2 else (second_method, 1, digest)
+    assert [
+        (fragment.quote, fragment.locators[0].page_no, fragment.document_hash)
+        for item in supplement.items
+        for fragment in item.source_fragments
+    ] == [(_METHOD, 1, digest), second]
+    loader.assert_awaited_once_with(UUID(requirement.doc_id), digest)
+    assert guard.await_count == 2
+    assert budget.reserve_disclosure_supplement() == "attempt_limit"
+
+
+def _delayed_pdf_read(
+    started: Path, finished: Path, delay: float, raw: bytes, digest: str, page: int
+) -> tuple[OriginalPdfRegion, ...]:
+    started.touch()
+    # Perform a real PDF read if the worker is allowed to complete.
+    time.sleep(delay)
+    result = read_pdf_neighbors(raw, digest, page)
+    finished.touch()
+    return result
+
+
+@pytest.mark.parametrize("cancelled", [False, True])
+async def test_running_pdf_read_can_be_interrupted(monkeypatch, tmp_path, cancelled):
+    raw = _pdf(_METHOD)
+    case, requirement = _supplement_case(monkeypatch, raw, _TIMING)
+    await to_process.run_sync(
+        _delayed_pdf_read,
+        tmp_path / "warm-start",
+        tmp_path / "warm-finish",
+        0,
+        raw,
+        requirement.source_sha256,
+        1,
+    )
+    started = tmp_path / "started"
+    finished = tmp_path / "finished"
+    monkeypatch.setattr(
+        "app.answer.disclosure_supplement.read_pdf_neighbors",
+        partial(_delayed_pdf_read, started, finished, 5),
+    )
+    begin = time.monotonic()
+    deadline = begin + 8
+    budget_deadline = deadline if cancelled else begin + 0.8
+    guard = AsyncMock()
+    task = asyncio.create_task(
+        retrieve_disclosure_supplement(
+            case.text,
+            requirement,
+            question=_TOPIC,
+            factory=case.request.app.state.ingest.factory,
+            authorize_read=guard,
+            original_source=AsyncMock(return_value=raw),
+            budget=RequestModelBudget(budget_deadline, Decimal("1")),
+            deadline=deadline,
+        )
+    )
+    async with asyncio.timeout(2):
+        # The marker is created by the subprocess.
+        while not started.exists():  # noqa: ASYNC110
+            await asyncio.sleep(0.01)
+    if cancelled:
+        queued_deadline = time.monotonic() + 0.08
+        queued_loader = AsyncMock(return_value=raw)
+        queued = await retrieve_disclosure_supplement(
+            case.text,
+            requirement,
+            question=_TOPIC,
+            factory=case.request.app.state.ingest.factory,
+            authorize_read=guard,
+            original_source=queued_loader,
+            budget=RequestModelBudget(queued_deadline, Decimal("1")),
+            deadline=deadline,
+        )
+        assert queued.reason == "request_deadline" and not queued.items
+        queued_loader.assert_not_awaited()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    else:
+        result = await task
+        assert result.reason == "request_deadline" and not result.items
+    assert time.monotonic() - begin < 3
+    assert not finished.exists()
+    assert guard.await_count == 1
+    # A subsequent request can acquire the slot and read the original normally.
+    monkeypatch.setattr("app.answer.disclosure_supplement.read_pdf_neighbors", read_pdf_neighbors)
+    result = await retrieve_disclosure_supplement(
+        case.text,
+        requirement,
+        question=_TOPIC,
+        factory=case.request.app.state.ingest.factory,
+        authorize_read=guard,
+        original_source=AsyncMock(return_value=raw),
+        budget=RequestModelBudget(deadline, Decimal("1")),
+        deadline=deadline,
+    )
+    assert result.reason == "candidates_found" and result.items

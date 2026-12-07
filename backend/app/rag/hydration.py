@@ -44,8 +44,10 @@ from sqlalchemy import ColumnElement, and_, or_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.chunks import Chunk
+from app.db.models.fact_jobs import FactProductionJob
 from app.db.models.ingest import Block, Document, Table, TableCell
 from app.facts.metric_dict import ANNUAL_COMPARISON_BASE, by_code, normalize_label
+from app.facts.pdf_guard import strip_statement_label_number
 from app.ingest.normalize import (
     chinese_amount_declaration,
     detect_report_currencies,
@@ -54,6 +56,8 @@ from app.ingest.normalize import (
 )
 from app.ingest.periods import is_note_reference_heading
 from app.ingest.statements import chinese_scoped_statement_title, consolidated_statement_heading
+from app.rag.a_share_statement import LOOKBACK_PAGES, prove_statement_row
+from app.rag.a_share_statement import TITLES as REBIND_TITLES
 from app.rag.eps import (
     EPS_PARENT_LABELS,
     eps_metric_for_label,
@@ -125,6 +129,7 @@ class HydrationContext:
     quote_normalization_version: str = QUOTE_NORMALIZATION_VERSION
     locator_version: str = LOCATOR_VERSION
     a_share_table_proof: bool = False
+    a_share_metric_code: str | None = None
 
     def __post_init__(self) -> None:
         if not self.allowed_doc_ids:
@@ -259,6 +264,7 @@ class HydratedTable:
     eps_metric: str | None = None
     eps_unit_proven: bool = False
     total_revenue_proven: bool = False
+    source_entity_id: uuid.UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -375,6 +381,7 @@ class LoadedDocument:
     doc_id: uuid.UUID
     file_hash: str
     version: int
+    entity_id: uuid.UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -441,6 +448,7 @@ async def attach_original_pdf_context(
     allowed_doc_ids: Collection[uuid.UUID],
     *,
     a_share_table_proof: bool = False,
+    a_share_native_rebind: bool = False,
 ) -> HydrationSnapshot:
     """回读已定位的 PDF 页及 HTML 格/块；摘要或原件不可用时保留缺口。"""
     if loader is None:
@@ -457,6 +465,8 @@ async def attach_original_pdf_context(
             pages = wanted.setdefault(table.doc_id, set())
             if cell.page_no:
                 pages.add(cell.page_no)
+                if a_share_native_rebind and cell.value_num is not None and not cell.is_header:
+                    pages.update(range(max(1, cell.page_no - LOOKBACK_PAGES), cell.page_no))
                 if (
                     a_share_table_proof
                     and not table.title
@@ -1751,6 +1761,101 @@ def _inline_cell_concept(
     return (namespace, local, scheme, entity) if scheme and entity else None
 
 
+def _rebind_statement_row(
+    snapshot: HydrationSnapshot,
+    document: LoadedDocument,
+    context: HydrationContext,
+    table: LoadedTable,
+    label_cell: LoadedCell,
+    numeric_cells: tuple[NumericCell, ...],
+) -> tuple[str, str, str, int, tuple[NumericCell, ...], tuple[SourceFragment, ...]] | None:
+    metric = by_code(context.a_share_metric_code or "")
+    if (
+        metric is None
+        or metric.statement not in REBIND_TITLES
+        or label_cell.page_no is None
+        or not label_cell.bbox
+        or not label_cell.norm_text
+    ):
+        return None
+    income = metric.statement == "income_statement"
+    if income and (
+        table.statement_kind != metric.statement
+        or chinese_scoped_statement_title(table.title or "") != REBIND_TITLES[metric.statement]
+        or table.page_no != label_cell.page_no - 1
+    ):
+        return None
+    # No amount is inferred from neighboring text; bind two independently
+    # verified glyph boxes to the existing cells in this exact persisted row.
+    page = label_cell.page_no
+    original = snapshot.original_pages.get((document.doc_id, page), ())
+    cells = []
+    for cell in numeric_cells:
+        if cell.locator.page_no != page or parse_number(cell.raw_text) != cell.value:
+            continue
+        box = cell.locator.bbox
+        if not box:
+            continue
+        # A padded line region can describe the same glyphs as a word. For this
+        # path require a unique whole native word, not a clipped substring.
+        hits = {
+            region.bbox
+            for region in original
+            if region.kind == "word"
+            and normalize_quote(region.quote) == normalize_quote(cell.raw_text or "")
+            and box[0] - 1 <= region.bbox[0]
+            and region.bbox[2] <= box[2] + 1
+            and box[1] <= (region.bbox[1] + region.bbox[3]) / 2 <= box[3]
+        }
+        if len(hits) == 1:
+            cells.append((hits.pop(), cell))
+    if len(cells) != 2:
+        return None
+    (left, current), (right, prior) = sorted(cells, key=lambda pair: pair[0][0])
+    if left[2] >= right[0] or abs(left[1] - right[1]) > 3:
+        return None
+    raw_label = "".join(normalize_text(label_cell.norm_text).split())
+    label = strip_statement_label_number(raw_label)
+    # The metric is only a filter. The printed label is checked again when the
+    # resulting row is bound to the user request by qualify_table_item.
+    bbox = label_cell.bbox
+    proof = prove_statement_row(
+        {
+            n: regions
+            for (doc, n), regions in snapshot.original_pages.items()
+            if doc == document.doc_id
+        },
+        kind=metric.statement,
+        page=page,
+        boxes=(left, right),
+        labels=frozenset({raw_label, label}),
+        presentation=snapshot.original_a_share_presentation.get(document.doc_id),
+        wrapped_label_bbox=(bbox[0], bbox[1], bbox[2], bbox[3]) if income else None,
+    )
+    if proof is None:
+        return None
+    if not all(
+        bbox[0] - 2 <= (b[0] + b[2]) / 2 <= bbox[2] + 2 and bbox[1] <= (b[1] + b[3]) / 2 <= bbox[3]
+        for b in (part.bbox for part in proof.label)
+    ):
+        return None
+    qualified = tuple(
+        replace(cell, header_path=(header,), locator=replace(cell.locator, bbox=list(bbox)))
+        for cell, bbox, header in zip((current, prior), (left, right), proof.headers, strict=True)
+    )
+    fragments = tuple(
+        _fragment(
+            document,
+            context,
+            quote=region.quote,
+            locators=(SourceLocator(page_no=region.page_no, bbox=list(region.bbox)),),
+        )
+        for region in (*proof.witnesses, *proof.label)
+    )
+    printed_label = " ".join(part.quote for part in proof.label)
+    return metric.statement, printed_label, proof.unit, proof.scale, qualified, fragments
+
+
 def _hydrate_table_row(
     chunk: LoadedChunk,
     ranked: RankedItem,
@@ -1760,6 +1865,8 @@ def _hydrate_table_row(
     snapshot: HydrationSnapshot,
     context: HydrationContext,
 ) -> HydrationResult[HydratedTable]:
+    if context.a_share_metric_code and document.entity_id is None:
+        return _fail(HydrationFailure.SCOPE_VIOLATION, "原件无唯一的已验证发行人绑定")
     if chunk.row_idx is None:
         return _fail(HydrationFailure.LOCATOR_MISSING, "row 片缺 row_idx，无法定位源行")
     if chunk.row_idx in table.extraction_metadata.get("clipped_label_rows", ()):
@@ -1821,14 +1928,24 @@ def _hydrate_table_row(
         and not contexts.get(f"{cell.row_idx},{cell.col_idx}", {}).get("dimensions")
     )
     column_cells = statement_cells
-    if any(
+    rebound = (
+        _rebind_statement_row(snapshot, document, context, table, label_cell, numeric_cells)
+        if context.a_share_metric_code
+        and table.extraction_metadata.get("note_origin_authority") != "mda"
+        else None
+    )
+    if rebound is None and any(
         _crosses_pdf_statement_boundary(snapshot, table, cell.locator) for cell in statement_cells
     ):
         return _fail(HydrationFailure.STATEMENT_BOUNDARY, "原件报表标题与逻辑表行的口径不符")
     headers = snapshot.header_cells(table.table_id)
     a_share_proof = None
     recovered: tuple[NumericCell, ...] = ()
-    if context.a_share_table_proof:
+    if rebound is not None:
+        rebound_kind, rebound_label, unit, scale, statement_cells, witnesses = rebound
+        a_share_proof = unit, scale, witnesses
+        headers = []  # The persisted view may contain a different report heading.
+    elif context.a_share_table_proof:
         a_share_proof = _a_share_amount_proof(
             snapshot,
             document,
@@ -1871,9 +1988,12 @@ def _hydrate_table_row(
     heading_fragments = _pdf_heading_fragments(
         snapshot, document, context, headers, statement_cells
     )
-    continued_cash = a_share_proof is not None and not table.title
+    continued_cash = rebound is None and a_share_proof is not None and not table.title
     statement_title = "合并现金流量表" if continued_cash else table.title
     statement_kind = "cash_flow" if continued_cash else table.statement_kind
+    if rebound is not None:
+        statement_kind = rebound_kind
+        statement_title = REBIND_TITLES[statement_kind]
     if continued_cash and re.fullmatch(r"[一二三四五六七八九十]+、", normalized_label):
         following = next((cell for cell in cells if cell.col_idx == label_cell.col_idx + 1), None)
         cash_balance = by_code("cash_at_end_of_period")
@@ -1895,7 +2015,12 @@ def _hydrate_table_row(
                 # The older row chunk indexed the standalone list number as its label.
                 label_cell = following
     calendar_fragments: tuple[SourceFragment, ...] = ()
-    if a_share_proof and not continued_cash and statement_kind in {"income_statement", "cash_flow"}:
+    if (
+        rebound is None
+        and a_share_proof
+        and not continued_cash
+        and statement_kind in {"income_statement", "cash_flow"}
+    ):
         statement_cells, calendar_fragments = _a_share_calendar_cells(
             statement_cells,
             _pdf_heading_fragments(
@@ -1949,8 +2074,8 @@ def _hydrate_table_row(
                 )
                 for region in report_witnesses
             )
-    label = label_cell.norm_text or ""
-    if a_share_proof and statement_kind == "cash_flow":
+    label = rebound_label if rebound is not None else label_cell.norm_text or ""
+    if rebound is None and a_share_proof and statement_kind == "cash_flow":
         locator = _cell_locator(label_cell, table, table_anchor=table_anchor)
         label = _a_share_cash_label(
             label, locator, snapshot.original_pages.get((document.doc_id, locator.page_no or 0), ())
@@ -2032,6 +2157,7 @@ def _hydrate_table_row(
             eps_metric=eps_metric,
             eps_unit_proven=bool(eps_units),
             total_revenue_proven=revenue_proof is not None,
+            source_entity_id=document.entity_id,
             numeric_cells=numeric_cells,
             period_headers=_period_headers([c for c in cells if c.value_num is not None]),
             unit=a_share_proof[0] if a_share_proof else table.unit,
@@ -2462,6 +2588,7 @@ async def load_hydration_snapshot(
     fact_cell_ids: Collection[uuid.UUID] = (),
     doc_ids: Collection[uuid.UUID] = (),
     include_fiscal_notes: bool = False,
+    include_source_entity: bool = False,
 ) -> HydrationSnapshot:
     """一次请求的 hydration 批量装载（chunks/cells/tables/blocks/documents）。
 
@@ -2640,6 +2767,27 @@ async def load_hydration_snapshot(
             )
             for row in doc_rows
         }
+
+    if include_source_entity and documents:
+        # Same provenance contract as the A-share profile: issuer attested for
+        # this immutable PDF, not copied from the question or a comparable Fact.
+        bindings = (
+            await session.execute(
+                select(FactProductionJob.doc_id, FactProductionJob.entity_id)
+                .join(Document, Document.doc_id == FactProductionJob.doc_id)
+                .where(
+                    FactProductionJob.doc_id.in_(doc_ids),
+                    FactProductionJob.source_file_sha256 == Document.file_hash,
+                    FactProductionJob.status == "succeeded",
+                    FactProductionJob.entity_id.is_not(None),
+                )
+                .distinct()
+            )
+        ).all()
+        for doc_id, document in documents.items():
+            entities = {entity for doc, entity in bindings if doc == doc_id}
+            if len(entities) == 1:
+                documents[doc_id] = replace(document, entity_id=entities.pop())
 
     # blocks：narrative 片按块跨度查（每 doc 一个跨度子句）；HTML 表的
     # TABLE 块给 table_anchor（source_table_ordinal → 源锚点）。

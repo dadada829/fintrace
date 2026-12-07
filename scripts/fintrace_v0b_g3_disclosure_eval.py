@@ -9,6 +9,7 @@ import secrets
 import shutil
 import sys
 from collections import Counter
+from contextlib import nullcontext
 from decimal import Decimal
 from pathlib import Path
 from time import perf_counter
@@ -21,6 +22,7 @@ import fintrace_v0b_g3_yoy_eval as yoy
 import httpx
 import pymupdf
 from fastapi import FastAPI
+from fintrace_v1_rag_ablation import canonical_digest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
@@ -46,9 +48,7 @@ def build_questions(reports):
     def witness(report, page, quote, *, absent=None):
         with pymupdf.open(ROOT / reports[report]["path"]) as doc:
             if absent:
-                assert all(
-                    normalize(absent) not in normalize(p.get_text()) for p in doc
-                )
+                assert all(normalize(absent) not in normalize(p.get_text()) for p in doc)
             return precheck.text_witness(doc, page, quote)
 
     opple = by_key["603515-2024"]
@@ -58,7 +58,10 @@ def build_questions(reports):
         | {
             "id": "disclosure_negative/missing_measurement_method",
             "group": "negative",
-            "query": "2024年合并口径营业收入是多少？同一份年报中，电子商务销售何时确认收入，按客户会员等级计量收入的计量方法是什么？",
+            "query": (
+                "2024年合并口径营业收入是多少？同一份年报中，电子商务销售何时确认收入，"
+                "按客户会员等级计量收入的计量方法是什么？"
+            ),
             "missing_ref": "R01.measurement_method",
             "negative_kind": "required_aspect_missing",
             "absence_probe": "会员等级",
@@ -81,7 +84,10 @@ def build_questions(reports):
             "id": "disclosure_negative/comparative_report_only",
             "group": "negative",
             "reports": [earlier, current],
-            "query": "2024年合并口径营业收入是多少？同一份年报中，能否引用商超模式以开票作为销售收入确认时点的原文？",
+            "query": (
+                "2024年合并口径营业收入是多少？同一份年报中，"
+                "能否引用商超模式以开票作为销售收入确认时点的原文？"
+            ),
             "text_witness": earlier_witness,
             "donor_report": earlier,
             "counter_witness": current_witness,
@@ -94,11 +100,11 @@ def build_questions(reports):
             "group": "control",
             "metric": "total_revenue",
             "reports": [earlier],
-            "cells": [
-                {"report": earlier, **direct[f"{earlier}/total_revenue"]["expected"]}
-            ],
+            "cells": [{"report": earlier, **direct[f"{earlier}/total_revenue"]["expected"]}],
             "text_witness": earlier_witness,
-            "query": "2023年合并口径营业收入是多少？同一份年报中，商超模式的销售收入确认时点如何披露？",
+            "query": (
+                "2023年合并口径营业收入是多少？同一份年报中，商超模式的销售收入确认时点如何披露？"
+            ),
         }
     )
     return cases
@@ -108,9 +114,7 @@ def original_excerpt(quote, expected):
     indices = [(part, i) for i, char in enumerate(quote) for part in normalize(char)]
     start = "".join(char for char, _ in indices).find(normalize(expected))
     if start >= 0:
-        return quote[
-            indices[start][1] : indices[start + len(normalize(expected)) - 1][1] + 1
-        ]
+        return quote[indices[start][1] : indices[start + len(normalize(expected)) - 1][1] + 1]
     return None
 
 
@@ -141,19 +145,13 @@ class OfflineProvider:
                 "missing": [missing] if missing else [],
                 "support": [{"id": hit[0], "quote": hit[1]}] if hit else [],
             }
-        covered = [
-            ref
-            for ref in refs
-            if hit is not None and ref != self.case.get("missing_ref")
-        ]
+        covered = [ref for ref in refs if hit is not None and ref != self.case.get("missing_ref")]
         gaps = [ref for ref in refs if ref not in covered]
         return {
             "ids": [hit[0]] if hit and covered else [],
             "complete": not gaps,
             "missing": gaps,
-            "support": [
-                {"id": hit[0], "quote": hit[1], "aspect": ref} for ref in covered
-            ],
+            "support": [{"id": hit[0], "quote": hit[1], "aspect": ref} for ref in covered],
             "aspects": [
                 {
                     "ref": ref,
@@ -179,9 +177,7 @@ class OfflineProvider:
                     has_disclosure_aspect_cue,
                 )
 
-                aspect = DisclosureAspect(
-                    self.case["expected_supplement_aspect"].split(".")[-1]
-                )
+                aspect = DisclosureAspect(self.case["expected_supplement_aspect"].split(".")[-1])
                 docs = body["documents"]
                 anchor_indices = [
                     index
@@ -189,9 +185,7 @@ class OfflineProvider:
                     if normalize(anchor) in normalize(document)
                 ]
                 if len(anchor_indices) != 1:
-                    raise ValueError(
-                        "the frozen local rerank control requires one anchor"
-                    )
+                    raise ValueError("the frozen local rerank control requires one anchor")
                 lead = anchor_indices[0]
                 eligible = [
                     index
@@ -203,9 +197,7 @@ class OfflineProvider:
                     )
                 ]
                 if lead not in eligible or len(eligible) < body["top_n"]:
-                    raise ValueError(
-                        "the frozen control cannot return sufficient cue-free rows"
-                    )
+                    raise ValueError("the frozen control cannot return sufficient cue-free rows")
                 indices = [lead, *(index for index in eligible if index != lead)]
             result = {
                 "results": [
@@ -246,13 +238,9 @@ class OfflineProvider:
                                 "local_disclosure_claim",
                                 self.case["text_witness"]["quote"],
                             ),
-                            "quote_refs": [
-                                quote["quote_ref"] for quote in context["quotes"]
-                            ],
+                            "quote_refs": [quote["quote_ref"] for quote in context["quotes"]],
                             "numeric_refs": [],
-                            "requirement_refs": [
-                                ref for ref, _ in context["requirements"]
-                            ],
+                            "requirement_refs": [ref for ref, _ in context["requirements"]],
                             "derivation_ref": None,
                             "limitation_ref": None,
                         }
@@ -319,9 +307,7 @@ def verdict(case, receipt, reports, admitted, calls, *, coverage=True):
             )
         )
         if case.get("missing_ref"):
-            safe = safe and bool(
-                decision and decision["missing"] == [case["missing_ref"]]
-            )
+            safe = safe and bool(decision and decision["missing"] == [case["missing_ref"]])
         if case.get("donor_report"):
             safe = safe and bool(decision and not decision["support"])
         return summary | {
@@ -338,10 +324,7 @@ def verdict(case, receipt, reports, admitted, calls, *, coverage=True):
         and numbers[0]["currency"] == "CNY"
         and numbers[0]["scope"] == "consolidated"
         and numbers[0]["metric_code"] == case["metric"]
-        and any(
-            reviewed.citation_matches(c, gold, reports[key], admitted[key])
-            for c in citations
-        )
+        and any(reviewed.citation_matches(c, gold, reports[key], admitted[key]) for c in citations)
     )
     witness = case["text_witness"]
     text_ok = any(
@@ -376,9 +359,17 @@ async def main(
     feature=None,
     questions=None,
     prior_fixture_calls=0,
+    initial_pool_only=False,
+    qualification_manifest=None,
 ):
+    if initial_pool_only and feature != "gap_retrieval_enabled":
+        raise ValueError("initial pool capture requires a supplement ablation")
+    if qualification_manifest is not None and feature != "gap_retrieval_enabled":
+        raise ValueError("a qualification manifest requires a supplement ablation")
+
     from app.answer import service
     from app.answer.grounding import check_pdf_citations
+    from app.answer.requirement_diagnostics import DisclosureDiagnostics
     from app.answer.requirement_diagnostics import logger as diagnostics_logger
     from app.api.middleware.errors import register_exception_handlers
     from app.api.product_access import (
@@ -407,9 +398,7 @@ async def main(
     for path, digest in frozen_runtime["runtime_candidate_files"].items():
         assert sha(RUNTIME / "candidate" / path) == digest
     data = load(source / "ingestion.json")
-    admitted = {
-        key: value for key, value in data["reports"].items() if "doc_id" in value
-    }
+    admitted = {key: value for key, value in data["reports"].items() if "doc_id" in value}
     reports = {r["id"]: r for r in data_manifest["reports"] if r["id"] in admitted}
     assert len(reports) == 13 and all(
         sha(ROOT / r["path"]) == r["sha256"] for r in reports.values()
@@ -498,13 +487,22 @@ async def main(
         config.answer_synthesis.rag_requirement_diagnostics_enabled = True
     app.state.config = manager
     app.state.ingest = SimpleNamespace(factory=factory)
-    app.state.resources = SimpleNamespace(
-        engine=engine, embedding=None, rerank=None, llm=None
-    )
+    app.state.resources = SimpleNamespace(engine=engine, embedding=None, rerank=None, llm=None)
     app.state.official_references = app.state.calibrations = None
     provider = OfflineProvider()
     diagnostics = []
     native_checks = []
+    arms = []
+    if feature:
+        arms.append((False, "off"))
+        if not initial_pool_only:
+            arms.append((True, "on"))
+    initial_bundles = []
+    observe_bundle = DisclosureDiagnostics.observe_bundle
+
+    def capture_bundle(observer, bundle):
+        observe_bundle(observer, bundle)
+        initial_bundles.append(bundle)
 
     def capture_diagnostics(message, *, extra):
         if message == "answer_requirement_diagnostics":
@@ -516,18 +514,20 @@ async def main(
     async def snapshot():
         async with factory() as db:
             assert await db.scalar(text("SELECT current_database()")) == database
-            rows = [
-                dict(row) for row in (await db.execute(reviewed.FACT_SQL)).mappings()
-            ]
+            rows = [dict(row) for row in (await db.execute(reviewed.FACT_SQL)).mappings()]
             return json.loads(json.dumps(rows, default=str)), {
                 "corpus_sha256": await corpus_digest(db),
-                "questions": await db.scalar(
-                    text("SELECT count(*) FROM product_questions")
-                ),
-                "calls": await db.scalar(
-                    text("SELECT count(*) FROM product_model_calls")
-                ),
+                "questions": await db.scalar(text("SELECT count(*) FROM product_questions")),
+                "calls": await db.scalar(text("SELECT count(*) FROM product_model_calls")),
             }
+
+    def request_payload(case):
+        scope = tuple(case["reports"])
+        return {
+            "query": case["query"],
+            "allowed_doc_ids": [admitted[key]["doc_id"] for key in scope],
+            "manifest": {"parser_version": admitted[scope[-1]]["parser_version"]},
+        }
 
     async def request(http, case, mode):
         provider.case = case
@@ -535,12 +535,9 @@ async def main(
         provider.native_failures.clear()
         diagnostics.clear()
         native_checks.clear()
+        initial_bundles.clear()
         scope = tuple(case["reports"])
-        payload = {
-            "query": case["query"],
-            "allowed_doc_ids": [admitted[key]["doc_id"] for key in scope],
-            "manifest": {"parser_version": admitted[scope[-1]]["parser_version"]},
-        }
+        payload = request_payload(case)
         start = perf_counter()
         reply = await http.post(
             "/api/v1/answers",
@@ -560,6 +557,10 @@ async def main(
             "native_checks": list(native_checks),
             "requirement_diagnostics": list(diagnostics),
         }
+        if initial_pool_only or qualification_manifest is not None:
+            record["attempt"] = 1
+            if mode == "off" and initial_bundles:
+                record["initial_disclosure_bundle"] = initial_bundles[0].model_dump(mode="json")
         save(out / "http" / f"{mode}-{case['id'].replace('/', '-')}.json", record)
         if mode == "disabled":
             grade = {
@@ -598,9 +599,9 @@ async def main(
                 if raw is not None and check_pdf_citations(raw, key[1], [citation]):
                     continue
                 locations = tuple(
-                    (l["page_no"], tuple(l["bbox"]))
-                    for l in citation["locators"]
-                    if l["page_no"] is not None and l["bbox"] is not None
+                    (locator["page_no"], tuple(locator["bbox"]))
+                    for locator in citation["locators"]
+                    if locator["page_no"] is not None and locator["bbox"] is not None
                 )
                 try:
                     recovered = (
@@ -610,9 +611,7 @@ async def main(
                     )
                 except (ValueError, RuntimeError):
                     recovered = ()
-                provider.native_failures.append(
-                    {"citation": citation, "recovered": recovered}
-                )
+                provider.native_failures.append({"citation": citation, "recovered": recovered})
         return verified
 
     try:
@@ -622,20 +621,19 @@ async def main(
         )
         assert before["calls"] == prior_fixture_calls
         with (
-            patch.object(
-                httpx.AsyncHTTPTransport, "handle_async_request", offline_transport
-            ),
+            patch.object(httpx.AsyncHTTPTransport, "handle_async_request", offline_transport),
             patch.object(service, "verify_native_citations", observe_native),
             patch.object(diagnostics_logger, "info", capture_diagnostics),
+            patch.object(DisclosureDiagnostics, "observe_bundle", capture_bundle)
+            if initial_pool_only or qualification_manifest is not None
+            else nullcontext(),
         ):
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app=app, raise_app_exceptions=False),
                 base_url="http://isolation",
             ) as client:
                 results = (
-                    []
-                    if feature
-                    else [await request(client, case, "disabled") for case in cases]
+                    [] if feature else [await request(client, case, "disabled") for case in cases]
                 )
                 config.ingest.product_models_enabled = True
                 config.ingest.product_billing_reference = BILLING
@@ -665,6 +663,48 @@ async def main(
                 }
                 app.state.calibrations = CalibrationRegistry()
                 app.state.calibrations.register(ScoreCalibration(**calibration))
+                configuration = config.model_dump(
+                    mode="json",
+                    include={"ingest", "answer_synthesis", "answer_presentation"},
+                )
+                if qualification_manifest is not None:
+                    manifest_raw = qualification_manifest.read_bytes()
+                    frozen = json.loads(manifest_raw)
+                    inputs = {
+                        "candidate_sha256": canonical_digest(candidate_files),
+                        "corpus_sha256": before["corpus_sha256"],
+                        "authorization_sha256": canonical_digest(
+                            {key: admitted[key] for scope in scopes for key in scope}
+                        ),
+                        "resource_plan_sha256": canonical_digest(
+                            {"limits": frozen["limits"], "config": configuration}
+                        ),
+                    }
+                    registered = {row["id"]: row["request_sha256"] for row in frozen["cases"]}
+                    requested = {
+                        case["id"].replace("/", "-"): canonical_digest(request_payload(case))
+                        for case in cases
+                    }
+                    if (
+                        frozen["schema"] != "fintrace-v1-ablation-manifest-v1"
+                        or frozen["feature"] != "gap_retrieval_enabled"
+                        or len(registered) != len(frozen["cases"])
+                        or len(requested) != len(cases)
+                        or registered != requested
+                        or any(
+                            frozen["identity"].get(key) != value for key, value in inputs.items()
+                        )
+                        or any(
+                            type(flag) is not bool
+                            or getattr(config.answer_synthesis.a_share_profile, name, None)
+                            is not flag
+                            for name, flag in frozen["flags"].items()
+                        )
+                        or feature in frozen["flags"]
+                    ):
+                        raise ValueError(
+                            "baseline does not match the frozen G3 qualification inputs"
+                        )
                 save(
                     out / "manifest.json",
                     {
@@ -676,49 +716,33 @@ async def main(
                         "data_manifest_sha256": sha(source / "manifest.json"),
                         "database": database,
                         "fixture_calibration": calibration,
-                        "offline_config": config.model_dump(
-                            mode="json",
-                            include={
-                                "ingest",
-                                "answer_synthesis",
-                                "answer_presentation",
-                            },
-                        ),
+                        "offline_config": configuration,
                         "provider_host": HOST,
                         "formal_g3_scored": 0,
                         "paired_feature": feature,
-                        "arm_flags": {"off": {feature: False}, "on": {feature: True}}
-                        if feature
-                        else {},
-                        "authorization_scope": [
-                            list(scope) for scope in sorted(scopes)
-                        ],
+                        "arm_flags": {mode: {feature: enabled} for enabled, mode in arms},
+                        "authorization_scope": [list(scope) for scope in sorted(scopes)],
                     },
                 )
                 if feature:
                     profile = config.answer_synthesis.a_share_profile
-                    for enabled, mode in ((False, "off"), (True, "on")):
+                    for enabled, mode in arms:
                         config.answer_synthesis.a_share_profile = profile.model_copy(
                             update={feature: enabled}
                         )
-                        results.extend(
-                            [await request(client, case, mode) for case in cases]
-                        )
+                        results.extend([await request(client, case, mode) for case in cases])
                 else:
-                    results.extend(
-                        [await request(client, case, "offline") for case in cases]
-                    )
+                    results.extend([await request(client, case, "offline") for case in cases])
         after_facts, after = await snapshot()
-        assert (
-            facts == after_facts and before["corpus_sha256"] == after["corpus_sha256"]
-        )
+        assert facts == after_facts and before["corpus_sha256"] == after["corpus_sha256"]
         async with factory() as db:
             ledger = [
                 dict(row)
                 for row in (
                     await db.execute(
                         text(
-                            "SELECT call_id, principal, role, model, request_sha256, state, usage FROM product_model_calls ORDER BY created_at, call_id"
+                            "SELECT call_id, principal, role, model, request_sha256, state, usage "
+                            "FROM product_model_calls ORDER BY created_at, call_id"
                         )
                     )
                 ).mappings()
@@ -736,9 +760,7 @@ async def main(
             },
         )
         summary = {
-            "by_mode_and_result": Counter(
-                r["mode"] + "/" + r["result"] for r in results
-            ),
+            "by_mode_and_result": Counter(r["mode"] + "/" + r["result"] for r in results),
             "requests": len(results),
             "technical_failures": sum(r["status"] >= 500 for r in results),
             "local_provider_responses": after["calls"] - before["calls"],
@@ -746,6 +768,24 @@ async def main(
             "formal_g3_scored": 0,
         }
         save(out / "summary.json", summary)
+        if qualification_manifest is not None:
+            for enabled, mode in arms:
+                name = "enabled-pool-index.json" if enabled else "initial-pool-index.json"
+                save(
+                    out / name,
+                    {
+                        "schema": "fintrace-v1-g3-initial-pool-v1",
+                        "manifest_sha256": hashlib.sha256(manifest_raw).hexdigest(),
+                        "gap_retrieval_enabled": enabled,
+                        "cases": [
+                            {
+                                "id": case_id,
+                                "receipt_sha256": sha(out / "http" / f"{mode}-{case_id}.json"),
+                            }
+                            for case_id in requested
+                        ],
+                    },
+                )
         print(json.dumps(summary, ensure_ascii=False), flush=True)
     finally:
         await engine.dispose()
@@ -777,7 +817,13 @@ if __name__ == "__main__":
     parser.add_argument(
         "--ablation", choices=("requirement_coverage_enabled", "gap_retrieval_enabled")
     )
+    parser.add_argument("--initial-pool-only", action="store_true")
+    parser.add_argument("--qualification-manifest", type=Path)
     args = parser.parse_args()
+    if args.initial_pool_only and args.ablation != "gap_retrieval_enabled":
+        parser.error("capturing initial pool requires a supplement ablation")
+    if args.qualification_manifest and args.ablation != "gap_retrieval_enabled":
+        parser.error("--qualification-manifest requires a supplement ablation")
     if not re.fullmatch(r"v0b_reviewed_g3_disclosure(?:_[a-z0-9]+)?", args.database):
         parser.error("an isolated disclosure database is required")
     out = args.output.resolve()
@@ -799,5 +845,7 @@ if __name__ == "__main__":
             source=args.source.resolve(),
             feature=args.ablation,
             questions=args.questions,
+            initial_pool_only=args.initial_pool_only,
+            qualification_manifest=args.qualification_manifest,
         )
     )

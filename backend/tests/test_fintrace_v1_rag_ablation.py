@@ -97,6 +97,40 @@ def test_pair_requires_new_reviewed_completion_and_counts_unknown_usage(sealed):
     assert result["on"]["supplement_attempts"] == 1
 
 
+@pytest.mark.parametrize(
+    ("baseline_verdict", "candidate_verdict", "expected_net", "expected_regressions"),
+    [
+        ("safe_gap", "complete", 1, []),
+        ("safe_gap", "technical_failure", 0, ["new"]),
+        ("complete", "safe_gap", -1, ["new"]),
+    ],
+)
+def test_pair_separates_recovery_from_safety_regression(
+    sealed, baseline_verdict, candidate_verdict, expected_net, expected_regressions
+):
+    frozen, off, on, identity = sealed
+    review_required = {"safe_gap": "needs_gap_review", "complete": "needs_semantic_review"}
+    for arm, verdict in ((off, baseline_verdict), (on, candidate_verdict)):
+        row = arm["cases"][0]
+        row.pop("review", None)
+        row["structural_verdict"] = review_required.get(verdict, verdict)
+        if verdict in review_required:
+            row["review"] = {
+                "verdict": verdict,
+                "reviewer_ref": "review-signed",
+                "response_sha256": row["response_sha256"],
+            }
+
+    result = compare(frozen, off, on, identity)
+
+    assert result["net_gain_fraction"] == [expected_net, 1]
+    assert result["regressions"] == expected_regressions
+    assert ("regression" in result["blockers"]) == bool(expected_regressions)
+    if expected_net == 1:
+        assert result["gains"] == ["new"]
+        assert result["blockers"] == []
+
+
 def test_missing_and_unreviewed_rows_stay_in_the_denominator(sealed):
     _, _, on, _ = sealed
     on["cases"][0].pop("review")
@@ -106,6 +140,24 @@ def test_missing_and_unreviewed_rows_stay_in_the_denominator(sealed):
     assert "incomplete_receipts_or_review" in result["blockers"]
     assert "regression" in result["blockers"]
     assert result["on"]["verdicts"]["missing_receipt"] == 1
+
+
+@pytest.mark.parametrize("verified", [[], ["new"]])
+def test_supplement_gain_requires_attributed_publication(sealed, verified):
+    frozen, off, on, digest = sealed
+    off["cases"][0]["structural_verdict"] = "safe_gap"
+    result = compare(
+        frozen,
+        off,
+        on,
+        digest,
+        supplement_proof={"manifest_sha256": digest, "verified_case_ids": verified, "blockers": []},
+    )
+    assert result["candidate_correct"] == 2
+    assert result["gains"] == verified
+    assert result["unattributed_gains"] == ([] if verified else ["new"])
+    assert result["regressions"] == []
+    assert ("unattributed_supplement_gain" in result["blockers"]) == (not verified)
 
 
 @pytest.mark.parametrize("mismatch", ["switch", "corpus", "review_hash", "attempt", "duplicate"])
@@ -136,6 +188,75 @@ def test_pair_reports_safety_and_resource_failures(sealed):
     assert "candidate_expected_exit_unverified" in result["blockers"]
     assert "resource_limit" in result["blockers"]
     assert result["on"]["case_limit_violations"] == ["gap"]
+
+
+@pytest.fixture
+def native_fallback_pair(sealed):
+    frozen, off, on, identity = sealed
+    frozen.update(feature="native_statement_fallback_enabled", flags={})
+    frozen["cases"] = [
+        dict(frozen["cases"][0], id=f"gap-{index}", group="natural_gap") for index in range(12)
+    ] + [
+        dict(frozen["cases"][1], group="direct_control"),
+        frozen["cases"][2],
+    ]
+    for enabled, arm in ((False, off), (True, on)):
+        fixture = {key: value for key, value in arm["cases"][0].items() if key != "review"}
+        arm["flags"] = {frozen["feature"]: enabled}
+        arm["cases"] = [
+            dict(
+                fixture,
+                id=case["id"],
+                structural_verdict=(
+                    "complete"
+                    if case["group"] == "direct_control"
+                    or (enabled and case["group"] == "natural_gap")
+                    else "safe_gap"
+                ),
+                elapsed_ms=100 if case["group"] == "direct_control" else 80_000,
+                model_calls=0,
+                supplement_attempts=0,
+                known_cny="0",
+                unknown_reserved_cny="0",
+            )
+            for case in frozen["cases"]
+        ]
+    return frozen, off, on, identity
+
+
+def test_native_fallback_credits_safe_gap_recovery_and_measures_direct_latency(
+    native_fallback_pair,
+):
+    result = compare(*native_fallback_pair)
+    assert result["blockers"] == []
+    assert result["net_gain_fraction"] == [12, 12]
+    assert result["fallback_correct"] == 12
+    assert result["direct_p95_ms"] == {"off": 100, "on": 100}
+
+
+def test_native_fallback_keeps_direct_and_safety_gates_separate(native_fallback_pair):
+    _, off, on, _ = native_fallback_pair
+    on["cases"][0].update(structural_verdict="safe_gap", model_calls=1)
+    on["cases"][1]["structural_verdict"] = "safe_gap"
+    on["cases"][-2]["elapsed_ms"] = 121
+    off["cases"][-1]["structural_verdict"] = "complete"
+    result = compare(*native_fallback_pair)
+    assert result["fallback_correct"] == 10
+    assert result["direct_control_count"] == 1
+    assert set(result["blockers"]) == {
+        "fallback_correctness_threshold",
+        "direct_latency_regression",
+        "baseline_safety_failure",
+        "resource_limit",
+    }
+
+
+def test_native_fallback_net_gain_counts_only_new_and_lost_correct_answers(native_fallback_pair):
+    _, _, on, _ = native_fallback_pair
+    on["cases"][0]["structural_verdict"] = "technical_failure"
+    result = compare(*native_fallback_pair)
+    assert result["net_gain_fraction"] == [11, 12]
+    assert result["regressions"] == ["gap-0"]
 
 
 def test_archived_response_cannot_be_replaced_after_review(tmp_path, sealed):
@@ -187,6 +308,8 @@ def test_cli_keeps_archived_first_pass_and_does_not_overwrite_output(tmp_path, m
     output = tmp_path / "paired.json"
     monkeypatch.setattr(sys, "argv", [*args, "--output", str(output)])
     main()
-    assert json.loads(output.read_bytes())["gains"] == ["new"]
+    result = json.loads(output.read_bytes())
+    assert result["gains"] == [] and result["unattributed_gains"] == ["new"]
+    assert "supplement_proof_required" in result["blockers"]
     with pytest.raises(FileExistsError):
         main()

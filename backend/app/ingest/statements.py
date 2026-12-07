@@ -30,6 +30,13 @@ _PARENTHETICAL = re.compile(r"[（(][^（）()]*[）)]")
 _CN_SCOPED_STATEMENT = re.compile(_CN_STATEMENT_TITLE)
 
 
+def chinese_statement_continuation(text: str, core: str) -> bool:
+    compact = "".join(normalize_text(text).split())
+    return bool(_CN_SCOPED_STATEMENT.fullmatch(core)) and bool(
+        re.fullmatch(rf"{re.escape(core)}(?:[-—–]续|[（(]续[）)])", compact)
+    )
+
+
 def chinese_scoped_statement_title(text: str) -> str | None:
     """Identify a standalone statement boundary in the native Chinese text layer."""
     compact = re.sub(r"\s+", "", normalize_text(text))
@@ -107,7 +114,7 @@ def is_statement_title_line(text: str, core: str, *, registrant_name: str | None
     # only the list marker; the rest must pass the same exact-title checks.
     normalized = re.sub(r"^(?:[0-9]+|[一二三四五六七八九十]+)\s*[、．.]\s*", "", normalized)
     core = normalize_text(core).casefold().strip(" .:")
-    if normalized == core:
+    if normalized == core or chinese_statement_continuation(normalized, core):
         return True
     residual = _PARENTHETICAL.sub("", normalized).strip(" .:-—")
     if residual == core:

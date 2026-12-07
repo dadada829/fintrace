@@ -467,17 +467,12 @@ async def _answer(request: Request, body: RetrieveRequest, deadline: float) -> d
         return result
 
     deps = retrieve._deps(request)
-    if guard is not None:
+    if guard is not None and profile is not None:
 
         async def authorize_read(session: AsyncSession) -> None:
             await guard(session, "profile_read")
 
-        deps = replace(
-            deps,
-            authorize_read=authorize_read,
-            a_share_adaptive=bool(profile and profile.adaptive_retrieval_enabled),
-            a_share_rewrite=bool(profile and profile.lexical_rewrite_enabled),
-        )
+        deps = retrieve.a_share_retrieval_deps(deps, profile, body.allowed_doc_ids, authorize_read)
     if r06:
 
         async def fetch_fact(parsed: ParsedQuery) -> EvidenceBundleModel:

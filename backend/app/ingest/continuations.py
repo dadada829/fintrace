@@ -5,14 +5,53 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import replace
 
-from app.ingest.models import BBox, BlockKind, ParseResult, StatementKind, TableData
+from app.ingest.models import BBox, BlockKind, Extractor, ParseResult, StatementKind, TableData
 from app.ingest.normalize import parse_number
 from app.ingest.pdf_context import column_edges
+from app.ingest.pdf_labels import split_equity_total_label
 from app.ingest.periods import detect_period_columns
 from app.ingest.quality import compute_quality
 
 
+def _cash_flow_stub_mapping(left: TableData, right: TableData) -> dict[int, int] | None:
+    """With no amounts above the page break, compare the ruled grid rather than word edges."""
+    if (
+        left.statement_kind is not StatementKind.CASH_FLOW
+        or left.extractor is not Extractor.PDF_LINES
+        or left.n_rows != 2
+        or len(left.period_labels) != 2
+        or left.currency != "CNY"
+        or right.title is not None
+        or right.n_cols != left.n_cols
+        or right.label_column != left.label_column
+        or right.period_labels
+        or not right.grid
+        or "".join((right.grid[0][right.label_column] or "").split())
+        != "销售商品、提供劳务收到的现金"
+    ):
+        return None
+    for col in left.period_labels:
+        header = left.cell_bboxes.get((0, col))
+        amounts = [
+            right.cell_bboxes.get((row, col))
+            for row, cells in enumerate(right.grid)
+            if col < len(cells) and parse_number(cells[col]) is not None
+        ]
+        if (
+            header is None
+            or not amounts
+            or any(
+                box is None or abs(header.x0 - box.x0) > 3 or abs(header.x1 - box.x1) > 3
+                for box in amounts
+            )
+        ):
+            return None
+    return {col: col for col in range(right.n_cols)}
+
+
 def _column_mapping(left: TableData, right: TableData) -> dict[int, int] | None:
+    if left.n_rows == 2 and left.quality.extraction_parameters.get("cash_flow_header_stub") == 1:
+        return _cash_flow_stub_mapping(left, right)
     left_periods = detect_period_columns(left)
     right_periods = detect_period_columns(
         replace(right, statement_kind=left.statement_kind)
@@ -119,6 +158,58 @@ def _continues_balance_sheet_equity(left: TableData, right: TableData) -> bool:
     return False
 
 
+def _explicit_annual_continuation(left: TableData, right: TableData) -> bool:
+    return (
+        right.quality.extraction_parameters.get("statement_continuation") == 1
+        and right.title == left.title
+        and left.currency == right.currency == "CNY"
+        and left.scale is not None
+        and (left.unit, left.scale) == (right.unit, right.scale)
+        and len(left.period_labels) == len(right.period_labels) == 2
+        and set(left.period_labels.values()) == set(right.period_labels.values())
+    )
+
+
+def _split_equity_total(
+    left: TableData, right: TableData, mapping: dict[int, int]
+) -> tuple[int, str] | None:
+    """Verify the label tail of the last amount row against the next page's closing total."""
+    if (
+        left.statement_kind is not StatementKind.BALANCE_SHEET
+        or right.title is not None
+        or left.extractor is not Extractor.PDF_LINES
+        or left.currency != "CNY"
+        or len(left.period_labels) != 2
+        or len(right.grid) < 3
+        or any(
+            left.period_labels.get(mapping.get(col, -1)) != label
+            for col, label in right.period_labels.items()
+        )
+        or len(right.period_labels) != 2
+    ):
+        return None
+    col, right_col = left.label_column, right.label_column
+    header, tail, closing = right.grid[:3]
+    amount_row = left.grid[-1]
+    label = split_equity_total_label(
+        amount_row[col] or "", tail[right_col] or "", closing[right_col] or ""
+    )
+    if (
+        header[right_col] != "项目"
+        or label is None
+        or any(value for index, value in enumerate(tail) if index != right_col)
+        or any(parse_number(amount_row[index]) is None for index in left.period_labels)
+        or any(parse_number(closing[index]) is None for index in right.period_labels)
+        or (left.row_pages and left.row_pages[-1] != [left.pages[-1]])
+    ):
+        return None
+    label_box = left.cell_bboxes.get((left.n_rows - 1, col))
+    tail_box = right.cell_bboxes.get((1, right_col))
+    if label_box is None or tail_box is None or abs(label_box.x0 - tail_box.x0) > 3:
+        return None
+    return 1, label
+
+
 def _append(left: TableData, right: TableData, mapping: dict[int, int]) -> None:
     if not left.row_origins:
         left.row_origins = [_origin(left, row) for row in range(left.n_rows)]
@@ -131,6 +222,14 @@ def _append(left: TableData, right: TableData, mapping: dict[int, int]) -> None:
             for row in range(left.n_rows)
         ]
     start = right.header_rows
+    if split := _split_equity_total(left, right, mapping):
+        tail_row, joined = split
+        # Only join the semantic label. The two physical text cells and every
+        # amount retain their original raw text, page and bbox.
+        label_cell = (left.n_rows - 1, left.label_column)
+        left.raw_overrides.setdefault(label_cell, left.grid[-1][left.label_column] or "")
+        left.grid[-1][left.label_column] = joined
+        start = min(start, tail_row)
     numeric_counts = left.numeric_column_counts()
     period_columns = set(left.period_labels) or {
         col
@@ -202,7 +301,23 @@ def merge_continuations(result: ParseResult) -> None:
             continue
         # 同为 pdf_text 但参数不同的是并行视图，不能互相续接。
         # 分别保存各策略的尾表，也保留原策略自己的续表链路。
-        key = (table.extractor.value, tuple(sorted(table.quality.extraction_parameters.items())))
+        parameters = table.quality.extraction_parameters
+        key = (
+            table.extractor.value,
+            tuple(
+                sorted(
+                    (name, value)
+                    for name, value in parameters.items()
+                    if name
+                    not in {
+                        "statement_period_end",
+                        "statement_period_text",
+                        "statement_continuation",
+                        "cash_flow_header_stub",
+                    }
+                )
+            ),
+        )
         left = previous.get(key)
         previous[key] = table
         if (
@@ -216,6 +331,10 @@ def merge_continuations(result: ParseResult) -> None:
             continue
         if table.context_error or left.context_error:
             continue
+        local_end = parameters.get("statement_period_end")
+        prior_local_end = left.quality.extraction_parameters.get("statement_period_end")
+        if local_end and prior_local_end and local_end != prior_local_end:
+            continue
         if table.source_authority != left.source_authority:
             # 来源章节变化不是续表；不能把 MD&A 的低优先级传播到主表，或反向升级。
             continue
@@ -225,9 +344,11 @@ def merge_continuations(result: ParseResult) -> None:
             continue
         if left.table_bbox is None or table.table_bbox is None:
             continue
-        if left.table_bbox.y1 < page_heights.get(
-            left.pages[-1], 0
-        ) * 0.6 and not _continues_balance_sheet_equity(left, table):
+        if (
+            left.table_bbox.y1 < page_heights.get(left.pages[-1], 0) * 0.6
+            and not _explicit_annual_continuation(left, table)
+            and not _continues_balance_sheet_equity(left, table)
+        ):
             continue
         if table.table_bbox.y0 > page_heights.get(table.pages[0], 0) * 0.4:
             continue

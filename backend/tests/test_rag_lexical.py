@@ -290,3 +290,28 @@ class TestDefaultLimitIsPerSpace:
         assert DEFAULT_LIMITS["table_lexical"] == TABLE_DEFAULT_LIMIT
         assert DEFAULT_LIMITS["table_vector"] == TABLE_DEFAULT_LIMIT
         assert DEFAULT_LIMITS["narrative_lexical"] != TABLE_DEFAULT_LIMIT
+
+
+@pytest.mark.parametrize(
+    ("metric", "label", "valid"),
+    [
+        ("total_revenue", "其中：营业收入", True),
+        ("total_revenue", "其中:营业收入", True),
+        ("cost_of_revenue", "其中：营业成本", True),
+        ("cost_of_revenue", "其中:营业成本", True),
+        ("total_revenue", "其中：营业外收入", False),
+        ("total_revenue", "其中：营业总收入", False),
+        ("total_revenue", "其中：其他业务收入", False),
+        ("total_revenue", "其中：营业收入（其他业务）", False),
+        ("cost_of_revenue", "其中：营业总成本", False),
+        ("cost_of_revenue", "其中：营业成本（其他业务）", False),
+        ("cost_of_revenue", "其中：营业收入", False),
+    ],
+)
+def test_exact_income_labels_with_of_which_prefix(metric, label, valid):
+    from app.facts.metric_dict import by_code
+    from app.rag.lexical import matches_statement_label
+
+    definition = by_code(metric)
+    assert definition is not None
+    assert matches_statement_label(definition, label) is valid

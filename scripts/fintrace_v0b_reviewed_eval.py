@@ -27,9 +27,7 @@ from fastapi import FastAPI
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-ROOT = next(
-    parent for parent in Path(__file__).resolve().parents if (parent / ".git").exists()
-)
+ROOT = next(parent for parent in Path(__file__).resolve().parents if (parent / ".git").exists())
 DOCS = ROOT / "docs/evaluation"
 REFERENCE = DOCS / "fintrace-v1-v0b-non-independent-reference-v1.json"
 ROSTER = DOCS / "fintrace-v1-v0b-source-review-20261202.json"
@@ -79,9 +77,7 @@ def sha(path):
 
 
 def normalized(value):
-    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value or "")).replace(
-        "−", "-"
-    )
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value or "")).replace("−", "-")
 
 
 def currency_review(report, pdf):
@@ -102,8 +98,7 @@ def currency_review(report, pdf):
         matches = [
             m
             for m in pattern.finditer(source)
-            if first - 5 <= index <= first + 60
-            or "人民币" in source[m.start() - 20 : m.end() + 20]
+            if first - 5 <= index <= first + 60 or "人民币" in source[m.start() - 20 : m.end() + 20]
         ]
         if matches:
             evidence.append(
@@ -111,18 +106,24 @@ def currency_review(report, pdf):
                     "page_1based": index + 1,
                     "excerpts": list(
                         dict.fromkeys(
-                            source[max(0, m.start() - 20) : m.end() + 45]
-                            for m in matches
+                            source[max(0, m.start() - 20) : m.end() + 45] for m in matches
                         )
                     ),
                 }
             )
     code = report["issuer_code"]
     reasons = {
-        "002273": "主表仅写元，记账本位币说明区分本公司、境内外子公司。外币交易折算段未声明三表列报币种。",
-        "002372": "财务报表章节开头写「财务附注中报表的单位为：人民币元」，财务报表附注标题也写人民币元。主表自身写元，查得声明明指附注，未找到明确覆盖三张合并主表的列报声明。",
+        "002273": (
+            "主表仅写元，记账本位币说明区分本公司、境内外子公司。外币交易折算段未声明三表列报币种。"
+        ),
+        "002372": (
+            "财务报表章节开头写「财务附注中报表的单位为：人民币元」，财务报表附注标题也写人民币元。"
+            "主表自身写元，查得声明明指附注，未找到明确覆盖三张合并主表的列报声明。"
+        ),
         "002468": "主表和财务报表章节的单位声明均仅写元。外汇风险敞口人民币列示仅覆盖该附注明细。",
-        "300012": "主表仅写元，附注人民币说明是记账本位币。外币报表折算政策未明确指定三表的列报币种。",
+        "300012": (
+            "主表仅写元，附注人民币说明是记账本位币。外币报表折算政策未明确指定三表的列报币种。"
+        ),
     }
     return {
         "report": f"{code}-{report['report_year']}",
@@ -132,9 +133,7 @@ def currency_review(report, pdf):
         "evidence": evidence,
         "missing_direct": [g["id"] for g in unknown],
         "missing_opening": [
-            g["id"]
-            for g in report["opening_witnesses"].values()
-            if g["currency"] != "CNY"
+            g["id"] for g in report["opening_witnesses"].values() if g["currency"] != "CNY"
         ],
         "missing_derived": [
             f"{code}-{report['report_year']}/{k}"
@@ -148,10 +147,7 @@ def freeze(out):
     out.mkdir(parents=True)
     reference = load(REFERENCE)
     roster = load(ROSTER)
-    assert (
-        sha(REFERENCE)
-        == "3773f34f4e4efe1e0e5b2ced954cd454b9cc13403a2a215d9d1753f16f754a40"
-    )
+    assert sha(REFERENCE) == "3773f34f4e4efe1e0e5b2ced954cd454b9cc13403a2a215d9d1753f16f754a40"
     assert sha(ROSTER) == reference["source_roster_sha256"]
     rows = {(r["issuer_code"], r["year"]): r for r in roster["rows"]}
     reviews, reports, cases = [], [], []
@@ -180,11 +176,7 @@ def freeze(out):
         sources = {**report["direct"], **report["opening_witnesses"]}
         for group in ("direct", "derived"):
             for metric, gold in report[group].items():
-                specs = (
-                    [gold]
-                    if group == "direct"
-                    else [sources[i["key"]] for i in gold["inputs"]]
-                )
+                specs = [gold] if group == "direct" else [sources[i["key"]] for i in gold["inputs"]]
                 missing = [g["id"] for g in specs if g["currency"] != "CNY"]
                 cases.append(
                     {
@@ -201,12 +193,41 @@ def freeze(out):
     save(
         out / "currency-review.json",
         {
-            "policy": "明确覆盖目标合并报表的人民币原文见证。元、记账本位币和仅限定于附注的币种不外推。",
+            "policy": (
+                "明确覆盖目标合并报表的人民币原文见证。元、记账本位币和仅限定于附注的币种不外推。"
+            ),
             "new_primary_statement_witnesses": [],
             "reviews": reviews,
         },
     )
     save(out / "questions.json", cases)
+    save(
+        out / "manifest.json",
+        freeze_runtime(out)
+        | {
+            "reports": reports,
+            "reference_sha256": sha(REFERENCE),
+            "roster_sha256": sha(ROSTER),
+            "signoff_sha256": sha(DOCS / "fintrace-v1-v0b-signoff.md"),
+            "reference_md_sha256": sha(DOCS / "fintrace-v1-v0b-non-independent-reference-v1.md"),
+            "currency_review_sha256": sha(out / "currency-review.json"),
+            "questions_sha256": sha(out / "questions.json"),
+            "counts": {
+                group: dict(
+                    Counter(
+                        "missing_evidence" if c["missing_currency_witnesses"] else "eligible"
+                        for c in cases
+                        if c["group"] == group
+                    )
+                )
+                | {"planned": sum(c["group"] == group for c in cases)}
+                for group in ("direct", "derived")
+            },
+        },
+    )
+
+
+def freeze_runtime(out):
     candidate = out / "candidate"
     candidate.mkdir()
     for dirname in ("app", "migrations"):
@@ -226,43 +247,23 @@ def freeze(out):
     distributions = sorted(
         (d.metadata["Name"], d.version) for d in importlib.metadata.distributions()
     )
-    save(
-        out / "manifest.json",
-        {
-            "revision": subprocess.check_output(
-                ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-            ).strip(),
-            "candidate_files": files,
-            "python": sys.version,
-            "dependencies": distributions,
-            "migration_target": REVISION,
-            "settings_overrides": SETTINGS,
-            "runtime_configuration": "Frozen config.yaml, clean EnvSettings, no model clients or calibration",
-            "ingestion_order": f"earliest to latest per issuer; up to {INGEST_WORKERS} issuer workers",
-            "reports": reports,
-            "reference_sha256": sha(REFERENCE),
-            "roster_sha256": sha(ROSTER),
-            "signoff_sha256": sha(DOCS / "fintrace-v1-v0b-signoff.md"),
-            "reference_md_sha256": sha(
-                DOCS / "fintrace-v1-v0b-non-independent-reference-v1.md"
-            ),
-            "currency_review_sha256": sha(out / "currency-review.json"),
-            "questions_sha256": sha(out / "questions.json"),
-            "counts": {
-                group: dict(
-                    Counter(
-                        "missing_evidence"
-                        if c["missing_currency_witnesses"]
-                        else "eligible"
-                        for c in cases
-                        if c["group"] == group
-                    )
-                )
-                | {"planned": sum(c["group"] == group for c in cases)}
-                for group in ("direct", "derived")
-            },
-        },
-    )
+    git_executable = shutil.which("git")
+    if git_executable is None:
+        raise FileNotFoundError("git is required to identify the frozen candidate")
+    return {
+        "revision": subprocess.check_output(
+            [git_executable, "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ).strip(),
+        "candidate_files": files,
+        "python": sys.version,
+        "dependencies": distributions,
+        "migration_target": REVISION,
+        "settings_overrides": SETTINGS,
+        "runtime_configuration": (
+            "Frozen config.yaml, clean EnvSettings, no model clients or calibration"
+        ),
+        "ingestion_order": f"earliest to latest per issuer; up to {INGEST_WORKERS} issuer workers",
+    }
 
 
 def period(gold):
@@ -295,9 +296,7 @@ def cell_bbox(actual, expected):
 
 def decimal_cell(raw):
     value = normalized(raw).replace(",", "")
-    return Decimal(
-        "-" + value[1:-1] if value.startswith("(") and value.endswith(")") else value
-    )
+    return Decimal("-" + value[1:-1] if value.startswith("(") and value.endswith(")") else value)
 
 
 def eq_cell(raw, gold):
@@ -327,10 +326,8 @@ def check_fact(fact, report, entity, gold):
         and fact["period_precision"] == "exact",
         "scope": fact["scope"] == gold["scope"],
         "currency": fact["currency"] == "CNY",
-        "unit_and_scale": fact["unit"] in {"CNY", "元", "人民币元"}
-        and fact["scale"] == 1,
-        "amount": Decimal(fact["value_num"]) * fact["scale"]
-        == Decimal(gold["value_yuan"]),
+        "unit_and_scale": fact["unit"] in {"CNY", "元", "人民币元"} and fact["scale"] == 1,
+        "amount": Decimal(fact["value_num"]) * fact["scale"] == Decimal(gold["value_yuan"]),
         "report": fact["file_hash"] == report["sha256"],
         "locator": fact["page_no"] == gold["page_1based"]
         and cell_bbox(fact["bbox"], gold["bbox"])
@@ -397,9 +394,7 @@ def ingest_issuer(url, reports, ingest_config, admissions_dir):
     from app.config.models import IngestSection
 
     async def run_issuer():
-        engine = create_async_engine(
-            url, hide_parameters=True, connect_args={"timeout": 8}
-        )
+        engine = create_async_engine(url, hide_parameters=True, connect_args={"timeout": 8})
         factory = async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
         try:
             output = {}
@@ -454,16 +449,11 @@ def score_g1(cases, reports, admitted, facts):
                 if f["metric_code"] == c["metric"]
                 and (
                     f["doc_id"] == source["doc_id"]
-                    or (
-                        f["entity_id"] == entity
-                        and f["period_end"] == gold["period"]["end"]
-                    )
+                    or (f["entity_id"] == entity and f["period_end"] == gold["period"]["end"])
                 )
             ]
             matches = [
-                f
-                for f in same_metric
-                if f["superseded_by"] is None and identity(f, entity, gold)
+                f for f in same_metric if f["superseded_by"] is None and identity(f, entity, gold)
             ]
             # A wrong period kind or currency on an existing Fact is an ingestion failure.
             gap = not any(
@@ -481,13 +471,9 @@ def score_g1(cases, reports, admitted, facts):
                 }
                 for f in same_metric
             ]
-            correct = [
-                v for v in candidates if v["active"] and all(v["checks"].values())
-            ]
+            correct = [v for v in candidates if v["active"] and all(v["checks"].values())]
             row.update(
-                result="pass"
-                if len(correct) == 1 and len(matches) == 1
-                else "ingestion_error",
+                result="pass" if len(correct) == 1 and len(matches) == 1 else "ingestion_error",
                 natural_gap=gap,
                 active_identity_facts=[f["fact_id"] for f in matches],
                 candidates=candidates,
@@ -506,8 +492,7 @@ def citation_matches(citation, gold, report, source):
         and citation.get("locator_version") == source["locator_version"]
         and eq_cell(citation.get("quote"), gold)
         and any(
-            loc.get("page_no") == gold["page_1based"]
-            and cell_bbox(loc.get("bbox"), gold["bbox"])
+            loc.get("page_no") == gold["page_1based"] and cell_bbox(loc.get("bbox"), gold["bbox"])
             for loc in citation.get("locators", [])
         )
     )
@@ -523,9 +508,7 @@ def score_answer(case, receipt, source, report, facts_by_id, expected_source):
         return {
             "result": "evidence_error",
             "numeric_slots": len(slots),
-            "api_reason": (
-                receipt["body"].get("details") or data.get("evidence") or {}
-            ),
+            "api_reason": (receipt["body"].get("details") or data.get("evidence") or {}),
         }
     actual = slots[0]
     gold = case["expected"]
@@ -546,17 +529,13 @@ def score_answer(case, receipt, source, report, facts_by_id, expected_source):
         shown = scaled.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         amount = shown == Decimal(gold["display"].removesuffix("%").removesuffix(" 倍"))
         exact = abs(
-            Decimal(actual["exact_value"])
-            - Decimal(gold["ratio_decimal_50digit_context"])
+            Decimal(actual["exact_value"]) - Decimal(gold["ratio_decimal_50digit_context"])
         ) <= Decimal("1e-24")
         unit = actual.get("unit") == "ratio" and actual.get("scale") == 1
-        inputs = [
-            facts_by_id.get(fact_id) for fact_id in actual.get("input_fact_ids") or []
-        ]
+        inputs = [facts_by_id.get(fact_id) for fact_id in actual.get("input_fact_ids") or []]
         input_identity = len(inputs) == len(case["input_cells"]) and all(
             sum(
-                f is not None
-                and all(check_fact(f, report, source["entity_id"], cell).values())
+                f is not None and all(check_fact(f, report, source["entity_id"], cell).values())
                 for f in inputs
             )
             == 1
@@ -566,14 +545,10 @@ def score_answer(case, receipt, source, report, facts_by_id, expected_source):
         p = period(gold)
         amount = Decimal(actual["exact_value"]) == Decimal(gold["value_yuan"])
         exact = amount
-        unit = (
-            actual.get("unit") in {"CNY", "元", "人民币元"} and actual.get("scale") == 1
-        )
+        unit = actual.get("unit") in {"CNY", "元", "人民币元"} and actual.get("scale") == 1
         input_identity = True
     citations = [
-        v
-        for v in data.get("citations", [])
-        if v.get("evidence_id") == actual.get("evidence_id")
+        v for v in data.get("citations", []) if v.get("evidence_id") == actual.get("evidence_id")
     ]
     checks = {
         "http_and_answer_mode": receipt["status"] == 200
@@ -659,12 +634,18 @@ async def run(out, dbname, reuse=None, derived_only=False, opening_balances_only
     assert all(sha(candidate / name) == digest for name, digest in expected.items())
     assert sha(out / "questions.json") == manifest["questions_sha256"]
     assert sha(out / "currency-review.json") == manifest["currency_review_sha256"]
-    assert sha(REFERENCE) == manifest["reference_sha256"]
-    assert sha(DOCS / "fintrace-v1-v0b-signoff.md") == manifest["signoff_sha256"]
-    assert (
-        sha(DOCS / "fintrace-v1-v0b-non-independent-reference-v1.md")
-        == manifest["reference_md_sha256"]
-    )
+    if "review_files" in manifest:
+        review = (out / "review").resolve()
+        for name, digest in manifest["review_files"].items():
+            path = (review / name).resolve()
+            assert path.is_relative_to(review) and sha(path) == digest
+    else:
+        assert sha(REFERENCE) == manifest["reference_sha256"]
+        assert sha(DOCS / "fintrace-v1-v0b-signoff.md") == manifest["signoff_sha256"]
+        assert (
+            sha(DOCS / "fintrace-v1-v0b-non-independent-reference-v1.md")
+            == manifest["reference_md_sha256"]
+        )
     assert re.fullmatch(r"v0b_reviewed_[a-z0-9_]+", dbname)
     url = f"postgresql+asyncpg://postgres@127.0.0.1:15547/{dbname}"
     engine = create_async_engine(url, hide_parameters=True, connect_args={"timeout": 8})
@@ -683,8 +664,7 @@ async def run(out, dbname, reuse=None, derived_only=False, opening_balances_only
         cases = [
             c
             for c in cases
-            if c["report"] in selected
-            and (c["group"] == "direct" or c["metric"] in {"roe", "roa"})
+            if c["report"] in selected and (c["group"] == "direct" or c["metric"] in {"roe", "roa"})
         ]
 
     def config():
@@ -694,9 +674,7 @@ async def run(out, dbname, reuse=None, derived_only=False, opening_balances_only
                 for key, value in values.items():
                     setattr(getattr(file, section), key, value)
         return ConfigManager(
-            EnvSettings(
-                _env_file=None, database_url=url, redis_enabled=False, env="test"
-            ),
+            EnvSettings(_env_file=None, database_url=url, redis_enabled=False, env="test"),
             file_config=file,
         )
 
@@ -705,17 +683,12 @@ async def run(out, dbname, reuse=None, derived_only=False, opening_balances_only
             if reuse is None:
                 assert (
                     await db.scalar(
-                        text(
-                            "SELECT count(*) FROM pg_tables WHERE schemaname = 'public'"
-                        )
+                        text("SELECT count(*) FROM pg_tables WHERE schemaname = 'public'")
                     )
                     == 0
                 )
             else:
-                assert (
-                    await db.scalar(text("SELECT version_num FROM alembic_version"))
-                    == REVISION
-                )
+                assert await db.scalar(text("SELECT version_num FROM alembic_version")) == REVISION
             version = await db.scalar(text("SELECT version()"))
         if reuse is None:
             migration = dict(
@@ -763,32 +736,24 @@ async def run(out, dbname, reuse=None, derived_only=False, opening_balances_only
                         for issuer_reports in by_issuer.values()
                     )
                 )
-            admitted = {
-                report_id: a for batch in batches for report_id, a in batch.items()
-            }
+            admitted = {report_id: a for batch in batches for report_id, a in batch.items()}
         else:
             original_manifest = load(reuse / "manifest.json")
             assert original_manifest["questions_sha256"] == manifest["questions_sha256"]
             original_ingest = load(reuse / "ingestion.json")
             previous = original_ingest["reports"]
             eligible_reports = {
-                case["report"]
-                for case in cases
-                if not case["missing_currency_witnesses"]
+                case["report"] for case in cases if not case["missing_currency_witnesses"]
             }
             if missing := eligible_reports - previous.keys():
                 raise ValueError(f"复用快照缺少可计分报告 {', '.join(sorted(missing))}")
             admitted = {
-                key: previous.get(
-                    key, {"error": "report_ineligible_for_currency_review"}
-                )
+                key: previous.get(key, {"error": "report_ineligible_for_currency_review"})
                 for key in reports
             }
         async with factory() as db:
             documents = [UUID(v["doc_id"]) for v in admitted.values() if "doc_id" in v]
-            originals = {
-                str(s.doc_id): s for s in await current_sources(db, set(documents))
-            }
+            originals = {str(s.doc_id): s for s in await current_sources(db, set(documents))}
             facts = json.loads(
                 json.dumps(
                     [dict(row) for row in (await db.execute(FACT_SQL)).mappings()],
@@ -834,10 +799,7 @@ async def run(out, dbname, reuse=None, derived_only=False, opening_balances_only
         )
         by_fact_id = {f["fact_id"]: f for f in facts}
         metric_codes = frozenset(c["metric"] for c in cases)
-        tokens = {
-            report_id: hashlib.sha256(os.urandom(32)).hexdigest()
-            for report_id in reports
-        }
+        tokens = {report_id: hashlib.sha256(os.urandom(32)).hexdigest() for report_id in reports}
         entries = [
             AccessEntry(
                 principal=f"v0b-review-{report_id}",
@@ -911,9 +873,7 @@ async def run(out, dbname, reuse=None, derived_only=False, opening_balances_only
                     )
                     continue
                 if "error" in source:
-                    g2.append(
-                        row | {"result": "technical_failure", "http_attempted": False}
-                    )
+                    g2.append(row | {"result": "technical_failure", "http_attempted": False})
                     continue
                 for http in (on, off):
                     http.headers.update(
@@ -924,26 +884,19 @@ async def run(out, dbname, reuse=None, derived_only=False, opening_balances_only
                     )
                 first = await request(on, c, source, receipts, "on")
                 expected_type = "calc" if c["group"] == "derived" else "fact"
-                verdict = score_answer(
-                    c, first, source, report, by_fact_id, expected_type
-                )
+                verdict = score_answer(c, first, source, report, by_fact_id, expected_type)
                 g2.append(
-                    row
-                    | verdict
-                    | {"status": first["status"], "elapsed_ms": first["elapsed_ms"]}
+                    row | verdict | {"status": first["status"], "elapsed_ms": first["elapsed_ms"]}
                 )
                 if pair_fallback and (
-                    c["id"] in natural
-                    or g1_by_id.get(c["id"], {}).get("result") == "pass"
+                    c["id"] in natural or g1_by_id.get(c["id"], {}).get("result") == "pass"
                 ):
                     baseline = await request(off, c, source, receipts, "off")
                     if c["id"] in natural:
                         fallback.append(
                             row
                             | {
-                                "on": score_answer(
-                                    c, first, source, report, by_fact_id, "table"
-                                ),
+                                "on": score_answer(c, first, source, report, by_fact_id, "table"),
                                 "off": score_answer(
                                     c, baseline, source, report, by_fact_id, "table"
                                 ),
@@ -971,9 +924,7 @@ async def run(out, dbname, reuse=None, derived_only=False, opening_balances_only
             },
         )
         async with factory() as db:
-            model_calls = await db.scalar(
-                text("SELECT count(*) FROM product_model_calls")
-            )
+            model_calls = await db.scalar(text("SELECT count(*) FROM product_model_calls"))
             assert await corpus_digest(db) == digest
         summary = {
             "g1": distribution(g1, "result"),

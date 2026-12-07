@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 from uuid import NAMESPACE_URL, UUID, uuid5
 
+from anyio import BrokenWorkerProcess, CapacityLimiter, to_process
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.answer.planner import (
@@ -23,11 +24,12 @@ from app.api.product_quotes import QUOTE_ITEM_LIMIT, coverage_quote_options
 from app.api.schemas.retrieve import EvidenceBundleModel, EvidenceItemModel, SourceLocatorModel
 from app.embed.jobs import Factory
 from app.rag.hydration import OriginalSourceLoader, normalize_quote, quote_hash
-from app.rag.original_pdf import OriginalPdfRegion, read_pdf_regions
-from app.rag.original_source import OriginalSourceDigestError
+from app.rag.original_pdf import OriginalPdfRegion, read_pdf_neighbors
+from app.rag.original_source import OriginalSourceDigestError, require_source_digest
 
 _MAX_SUPPLEMENTAL_ITEMS = 2
 _MAX_BLOCK_BYTES = 4000
+_PDF_READ_LIMITER = CapacityLimiter(1)
 _SUPPORTED_GAPS = frozenset(
     {
         DisclosureAspect.RECOGNITION_TIMING,
@@ -86,6 +88,42 @@ class DisclosureSupplement:
     aspect_refs: tuple[str, ...] = ()
     anchor_page: int | None = None
     items: tuple[EvidenceItemModel, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class _SupplementCandidate:
+    page: int
+    block_index: int
+    quote: str
+    normalized: str
+    compact: str
+    lines: list[OriginalPdfRegion]
+    aspects: frozenset[DisclosureAspect]
+
+    def priority(
+        self, anchor: int, remaining: set[DisclosureAspect]
+    ) -> tuple[int, int, int, int, int, str]:
+        return (
+            -len(self.aspects & remaining),
+            -len(self.aspects),
+            abs(self.page - anchor),
+            self.page,
+            self.block_index,
+            self.quote,
+        )
+
+
+async def _read_neighbor_window(
+    raw: bytes, source_sha256: str, page: int
+) -> tuple[OriginalPdfRegion, ...] | None:
+    try:
+        return await to_process.run_sync(
+            read_pdf_neighbors, raw, source_sha256, page, cancellable=True
+        )
+    except BrokenWorkerProcess:
+        # The worker can exit before checking the bytes.
+        await asyncio.to_thread(require_source_digest, raw, source_sha256)
+        return None
 
 
 async def retrieve_disclosure_supplement(
@@ -154,28 +192,28 @@ async def retrieve_disclosure_supplement(
         return DisclosureSupplement(denial, refs, page)
 
     doc_id = UUID(requirement.doc_id)
+    expires_at = min(deadline, budget.deadline)
     try:
-        async with asyncio.timeout_at(min(deadline, budget.deadline)):
+        async with asyncio.timeout_at(expires_at), _PDF_READ_LIMITER:
             async with factory() as session:
                 await authorize_read(session)
             raw = await original_source(doc_id, requirement.source_sha256)
             try:
                 if raw is None or not raw.startswith(b"%PDF-"):
                     return DisclosureSupplement("source_unavailable", refs, page)
-                regions = read_pdf_regions(
-                    raw,
-                    source_sha256=requirement.source_sha256,
-                    pages=frozenset({page}),
-                    include_neighbors=True,
-                )
-                if not any(region.page_no == page and region.kind == "page" for region in regions):
+                regions = await _read_neighbor_window(raw, requirement.source_sha256, page)
+                if regions is not None and not any(
+                    region.page_no == page and region.kind == "page" for region in regions
+                ):
                     return DisclosureSupplement("source_unavailable", refs, page)
             except OriginalSourceDigestError:
                 return DisclosureSupplement("source_identity_conflict", refs, page)
-            except (ValueError, RuntimeError):
+            except (OSError, ValueError, RuntimeError):
                 return DisclosureSupplement("source_unavailable", refs, page)
             async with factory() as session:
                 await authorize_read(session)
+            if regions is None:
+                return DisclosureSupplement("reader_unavailable", refs, page)
     except TimeoutError:
         return DisclosureSupplement("request_deadline", refs, page)
 
@@ -187,7 +225,8 @@ async def retrieve_disclosure_supplement(
             blocks[region.page_no, region.text_block].append(region)
 
     seen = ["".join(option.fragment.quote_normalized.split()) for option in options]
-    candidates = []
+    candidates: list[_SupplementCandidate] = []
+    remaining = set(gaps.values())
     groups = list(blocks.items())
     if focused_gaps:
         # A single sentence may be split across separate PDF text blocks.
@@ -201,39 +240,48 @@ async def retrieve_disclosure_supplement(
         quote = "\n".join(line.quote for line in group)
         if len(quote.encode()) > _MAX_BLOCK_BYTES:
             continue
-        count = sum(supports_candidate(aspect, quote) for aspect in gaps.values())
+        matches = frozenset(aspect for aspect in remaining if supports_candidate(aspect, quote))
         normalized = normalize_quote(quote)
         compact = "".join(normalized.split())
-        if count and not any(compact in prior for prior in seen):
+        if matches and not any(compact in prior for prior in seen):
             candidates.append(
-                (-count, abs(number - page), number, block_index, quote, normalized, group)
+                _SupplementCandidate(
+                    number, block_index, quote, normalized, compact, group, matches
+                )
             )
 
-    items = []
-    for _, _, number, block_index, quote, normalized, group in sorted(
-        candidates, key=lambda candidate: candidate[:6]
-    ):
-        compact = "".join(normalized.split())
-        if any(compact in prior for prior in seen):
-            continue
-        seen.append(compact)
+    items: list[EvidenceItemModel] = []
+    while len(items) < capacity:
+        candidate = min(
+            (item for item in candidates if not any(item.compact in prior for prior in seen)),
+            key=lambda item: item.priority(page, remaining),
+            default=None,
+        )
+        if candidate is None:
+            break
+        seen.append(candidate.compact)
+        # Use cues to spend the two slots on different missing aspects when possible.
+        remaining.difference_update(candidate.aspects)
+        group = candidate.lines
+        number = candidate.page
         bbox = [
             min(line.bbox[0] for line in group),
             min(line.bbox[1] for line in group),
             max(line.bbox[2] for line in group),
             max(line.bbox[3] for line in group),
         ]
-        digest = quote_hash(normalized)
+        digest = quote_hash(candidate.normalized)
         original = fragment.model_copy(
             update={
-                "quote": quote,
-                "quote_normalized": normalized,
+                "quote": candidate.quote,
+                "quote_normalized": candidate.normalized,
                 "quote_hash": digest,
                 "locators": [SourceLocatorModel(page_no=number, bbox=bbox)],
             }
         )
         evidence_id = uuid5(
-            NAMESPACE_URL, f"{doc_id}:{requirement.source_sha256}:{number}:{block_index}:{digest}"
+            NAMESPACE_URL,
+            f"{doc_id}:{requirement.source_sha256}:{number}:{candidate.block_index}:{digest}",
         )
         items.append(
             EvidenceItemModel(
@@ -242,8 +290,8 @@ async def retrieve_disclosure_supplement(
                 source_fragments=[original],
             )
         )
-        if len(items) == capacity:
-            break
+    if asyncio.get_running_loop().time() >= expires_at:
+        return DisclosureSupplement("request_deadline", refs, page)
     return DisclosureSupplement(
         "candidates_found" if items else "no_new_candidate", refs, page, tuple(items)
     )

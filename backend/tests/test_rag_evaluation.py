@@ -402,6 +402,19 @@ def _table_row_hydrated(
     )
 
 
+@pytest.mark.parametrize("matches", [True, False])
+def test_table_amount_keeps_verified_source_issuer_and_rejects_other_entity(matches):
+    row = replace(_table_row_hydrated(), source_entity_id=ENTITY if matches else uuid.uuid4())
+    parsed = _parsed(metric_code="total_revenue")
+    item, gap = qualify_table_item(row, parsed, verify_statement=True)
+    assert item.has_answer_value is matches
+    if matches:
+        assert gap is None and item.entity_id == ENTITY
+    else:
+        assert gap and gap.startswith("ENTITY_MISMATCH")
+        assert item.entity_id is None
+
+
 # ---------------------------------------------------------------------------
 # 1. EvidenceItem / AnswerSlot 类型不变量
 # ---------------------------------------------------------------------------

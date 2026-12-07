@@ -491,6 +491,8 @@ class AShareProfile(_Section):
     annual_trend_enabled: bool = False
     hybrid_intent_enabled: bool = False
     adaptive_retrieval_enabled: bool = False
+    native_statement_audit_enabled: bool = False
+    native_statement_fallback_enabled: bool = False
     lexical_rewrite_enabled: bool = False
     requirement_coverage_enabled: bool = False
     gap_retrieval_enabled: bool = False
