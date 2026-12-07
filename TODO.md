@@ -66,7 +66,7 @@
 
 **AR-M4 需求覆盖**：[隔离候选已验证](docs/plans/2026-11-30-fintrace-v1-implementation.md#39-ar-m4-需求级证据覆盖)。G3 需冻结同报告披露题的方面、限定及可替代原文，按同候选开关执行配对。
 
-**AR-M5 缺口补证**：[隔离候选已实现](docs/plans/2026-11-30-fintrace-v1-implementation.md#310-ar-m5-同报告缺口补证)。冻结可补与不可补的独立题、原件见证和资源上限后，按 G3 验证净增正确完整回答。
+**AR-M5 缺口补证**已完成工程配对和正式判分入口验证。正式 G3 待同候选 G1/G2 通过回执、来源与独立 Gold 签收、至少 10 道合格受益题及资源计划。 [工程回执](docs/evaluation/fintrace-v1-v0b-g3-engineering-20261202.md#ar-m5-正式判分绑定已签基线2026-12-07) · [正式准入](docs/evaluation/fintrace-v1-v0b-signoff.md#正式补证配对准入)
 
 **AR-M6**：[同步候选及离线汇总已实现](docs/plans/2026-11-30-fintrace-v1-implementation.md#311-ar-m6-同步上下文可信发布与离线配对)。签收独立 Gold 与两组归档后判分，问题 Run 在 M3b 闭合后执行 G5。
 

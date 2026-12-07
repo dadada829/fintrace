@@ -360,12 +360,17 @@ async def main(
     questions=None,
     prior_fixture_calls=0,
     initial_pool_only=False,
+    enabled_only=False,
     qualification_manifest=None,
 ):
     if initial_pool_only and feature != "gap_retrieval_enabled":
         raise ValueError("initial pool capture requires a supplement ablation")
     if qualification_manifest is not None and feature != "gap_retrieval_enabled":
         raise ValueError("a qualification manifest requires a supplement ablation")
+    if enabled_only and (initial_pool_only or qualification_manifest is None):
+        raise ValueError(
+            "enabled-only capture requires the supplement manifest and a separate baseline"
+        )
 
     from app.answer import service
     from app.answer.grounding import check_pdf_citations
@@ -494,7 +499,8 @@ async def main(
     native_checks = []
     arms = []
     if feature:
-        arms.append((False, "off"))
+        if not enabled_only:
+            arms.append((False, "off"))
         if not initial_pool_only:
             arms.append((True, "on"))
     initial_bundles = []
@@ -625,7 +631,7 @@ async def main(
             patch.object(service, "verify_native_citations", observe_native),
             patch.object(diagnostics_logger, "info", capture_diagnostics),
             patch.object(DisclosureDiagnostics, "observe_bundle", capture_bundle)
-            if initial_pool_only or qualification_manifest is not None
+            if not enabled_only and (initial_pool_only or qualification_manifest is not None)
             else nullcontext(),
         ):
             async with httpx.AsyncClient(
@@ -817,13 +823,17 @@ if __name__ == "__main__":
     parser.add_argument(
         "--ablation", choices=("requirement_coverage_enabled", "gap_retrieval_enabled")
     )
-    parser.add_argument("--initial-pool-only", action="store_true")
+    arms = parser.add_mutually_exclusive_group()
+    arms.add_argument("--initial-pool-only", action="store_true")
+    arms.add_argument("--enabled-only", action="store_true")
     parser.add_argument("--qualification-manifest", type=Path)
     args = parser.parse_args()
     if args.initial_pool_only and args.ablation != "gap_retrieval_enabled":
         parser.error("capturing initial pool requires a supplement ablation")
     if args.qualification_manifest and args.ablation != "gap_retrieval_enabled":
         parser.error("--qualification-manifest requires a supplement ablation")
+    if args.enabled_only and not args.qualification_manifest:
+        parser.error("--enabled-only requires --qualification-manifest")
     if not re.fullmatch(r"v0b_reviewed_g3_disclosure(?:_[a-z0-9]+)?", args.database):
         parser.error("an isolated disclosure database is required")
     out = args.output.resolve()
@@ -846,6 +856,7 @@ if __name__ == "__main__":
             feature=args.ablation,
             questions=args.questions,
             initial_pool_only=args.initial_pool_only,
+            enabled_only=args.enabled_only,
             qualification_manifest=args.qualification_manifest,
         )
     )

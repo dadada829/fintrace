@@ -139,9 +139,13 @@ def supplement_evidence(
     originals: Path,
     off_archive: Path,
     on_archive: Path,
+    *,
+    enabled_capture: Path | None = None,
 ) -> dict:
     off_sha, off_receipts = read_sealed_receipts(manifest_raw, capture, enabled=False)
-    on_sha, on_receipts = read_sealed_receipts(manifest_raw, capture, enabled=True)
+    on_sha, on_receipts = read_sealed_receipts(
+        manifest_raw, enabled_capture or capture, enabled=True
+    )
     qualification = qualify(
         manifest_raw, gold_raw, first_pool_snapshot(manifest_raw, off_sha, off_receipts), originals
     )

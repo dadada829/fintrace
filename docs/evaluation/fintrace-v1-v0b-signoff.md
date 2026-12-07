@@ -127,3 +127,21 @@ python scripts/fintrace_v1_g3_gap_qualify.py --manifest frozen.json --gold gold.
 ```text
 --supplement-capture pair --supplement-gold gold.json --supplement-originals originals
 ```
+
+### 正式补证配对准入
+
+准入命令核对冻结清单、来源与独立 Gold 签收、同候选 G1/G2 通过回执、首遍基线资格结果和资源计划。它只检查启动条件，并将缺项写入 `blockers`。 [准入命令](../../scripts/fintrace_v1_g3_readiness.py)
+
+签收单沿用来源与 Gold 字段，`run_manifest_sha256` 绑定本轮清单。`g3` 对象登记 `g1_sha256`、`g2_sha256` 和 `qualification_sha256`。G1/G2 回执分别记录 `gate`、`mode: independent`、`status: passed`、空 `blockers`，以及候选、语料、来源交接和已签报告集合的摘要。已签报告集合用题源 ID 到 PDF SHA-256 的映射算规范 JSON 摘要，字段为 `signed_reports_sha256`。
+
+资格回执来自带首遍索引的补证预检。资源计划记录 `provider_ref`、`endpoint_ref`、`model_ref` 和与清单一致的 `limits`。单独费用授权记录在 `g3.resource_authorization`，包含 `approved_by`、`approved_at` 和 `resource_plan_sha256`。
+
+```powershell
+python scripts/fintrace_v1_g3_readiness.py --manifest frozen.json --handoff handoff.json --signoff signoff.json --g1 g1.json --g2 g2.json --qualification qualification.json --resource-plan resources.json --output readiness.json
+```
+
+2026-12-07 用实际的 34 份候选原件和 4 道已曝光工程受益题运行只读准入。原件摘要一致，正式启动仍因题组不足、独立签收及 G1/G2 通过回执缺失、工程资格回执尚未签收和资源计划未登记而阻断。六项准入回归通过，覆盖完整签收、工程回执、错语料、错报告集合、回执改动及费用授权缺失。 [准入回执](../../backend/var/v1-g3-formal-readiness-20261207/readiness-final.json)
+
+正式判分给消融命令追加 `--supplement-readiness readiness.json`。判分会重新读取准入回执引用的签收及各项输入，复核它们的摘要，并比对本次使用的关闭侧索引和资格结果。完整回答和安全退出须带绑定响应摘要的独立评审。工程判分可省略准入参数，输出以 `evaluation_mode: engineering` 标识。
+
+保留已签收的关闭侧采集目录。隔离工程采集器可以用 `--enabled-only --qualification-manifest frozen.json --ablation gap_retrieval_enabled` 单独采集开启侧。配对时将关闭侧目录传给 `--supplement-capture`，将开启侧目录传给 `--supplement-enabled-capture`。双侧同目录归档也可继续使用。

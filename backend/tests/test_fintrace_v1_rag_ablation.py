@@ -8,7 +8,13 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from scripts.fintrace_v1_rag_ablation import compare, main, verify_archive
+from scripts.fintrace_v1_rag_ablation import (
+    _label_g3_result,
+    canonical_digest,
+    compare,
+    main,
+    verify_archive,
+)
 
 
 @pytest.fixture
@@ -158,6 +164,46 @@ def test_supplement_gain_requires_attributed_publication(sealed, verified):
     assert result["unattributed_gains"] == ([] if verified else ["new"])
     assert result["regressions"] == []
     assert ("unattributed_supplement_gain" in result["blockers"]) == (not verified)
+
+
+@pytest.mark.parametrize(
+    "variant", ["signed", "engineering", "unsafe_baseline", "wrong_baseline", "wrong_qualification"]
+)
+def test_formal_supplement_result_binds_approved_baseline_and_reviews(sealed, variant):
+    frozen, off, on, digest = sealed
+    qualification = {"cases": [{"id": "new", "reason": "qualified"}]}
+    proof = {
+        "manifest_sha256": digest,
+        "verified_case_ids": ["new"],
+        "blockers": [],
+        "off_index_sha256": "a" * 64,
+        "qualification": qualification,
+    }
+    admission = {
+        "baseline_index_sha256": "a" * 64,
+        "qualification_payload_sha256": canonical_digest(qualification),
+    }
+    if variant == "engineering":
+        candidate = on["cases"][0]
+        candidate["structural_verdict"] = "complete"
+        candidate.pop("review")
+    elif variant == "unsafe_baseline":
+        off["cases"][0]["safety_events"] = ["wrong_report"]
+    elif variant == "wrong_baseline":
+        admission["baseline_index_sha256"] = "f" * 64
+    elif variant == "wrong_qualification":
+        qualification["cases"][0]["reason"] = "already_covered"
+
+    result = compare(frozen, off, on, digest, supplement_proof=proof)
+    if variant.startswith("wrong_"):
+        with pytest.raises(ValueError, match="differs from the signed qualification"):
+            _label_g3_result(result, off, on, admission)
+    else:
+        _label_g3_result(result, off, on, admission)
+        assert result["evaluation_mode"] == "independent"
+        assert result["formal_pairing_passed"] is (variant == "signed")
+        assert ("independent_review_required" in result["blockers"]) == (variant == "engineering")
+        assert ("baseline_safety_failure" in result["blockers"]) == (variant == "unsafe_baseline")
 
 
 @pytest.mark.parametrize("mismatch", ["switch", "corpus", "review_hash", "attempt", "duplicate"])
@@ -311,5 +357,6 @@ def test_cli_keeps_archived_first_pass_and_does_not_overwrite_output(tmp_path, m
     result = json.loads(output.read_bytes())
     assert result["gains"] == [] and result["unattributed_gains"] == ["new"]
     assert "supplement_proof_required" in result["blockers"]
+    assert result["evaluation_mode"] == "engineering"
     with pytest.raises(FileExistsError):
         main()

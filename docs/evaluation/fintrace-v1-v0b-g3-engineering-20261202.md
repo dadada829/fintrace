@@ -476,3 +476,7 @@ if ($LASTEXITCODE) { throw 'AR-M5 natural gap qualification failed' }
 消融命令核对两侧首遍回执、同一检索计划与初始候选，并从开启侧发布声明追溯新增引用。引文须匹配冻结的必要缺项并通过同版 PDF 坐标回读，才计入补证净增。没有归因证据的完整回答仍计入完整率，同时留下待证项。
 
 沿用冻结的 4 道工程受益题和 2 道安全对照，在隔离 PostgreSQL 重跑 12 次。四道题均通过最终引用归因，净增 4/4，两道安全对照均正确退出，零回退。外部调用为 0，2,116 条 Fact 保持一致。另复制一份回执移除飞科电器 2022 年报的新增引文链接。该回答仍标记完整，净增降为 3/4，该题登记为无法归因。45 项定向测试及 Ruff 通过。正式受益组仍待签收，工程分母保留不足的阻断项。 [配对回执](../../backend/var/v1-g3-supplement-attribution-20261207/verified-engineering-pair-final.json) · [缺失链接对照](../../backend/var/v1-g3-supplement-attribution-20261207/unlinked-witness/paired.json)
+
+### AR-M5 正式判分绑定已签基线（2026-12-07）
+
+复用前批封存的关闭侧索引，在新隔离克隆只执行开启侧 6 次请求。分开归档的两侧仍配对得到 4/4 工程收益和零回退，重新计算的关闭侧资格与旧回执逐项一致。两道安全对照正确退出，新增外部调用为 0。将本批缺签的准入回执送入正式判分时，入口在生成成绩前退出。回归覆盖签收输入变化、换基线、换资格结果以及缺独立评审。 [工程配对](../../backend/var/v1-g3-supplement-independent-binding-20261207/engineering-pair.json) · [正式入口拒绝回执](../../backend/var/v1-g3-supplement-independent-binding-20261207/formal-rejection.log)
