@@ -165,6 +165,21 @@ class Clarification(BaseModel):
     answer_options: tuple[str, ...] = ()
 
 
+class ClarificationEntityChoice(BaseModel):
+    entity_id: UUID
+    name: str
+
+
+class ClarificationView(Clarification):
+    entity_choices: tuple[ClarificationEntityChoice, ...] = ()
+
+
+class HistoryEntityBinding(BaseModel):
+    entity_id: UUID
+    episode_id: UUID
+    revision: int
+
+
 class PendingClarification(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -215,7 +230,7 @@ class TurnView(BaseModel):
     resolution_status: Literal["resolved", "ambiguous", "unsupported"] | None = None
     sufficiency: Literal["sufficient", "insufficient", "conflicting", "ambiguous"] | None = None
     answer: dict[str, Any] | None = None
-    clarification: Clarification | None = None
+    clarification: ClarificationView | None = None
     clarification_turn_id: UUID | None = None
     reason: str | None = None
     context_version: int

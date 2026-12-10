@@ -192,6 +192,41 @@ async def test_company_reference_keeps_all_topics_and_profile_gates(exact_http):
     await _no_model_rows(factory)
 
 
+@pytest.mark.parametrize("mode", ["live", "invalidated", "not_offered"])
+async def test_company_topic_choice_checks_its_original_focus(exact_http, mode):
+    client, factory, doc_id, _, _, _ = exact_http
+    path = await _new_session(client, doc_id)
+    first = await _ask(client, path, _FIRST_QUESTION)
+    _answer(first, "100", 2025)
+    _answer(await _ask(client, path, _PREVIOUS), "90", 2024)
+    clarification = await _ask(client, path, "回到第一家公司")
+    assert clarification["answer"] is None
+    options = clarification["clarification"]["answer_options"]
+    assert len(options) == 2
+    (topic,) = [option for option in options if "2025" in option]
+    if mode == "not_offered":
+        topic = topic.replace("第1轮", "第2轮")
+    body = await _body(client, path, topic)
+    body["clarification"] = {"clarification_of_turn_id": clarification["turn_id"], "answer": topic}
+    if mode == "invalidated":
+        async with factory.begin() as db:
+            await db.execute(
+                text("UPDATE conversation_focuses SET status='invalidated' WHERE focus_id=:id"),
+                {"id": UUID(first["turn_id"])},
+            )
+    response = await client.post(f"{path}/turns", json=body)
+    assert response.status_code == 200, response.text
+    result = response.json()["data"]
+    if mode == "invalidated":
+        assert result["answer"] is None
+        assert result["clarification"]["reason"] == "history_reference_unavailable"
+    elif mode == "not_offered":
+        assert result["answer"] is None and result["reason"] == "invalid_history_topic_choice"
+    else:
+        _answer(result, "100", 2025)
+    await _no_model_rows(factory)
+
+
 async def test_opt_in_does_not_import_existing_v1_history(exact_http):
     client, factory, doc_id, app, _, _ = exact_http
     runtime = app.state.conversation_history
@@ -319,6 +354,52 @@ async def test_first_company_keeps_its_position_after_focus_invalidates(exact_ht
         # Clear the unresolved turn with a complete new query; B must still be the second company.
         _answer(await _ask(client, path, _FIRST_QUESTION.replace("Upload", "Other")), "125", 2025)
         _answer(await _ask(client, path, "回到第二家公司"), "125", 2025)
+        await _no_model_rows(factory)
+
+
+@pytest.mark.parametrize("invalidate", [False, True])
+async def test_history_company_choice_keeps_its_exact_episode(exact_http, invalidate):
+    client, factory, first_doc, app, _, _ = exact_http
+    app.state.config.file.answer_synthesis.a_share_profile = None
+    async with _second_document(factory) as other:
+        path = await _new_session(client, first_doc, other)
+        _answer(await _ask(client, path, _FIRST_QUESTION), "100", 2025)
+        _answer(await _ask(client, path, _FIRST_QUESTION.replace("Upload", "Other")), "125", 2025)
+        latest = await _ask(client, path, _FIRST_QUESTION)
+        _answer(latest, "100", 2025)
+
+        ask = await _ask(client, path, "前面讨论过的2025年合并营业收入")
+        assert ask["answer"] is None
+        gap = ask["clarification"]
+        assert gap["reason"] == "choose_history_entity"
+        assert {choice["name"] for choice in gap["entity_choices"]} == {
+            "Upload Test Inc.",
+            "Other Test Inc.",
+        }
+        choice = next(
+            option for option in gap["entity_choices"] if option["name"] == "Upload Test Inc."
+        )
+        body = await _body(client, path, choice["name"])
+        body["clarification"] = {
+            "clarification_of_turn_id": ask["turn_id"],
+            "answer": choice["entity_id"],
+        }
+        if invalidate:
+            async with factory.begin() as db:
+                await db.execute(
+                    text("UPDATE memory_episodes SET status='invalidated' WHERE episode_id=:id"),
+                    {"id": UUID(latest["turn_id"])},
+                )
+
+        reply = await client.post(f"{path}/turns", json=body)
+        assert reply.status_code == 200, reply.text
+        resolved = reply.json()["data"]
+        if invalidate:
+            assert resolved["answer"] is None
+            assert resolved["clarification"]["reason"] == "history_reference_unavailable"
+        else:
+            _answer(resolved, "100", 2025)
+            assert {item["doc_id"] for item in resolved["answer"]["citations"]} == {str(first_doc)}
         await _no_model_rows(factory)
 
 

@@ -13,6 +13,7 @@ from uuid import UUID, uuid4
 
 from pydantic import TypeAdapter
 from pydantic import ValidationError as InvalidPayload
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.answer.composite import bind_composite_number
@@ -40,6 +41,7 @@ from app.conversations.schemas import (
     TurnView,
 )
 from app.db.models.conversations import ConversationSession, ConversationTurn
+from app.db.models.facts import Entity
 from app.embed.jobs import Factory, digest
 from app.errors import (
     AppError,
@@ -119,7 +121,12 @@ def _view(
             if turn.evidence_snapshot is not None:
                 answer["evidence"] = turn.evidence_snapshot
         if turn.resolution_status == "ambiguous" and turn.parsed_question is not None:
-            clarification = turn.parsed_question.get("gap")
+            gap = turn.parsed_question.get("gap")
+            if gap is not None:
+                clarification = {
+                    **gap,
+                    "entity_choices": turn.parsed_question.get("entity_choices", []),
+                }
     return TurnView.model_validate(
         {
             "turn_id": turn.turn_id,
@@ -495,7 +502,26 @@ class ConversationTurns:
                         "query": _PARSED.dump_python(requirement.numeric_query, mode="json"),
                     }
             elif isinstance(resolution, AmbiguousQuestion):
-                turn.parsed_question = {"gap": resolution.gap.model_dump(mode="json")}
+                clarification: dict[str, Any] = {"gap": resolution.gap.model_dump(mode="json")}
+                if resolution.history_entity_bindings:
+                    clarification["history_entity_bindings"] = [
+                        binding.model_dump(mode="json")
+                        for binding in resolution.history_entity_bindings
+                    ]
+                entity_ids = set(resolution.gap.entity_options).intersection(
+                    doc.entity_id for doc in admitted.documents
+                )
+                if entity_ids:
+                    choices = await db.execute(
+                        select(Entity.entity_id, Entity.name)
+                        .where(Entity.entity_id.in_(entity_ids))
+                        .order_by(Entity.name, Entity.entity_id)
+                    )
+                    clarification["entity_choices"] = [
+                        {"entity_id": str(entity_id), "name": name}
+                        for entity_id, name in choices.tuples()
+                    ]
+                turn.parsed_question = clarification
             else:
                 turn.error_code = resolution.reason
             if answer is not None and bundle is not None:

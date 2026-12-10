@@ -17,6 +17,7 @@ from app.conversations.schemas import (
     ConversationContext,
     Focus,
     FocusField,
+    HistoryEntityBinding,
     SourceIdentity,
 )
 from app.errors import RunStateConflictError
@@ -103,6 +104,7 @@ class AmbiguousQuestion:
     question: str
     gap: Clarification
     status: Literal["ambiguous"] = "ambiguous"
+    history_entity_bindings: tuple[HistoryEntityBinding, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -482,6 +484,8 @@ async def resolve_with_history(
     load_history: Callable[[], Awaitable[HistorySnapshot]],
     load_turn: Callable[[int], Awaitable[TurnMemory | None]],
     reply: ClarificationReply | None = None,
+    offer_topics: Callable[[tuple[tuple[int, ResolvedQuestion], ...]], AmbiguousQuestion]
+    | None = None,
 ) -> Resolution:
     """Resolve an already admitted turn using owner-scoped history loaders."""
     reference = history_reference(question) if reply is None else None
@@ -531,6 +535,23 @@ async def resolve_with_history(
             current = _current(context.focus.entity, frozenset(doc.source for doc in documents))
             subject = history.previous_company(current.value if current else None)
         if subject is not None and subject.needs_topic and not reference.tail:
+            if offer_topics is not None:
+                choices = []
+                for topic in subject.topics:
+                    if topic.focus.disclosure_topic is not None or topic.focus.metric is None:
+                        continue
+                    candidate = _resolve_parts(
+                        question,
+                        parts,
+                        turn_id,
+                        topic.focus,
+                        documents,
+                        document_ids,
+                        reuse_comparison=True,
+                    )
+                    if isinstance(candidate, ResolvedQuestion):
+                        choices.append((topic.last_seq, candidate))
+                return offer_topics(tuple(choices))
             return _clarify(question, "choose_history_topic")
         focus = subject.focus if subject is not None else None
 

@@ -142,7 +142,11 @@ class TurnMemory:
 @dataclass(frozen=True)
 class SubjectMemory:
     focus: Focus
-    needs_topic: bool = False
+    topics: tuple[FocusRecord, ...] = ()
+
+    @property
+    def needs_topic(self) -> bool:
+        return bool(self.topics)
 
 
 class HistorySnapshot:
@@ -203,7 +207,7 @@ class HistorySnapshot:
         if len(legal) == 1:
             return SubjectMemory(legal[0].focus)
         recent = max(legal, key=lambda row: row.last_seq)
-        return SubjectMemory(Focus(entity=recent.focus.entity), needs_topic=True)
+        return SubjectMemory(Focus(entity=recent.focus.entity), topics=tuple(legal))
 
     def company_at(self, ordinal: int) -> SubjectMemory | None:
         if not self._order_known or ordinal < 1:

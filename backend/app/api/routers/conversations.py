@@ -38,7 +38,6 @@ from app.conversations.admission import check_admission
 from app.conversations.episode_intent import EpisodeIntentTurn
 from app.conversations.episode_parser import MeteredEpisodeParser
 from app.conversations.focus_history import FocusHistoryTurn
-from app.conversations.history import history_reference
 from app.conversations.memory_writes import ConversationMemoryWrites
 from app.conversations.repository import ConversationRepository
 from app.conversations.resolver import (
@@ -508,7 +507,7 @@ async def submit_turn(
         admitted: Admission, deadline: float, guard: DispatchGuard
     ) -> Resolution:
         nonlocal memory_turn, request_budget
-        reference = history_reference(body.question) if body.clarification is None else None
+        reference = FocusHistoryTurn.reference_for(body, admitted.context)
         if reference is None and not EpisodeIntentTurn.handles(body, admitted.context):
             if profile is not None:
                 return await prepare(admitted, deadline, guard)
@@ -527,7 +526,10 @@ async def submit_turn(
             except ValidationError as exc:
                 return rejected_admission(exc)
         if reference is not None:
-            focus_turn = FocusHistoryTurn(turns, session_id, body, reference)
+            focus_turn = FocusHistoryTurn(
+                turns, session_id, body, reference, candidate_policy=eligible
+            )
+            memory_turn = focus_turn
             resolution = await focus_turn.prepare(admitted, guard)
             if not isinstance(resolution, ResolvedQuestion):
                 return resolution
@@ -540,7 +542,6 @@ async def submit_turn(
                 return UnsupportedQuestion("unsupported_history_intent")
             if (checked := eligible(resolution)) is None:
                 return UnsupportedQuestion("unsupported_profile")
-            memory_turn = focus_turn
             return checked
         metered = history is not None and history.model_parsing
         request_budget = RequestModelBudget(
