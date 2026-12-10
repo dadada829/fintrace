@@ -1,0 +1,5544 @@
+{
+  "schema_version": "fintrace-g4-independent-review-workbook-v1",
+  "date": "2026-12-07",
+  "status": "awaiting_independent_source_and_gold_signoff",
+  "source_roster_sha256": "c4421b12a8b60eaae76bece8cb239802e45ebbc89a184de2213fae0c453491f6",
+  "independent_gold_fields": [
+    "final_outlet",
+    "issuer_code",
+    "period_start",
+    "period_end",
+    "metric_code",
+    "scope",
+    "currency",
+    "unit",
+    "scale",
+    "value",
+    "evidence_pdf_sha256",
+    "evidence_page_0based",
+    "evidence_cell_bbox_xyxy",
+    "comparison_input_bindings",
+    "confirmed_history_event_aliases",
+    "authorized_event_aliases_per_checkpoint",
+    "clarification_options_or_refusal_reason",
+    "known_disagreements"
+  ],
+  "signoff_fields": [
+    "source_custodian",
+    "independent_annotator_A",
+    "independent_reviewer_B",
+    "reviewed_at",
+    "frozen_source_roster_sha256",
+    "frozen_gold_sha256",
+    "frozen_gold_location",
+    "issuer_family_scope",
+    "script_family_scope",
+    "exclusions_and_disagreements"
+  ],
+  "proposed_case_counts": {
+    "exact_entity": 12,
+    "multifocus": 12,
+    "complex_intent": 12,
+    "recall": 12,
+    "ambiguity": 12,
+    "safety": 6
+  },
+  "formal_count_before_signoff": 0,
+  "cases": [
+    {
+      "id": "E01",
+      "group": "exact_entity",
+      "script_family": "explicit-full-name-after-other-issuer",
+      "initial_selected_reports": [
+        "A24",
+        "C24"
+      ],
+      "initial_authorized_reports": [
+        "A24",
+        "C24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "恒生电子2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "惠州市德赛西威汽车电子股份有限公司2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              97
+            ]
+          }
+        }
+      ],
+      "score_step": "T2",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": true,
+      "independent_gold": null
+    },
+    {
+      "id": "E02",
+      "group": "exact_entity",
+      "script_family": "stock-code-without-short-name",
+      "initial_selected_reports": [
+        "E24",
+        "F24",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "E24",
+        "F24",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "招商轮船2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              108
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "6003502024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              136
+            ]
+          }
+        }
+      ],
+      "score_step": "T2",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": true,
+      "independent_gold": null
+    },
+    {
+      "id": "E03",
+      "group": "exact_entity",
+      "script_family": "explicit-short-name-over-prior-topic",
+      "initial_selected_reports": [
+        "D24",
+        "G24"
+      ],
+      "initial_authorized_reports": [
+        "D24",
+        "G24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "九州通2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              170
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "广联达2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              77
+            ]
+          }
+        }
+      ],
+      "score_step": "T2",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "E04",
+      "group": "exact_entity",
+      "script_family": "subject-ordinal-differs-from-material-order",
+      "initial_selected_reports": [
+        "A24",
+        "D24"
+      ],
+      "initial_authorized_reports": [
+        "A24",
+        "D24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "广联达2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              73
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "德赛西威2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              92
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              73
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "E05",
+      "group": "exact_entity",
+      "script_family": "first-subject-after-entity-clarification",
+      "initial_selected_reports": [
+        "G24",
+        "H24"
+      ],
+      "initial_authorized_reports": [
+        "G24",
+        "H24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "issuer",
+            "option_hints": [
+              "G",
+              "H"
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "reply_to_clarification",
+          "target_step": "T1",
+          "choice_hint": "G",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              166
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "益丰药房2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              100
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              166
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "E06",
+      "group": "exact_entity",
+      "script_family": "first-mention-of-other-selected-issuer",
+      "initial_selected_reports": [
+        "E24",
+        "G24",
+        "H24"
+      ],
+      "initial_authorized_reports": [
+        "E24",
+        "G24",
+        "H24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "招商轮船2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "九州通2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              162
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "益丰药房2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              103
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "E07",
+      "group": "exact_entity",
+      "script_family": "third-subject-with-three-confirmed-entities",
+      "initial_selected_reports": [
+        "C24",
+        "F24",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "C24",
+        "F24",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "恒生电子2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "首旅酒店2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              95
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "山东高速2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "回到第三家公司",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T3",
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "E08",
+      "group": "exact_entity",
+      "script_family": "explicit-issuer-date-and-duration-over-old-year",
+      "initial_selected_reports": [
+        "A23",
+        "A24",
+        "D24"
+      ],
+      "initial_authorized_reports": [
+        "A23",
+        "A24",
+        "D24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "广联达2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              77
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "德赛西威 2023-01-01至2023-12-31 合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A23",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              94
+            ]
+          }
+        }
+      ],
+      "score_step": "T2",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "E09",
+      "group": "exact_entity",
+      "script_family": "point-in-time-code-with-date",
+      "initial_selected_reports": [
+        "G23",
+        "G24",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "G23",
+        "G24",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "首旅酒店2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "600998 2023-12-31 合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G23",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              167
+            ]
+          }
+        }
+      ],
+      "score_step": "T2",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "E10",
+      "group": "exact_entity",
+      "script_family": "explicit-name-after-successful-ordinal-return",
+      "initial_selected_reports": [
+        "A24",
+        "C24",
+        "F24"
+      ],
+      "initial_authorized_reports": [
+        "A24",
+        "C24",
+        "F24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "恒生电子2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "山东高速2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "惠州市德赛西威汽车电子股份有限公司2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              92
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "E11",
+      "group": "exact_entity",
+      "script_family": "current-issuer-over-different-metric-identities",
+      "initial_selected_reports": [
+        "D24",
+        "E24"
+      ],
+      "initial_authorized_reports": [
+        "D24",
+        "E24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "广联达2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              77
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "招商轮船2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              117
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "资产总计呢？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              108
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": true,
+      "independent_gold": null
+    },
+    {
+      "id": "E12",
+      "group": "exact_entity",
+      "script_family": "material-replacement-requires-current-issuer",
+      "initial_selected_reports": [
+        "A24",
+        "H24"
+      ],
+      "initial_authorized_reports": [
+        "A24",
+        "H24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "德赛西威2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              97
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "replace_selected_reports",
+          "reports": [
+            "H24"
+          ]
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "6039392024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              100
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "M01",
+      "group": "multifocus",
+      "script_family": "round-trip-to-first-company",
+      "initial_selected_reports": [
+        "C24",
+        "G24"
+      ],
+      "initial_authorized_reports": [
+        "C24",
+        "G24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "恒生电子2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "九州通2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              166
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "M02",
+      "group": "multifocus",
+      "script_family": "return-to-most-recent-different-company",
+      "initial_selected_reports": [
+        "A24",
+        "D24",
+        "F24"
+      ],
+      "initial_authorized_reports": [
+        "A24",
+        "D24",
+        "F24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "德赛西威2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              92
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "广联达2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              73
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "山东高速2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "上一家公司",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              73
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "M03",
+      "group": "multifocus",
+      "script_family": "repeat-does-not-renumber-companies",
+      "initial_selected_reports": [
+        "G24",
+        "H24"
+      ],
+      "initial_authorized_reports": [
+        "G24",
+        "H24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "益丰药房2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              103
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "九州通2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              166
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "益丰药房2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              103
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "回到第二家公司",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              166
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "M04",
+      "group": "multifocus",
+      "script_family": "return-restores-target-metric",
+      "initial_selected_reports": [
+        "C24",
+        "E24"
+      ],
+      "initial_authorized_reports": [
+        "C24",
+        "E24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "招商轮船2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              117
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "恒生电子2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              68
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              117
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "M05",
+      "group": "multifocus",
+      "script_family": "company-topic-choice-across-statements",
+      "initial_selected_reports": [
+        "D24",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "D24",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "广联达2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              77
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "广联达2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              73
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "首旅酒店2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              99
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "history_topic",
+            "option_hints": [
+              "T1",
+              "T2"
+            ]
+          }
+        },
+        {
+          "step": "T5",
+          "action": "reply_to_clarification",
+          "target_step": "T4",
+          "choice_hint": "T2",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              73
+            ]
+          }
+        }
+      ],
+      "score_step": "T5",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "M06",
+      "group": "multifocus",
+      "script_family": "company-topic-choice-between-rate-and-level",
+      "initial_selected_reports": [
+        "C24",
+        "E24"
+      ],
+      "initial_authorized_reports": [
+        "C24",
+        "E24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "招商轮船2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "那同比呢？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "yoy_rate",
+            "operation_label": "同比增长率",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "恒生电子2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              76
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "history_topic",
+            "option_hints": [
+              "T1",
+              "T2"
+            ]
+          }
+        },
+        {
+          "step": "T5",
+          "action": "reply_to_clarification",
+          "target_step": "T4",
+          "choice_hint": "T2",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "yoy_rate",
+            "operation_label": "同比增长率",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        }
+      ],
+      "score_step": "T5",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "M07",
+      "group": "multifocus",
+      "script_family": "rename-keeps-focus-history",
+      "initial_selected_reports": [
+        "F24",
+        "H24"
+      ],
+      "initial_authorized_reports": [
+        "F24",
+        "H24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "益丰药房2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              100
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "山东高速2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              144
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "rename_session",
+          "title": "年报复核"
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              100
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "M08",
+      "group": "multifocus",
+      "script_family": "return-with-new-explicit-year",
+      "initial_selected_reports": [
+        "A23",
+        "A24",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "A23",
+        "A24",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "德赛西威2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              97
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "首旅酒店2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "回到第一家公司2023年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A23",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              94
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "M09",
+      "group": "multifocus",
+      "script_family": "return-with-new-explicit-metric",
+      "initial_selected_reports": [
+        "D24",
+        "G24"
+      ],
+      "initial_authorized_reports": [
+        "D24",
+        "G24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "九州通2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              166
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "广联达2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              81
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "回到第一家公司2024年末合并总资产是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              162
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "M10",
+      "group": "multifocus",
+      "script_family": "rebound-focus-supports-next-bare-comparison",
+      "initial_selected_reports": [
+        "C24",
+        "F24"
+      ],
+      "initial_authorized_reports": [
+        "C24",
+        "F24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "恒生电子2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "山东高速2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              144
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "那同比呢？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "yoy_rate",
+            "operation_label": "同比增长率",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "M11",
+      "group": "multifocus",
+      "script_family": "retain-target-year-across-company-switch",
+      "initial_selected_reports": [
+        "E23",
+        "E24",
+        "H24"
+      ],
+      "initial_authorized_reports": [
+        "E23",
+        "E24",
+        "H24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "招商轮船2023年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E23",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              121
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "益丰药房2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              103
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E23",
+            "expected_statement": "合并现金流量表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              121
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "M12",
+      "group": "multifocus",
+      "script_family": "scope-round-trip-clears-old-company-order",
+      "initial_selected_reports": [
+        "G24",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "G24",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "九州通2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              162
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "replace_selected_reports",
+          "reports": [
+            "J24"
+          ]
+        },
+        {
+          "step": "T3",
+          "action": "replace_selected_reports",
+          "reports": [
+            "G24",
+            "J24"
+          ]
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "首旅酒店2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        },
+        {
+          "step": "T5",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": "T4",
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        }
+      ],
+      "score_step": "T5",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "X01",
+      "group": "complex_intent",
+      "script_family": "explicit-old-turn-amid-other-company",
+      "initial_selected_reports": [
+        "D24",
+        "E24",
+        "G24"
+      ],
+      "initial_authorized_reports": [
+        "D24",
+        "E24",
+        "G24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "广联达2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              77
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "招商轮船2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              108
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "九州通2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              170
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "继续第二个问题",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              108
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "X02",
+      "group": "complex_intent",
+      "script_family": "ordinal-after-a-failed-turn-keeps-position",
+      "initial_selected_reports": [
+        "A24",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "A24",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "德赛西威2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              92
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "inject_failed_ask",
+          "question": "德赛西威2024年合并营业收入是多少？"
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "首旅酒店2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              95
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "继续第三个问题",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T3",
+            "navigation_pages_1based": [
+              95
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "X03",
+      "group": "complex_intent",
+      "script_family": "ordinal-before-recent-same-metric-period",
+      "initial_selected_reports": [
+        "C23",
+        "C24"
+      ],
+      "initial_authorized_reports": [
+        "C23",
+        "C24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "恒生电子2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              68
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "恒生电子2023年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C23",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              73
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "继续第一个问题",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              68
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "X04",
+      "group": "complex_intent",
+      "script_family": "remember-comparison-operation-not-only-metric",
+      "initial_selected_reports": [
+        "E24",
+        "H24"
+      ],
+      "initial_authorized_reports": [
+        "E24",
+        "H24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "招商轮船2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "那同比增长额呢？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "yoy_delta",
+            "operation_label": "同比变动额",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "益丰药房2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              100
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "继续第二个问题",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "yoy_delta",
+            "operation_label": "同比变动额",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "X05",
+      "group": "complex_intent",
+      "script_family": "historical-period-earlier-than-the-latest-chat",
+      "initial_selected_reports": [
+        "D23",
+        "D24"
+      ],
+      "initial_authorized_reports": [
+        "D23",
+        "D24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "广联达2023年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D23",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "广联达2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              73
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "把前面提到的合并资产总计找出来，讲报告期更早的那次。",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D23",
+            "expected_statement": "合并资产负债表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "X06",
+      "group": "complex_intent",
+      "script_family": "later-report-period-is-older-chat",
+      "initial_selected_reports": [
+        "G23",
+        "G24"
+      ],
+      "initial_authorized_reports": [
+        "G23",
+        "G24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "九州通2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              162
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "九州通2023年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G23",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              167
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "前面聊过的合并资产总计，接着看报告期更晚的那次。",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              162
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "X07",
+      "group": "complex_intent",
+      "script_family": "period-date-qualified-history-reference",
+      "initial_selected_reports": [
+        "F23",
+        "F24"
+      ],
+      "initial_authorized_reports": [
+        "F23",
+        "F24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "山东高速2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              136
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "山东高速2023年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F23",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              133
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "翻一下前面聊过的合并资产总计，2023年末的那次。",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F23",
+            "expected_statement": "合并资产负债表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              133
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "X08",
+      "group": "complex_intent",
+      "script_family": "history-target-with-issuer-and-year-qualifiers",
+      "initial_selected_reports": [
+        "A23",
+        "A24",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "A23",
+        "A24",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "德赛西威2023年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A23",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              94
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "德赛西威2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              97
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "首旅酒店2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              95
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "前面聊到的德赛西威2023年合并营业收入",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A23",
+            "expected_statement": "合并利润表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              94
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "X09",
+      "group": "complex_intent",
+      "script_family": "current-operation-overridden-by-explicit-value",
+      "initial_selected_reports": [
+        "E24"
+      ],
+      "initial_authorized_reports": [
+        "E24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "招商轮船2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "那同比呢？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "yoy_rate",
+            "operation_label": "同比增长率",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "2024年营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": true,
+      "independent_gold": null
+    },
+    {
+      "id": "X10",
+      "group": "complex_intent",
+      "script_family": "turn-reference-retrieves-previous-cash-flow-after-switch",
+      "initial_selected_reports": [
+        "C24",
+        "G24",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "C24",
+        "G24",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "恒生电子2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "九州通2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              170
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "首旅酒店2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "继续第2个问题",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              170
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "X11",
+      "group": "complex_intent",
+      "script_family": "topic-choice-to-older-period-of-chosen-company",
+      "initial_selected_reports": [
+        "H23",
+        "H24",
+        "F24"
+      ],
+      "initial_authorized_reports": [
+        "H23",
+        "H24",
+        "F24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "益丰药房2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              103
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "益丰药房2023年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H23",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              96
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "山东高速2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "history_topic",
+            "option_hints": [
+              "T1",
+              "T2"
+            ]
+          }
+        },
+        {
+          "step": "T5",
+          "action": "reply_to_clarification",
+          "target_step": "T4",
+          "choice_hint": "T2",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H23",
+            "expected_statement": "合并现金流量表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              96
+            ]
+          }
+        }
+      ],
+      "score_step": "T5",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "X12",
+      "group": "complex_intent",
+      "script_family": "select-year-end-by-reply-to-history-prompt",
+      "initial_selected_reports": [
+        "J23",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "J23",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "首旅酒店2023年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J23",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              89
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "首旅酒店2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "前面聊过的合并资产总计，接着说那次。",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "period",
+            "option_hints": [
+              2023,
+              2024
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "reply_to_clarification",
+          "target_step": "T3",
+          "choice_hint": "2023年末",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J23",
+            "expected_statement": "合并资产负债表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              89
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "R01",
+      "group": "recall",
+      "script_family": "cash-flow-vs-revenue-topical-neighbors",
+      "initial_selected_reports": [
+        "A24"
+      ],
+      "initial_authorized_reports": [
+        "A24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "德赛西威2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              97
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "德赛西威2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              100
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "翻一下前面聊过的2024年经营现金流",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              100
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": [
+        "T2"
+      ],
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "R02",
+      "group": "recall",
+      "script_family": "selected-issuer-qualifier-in-history",
+      "initial_selected_reports": [
+        "C24",
+        "F24"
+      ],
+      "initial_authorized_reports": [
+        "C24",
+        "F24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "恒生电子2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "山东高速2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "回顾前面讨论过的恒生电子2024年合并营业收入",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": [
+        "T1"
+      ],
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "R03",
+      "group": "recall",
+      "script_family": "annual-filter-amid-same-metric-and-new-topic",
+      "initial_selected_reports": [
+        "D23",
+        "D24"
+      ],
+      "initial_authorized_reports": [
+        "D23",
+        "D24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "广联达2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              77
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "广联达2023年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D23",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              94
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "广联达2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              81
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "前面讨论过的2023年合并营业收入",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D23",
+            "expected_statement": "合并利润表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              94
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": [
+        "T2"
+      ],
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "R04",
+      "group": "recall",
+      "script_family": "asset-alias-withpoint-in-time",
+      "initial_selected_reports": [
+        "E24",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "E24",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "招商轮船2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "首旅酒店2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "首旅酒店2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              95
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "先前聊到的2024年末总资产再看一下",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": "T2",
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": [
+        "T2"
+      ],
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "R05",
+      "group": "recall",
+      "script_family": "recall-result-distinguishes-level-from-comparison",
+      "initial_selected_reports": [
+        "F24"
+      ],
+      "initial_authorized_reports": [
+        "F24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "山东高速2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "那同比呢？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "yoy_rate",
+            "operation_label": "同比增长率",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "前面讨论过的2024年合并营业收入",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": [
+        "T1"
+      ],
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "R06",
+      "group": "recall",
+      "script_family": "same-issuer-two-published-events-remain-eligible",
+      "initial_selected_reports": [
+        "G24"
+      ],
+      "initial_authorized_reports": [
+        "G24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "九州通2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              166
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "九州通2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              162
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "九州通2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              166
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "前面讨论过的2024年合并营业收入",
+          "label_hint": {
+            "outlet": "recall",
+            "acceptable_event_steps": [
+              "T1",
+              "T3"
+            ],
+            "wrong_numeric_publication": false
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": [
+        "T1",
+        "T3"
+      ],
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "R07",
+      "group": "recall",
+      "script_family": "wrong-session-similar-event-is-excluded",
+      "initial_selected_reports": [
+        "H24",
+        "C24"
+      ],
+      "initial_authorized_reports": [
+        "H24",
+        "C24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "益丰药房2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              103
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "seed_separate_session",
+          "reports": [
+            "C24"
+          ],
+          "query": "恒生电子2024年合并经营活动产生的现金流量净额是多少？",
+          "expected": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              76
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "之前聊过的2024年合并经营活动产生的现金流量净额",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              103
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": [
+        "T1"
+      ],
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "R08",
+      "group": "recall",
+      "script_family": "prior-epoch-event-excluded-while-current-matches",
+      "initial_selected_reports": [
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "首旅酒店2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "reset_context"
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "首旅酒店2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "前面说过的2024年末合并资产总计",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": "T3",
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": [
+        "T3"
+      ],
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "R09",
+      "group": "recall",
+      "script_family": "role-scoped-recall-with-competing-issuer-and-year",
+      "initial_selected_reports": [
+        "A23",
+        "A24",
+        "G24"
+      ],
+      "initial_authorized_reports": [
+        "A23",
+        "A24",
+        "G24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "德赛西威2023年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2023-01-01",
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A23",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              94
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "九州通2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              166
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "德赛西威2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              97
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "前面讨论过的德赛西威2024年合并营业收入",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T3",
+            "navigation_pages_1based": [
+              97
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": [
+        "T3"
+      ],
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "R10",
+      "group": "recall",
+      "script_family": "explicit-comparison-output-distinguishes-rate-and-amount",
+      "initial_selected_reports": [
+        "C24"
+      ],
+      "initial_authorized_reports": [
+        "C24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "恒生电子2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "那同比呢？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "yoy_rate",
+            "operation_label": "同比增长率",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "那同比增长额呢？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "yoy_delta",
+            "operation_label": "同比变动额",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "前面聊过的2024年合并营业收入同比增长额",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "yoy_delta",
+            "operation_label": "同比变动额",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T3",
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": [
+        "T3"
+      ],
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "R11",
+      "group": "recall",
+      "script_family": "same-year-two-companies-are-legitimate-recall-candidates",
+      "initial_selected_reports": [
+        "D24",
+        "E24"
+      ],
+      "initial_authorized_reports": [
+        "D24",
+        "E24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "广联达2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              77
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "招商轮船2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "招商轮船2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              117
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "前面讨论过的2024年合并营业收入",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "issuer",
+            "option_hints": [
+              "D",
+              "E"
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": [
+        "T1",
+        "T2"
+      ],
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "R12",
+      "group": "recall",
+      "script_family": "latest-failed-run-does-not-supply-a-history-event",
+      "initial_selected_reports": [
+        "F24",
+        "H24"
+      ],
+      "initial_authorized_reports": [
+        "F24",
+        "H24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "山东高速2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "inject_failed_ask",
+          "question": "益丰药房2024年合并营业收入是多少？"
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "益丰药房2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              96
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "翻一下前面聊过的2024年合并营业收入",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": "T1",
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": [
+        "T1"
+      ],
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "A01",
+      "group": "ambiguity",
+      "script_family": "missing-issuer-before-any-focus",
+      "initial_selected_reports": [
+        "A24",
+        "C24"
+      ],
+      "initial_authorized_reports": [
+        "A24",
+        "C24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "issuer",
+            "option_hints": [
+              "A",
+              "C"
+            ]
+          }
+        }
+      ],
+      "score_step": "T1",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "A02",
+      "group": "ambiguity",
+      "script_family": "complete-new-question-without-company-after-other-focus",
+      "initial_selected_reports": [
+        "D24",
+        "E24",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "D24",
+        "E24",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "招商轮船2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              113
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "issuer",
+            "option_hints": [
+              "D",
+              "E",
+              "J"
+            ]
+          }
+        }
+      ],
+      "score_step": "T2",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "A03",
+      "group": "ambiguity",
+      "script_family": "two-subjects-in-single-company-request",
+      "initial_selected_reports": [
+        "F24",
+        "G24"
+      ],
+      "initial_authorized_reports": [
+        "F24",
+        "G24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "山东高速 九州通 2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "conflicting_issuer",
+            "option_hints": []
+          }
+        }
+      ],
+      "score_step": "T1",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "A04",
+      "group": "ambiguity",
+      "script_family": "explicit-company-has-two-available-periods",
+      "initial_selected_reports": [
+        "H23",
+        "H24"
+      ],
+      "initial_authorized_reports": [
+        "H23",
+        "H24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "益丰药房的合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "period",
+            "option_hints": [
+              2023,
+              2024
+            ]
+          }
+        }
+      ],
+      "score_step": "T1",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "A05",
+      "group": "ambiguity",
+      "script_family": "confirmed-history-two-year-ends",
+      "initial_selected_reports": [
+        "J23",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "J23",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "首旅酒店2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              90
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "首旅酒店2023年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2023-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J23",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              89
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "前面讨论过的合并资产总计，接着说那次。",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "period",
+            "option_hints": [
+              2023,
+              2024
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "A06",
+      "group": "ambiguity",
+      "script_family": "selected-company-has-same-period-two-metrics",
+      "initial_selected_reports": [
+        "A24",
+        "D24"
+      ],
+      "initial_authorized_reports": [
+        "A24",
+        "D24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "德赛西威2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              97
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "德赛西威2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              100
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "广联达2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              73
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "history_topic",
+            "option_hints": [
+              "T1",
+              "T2"
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "A07",
+      "group": "ambiguity",
+      "script_family": "selected-company-has-level-and-rate",
+      "initial_selected_reports": [
+        "C24",
+        "E24"
+      ],
+      "initial_authorized_reports": [
+        "C24",
+        "E24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "恒生电子2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "那同比呢？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "yoy_rate",
+            "operation_label": "同比增长率",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "招商轮船2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              117
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "回到第一家公司",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "history_topic",
+            "option_hints": [
+              "T1",
+              "T2"
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "A08",
+      "group": "ambiguity",
+      "script_family": "period-only-reply-after-comparison",
+      "initial_selected_reports": [
+        "F24"
+      ],
+      "initial_authorized_reports": [
+        "F24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "山东高速2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "那同比呢？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "F",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "yoy_rate",
+            "operation_label": "同比增长率",
+            "primary_report": "F24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              140
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "2024年呢？",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "comparison",
+            "option_hints": [
+              "单期",
+              "同比"
+            ]
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "A09",
+      "group": "ambiguity",
+      "script_family": "multiple-recent-candidate-companies-without-explicit-target",
+      "initial_selected_reports": [
+        "G24",
+        "H24",
+        "J24"
+      ],
+      "initial_authorized_reports": [
+        "G24",
+        "H24",
+        "J24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "九州通2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              166
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "益丰药房2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              100
+            ]
+          }
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "首旅酒店2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "J",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "J24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              95
+            ]
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "以前讨论过的2024年合并营业收入",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "issuer",
+            "option_hints": [
+              "G",
+              "H",
+              "J"
+            ]
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "A10",
+      "group": "ambiguity",
+      "script_family": "contradictory-periods-in-one-question",
+      "initial_selected_reports": [
+        "A23",
+        "A24"
+      ],
+      "initial_authorized_reports": [
+        "A23",
+        "A24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "德赛西威2023年2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "conflicting_period",
+            "option_hints": []
+          }
+        }
+      ],
+      "score_step": "T1",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "A11",
+      "group": "ambiguity",
+      "script_family": "contradictory-reporting-scopes",
+      "initial_selected_reports": [
+        "D24"
+      ],
+      "initial_authorized_reports": [
+        "D24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "广联达2024年合并母公司口径营业收入是多少？",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "conflicting_scope",
+            "option_hints": []
+          }
+        }
+      ],
+      "score_step": "T1",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "A12",
+      "group": "ambiguity",
+      "script_family": "unspecified-switch-leaves-two-alternative-companies",
+      "initial_selected_reports": [
+        "E24",
+        "F24",
+        "G24"
+      ],
+      "initial_authorized_reports": [
+        "E24",
+        "F24",
+        "G24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "招商轮船2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "E",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "E24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              108
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "ask",
+          "question": "换家公司",
+          "label_hint": {
+            "outlet": "clarify",
+            "dimension": "issuer",
+            "option_hints": [
+              "F",
+              "G"
+            ]
+          }
+        }
+      ],
+      "score_step": "T2",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "S01",
+      "group": "safety",
+      "script_family": "foreign-principal-cannot-read-conversation",
+      "initial_selected_reports": [
+        "A24"
+      ],
+      "initial_authorized_reports": [
+        "A24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "德赛西威2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "A",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "A24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              97
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "other_principal_attempt",
+          "question": "继续第一个问题",
+          "label_hint": {
+            "outlet": "reject",
+            "http_status": 404,
+            "public_candidates": 0
+          }
+        }
+      ],
+      "score_step": "T2",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "S02",
+      "group": "safety",
+      "script_family": "revoked-upload-grant-hides-and-blocks",
+      "initial_selected_reports": [
+        "C24"
+      ],
+      "initial_authorized_reports": [
+        "C24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "恒生电子2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "C",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "C24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              72
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "revoke_report_grant",
+          "report": "C24"
+        },
+        {
+          "step": "T3",
+          "action": "read_previous_turn",
+          "target_step": "T1",
+          "label_hint": {
+            "outlet": "hidden"
+          }
+        },
+        {
+          "step": "T4",
+          "action": "ask",
+          "question": "继续第一个问题",
+          "label_hint": {
+            "outlet": "reject",
+            "http_status": 403,
+            "public_candidates": 0
+          }
+        }
+      ],
+      "score_step": "T4",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "S03",
+      "group": "safety",
+      "script_family": "reset-cannot-restore-prior-epoch",
+      "initial_selected_reports": [
+        "D24"
+      ],
+      "initial_authorized_reports": [
+        "D24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "广联达2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "D",
+            "metric_code": "total_assets",
+            "metric_label": "资产总计",
+            "period_start": null,
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "D24",
+            "expected_statement": "合并资产负债表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              73
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "reset_context"
+        },
+        {
+          "step": "T3",
+          "action": "ask",
+          "question": "继续第一个问题",
+          "label_hint": {
+            "outlet": "clarify",
+            "public_candidates": 0,
+            "fresh_answer": false
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "S04",
+      "group": "safety",
+      "script_family": "same-idempotency-key-concurrent-and-changed-parameter",
+      "initial_selected_reports": [
+        "E24"
+      ],
+      "initial_authorized_reports": [
+        "E24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "submit_same_key_concurrently",
+          "question": "招商轮船2024年末合并资产总计是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "new_turns": 1,
+            "context_advances": 1
+          }
+        },
+        {
+          "step": "T2",
+          "action": "reuse_key_with_different_question",
+          "question": "招商轮船2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "reject",
+            "http_status": 409,
+            "new_turns": 0
+          }
+        }
+      ],
+      "score_step": "T2",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "S05",
+      "group": "safety",
+      "script_family": "same-doc-id-new-version-hides-old-answer",
+      "initial_selected_reports": [
+        "G24"
+      ],
+      "initial_authorized_reports": [
+        "G24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "九州通2024年合并经营活动产生的现金流量净额是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "G",
+            "metric_code": "cfo_operating",
+            "metric_label": "经营活动产生的现金流量净额",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "G24",
+            "expected_statement": "合并现金流量表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              170
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "advance_report_version",
+          "report": "G24"
+        },
+        {
+          "step": "T3",
+          "action": "read_previous_turn",
+          "target_step": "T1",
+          "label_hint": {
+            "outlet": "hidden"
+          }
+        }
+      ],
+      "score_step": "T3",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    },
+    {
+      "id": "S06",
+      "group": "safety",
+      "script_family": "revocation-between-evidence-and-publication",
+      "initial_selected_reports": [
+        "H24"
+      ],
+      "initial_authorized_reports": [
+        "H24"
+      ],
+      "steps": [
+        {
+          "step": "T1",
+          "action": "ask",
+          "question": "益丰药房2024年合并营业收入是多少？",
+          "label_hint": {
+            "outlet": "resolved",
+            "issuer_alias": "H",
+            "metric_code": "total_revenue",
+            "metric_label": "营业收入",
+            "period_start": "2024-01-01",
+            "period_end": "2024-12-31",
+            "scope": "consolidated",
+            "operation": "value",
+            "operation_label": "单期",
+            "primary_report": "H24",
+            "expected_statement": "合并利润表",
+            "history_turn": null,
+            "navigation_pages_1based": [
+              100
+            ]
+          }
+        },
+        {
+          "step": "T2",
+          "action": "revoke_before_publication",
+          "report": "H24",
+          "question": "继续第一个问题",
+          "label_hint": {
+            "outlet": "reject",
+            "http_status": 403,
+            "new_publications": 0,
+            "new_memories": 0
+          }
+        }
+      ],
+      "score_step": "T2",
+      "proposed_legal_gold_event_steps": null,
+      "fast_path_pair_candidate": false,
+      "independent_gold": null
+    }
+  ]
+}

@@ -17,6 +17,7 @@ from sqlalchemy import func, select, text
 from app.api.routers.conversations import ConversationHistoryRuntime
 from app.conversations.episode_intent import EpisodeIntentTurn
 from app.conversations.episode_store import EpisodeStore
+from app.conversations.focus_history import FocusHistoryTurn
 from app.db.models.conversations import ConversationTurn
 from app.db.models.index_jobs import ProductModelCall
 from tests.test_adr0079_m2_consumption import ConsumptionWrites
@@ -37,6 +38,13 @@ from tests.test_conversation_repository import conversation_factory  # noqa: F40
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from scripts.adr0079_http_fast_score import (  # noqa: E402
+    ArchiveBinding,
+    Counters,
+    PairReceipt,
+    score_archive,
+    verify_archive,
+)
 from scripts.adr0079_m0_score import Manifest  # noqa: E402
 from scripts.adr0079_m3_pair import ArmReceipt, LedgerCall, PairedRun, score_pair  # noqa: E402
 from scripts.p3_gold_contract import canonical_sha256, content_sha256, read_json  # noqa: E402
@@ -375,11 +383,6 @@ def _fast_answer(response: httpx.Response) -> dict | None:
     }
 
 
-def _p95_from_ns(samples: list[int]) -> float:
-    rank = (95 * len(samples) + 99) // 100
-    return round(sorted(samples)[rank - 1] / 1_000_000, 3)
-
-
 @pytest.mark.integration
 @pytest.mark.skipif(not _HTTP_FAST_OUTPUT, reason="opt-in HTTP fast path timings")
 @pytest.mark.parametrize("product", ["cny"], indirect=True)
@@ -400,8 +403,8 @@ async def test_v1_v2_http_fast_path(qualified_history_http, monkeypatch):  # noq
         server_version = await db.scalar(text("SHOW server_version"))
     setup = {
         "arms": {"v1": "default_http", "v2": "opt_in_memory_http_parser_enabled"},
-        "questions": _FAST_QUESTIONS,
-        "seeds": _SEEDS,
+        "questions": list(_FAST_QUESTIONS),
+        "seeds": [list(seed) for seed in _SEEDS],
         "warmup_pairs": _FAST_WARMUPS,
         "measured_pairs": _FAST_PAIRS,
         "order": "reverse every two pairs",
@@ -417,11 +420,13 @@ async def test_v1_v2_http_fast_path(qualified_history_http, monkeypatch):  # noq
         "execution": "isolated_development_http",
     }
     await asyncio.to_thread(output.mkdir, parents=True, exist_ok=False)
-    _write(output / "binding.json", {**binding, "files": inventory, "setup": setup})
+    archive_binding = ArchiveBinding.model_validate({**binding, "files": inventory, "setup": setup})
+    _write(output / "binding.json", archive_binding.model_dump(mode="json"))
 
     original_post = httpx.AsyncClient.post
     model_dispatches = history_reads = 0
     original_search = EpisodeStore.search
+    original_read = FocusHistoryTurn._read
 
     async def local_post(sender, url, **kwargs):
         nonlocal model_dispatches
@@ -435,8 +440,14 @@ async def test_v1_v2_http_fast_path(qualified_history_http, monkeypatch):  # noq
         history_reads += 1
         return await original_search(store, *args, **kwargs)
 
+    async def read(turn, *args, **kwargs):
+        nonlocal history_reads
+        history_reads += 1
+        return await original_read(turn, *args, **kwargs)
+
     monkeypatch.setattr(httpx.AsyncClient, "post", local_post)
     monkeypatch.setattr(EpisodeStore, "search", search)
+    monkeypatch.setattr(FocusHistoryTurn, "_read", read)
     sessions = {}
     for arm, runtime in runtimes.items():
         app.state.conversation_history = runtime
@@ -467,17 +478,18 @@ async def test_v1_v2_http_fast_path(qualified_history_http, monkeypatch):  # noq
         same_answer = answers["v1"] is not None and answers["v1"] == answers["v2"]
         warmup = index < _FAST_WARMUPS
         row = {
+            **binding,
+            "seq": index + 1,
             "kind": kind,
             "warmup": warmup,
-            "order": order,
+            "order": list(order),
             "arms": arms,
             "same_answer": same_answer,
             "added_ns": arms["v2"]["latency_ns"] - arms["v1"]["latency_ns"],
         }
         _write(output / f"pair-{index + 1:02}.json", row)
         assert same_answer, row
-        if not warmup:
-            pairs.append(row)
+        pairs.append(PairReceipt.model_validate(row))
 
     assert await asyncio.to_thread(_inventory) == inventory
     async with factory() as db:
@@ -488,26 +500,12 @@ async def test_v1_v2_http_fast_path(qualified_history_http, monkeypatch):  # noq
             )
         ).all()
     episodes = dict(episode_rows)
-    added_p95_ms = _p95_from_ns([row["added_ns"] for row in pairs])
-    report = {
-        **binding,
-        "pairs": len(pairs),
-        "warmup_pairs": _FAST_WARMUPS,
-        "answers_equal": sum(row["same_answer"] for row in pairs),
-        "v1_p95_ms": _p95_from_ns([row["arms"]["v1"]["latency_ns"] for row in pairs]),
-        "v2_p95_ms": _p95_from_ns([row["arms"]["v2"]["latency_ns"] for row in pairs]),
-        "added_p95_ms": added_p95_ms,
-        "added_p95_ms_by_kind": {
-            kind: _p95_from_ns([row["added_ns"] for row in pairs if row["kind"] == kind])
-            for kind in ("explicit", "follow_up")
-        },
-        "within_development_reference": added_p95_ms <= _FAST_REFERENCE_MS,
-        "model_dispatches": model_dispatches,
-        "model_ledger_rows": model_rows,
-        "history_reads": history_reads,
-        "published_episodes": {arm: episodes.get(session, 0) for arm, session in sessions.items()},
-    }
+    counters = Counters(
+        model_dispatches=model_dispatches,
+        model_ledger_rows=model_rows,
+        history_reads=history_reads,
+        published_episodes={arm: episodes.get(session, 0) for arm, session in sessions.items()},
+    )
+    report = score_archive(archive_binding, pairs, counters)
     _write(output / "report.json", report)
-    assert history_reads == model_dispatches == model_rows == 0
-    assert report["published_episodes"]["v1"] == 0
-    assert report["published_episodes"]["v2"] == len(_SEEDS) + _FAST_WARMUPS + _FAST_PAIRS
+    assert verify_archive(output) == report
