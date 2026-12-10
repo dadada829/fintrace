@@ -34,6 +34,8 @@ from app.conversations.turns import _evidence
 from app.errors import ValidationError
 from app.facts.metric_dict import ANNUAL_COMPARISON_CODES
 from app.facts.models import PeriodPrecision, PeriodType, Scope
+from app.ingest.models import BBox, BlockData, BlockKind, SourceKind
+from app.ingest.ocr import OcrPage
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY, COVERAGE_POLICY
 from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
 from app.rag.hydration import normalize_quote, quote_hash
@@ -128,6 +130,39 @@ def test_native_amount_uses_cell_word_centers_when_a_neighbour_touches_its_box()
     assert not check_pdf_citations(data, digest, [citation("8,901.23", area)])
     both = [area[0], prior[1] - 1, area[2], area[3]]
     assert not check_pdf_citations(data, digest, [citation("1,234.58", both)])
+
+
+def test_scanned_disclosure_is_recovered_only_at_the_claimed_box(monkeypatch):
+    quote = "公司在履行履约义务时确认收入。"
+    position = (60, 220, 210, 236)
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        pixmap = pymupdf.Pixmap(pymupdf.csGRAY, pymupdf.IRect(0, 0, 2, 2), 0)
+        pixmap.clear_with(200)
+        page.insert_image(page.rect, pixmap=pixmap)
+        data = pdf.tobytes()
+
+    def fake_ocr(page, *, page_no, start_order, minimum_confidence):
+        assert minimum_confidence > 0.5
+        block = BlockData(
+            BlockKind.PARA, start_order, text=quote, bbox=BBox(*position), page_no=page_no,
+        )
+        return OcrPage([block], 0)
+
+    monkeypatch.setattr("app.ingest.ocr.recognize_page", fake_ocr)
+    digest = sha256(data).hexdigest()
+    locator = {"page_no": 1, "bbox": position}
+    citation = {
+        "quote": quote, "quote_normalized": quote, "quote_hash": quote_hash(quote),
+        "locators": [locator],
+    }
+    assert check_pdf_citations(data, digest, [citation], allow_ocr=True)
+    assert not check_pdf_citations(data, digest, [citation])
+    assert not check_pdf_citations(data, "0" * 64, [citation], allow_ocr=True)
+    for different in (locator | {"bbox": (60, 241, 210, 257)}, locator | {"col_idx": 1}):
+        assert not check_pdf_citations(
+            data, digest, [citation | {"locators": [different]}], allow_ocr=True,
+        )
 
 
 def _numeric_case(*, formula=None):
@@ -257,7 +292,8 @@ def _case_request(
     text.ranking.config_ref = {"coverage_policy": COMPOSITE_COVERAGE_POLICY}
     doc_id = UUID(anchor.doc_id)
     rows = {
-        (UUID(fragment.doc_id), fragment.document_hash, fragment.source_version, "报告.pdf")
+        (UUID(fragment.doc_id), fragment.document_hash, fragment.source_version,
+         "报告.pdf", SourceKind.NATIVE_PDF)
         for item in numeric.items
         for fragment in item.source_fragments
     }

@@ -268,12 +268,18 @@ def test_cn_calendar_caption_is_bound_only_to_the_native_year_column():
 
 
 @pytest.mark.parametrize("conflicting_unit", [False, True])
-def test_a_share_report_presentation_keeps_native_scale_and_calendar(conflicting_unit):
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "报告期 指 2024 年01 月01 日至2024 年12 月31 日",
+        "报告期、本报告期 指 2024 年1 月1 日-2024 年12 月31 日",
+        "报告期、本期 指 2024 年1 月1 日至12 月31 日",
+    ],
+)
+def test_a_share_report_presentation_keeps_native_scale_and_calendar(conflicting_unit, declaration):
     with pymupdf.open() as pdf:
         page = pdf.new_page()
-        page.insert_text(
-            (36, 60), "报告期 指 2024 年01 月01 日至2024 年12 月31 日", fontname="china-s"
-        )
+        page.insert_text((36, 60), declaration, fontname="china-s")
         page.insert_text(
             (36, 90),
             "本集团会计年度采用公历年度，即每年自1 月1 日起至12 月31 日止。",

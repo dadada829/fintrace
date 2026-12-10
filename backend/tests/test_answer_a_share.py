@@ -156,7 +156,8 @@ def test_disclosure_topic_does_not_admit_unregistered_numeric_metric():
 
 
 @pytest.mark.parametrize("defect", [None, "kind", "issuer", "hash", "version", "calendar"])
-async def test_reviewed_report_requires_current_original_and_issuer(defect):
+@pytest.mark.parametrize("pdf_kind", [SourceKind.NATIVE_PDF, SourceKind.SCANNED_PDF])
+async def test_reviewed_report_requires_current_original_and_issuer(defect, pdf_kind):
     profile, doc = _scope()
     if defect == "hash":
         doc = replace(doc, source=doc.source.model_copy(update={"document_hash": "b" * 64}))
@@ -164,7 +165,7 @@ async def test_reviewed_report_requires_current_original_and_issuer(defect):
         doc = replace(doc, source=doc.source.model_copy(update={"source_version": 2}))
     if defect == "calendar":
         doc = replace(doc, calendar_year_end=False)
-    kind = SourceKind.HTML_FILING if defect == "kind" else SourceKind.NATIVE_PDF
+    kind = SourceKind.HTML_FILING if defect == "kind" else pdf_kind
     namespace = "sec-cik" if defect == "issuer" else "cn-sse"
     db = SimpleNamespace(
         execute=AsyncMock(

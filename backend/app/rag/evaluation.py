@@ -728,6 +728,7 @@ class StatementRecheck:
     qualified_rows: int
     conflicts: tuple[EvidenceItem, ...] = ()
     incomplete_reason: str | None = None
+    clipped_rows: int = 0
 
 
 @dataclass(frozen=True)

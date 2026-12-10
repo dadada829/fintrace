@@ -121,6 +121,26 @@ async def observe_native_statement(
         currency="CNY",
         scale=scan.scale,
     )
+    if scan.period_report_title_witness is not None:
+        receipt["period_support"] = [
+            {"page_no": region.page_no, "bbox": region.bbox}
+            for region in (scan.period_report_title_witness, *scan.period_support)
+        ]
+    if scan.opening_balance_witnesses and period.period_end.year == scan.years[1]:
+        receipt["opening_balance_witnesses"] = [
+            {"page_no": region.page_no, "bbox": region.bbox}
+            for region in scan.opening_balance_witnesses
+        ]
+    if scan.currency_support:
+        receipt["currency_support"] = [
+            {"page_no": region.page_no, "bbox": region.bbox}
+            for region in scan.currency_support
+        ]
+    if scan.continuation_witnesses:
+        receipt["continuation_witnesses"] = [
+            {"page_no": region.page_no, "bbox": region.bbox}
+            for region in scan.continuation_witnesses
+        ]
     request_gap = None
     item = None
     if decision.status == "unique_native_cell":

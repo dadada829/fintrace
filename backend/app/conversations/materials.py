@@ -70,7 +70,7 @@ async def _declared_stock_short_names(
             Block.page_no.between(1, 12),
             Block.block_type == BlockKind.PARA,
             Block.bbox.is_not(None),
-            Document.source_kind == SourceKind.NATIVE_PDF,
+            Document.source_kind.in_((SourceKind.NATIVE_PDF, SourceKind.SCANNED_PDF)),
             Page.text_layer_ok.is_(True),
             or_(
                 Block.text.startswith("股票简称"),

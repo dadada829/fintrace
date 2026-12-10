@@ -175,7 +175,9 @@ async def test_bounded_supplement_uses_original_report_and_one_selector(
     final_anchor = case.numeric.items[0].source_fragments[0]
     final_anchor.document_hash = digest
     doc_id = UUID(final_anchor.doc_id)
-    case.session.execute.return_value = {(doc_id, digest, final_anchor.source_version, "报告.pdf")}
+    case.session.execute.return_value = {
+        (doc_id, digest, final_anchor.source_version, "报告.pdf", "native_pdf"),
+    }
     primary = case.text.items[0].source_fragments[0]
     primary.document_hash = digest
     primary.locators = [SourceLocatorModel(page_no=1, bbox=[45, 60, 400, 95])]

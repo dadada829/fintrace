@@ -75,7 +75,10 @@ async def admit_reports(
     years: set[tuple[UUID, int]] = set()
     for document in documents:
         source = document.source
-        if kinds.get(source.doc_id) != SourceKind.NATIVE_PDF or document.calendar_year_end is False:
+        if (
+            kinds.get(source.doc_id) not in {SourceKind.NATIVE_PDF, SourceKind.SCANNED_PDF}
+            or document.calendar_year_end is False
+        ):
             reject_profile("unsupported_profile", "A_SHARE_V1 仅支持自然年度中文 PDF 年报")
         report = registered.get(source.doc_id)
         if (

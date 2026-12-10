@@ -483,3 +483,239 @@ $run = 'backend/var/v1-g2-live-pair-20261207'
 在同一冻结库逐字节复用 420 道题的请求正文，重跑 **840 次**首遍 HTTP 请求。关闭侧 **0/81** 补对，修复后开启侧 **81/81** 通过金额、原件版本和 PDF 高亮复核，比上一候选的 **18/81** 多通过 63 道。两侧直答各 **339/339**，p95 **189 / 188 ms**，配对汇总无阻断项。1,982 条 Fact 前后一致，模型调用增量为 0。334 项定向测试以及本次修改范围的 Ruff 和 mypy 通过。 [修复配对结果](../../backend/var/v1-g2-owner-primary-eval-20261207/repair-pair/paired.json) · [完整性回执](../../backend/var/v1-g2-owner-primary-eval-20261207/repair-pair/integrity.json)
 
 同一修复候选离线复核本批 **81/81** 个原格，旧工程批另 **26/26** 个原格的金额和归档坐标逐项一致。正式独立 G2 验收状态见独立签收协议。 [原格复查](../../backend/var/v1-g2-owner-primary-eval-20261207/repair-originals.json) · [独立签收协议](fintrace-v1-v0b-signoff.md#gold-分工与回执)
+
+## G1/G2 独立批次送审（2026-12-08）
+
+从 12 月 7 日交接中单列 **9 家备用发行人、18 份** 2024／2025 年官方年报，剔除本轮参与标注和修复的 8 家主选。18/18 份原件复算 SHA-256 通过。当前候选清单记录工作树源码、配置、依赖锁文件、评测脚本摘要及沿用的工程配置。正式运行另以最终清单绑定语料、授权和数据库快照。 [送审说明](../../backend/var/v1-g1g2-independent-20261208/README.md) · [送审表](../../backend/var/v1-g1g2-independent-20261208/review-forms.zip) · [原件预检回执](../../backend/var/v1-g1g2-independent-20261208/preflight.json)
+
+送审表预列 360 个基础格、36 个期初输入和 144 项派生。资料保管者确认报告期行业、有效版本及私有曝光，独立 A/B 按同版 PDF 标注和复核，回传封存摘要、覆盖计数和分歧记录。当前状态为 `pending_source_and_gold_signoff`，产品问答请求为 0，尚无独立成绩。
+
+资料与 Gold 已签收时，可先用 `--qualify-only` 检查拟配对题单的 Fact 资格，再签收最终配对清单。未签最终清单的预检输出 `independent_qualification`，逐题保留不合格原因，零产品请求。正式采集继续核对最终题单摘要、至少 12 道合格自然缺口、直答对照及真实同值异格反例。 [采集入口](../../scripts/fintrace_v1_g2_run_pair.py)
+
+### 项目负责人指定的本批验收分工（2026-12-08）
+
+项目负责人确认本批 9 家此前未使用，指定由 Codex 按原件标注、项目负责人复核，作为本批独立验收材料。按该分工完成 18 份年报、54 张合并主表的标注。720 个当期及比较位置中，716 个金额逐格回读并绑定人民币见证，万兴科技两版存货共 4 个位置按空白登记。36 个期初输入复用已登记的原格，144 项派生复算显示值。苏交科 2025 年报 PDF 第 12 页确认因会计差错更正追溯调整，11 处跨版金额差异保留两版原格。标注文件 SHA-256 `3e6e3653bac789859595c7d2ce06a89e0d063327b092754abe442e0c1e8e777e`。当前待负责人复核，产品问答请求 0，尚无本批运行成绩。 [复核页](../../backend/var/v1-g1g2-independent-20261208/review.html) · [逐格标注](../../backend/var/v1-g1g2-independent-20261208/annotation.json)
+
+同日，项目负责人回复「复核通过」。回执绑定上述标注和 18 份原件的来源清单，包含 4 个空白位置和跨版金额说明。 [负责人复核回执](../../backend/var/v1-g1g2-independent-20261208/owner-review.json)
+
+在隔离 PostgreSQL 16.15 摄取 **18/18** 份原件，入库中断后沿用最后一份的原任务，保留前 17 份的回执。冻结库有 **2,309** 条活跃 Fact。G1 当期同版原格 **264/358（73.74%）**，另有 90 道自然缺 Fact、4 道只有异版 Fact，2 个空白位置单列。苏交科和万兴科技四份报告的 Fact 作业均因币种等口径缺失产生缺口，合计影响 78 个当期原格。两家原件的报告级人民币单位释义已经标注，现有摄取未识别对应写法。 [入库回执](../../backend/var/v1-g1g2-independent-20261208/ingestion.json) · [逐格资格](../../backend/var/v1-g1g2-independent-20261208/qualification.json) · [币种缺口记录](../../backend/var/v1-g1g2-independent-20261208/g1-first-run-diagnosis.json)
+
+关闭原表回退的 G2 首跑共 **504 次**授权请求，均为 HTTP 200。基础直答 **264/358**，派生 **106/144（73.61%）**，两个当期空白安全退出。直答和派生结果均低于发布目标。Fact 与语料摘要在运行前后相同，模型调用增量为 0。 [首跑汇总](../../backend/var/v1-g1g2-independent-20261208/baseline/summary.json)
+
+同候选、同快照确认 **139 道**去重自然缺口和 **398 道**直答对照，交替跑回退开关 **1,074 次**首遍请求，均为 HTTP 200。回退关闭侧 **0/139**，开启侧 **16/139（11.51%）**，16 道均通过金额、版本和 PDF 原格复核。直答对照两侧均 **395/398**，既有正确题零退化，王府井 2024 年报的 3 道比较列题在两侧均因冲突安全退出。直答 p95 **231 / 205 ms**，模型调用增量为 0，Fact 与语料摘要一致。回退正确率和全部直答对照未通过。开启侧有 87 道未识别人民币见证，另有 30 道未通过表区段文本边界检查。 [开关对照](../../backend/var/v1-g1g2-independent-20261208/pair/paired.json) · [完整性回执](../../backend/var/v1-g1g2-independent-20261208/pair/integrity.json) · [逐题取证原因](../../backend/var/v1-g1g2-independent-20261208/pair-first-run-diagnosis.json)
+
+### 人民币释义与年度列修复（2026-12-08）
+
+支持「除特别注明币种外」的人民币单位释义，并让 PDF 摄取和原表扫描共用斜线单位释义的原文位置检查。整组单位须对应，表头显式币种与倍率沿用原规则。单独修币种后，苏交科、万兴科技四份原件恢复 60 个当期 Fact。剩余 18 个位于万兴科技合并资产负债表，原因是报告期释义用连字符表示完整自然年度，导致「期末余额／期初余额」缺少年度绑定。补齐该声明写法后，使用其原文与既有列几何绑定规则恢复跨页报表。 [币种识别](../../backend/app/ingest/normalize.py) · [PDF 释义定位](../../backend/app/ingest/pdf_context.py)
+
+最终同候选在新隔离 PostgreSQL 库重摄取 **4/4** 份报告，写入 **650** 条活跃 Fact。G1 当期原格和 G2 直答均为 **78/78**，G2 派生 **32/32**，两个当期存货空白安全退出。112 次请求均为 HTTP 200，Fact 与语料摘要一致，模型调用增量为 0。四份报告重摄取后无自然 Fact 缺口。此前 87 道缺币种的旧回退题离线扫描全部恢复正确原格，另 30 道仍卡在同一控制合并说明的表区段边界。结果属于四份原件的定向回归，18 份完整批次仍待复验。371 项定向测试及 Ruff 通过，mypy 的 20 项已有诊断与基线一致。 [入库资格](../../backend/var/v1-g1g2-currency-period-repair-20261208/qualification.json) · [问答回执](../../backend/var/v1-g1g2-currency-period-repair-20261208/baseline/summary.json) · [原表离线回放](../../backend/var/v1-g1g2-currency-period-repair-20261208/native-currency-regression.json)
+
+### 原表边界修复与 18 份报告复验（2026-12-08）
+
+同一控制合并说明允许在合并利润表最后一行之后、母公司利润表之前略超出网格横向边缘，仍逐字识别整段说明并拒绝重叠的额外金额。完整自然年度声明可省略年末日期中的重复年份。附注编号跨越科目和附注列时按原页字符坐标恢复两列，继续独立核对金额列。逐题离线回放首跑的 **139/139** 道缺 Fact 题均命中正确金额和原格，覆盖此前 30 道边界拒答、4 道年度声明拒答和 2 道附注编号拒答。362 项定向测试、Ruff 及本次两处变更源文件的 mypy 通过。 [原表回放](../../backend/var/v1-g1g2-full-replay-20261208/native-final-replay.json)
+
+最终候选在新隔离库摄取 **18/18** 份原件，写入 **2,959** 条活跃 Fact。G1 当期同版原格 **342/358（95.53%）**，资产负债表 **170/178**、利润表 **104/108**、现金流量表 **68/72**，单指标最低 **14/16**，均达对应门槛。剩余 12 道自然缺口来自元祖股份的两份报告，原表附注编号仍在入库时被判为相邻列碎片。东航物流 2024 年现金流有 4 道仅有异版 Fact。 [逐格资格](../../backend/var/v1-g1g2-full-replay-20261208/qualification.json)
+
+G2 基础直答 **342/358**，达总体和单指标门槛。派生 **138/144**，其中毛利率、营业利润率、净利率各 **16/18（88.89%）**，三项均缺元祖股份两份年报的同版输入。两个当期空白安全退出。504 次首遍请求全部 HTTP 200。[直答与派生回执](../../backend/var/v1-g1g2-full-replay-20261208/baseline/summary.json)
+
+同快照对照 **22 道**自然缺口与 **515 道**直答，开关合计 1,074 次首遍请求全部 HTTP 200。回退关闭侧 **0/22**，开启侧 **22/22**，逐题通过金额、版本和 PDF 原格复核。直答两侧同为 **512/515**，正确对照零退化，王府井 2024 年报的流动资产、货币资金、存货三道比较列题在两侧均因冲突安全退出。直答 p95 **243 / 201 ms**，两项运行的 Fact 与语料摘要保持一致，模型调用增量均为 0。回退正确率与净增已达标，G2 仍缺三个派生指标的门槛及三个直答对照的确认。 [配对结果](../../backend/var/v1-g1g2-full-replay-20261208/pair/paired.json) · [完整性回执](../../backend/var/v1-g1g2-full-replay-20261208/pair/integrity.json)
+
+### 附注编号与同版金额切分复核（2026-12-08）
+
+入库在已识别的附注列接受完整「附注七、61」类编号，金额列继续校验可解析金额及原格身份。王府井三道假冲突均来自同页另一视图把完整金额左侧数字切入前一列。同版冲突复核须由原 PDF 唯一完整词元、Fact 原格坐标和数值共同证明是同一金额的截断副本，才剔除该候选。两份王府井年报在原冻结库定向重放 **60/60** 道直答对照，三道原拒答题各剔除两个截断候选，并逐项匹配正确金额和原格。事实和语料摘要保持一致。 [王府井定向回执](../../backend/var/v1-g1g2-final-fixes-20261208/wangfujing-replay/summary.json)
+
+元祖股份两份年报单独重摄取后有 **338** 条活跃 Fact，**40/40** 个当期原格及 **40/40** 道直答通过，原来缺失的 12 个当期 Fact 均补齐。**16/16** 道派生通过，包含上轮掉分的六道利润率题。56 次请求均为 HTTP 200，Fact 快照一致，模型调用增量为 0。 [入库回执](../../backend/var/v1-g1g2-final-fixes-20261208/qualification.json) · [元祖问答回执](../../backend/var/v1-g1g2-final-fixes-20261208/baseline/summary.json)
+
+沿用前次 18 份年报的冻结库复跑开关，两侧 **515/515** 道直答全部正确，回退关闭侧 **0/22**、开启侧 **22/22**。1,074 次请求均为 HTTP 200，配对无阻断项，模型调用增量为 0。最终保留原表扫描对长附注编号的既有支持，两份验证库均无四位及以上附注编号格，363 项相关测试、Ruff 和 6 个改动源文件的 mypy 通过。元祖重摄取和开关配对来自各自快照，修后候选整批重摄取与全项判分仍待复验。 [开关对照](../../backend/var/v1-g1g2-final-fixes-20261208/held-corpus-pair/paired.json) · [编号兼容性核查](../../backend/var/v1-g1g2-final-fixes-20261208/final-numbered-note-compatibility.json)
+
+### 修后同候选的 18 份报告整批复验（2026-12-08）
+
+沿用负责人复核的标注原件，在新隔离 PostgreSQL 库以同候选重新摄取 **18/18** 份报告，写入 **3,055** 条活跃 Fact。G1 当期同版原格 **354/358（98.88%）**，前次已通过的 342 格全部保留，另恢复元祖股份 12 格。各主表、单指标均达门槛。在已标可答的当期身份中，实际产生的同版活跃 Fact **354/354** 逐格正确。东航物流 2024 年报的四项当期现金流仍只有异版活跃 Fact。 [冻结快照](../../backend/var/v1-g1g2-unified-final-20261208/snapshot.json) · [逐指标判分](../../backend/var/v1-g1g2-unified-final-20261208/unified-scoring.json)
+
+G2 基础直答 **354/358**，派生 **144/144**，各派生指标 **18/18**。两个万兴科技当期存货空白安全退出。504 次首遍请求全部 HTTP 200，模型调用增量为 0。新快照的自然缺口从 22 道降到 **4 道**，均为东航物流 2024 年报的 2023 比较列现金流。达到现有 12 道配对覆盖门槛还差 8 道。 [直答及派生回执](../../backend/var/v1-g1g2-unified-final-20261208/baseline/summary.json) · [自然缺口资格](../../backend/var/v1-g1g2-unified-final-20261208/qualification.json)
+
+同候选补测新快照的全部 **533 道**直答对照和 **4 道**自然缺口。开关两侧直答均 **533/533**，回退关闭侧 **0/4**、开启侧 **4/4**，均核对正确金额、报告版本和 PDF 原格。直答 p95 为 **188 / 169 ms**，1,074 次首遍请求全部 HTTP 200，模型调用增量为 0，Fact 和语料摘要一致。采集完成后汇总器因本地脚本路径类型报错，修复后从保留的首遍请求与响应逐题复算摘要并判分。当前四题结果作为同候选回退验证，前次冻结库的 22 道配对结果留存；新快照的回退样本覆盖仍待补足。 [开关补测回执](../../backend/var/v1-g1g2-unified-final-20261208/remaining-gaps/summary.json)
+
+### 同候选 G2 补充配对（2026-12-08）
+
+在上述冻结库的隔离副本摄取海大集团、国药股份的四份已复核年报。原有 **3,055 条** Fact 逐条一致，新增 **463 条**，22 份年报共 **3,518 条**活跃 Fact。按本次快照重查已复核的 66 道补充题，确认 **26 道**去重自然缺口和 **40 道**同版 Fact 直答。合计 **30 道**自然缺口和 **573 道**直答对照，缺口覆盖达到 12 道工程配对门槛。 [隔离快照](../../backend/var/v1-g2-supplemental-gaps-20261208/snapshot.json) · [逐题资格](../../backend/var/v1-g2-supplemental-gaps-20261208/qualification.json)
+
+回退关闭时 **30 道**缺口均安全退出，开启时 **30/30** 通过金额、报告版本和 PDF 原格复核，净增 **100 个百分点**。直答两侧同为 **573/573**，p95 分别为 **263 和 231 ms**。1,206 次首遍请求全部 HTTP 200，逐份核对请求与响应摘要。模型调用增量为 0，Fact、语料摘要一致，配对汇总无阻断项。补充的 26 道缺口曾用于回退开发，计入工程回归。原负责人复核批在当前快照仍有 **4 道**独立自然缺口，距覆盖门槛差 **8 道**。 [配对判分](../../backend/var/v1-g2-supplemental-gaps-20261208/pair/paired.json) · [完整性回执](../../backend/var/v1-g2-supplemental-gaps-20261208/pair/integrity.json) · [补充题复核](../../backend/var/v1-g2-fallback-reserve-pair-20261206/review/owner-signoff.json)
+
+### G2 新来源补充送审（2026-12-08）
+
+核对现有开发和评测记录后，登记 **7 家发行人、14 份** 2024／2025 年官方年报，既有评测用过的宏川智慧已排除。按原件标注并回读 **560 个**金额格。用同一候选摄取全部 14 份年报，隔离快照合计 **32 份年报、5,255 条**活跃 Fact，原批 **3,055 条**逐条一致。 [官方来源登记](../../backend/var/v1-g2-independent-supplement-20261208/source-precheck-final.json) · [快照](../../backend/var/v1-g2-independent-supplement-20261208/snapshot.json)
+
+跨报告版本及比较列、期初 Fact 别名核查后，确认新增 **46 道**自然缺口和 **374 道**同版直答对照，另 140 个原格已有对应 Fact。原批 **4 道**缺口在新快照重查仍成立，合计 **50 道**，达到 12 道样本覆盖门槛。金额、年度列和 PDF 原格已整理为负责人复核材料，项目记录之外的既往使用情况随本批复核确认。产品问答请求和模型调用均为 0。 [复核页](../../backend/var/v1-g2-independent-supplement-20261208/review.html) · [逐题资格](../../backend/var/v1-g2-independent-supplement-20261208/qualification-final.json)
+
+### G2 回退独立配对首跑（2026-12-08）
+
+项目负责人回复「复核通过」，回执绑定 14 份原件、最终标注和 32 份年报的冻结快照。按负责人指定分工，在同候选同快照交替执行回退开关两侧。关闭侧 **50 道**缺口均安全退出，开启侧 **40/50（80%）**通过金额、报告版本和 PDF 原格复核，其中原批 **4/4**、补充批 **36/46**。回退净增 **80 个百分点**，正确率低于 **90%** 门槛，G2 回退独立配对未通过。 [负责人复核回执](../../backend/var/v1-g2-independent-supplement-20261208/owner-review.json) · [首跑汇总](../../backend/var/v1-g2-independent-supplement-20261208/owner-reviewed-pair/summary.json)
+
+直答两侧同为 **907/907**，p95 为 **272 / 285 ms**，增幅 **4.8%**。1,914 次首遍请求全部 HTTP 200，逐题校验请求和响应摘要，模型调用增量为 0，5,255 条 Fact 和语料摘要一致。开启侧的 10 道安全退出均来自新乳业 2024 年报合并资产负债表的「2024 年 1 月 1 日」列。原件 PDF 第 121 页列明期间，第 10 页披露未追溯调整或重述，第 154–155 页披露会计政策变更影响金额为 0。扫描器未识别该明确期初日期的期间绑定，统一返回 `unproven_calendar_columns`。 [完整性回执](../../backend/var/v1-g2-independent-supplement-20261208/owner-reviewed-pair/receipts/integrity.json) · [逐题拒答定位](../../backend/var/v1-g2-independent-supplement-20261208/owner-reviewed-pair/opening-date-diagnosis.json)
+
+### 明确期初日期的原表回退修复（2026-12-08）
+
+同年年末和明确的 1 月 1 日期初列同时存在时，扫描器要求原报告的未追溯重述声明和会计政策零影响表，才把期初列用于上一年年末查询。审核回执保留原列、声明和影响表的页码与坐标。缺证、存在影响金额、续表列宽变化或已披露期初调整时安全退出。406 项相关测试、Ruff 和两个改动源文件的 mypy 通过。 [原表扫描](../../backend/app/rag/native_statement.py) · [回退审核回执](../../backend/app/rag/native_statement_probe.py)
+
+在同一份 32 报告冻结快照逐字节复用首跑的请求。关闭侧 **0/50** 答出，开启侧 **50/50** 通过金额、版本和 PDF 原格复核，恢复原先退出的 **10 道**。两侧直答各 **907/907**，p95 为 **313 / 301 ms**。1,914 次首遍请求全部 HTTP 200，5,255 条 Fact 与语料摘要一致，新增模型调用为 0。新乳业报告族已参与修复定位，本轮成绩记为工程回归，独立首跑的 **40/50** 成绩留存。 [回归汇总](../../backend/var/v1-g2-independent-supplement-20261208/opening-date-repair/summary.json) · [逐格回查](../../backend/var/v1-g2-independent-supplement-20261208/opening-date-repair/original-cell-regression.json)
+
+### 明确期初日期的独立来源筛查（2026-12-08）
+
+筛查 **30 份官方完整年报**的合并资产负债表。17 份印「期初余额」，12 份印上年年末日期，1 份印经重述的上年年末日期。未发现同年年末与明确 1 月 1 日期初日期同列的完整年报主表。山东威达、奥飞娱乐的独立审计附件有明确日期，完整年报主表均采用「期初余额」。开能健康 2025 年报第 135 页披露真实期初调整，递延所得税负债从 2024 年末 **76,513,085.36 元**调整至 2025 年初 **87,718,688.32 元**。原表扫描离线安全退出，产品安全对照待测。 [逐份版式筛查](../../backend/var/v1-g2-opening-independent-20261208/opening-layout-screen.json) · [调整原件及扫描回执](../../backend/var/v1-g2-opening-independent-20261208/real-opening-adjustment.json)
+
+用修复后的冻结候选摄取 **8 家、16 份**新来源，快照合计 **48 份报告、6,135 条**活跃 Fact，原有 **5,255 条**逐条一致。回读 **516 个**金额格，确认 **243 道**跨报告及 Fact 别名去重的自然缺口和 **138 道**同版直答对照。已披露调整的 30 个期初格有单独的资格原因，另有 62 条源格或币种见证待核记录。题册待项目负责人复核，产品问答请求和模型调用为 0。明确期初日期修复仍待同类完整年报的独立正例。 [复核页](../../backend/var/v1-g2-opening-independent-20261208/review.html) · [逐题资格](../../backend/var/v1-g2-opening-independent-20261208/qualification-final.json) · [冻结快照](../../backend/var/v1-g2-opening-independent-20261208/snapshot.json)
+
+### G2 新来源独立配对首跑（2026-12-08）
+
+项目负责人回复「复核通过」，回执绑定标注、来源、调整反例和冻结快照。回退关闭时 **243/243** 道缺口安全退出，开启时 **33/243（13.58%）** 通过金额、报告版本和 PDF 原格复核，低于 **90%** 的正确率门槛。开启侧其余 **210 道**均安全退出。人民币见证缺失 **150 道**，表区段内原文本未覆盖 **30 道**，表边界不明、表头未支持、期间列未证实各 **10 道**。 [负责人复核](../../backend/var/v1-g2-opening-independent-20261208/owner-review.json) · [逐题汇总](../../backend/var/v1-g2-opening-independent-20261208/owner-reviewed-pair/summary.json)
+
+两侧直答同为 **138/138**，p95 分别为 **592 和 544 ms**。授权仅开能健康 2025 年报的调整反例中，询问上一年末合并负债合计，两侧均安全退出且没有返回金额。**764 次**首遍请求均为 HTTP 200，逐份核对请求及响应摘要，模型调用增量为 0，Fact 和语料摘要一致。明确期初日期修复仍待采用同类主表的新来源独立验证。 [配对判分](../../backend/var/v1-g2-opening-independent-20261208/owner-reviewed-pair/receipts/paired.json) · [完整性回执](../../backend/var/v1-g2-opening-independent-20261208/owner-reviewed-pair/receipts/integrity.json)
+
+### 人民币币种见证修复（2026-12-08）
+
+入库与回退共用单位释义的识别，支持「人民币元、万元」及释义前后的特别说明。报告仅以文字说明币种时，要求同主体的人民币记账本位币和合并报表人民币折算声明同时成立，并保留两处取证位置。表内显式其他币种、币种冲突与证据不足继续安全退出。原件回读覆盖 **150/150** 道币种缺口和 **33/33** 道首跑正确题。506 项相关测试与 Ruff 通过，mypy 与基线的 20 项既有诊断一致。 [取证实现](../../backend/app/ingest/pdf_context.py) · [原格回读](../../backend/var/v1-g2-opening-independent-20261208/currency-repair-final/original-currency-regression.json)
+
+最终候选在隔离副本重摄取受影响的 **5/5** 份年报，原有 **5,255 条** Fact 逐条一致，新增 **806 条**活跃 Fact。在原 150 道币种缺口中，**130 道**写入正确同版 Fact，**20 道**在该快照仍属于自然缺口。 [重摄取逐题判定](../../backend/var/v1-g2-opening-independent-20261208/currency-repair-final/fresh-ingestion/summary.json)
+
+用首跑的 48 份年报冻结快照逐字节复用请求。最终开启侧 **183/243（75.31%）**，150 道币种缺口全部恢复，33 道首跑正确题全部通过。开关两侧直答均为 **138/138**，p95 为 **397 / 375 ms**，真实期初调整反例两侧安全退出。764 次首遍请求均为 HTTP 200，模型调用增量为 0，6,135 条 Fact 与语料摘要一致。本轮为工程回归，剩余 60 道集中在表区段文本、表边界、表头和期间列，正确率仍低于 90% 门槛。 [配对汇总](../../backend/var/v1-g2-opening-independent-20261208/currency-repair-final/summary.json)
+
+### G2 主表边界、表格几何和本期绑定修复（2026-12-08）
+
+原表扫描现可恢复以细填充矩形绘制的栏线。对于仅表头带框的利润表和现金流量表，使用原件表头确定列边界与行距，核对逐行原生文字，并用重复表头与连续页码验证跨页。行名字形跨入相邻行时，从经核实的行内区域重新取证。核实附注中同名表属于已披露的期初调整明细后，允许读取主表本期期末列，且拒绝把已调整的期初列用于上年末查询。缺少本地日期的「期末余额」列可由完整报告期释义确定本期，上一年末仍需比较期证据。 [原表扫描](../../backend/app/rag/native_statement.py)
+
+冻结原件回读 **243/243**，金额、页码和单元格位置均匹配，其中重庆啤酒 **30 道**、开能健康 **20 道**、山东威达 **10 道**为本轮恢复。真实调整反例离线拒答。**513 项**相关测试、Ruff 和扫描器 mypy 通过。 [逐题原格回查](../../backend/var/v1-g2-opening-independent-20261208/statement-citations-final/original-statement-regression.json)
+
+逐字节复用冻结请求，开启侧 **243/243（100%）** 通过金额、报告版本、PDF 原格和行名引用检查，达到 **90%** 工程门槛。关闭侧 **243/243** 安全退出，两侧直答均为 **138/138**，p95 分别为 **557 和 552 ms**，真实期初调整反例两侧均未返回数值。**764 次**首遍请求均为 HTTP 200，模型调用增量为 0，**6,135 条**活跃 Fact 和语料摘要一致。该题集参与了修复定位，本次成绩记为工程回归。修复后独立验收仍需未参与调试的新来源。 [配对汇总](../../backend/var/v1-g2-opening-independent-20261208/statement-citations-final/summary.json) · [完整性回执](../../backend/var/v1-g2-opening-independent-20261208/statement-citations-final/receipts/integrity.json)
+
+### G2 修复后独立验收送审（2026-12-08）
+
+复用上轮工程回归的冻结候选，按预登记顺序取得 **8 家发行人、16 份完整年报**。仓库记录核查未发现主批发行人先前曝光，私有曝光和标注待项目负责人复核。已逐格核对 **640 个金额格**，其中 9 个通过补读跨页、换行及同值异格原件恢复。正常入库后，冻结快照含 **64 份报告、8,048 条活跃 Fact**，原有 **6,135 条**逐条一致。确认 **135 道**自然缺口和 **344 道**同版直答对照。 [主批复核页](../../backend/var/v1-g2-post-repair-independent-20261208/review.html) · [修订后逐题资格](../../backend/var/v1-g2-post-repair-independent-20261208/qualification-rechecked.json)
+
+从 **31 份**官方完整年报的版式筛查中，在新宝股份两版确认合并资产负债表同列当年 12 月 31 日和 1 月 1 日。2025 年初与 2024 年末 **10 个**科目逐格相等，同期官方审计附表明示人民币元。专项隔离快照收录 2025 年报，2024 年报用于交叉查证，确认 **10 道**明确期初自然缺口。两份题册均由 Codex 标注，待项目负责人复核后执行产品问答对照。当前问答请求和模型调用均为 **0**。 [期初专项复核页](../../backend/var/v1-g2-post-repair-independent-20261208/opening-date-review/review.html) · [专项资格](../../backend/var/v1-g2-post-repair-independent-20261208/opening-date-review/qualification-final.json)
+
+### 负责人复核及修复后独立实测（2026-12-08）
+
+项目负责人回复「复核通过」，回执绑定主批与专项的复核页、逐题标注、资格和 PostgreSQL 快照。两批沿用同一候选，通过本地问答接口的回退开关对照采集首遍 HTTP 响应。 [负责人复核回执](../../backend/var/v1-g2-post-repair-independent-20261208/owner-reviewed-pair/owner-review.json)
+
+主批开启侧 **43/135（31.85%）** 正确，未达到 **90%** 门槛。另 **92 道**均安全拒答，涉及帝尔激光人民币见证 **48 道**、百亚股份续页公司名及帝尔激光和山东出版同控合并说明 **43 道**、山东出版年度区间释义 **1 道**。关闭侧 **135/135** 缺口均安全退出，两侧直答均为 **344/344**，p95 分别为 **540 和 532 ms**。**958 次**首遍请求全部 HTTP 200，新增模型调用为 0，**8,048 条** Fact 与语料摘要一致。 [主批逐题汇总](../../backend/var/v1-g2-post-repair-independent-20261208/owner-reviewed-pair/primary/summary.json) · [主批完整性回执](../../backend/var/v1-g2-post-repair-independent-20261208/owner-reviewed-pair/primary/receipts/integrity.json)
+
+新宝股份期初专项开启侧 **0/10**，开关两侧均安全拒答。扫描器读到了第 7 页的未重述勾选，现有等价性规则要求的零影响表未出现。第 120 页以「不适用」分别声明重要会计政策变更和首次执行调整。该专项目标是明确期初列的覆盖验证，由 **10 道**正例构成，全量发布判分采用主批的分母与直答对照。**20 次**首遍请求均为 HTTP 200，新增模型调用为 0，Fact 与语料摘要一致。 [专项回执](../../backend/var/v1-g2-post-repair-independent-20261208/owner-reviewed-pair/opening/summary.json) · [披露原文](../../backend/var/v1-g2-post-repair-independent-20261208/opening-date-review/policy-witnesses.json)
+
+### 人民币释义续页、跨页原表与期初声明修复（2026-12-08）
+
+带原表几何的释义续页可证明人民币单位，续页出现新章节时在章节边界停止。主表续页用同样的分隔线与页眉内容核实轻微位置偏差，已闭合的合并利润表可识别紧邻的同控合并说明。「1–12 月」完整自然年度可以核验，跨页的利润总额行用原页金额格和续页行名片段出证。期初列要求原件明确未重述，且期初调整和政策变更的对应选项可验证。对仅印「元」的合并资产负债表，新增同份年报审计正文、附注单位和合并附注本期主营业务金额的交叉取证，币种证据冲突时拒绝。 [扫描实现](../../backend/app/rag/native_statement.py)
+
+12 月 9 日核对工程回归收据。逐字节复用两份题册的请求，主批开启侧从 **43/135** 提升到 **135/135**，首跑拒答的 **92 道**全部恢复。直答两侧均为 **344/344**，p95 分别为 **410 和 418 ms**。明确期初专项从 **0/10** 提升到 **10/10**，开能健康真实调整反例两侧均未返回金额。两批合计 **980 次**首遍请求全部 HTTP 200，新增模型调用为 0，两份冻结快照的 Fact 和语料摘要一致。 [主批回放](../../backend/var/v1-g2-post-repair-independent-20261208/statement-proof-repair-final/primary/summary.json) · [期初专项回放](../../backend/var/v1-g2-post-repair-independent-20261208/statement-proof-repair-final/opening/summary.json) · [调整反例](../../backend/var/v1-g2-post-repair-independent-20261208/statement-proof-repair-final/adjusted-opening-regression.json)
+
+此前一批 **243/243** 道通过原件金额、页码和坐标离线回查。**530 项**相关测试、Ruff 和扫描器 mypy 通过。主批与专项已参与修复，成绩记作工程回归，修复后的独立验收需要新来源。
+
+### G2 新来源独立验收送审（2026-12-09）
+
+冻结上一轮通过工程回归的候选。按预登记顺序选入 **8 家发行人、16 份**官方完整年报，仓库曝光核对未发现先前使用，本批标注和私有曝光待负责人复核。**640 个金额格**已逐格标注，人民币见证包含年报原文和同年官方审计附件。隔离快照共 **80 份报告、9,746 条活跃 Fact**，此前 **8,048 条**逐条一致。确认 **198 道**自然缺口和 **280 道**同版直答对照。 [主批复核页](../../backend/var/v1-g2-statement-proof-independent-20261209/review.html) · [逐题资格](../../backend/var/v1-g2-statement-proof-independent-20261209/qualification-review.json)
+
+新增久立特材作为明确期初日期专项。两份官方完整年报同列当年 12 月 31 日和 1 月 1 日，2025 年初与 2024 年末 **10 个科目**逐格一致。专项语料正常摄取 2025 年报，2024 年报用于交叉查证，确认 **10 道**自然缺口。两批问答请求及模型调用均为 **0**，待负责人复核后执行回退开关对照。 [期初专项复核页](../../backend/var/v1-g2-statement-proof-independent-20261209/opening-specialty/review.html) · [逐格交叉证据](../../backend/var/v1-g2-statement-proof-independent-20261209/opening-specialty/source-proof.json)
+
+### G2 新来源复核与首次实测（2026-12-09）
+
+负责人回复「通过」，回执绑定两份复核页、逐格标注、题册和冻结快照，沿用 12 月 9 日送审候选。 [负责人复核回执](../../backend/var/v1-g2-statement-proof-independent-20261209/owner-reviewed-pair/owner-review.json)
+
+久立特材专项开启侧 **0/10**，两侧均安全拒答。年报第 7 页用陈述句明确说明未因会计政策变更及会计差错更正等追溯调整或重述，现有取证只认该问项的「否」勾选。**20 次**首遍 HTTP 请求全部成功，新增模型调用为 0，专项的 Fact 和语料摘要一致。 [专项逐题结果](../../backend/var/v1-g2-statement-proof-independent-20261209/owner-reviewed-pair/opening/summary.json)
+
+主批原始判分 **17/198**。昭衍新药「期末现金及现金等价物余额」的 4 个标注位置误用了年度流量期间，其中 **1 道**进入本次对照。该题回答的金额、日期、时点类型和原件引用均匹配。保留冻结题册、原始判分和请求，另存参考期间勘误并按原响应复判。修正后开启侧 **18/198（9.09%）** 正确，未达到 **90%** 正确率和 **10 个百分点**净增门槛。其余 **180 道**安全拒答，其中索菲亚和长缆科技人民币见证 **120 道**，奥士康期间列证据 **60 道**。 [修正后逐题结果](../../backend/var/v1-g2-statement-proof-independent-20261209/owner-reviewed-pair/primary/summary-reference-corrected.json) · [原始判分](../../backend/var/v1-g2-statement-proof-independent-20261209/owner-reviewed-pair/primary/summary.json) · [参考期间勘误](../../backend/var/v1-g2-statement-proof-independent-20261209/owner-reviewed-pair/primary/reference-correction.json)
+
+主批回退关闭侧 **198/198** 道缺口安全退出，直答两侧均为 **280/280**，p95 分别为 **492 和 504 ms**。主批 **956 次**、两批合计 **976 次**首遍请求全部 HTTP 200，新增模型调用为 0，两份冻结快照的 Fact 和语料摘要一致。 [主批完整性回执](../../backend/var/v1-g2-statement-proof-independent-20261209/owner-reviewed-pair/primary/receipts/integrity.json)
+
+### G2 报表币种、期间和期初取证修复（2026-12-09）
+
+主表只印「元」时，人民币可由记账本位币与合并折算附注交叉证明。无直接折算声明时，需同时找到人民币入账政策、外币报表折算政策以及合并附注内可核算的外币折算行。有审计范围、报表附注引用且有同公司同年度附注封面时，也可按原件确认附注币种。折算舍入仅用于核对附注的币种证据，回答仍引用主表的原始金额格。 [原表扫描](../../backend/app/rag/native_statement.py) · [附注识别](../../backend/app/ingest/pdf_context.py)
+
+完整年度释义支持「本年度」的别名。仅由释义定位的「期初余额」需要未重述声明和当年期初调整不适用的披露。明确印当年 1 月 1 日的列可采用财务摘要的未重述陈述，并与当年合并所有者权益变动表的年末至期初对账交叉核验。期初调整适用、调整额非零、范围或年份冲突时安全退出。新增测试覆盖币种冲突、舍入、不同期初列写法、净额抵消的实际调整和跨页冲突。 [证据回归测试](../../backend/tests/test_fintrace_native_statement_audit.py)
+
+本轮离线逐格回读主批 **198/198**、期初专项 **10/10**，此前冻结的 **388/388** 格通过金额、页码和位置检查。另冻结了既有独立语料中与本轮及前两批发行人均不重合的 **18 份官方年报**，逐份扫描三张合并主表。**54 张表中 19 张**通过原表覆盖检查。其余 **35 张**的首个阻塞原因是表边界歧义 **9 张**、未检出可验证框线 **9 张**、图像与解析区间相交 **9 张**、边界间有未覆盖原文 **4 张**、期间证据不足 **2 张**、期初等价性未证明 **2 张**。这批结果衡量解析器覆盖，G2 的发布验收仍要求对冻结题册进行产品对照。 [本轮逐格回读](../../backend/var/v1-g2-statement-proof-independent-20261209/statement-proof-generalization-regression/local-current-original-cell-regression.json) · [旧题回归](../../backend/var/v1-g2-statement-proof-independent-20261209/statement-proof-generalization-regression/older-original-cell-regression.json) · [外部版式筛查](../../backend/var/v1-g2-statement-proof-independent-20261209/statement-proof-generalization-regression/unseen-layout-coverage-results.json)
+
+HTTP 工程回放沿用冻结请求。沿用昭衍新药期末现金的已核实期间勘误后，主批由 **18/198** 提升至 **198/198**，期初专项由 **0/10** 提升至 **10/10**。直答两侧均为 **280/280**，p95 分别为 **521 和 511 ms**。开能健康真实调整反例两侧均安全退出且未返回金额。**978 次**首遍请求均为 HTTP 200，新增模型调用为 0，数据库快照中的 Fact 与语料摘要一致。回放初始判分脚本对题目编号使用了不同分隔符，未应用已登记的期间勘误。按同一响应核对金额、原文位置和期间后单独保存复判结果，保留原始请求、响应和初始判分。相关测试 **549 项**通过，Ruff 和扫描器 mypy 通过。 [主批复判](../../backend/var/v1-g2-statement-proof-independent-20261209/statement-proof-generalization-regression/primary/summary-reference-corrected.json) · [期初专项](../../backend/var/v1-g2-statement-proof-independent-20261209/statement-proof-generalization-regression/opening/summary.json) · [调整反例](../../backend/var/v1-g2-statement-proof-independent-20261209/statement-proof-generalization-regression/adjusted-opening-regression.json) · [判分复核](../../backend/var/v1-g2-statement-proof-independent-20261209/statement-proof-generalization-regression/primary/reference-scoring-reconciliation.json)
+
+### G2 续页、版式复核及扫描年报支持（2026-12-09）
+
+续页通过连续页码、重复编制单位、日期及列头绑定，逐页核查表尾和签章。页眉图像必须与同一原件的页眉和图像相符，且离开表格区域。明确的本年末列可以独立回答，期初与上年末的等价性单独核验。目录页指向的整页扫描被记录为缺少可核验文字层的主表。 [原表扫描](../../backend/app/rag/native_statement.py)
+
+V1 已扩展到经核验的扫描及混合年报。RapidOCR 识别文本并保留原页坐标，使用扫描页的引用带 OCR 标记。生成回答需要再次核验同版扫描页的引文。中国建筑 **3 份官方年报**的 **9 个扫描主表首页**均得到了 OCR 文本，产生 **1,003 个文字块**，**9/9** 个主表标题引文在原件坐标复核通过。金额格和派生指标的入口继续要求结构化原格证据。 [扫描页实测](../../backend/var/v1-g2-layout-generalization-20261209/real-ocr-source-replay.json) · [V1 范围](../adr/0081-v1-release-support-profile.md)
+
+同一批 **54 张主表**的版式覆盖由 **19 张**提升至 **45 张**，其余 **9 张**为纯扫描主表。已覆盖主表中有 **1 张**仅核验本年末，比较列继续拒答。此前冻结的 **596/596** 道缺口逐格离线回读通过。开能健康的真实期初调整样本仍安全拒答上年末，当前年末保持可用。另一批 **15 份年报**的 **45 张主表**只覆盖 **11 张**。版式覆盖仍需扩展，独立发布验收保持待验状态。 [原版式复跑](../../backend/var/v1-g2-layout-generalization-20261209/layout-regression-final.json) · [旧题回查](../../backend/var/v1-g2-layout-generalization-20261209/original-cell-regression-final.json) · [额外来源筛查](../../backend/var/v1-g2-layout-generalization-20261209/additional-layout-screen-final.json)
+
+相关测试 **876 项**通过。改动文件 Ruff、原表扫描及 OCR 原文读取的 mypy、依赖锁离线检查通过。本节记录离线原件验证和应用测试，产品独立配对成绩沿用其原候选身份。
+
+### G2 分段框线与重述比较列（2026-12-09）
+
+带边框的主表可经过覆盖整行的分组标题拼接，间隔行须有原页背景和文字见证且无金额。外侧框线由 PDF 图形还原时，沿用已验证的内部分隔线和行边界，并核对每个原始词的位置。新增完整年度措辞、固定位置页码和带签署栏页面的核验。附注内的重述表须有物理列证据才能排除其报表名称。明确标为重述或经原表证实发生重述的比较列保留拒答，本期金额照原格核验。 [扫描实现](../../backend/app/rag/native_statement.py)
+
+同一组 **15 份年报的 45 张主表**，版式覆盖从 **11/45** 提高到 **45/45**。对每张表选取一个指标检查两期列，共 **83 格**从原件坐标重新读取得到同一金额，**6 道**明确重述的比较期请求和 **1 道**期初等价性未确认的请求未取得数值。另冻结 **4 家发行人、12 份**本轮未用于修规则的年报，覆盖 **24/36 张**主表，剩余 **12 张**涉及边界歧义、原文覆盖、网格或图像证据。该筛查仅衡量版式覆盖。 [同源复跑](../../backend/var/v1-g2-vector-layout-20261209/repaired-layout-cohort.json) · [额外来源筛查](../../backend/var/v1-g2-vector-layout-20261209/fresh-layout-probe.json)
+
+### G2 原格引用、注释边界与回退耗时（2026-12-09）
+
+针对跨行字体框，扫描器在原表行内收紧引用区域，并用每页一次的字符坐标提取复核目标金额和科目。国投电力 2025 年资产总计此前在产品原表函数达到 **8 秒**预算后拒答，本轮同路径冷启动在 **3,412 ms** 完成。**12 道**真实请求的产品回退函数实测中，**9 道**返回可回查金额，**3 道**涉及真实重述的比较期且安全拒答。最慢 **3,440 ms**。本次用同版 PDF 和本地原件加载器调用应用函数，完整 HTTP 和数据库配对仍待验。 [应用路径回执](../../backend/var/v1-g2-native-publish-20261209/production-fallback-probe.json)
+
+识别主表中只改变科目与附注分隔位置的列头，金额列沿用同一物理边界。把带原格证据的重述附注以及明确标识的多年摘要从主表标题候选中排除。前次留出的 **36 张主表**现转为工程回归，覆盖由 **24/36** 提升至 **27/36**。仍未覆盖的 **9 张**均为同一发行人跨年度的无完整框线主表，涉及多行期间列、局部栅格线及较长的续页。 [逐表复跑](../../backend/var/v1-g2-native-publish-20261209/fresh-layout-probe.json)
+
+同候选的 **596/596** 道旧题通过原格金额、页码与位置复核，真实调整期初反例安全拒答。另登记 **4 家发行人的 12 份年报**做本轮额外版式筛查，覆盖 **22/36 张**主表。未覆盖包括期间证据 **7 张**、原文与网格或边界不一致 **5 张**、人民币见证 **2 张**。相关测试 **566 项**、Ruff 和扫描器 mypy 通过。 [旧题回归](../../backend/var/v1-g2-native-publish-20261209/old-original-cells.json) · [额外来源筛查](../../backend/var/v1-g2-native-publish-20261209/additional-source-screen.json)
+
+### G2 跨页会计政策、人民币见证与附表边界（2026-12-09）
+
+会计期间附注明确要求合并报表统一采用母公司期间时，以封面年度、会计政策和合并程序共同绑定表头。裸「元」由记账本位币、外币折算政策及可复算的人民币折算表共同确认。按原字形处理跨栏的科目和附注号，识别换行的同一控制说明，并通过勾选、双日期及「调整数」列识别跨页期初调整附表。
+
+上轮 **12 份年报**转入开发回归，主表覆盖由 **22/36** 提升到 **36/36**。其中 **71 个**样本金额通过原件坐标回查，**1 个**期初比较期因等价性证据不足安全拒答。旧题 **596/596** 通过原格金额、页码和位置核验，真实调整期初反例继续安全拒答。定向测试 **520 项**、Ruff 和 3 个变更模块的 mypy 通过。 [同源逐表回放](../../backend/var/v1-g2-annual-policy-20261209/repaired-additional-sources.json) · [旧题回归](../../backend/var/v1-g2-annual-policy-20261209/old-original-cells.json)
+
+另选本轮未参与规则调整的 **5 家发行人、15 份年报**筛查版式，**36/45 张**取得原表覆盖，**9 张**为整页扫描主表。此前的无完整框线样本集仍为 **27/36 张**。本地原件加载器调用应用回退函数，**9 道**返回可回查金额、**2 道**安全拒答，最慢 **5,007 ms**。本候选的完整 HTTP 与数据库发布对照待验。 [额外来源筛查](../../backend/var/v1-g2-annual-policy-20261209/fresh-layout-probe.json) · [此前版式复跑](../../backend/var/v1-g2-annual-policy-20261209/prior-fresh-layout-regression.json) · [应用回执](../../backend/var/v1-g2-annual-policy-20261209/production-fallback-probe.json)
+
+用中国建筑 2025 年报的 **3 张纯扫描主表首页**调用摄取 OCR 和引用核验。共识别 **340 行**，**3/3** 个表标题从原页同一坐标复读通过，**3/3** 个 OCR 金额反例拒绝作为精确金额引用。 [扫描原件回执](../../backend/var/v1-g2-annual-policy-20261209/ocr-source-probe.json)
+
+### G2 无完整框线主表与续页金额列（2026-12-09）
+
+用原页期间列、成对小计线和金额右边缘定位两期列。各续页重新核验表名、期间、币种、页码和行归属，支持列位置换页后移动。行间细条图像可作为表线，遮挡文字的图像继续触发拒答。没有科目名的小计须与前一行或上一组的两期金额分别核对，仅保留来源位置。人民币「元、千元、百万元」按原件声明换算。
+
+原有中国神华 **9 张**缺口全部覆盖，**13 格**从原件位置回读通过，**5 个**已重述比较期未给出金额。原版式批次从 **27/36** 提高到 **36/36**，旧题 **596/596** 道通过原件金额、页码及位置复核。用迈瑞医疗和中兴通讯的 **6 份**额外年报参与不同版式的验证，覆盖 **9/18 张**，其中两家 2025 年报的三类合并主表均通过，余下 **9 张**为中兴通讯早期年报。 [逐表回放](../../backend/var/v1-g2-borderless-20261209/prior-fresh-layout-regression.json) · [旧题回归](../../backend/var/v1-g2-borderless-20261209/old-original-cells.json) · [跨发行人开发回归](../../backend/var/v1-g2-borderless-20261209/other-development-issuers.json)
+
+应用原表回退用同版 PDF 和本地原件加载器实测 **20 道**请求。**16 道**返回预期金额并通过引用复核，**4 道**已重述比较期安全拒答，最慢 **3,631 ms**。**525 项**定向测试通过，Ruff 和改动模块 mypy 通过。发布数据库本轮无法连接，完整 HTTP 配对待验。 [应用路径回执](../../backend/var/v1-g2-borderless-20261209/production-fallback-probe.json)
+
+预登记的海螺水泥 **3 份**年报为有横纵分隔线的版式，**0/9 张**覆盖。2025 年三个主表的首页均可检出四列网格并通过原字核对。整表首个阻塞为资产负债表的页末附注声明，以及利润表和现金流量表的年度表题与年份列头绑定。这批保持原分母，记录为未通过。 [留出版式筛查](../../backend/var/v1-g2-borderless-20261209/holdout-layout-probe.json)
+
+### G2 有框线续页、会计年度与附注收口（2026-12-09）
+
+有框线主表以年度表题、封面和会计期间附注确认「年份」列的完整期间，并重新校验每页的发行人、表题、币种、列头及页码。页末附注和签名区仅按原件位置与完整印刷结构识别。中兴通讯早期年报新增了带「经审计」列头、审计报告页上的重复表题、可复算的空白分项小计，以及签署人位于附注声明之后等真实回归。
+
+原先遗漏的海螺水泥和中兴通讯早期年报各 **9/9 张**通过原件位置复查。应用原表回退测得 **11 道**金额与引用通过、**3 道**已重述比较期安全拒答。**529 项**定向测试通过，**596/596** 道旧题通过原件回读。评估数据库本轮无法连接，完整 HTTP 与数据库配对待验。 [有框线样本](../../backend/var/v1-g2-ruled-continuation-20261209/repaired-ruled-layouts.json) · [早期年报回放](../../backend/var/v1-g2-ruled-continuation-20261209/repaired-early-reports.json) · [应用回执](../../backend/var/v1-g2-ruled-continuation-20261209/production-fallback-probe.json)
+
+首轮留出筛查发现药明康德 **6 张**主表的双语署名及相邻附注收口问题。完整三岗位签署行仅在确认主表终行后、靠近终行或已识别附注时排除。转入开发回归后 **6/6 张**通过，海螺水泥和中兴通讯前述 **18/18 张**在同候选保持覆盖。应用回退复测 **20 道**，**17 道**金额及引用通过，**3 道**重述拒答，最慢 **4,009 ms**。同候选 **596/596 道**旧题完成原件回读，**530 项**定向测试、Ruff 和扫描器 mypy 通过。 [双语签署回归](../../backend/var/v1-g2-ruled-signoff-20261209/repaired-bilingual-signoffs.json) · [应用路径回执](../../backend/var/v1-g2-ruled-signoff-20261209/production-fallback-probe.json) · [旧题回执](../../backend/var/v1-g2-ruled-signoff-20261209/old-original-cells.json)
+
+最新留出筛查包含 **4 家发行人、8 份年报**，覆盖 **12/24 张**主表。其余 **7 张**的主表边界仍待确认，**5 张**缺少人民币见证。此批在冻结后筛查，结果用于定位后续版式覆盖缺口。 [留出样本回执](../../backend/var/v1-g2-ruled-signoff-20261209/holdout-layout-probe.json)
+
+### G2 人民币见证、审计目录与扫描主表定位（2026-12-09）
+
+人民币见证由会计政策中明确披露的记账本位币及报表币种，与合并附注中可复算的外币折算格共同确认。会计政策影响附表的表名从主表候选中排除，只有比较期间调整附表触发重述限制。原候选留出的 **24 张**主表回放后 **20 张**能够核验原格，较前版增加 **8 张**。
+
+使用审计页页码把目录的印刷页码映射到 PDF 实际页，并按显示方向确认整页扫描图。紫金矿业 **4 张**扫描页经 OCR 提取 **368 行**，**4/4 个**表标题从原页坐标回读通过，**4/4 个**仅靠 OCR 的精确金额引用被拒绝。 [原留出批回放](../../backend/var/v1-g2-indexed-raster-final-20261209/currency-boundary-development.json) · [扫描文本回执](../../backend/var/v1-g2-indexed-raster-currency-20261209/ocr-source-probe.json)
+
+首轮额外筛查覆盖 **17/18 张**主表。长江电力 2023 年报的期初调整小节标题跨行，原扫描器将附表标题视作第二张合并资产负债表。修复按相邻原文、适用勾选、调整说明和带日期的四列网格共同识别附表。 [首轮额外筛查](../../backend/var/v1-g2-indexed-raster-currency-20261209/holdout-layout-probe.json) · [期初附表回归](../../backend/var/v1-g2-indexed-raster-final-20261209/opening-schedule-regression.json)
+
+长江电力的 2022 年末资产总计复核到主表第 **89 页**。附表第 **145 页**的 2023 年初资产总计较上年末增加 **161,978,979.77 元**。最终候选的额外留出批次覆盖 **18/18 张**主表，既有扫描版式回归仍为 **36 张**原表覆盖、**9 张**识别为扫描。应用回退实测 **15 道**，**10 道**金额与引用通过，**1 道**重述请求和 **4 道**扫描金额请求安全退出，最慢 **7,094 ms**。同候选 **596/596 道**旧题通过原件回读，**541 项**定向测试、Ruff 和扫描器 mypy 通过。发布评估库仍无法连接，完整 HTTP 配对待验。 [额外留出筛查](../../backend/var/v1-g2-indexed-raster-final-20261209/holdout-layout-probe.json) · [应用回执](../../backend/var/v1-g2-indexed-raster-final-20261209/production-fallback-probe.json) · [旧题回执](../../backend/var/v1-g2-indexed-raster-final-20261209/old-original-cells.json)
+
+### G2 隔离 PostgreSQL 与完整 HTTP 工程回放（2026-12-09）
+
+在本地新建隔离数据库，迁移到 `20261202_1910_memory_episode`。从四份已复核的官方年报重新摄取，按入库原件、版本与现有 Fact 复核题目资格。每份报告、每类主表和每个比较期在合格缺口中按原顺序取至多两题，保留全部同版、同金额格的直答对照。冻结题册含 **28 道**自然缺口，覆盖资产负债表、利润表和现金流量表，以及 **40 道**直答对照。 [来源登记](../../backend/var/v1-g2-local-http-replay-20261209/source-registration.json) · [题目资格](../../backend/var/v1-g2-local-http-replay-20261209/receipts/qualification.json)
+
+实际 `/api/v1/answers` 对照共 **136 次**首遍请求，全部 HTTP 200。原表回退开启后 **28/28** 道缺口通过金额、期间、币种及原件引用核验，关闭侧 **28/28** 道安全退出且未输出金额。直答两侧均为 **40/40**，p95 分别为 **164 ms** 和 **122 ms**，开启侧缺口请求 p95 为 **3,398 ms**。全程 **0 次**新增模型调用，前后 **318 条** Fact 及语料摘要一致。相关评估工具测试 **34 项**通过。 [逐题配对](../../backend/var/v1-g2-local-http-replay-20261209/receipts/paired.json) · [完整性回执](../../backend/var/v1-g2-local-http-replay-20261209/receipts/integrity.json)
+
+隔离库备份恢复到临时验证库后，迁移版本、语料、Fact 摘要和模型调用计数全部一致。本轮沿用已复核年报衡量工程回归，发布验收继续使用未参与修复的来源、经负责人复核后冻结的题册及安全负例。 [备份恢复验证](../../backend/var/v1-g2-local-http-replay-20261209/restore-verification.json)
+
+### G2 发布候选独立复核材料（2026-12-09）
+
+沿用完整 HTTP 工程回归的源码、配置和依赖，先冻结候选，再按预登记顺序选取 **8 家发行人、16 份** 2024 和 2025 年官方完整年报，覆盖制造业、采矿业及商务服务业。仓库及本地评估登记未发现这些发行人此前参与修复或调参，私有曝光待负责人复核。原件核对确认 **638 个金额格**和 **2 个空白格**，其中派克新材 2024 年报的负债及权益总计补录了跨页科目名。 [原件复核页](../../backend/var/v1-g2-release-review-20261209/review.html) · [逐格标注](../../backend/var/v1-g2-release-review-20261209/annotation-final.json)
+
+独立隔离库正常摄取 16 份年报，读取到 **2,634 条活跃 Fact**。初选每组一题得到 5 道自然缺口，发送产品请求前把符合资格的 **17 道**全部纳入，另保留 **72 道**同版直答对照和 **2 道**真实安全反例。实际请求解析与只读 Fact 资格全部通过。产品问答和模型调用均为 **0**。本批 48 张主表与备用来源 36 张主表均未确认真实同值异格，该类反例仍待补。 [资格回执](../../backend/var/v1-g2-release-review-20261209/qualification-readonly.json) · [安全反例与题册](../../backend/var/v1-g2-release-review-20261209/inputs/questions.json) · [备用来源搜索](../../backend/var/v1-g2-release-review-20261209/reserve-same-value-search.json)
+
+### G2 发布候选经复核后的首次配对（2026-12-09）
+
+负责人回复「通过」，已将复核回执绑定到原件、标注、冻结候选和 **91 道**题的请求摘要。沿用已复核请求，原表回退开启后 **17/17 道**自然缺口通过金额、期间、币种和原件引用核验，关闭侧 **17/17 道**安全退出。两侧直答均为 **72/72**，p95 分别为 **262 ms** 和 **249 ms**。空白金额格及授权年报不覆盖所问年度两类反例，两侧均安全退出且未输出金额。 [负责人复核回执](../../backend/var/v1-g2-release-review-20261209/owner-reviewed-first-pass/owner-review.json) · [首次逐题配对](../../backend/var/v1-g2-release-review-20261209/owner-reviewed-first-pass/paired.json)
+
+**182 次**首遍 HTTP 请求全部返回 200，模型调用增加 **0 次**，前后 **2,634 条** Fact 和语料摘要一致。本批回退配对达到已测门槛。采集使用工程入口记录，经复核的输入保持冻结，正式回退放行仍待验证真实的同版、同指标、同期间同值异格反例。 [完整性回执](../../backend/var/v1-g2-release-review-20261209/owner-reviewed-first-pass/receipts/integrity.json)

@@ -8,7 +8,7 @@ from app.facts.metric_dict import normalize_label
 from app.facts.models import MetricDef
 from app.facts.source_semantics import source_metric_contexts
 from app.ingest.models import Extractor, StatementKind, TableData
-from app.ingest.normalize import is_blank, parse_number
+from app.ingest.normalize import CN_INDEXED_NOTE_REFERENCE, is_blank, parse_number
 from app.ingest.periods import source_column_roles
 
 _PDF = frozenset({Extractor.PDF_LINES, Extractor.PDF_TEXT})
@@ -196,7 +196,12 @@ def pdf_row_error(
             col < first_value_column
             and any(
                 pattern.fullmatch(re.sub(r"\s+", "", cell))
-                for pattern in (_CN_NOTE_NUMBER, _CN_NOTE_PARENTHESIZED, _CN_NUMBERED_NOTE_SUBITEM)
+                for pattern in (
+                    _CN_NOTE_NUMBER,
+                    _CN_NOTE_PARENTHESIZED,
+                    _CN_NUMBERED_NOTE_SUBITEM,
+                    CN_INDEXED_NOTE_REFERENCE,
+                )
             )
             and source_column_roles(table).get(str(col)) == "note_reference"
         ):

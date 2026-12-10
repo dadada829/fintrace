@@ -823,6 +823,7 @@ async def run_evidence_retrieval(
             "document_ids": [str(doc) for doc in statement_recheck.document_ids],
             "examined_rows": statement_recheck.examined_rows,
             "qualified_rows": statement_recheck.qualified_rows,
+            "clipped_rows": statement_recheck.clipped_rows,
             "incomplete_reason": statement_recheck.incomplete_reason,
         }
     if deps.official_references is not None:

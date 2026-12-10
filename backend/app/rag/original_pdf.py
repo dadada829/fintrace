@@ -17,6 +17,12 @@ from app.ingest.normalize import (
     detect_unit_scale,
     normalize_text,
 )
+from app.ingest.pdf_context import (
+    CurrencyNote,
+    paired_pdf_currencies,
+    pdf_currency_notes,
+    pdf_unit_glossary,
+)
 from app.rag.original_source import require_source_digest
 
 _DOLLAR = r"(?:U\.?S\.?\s+dollars?|United States dollars?|USD)"
@@ -57,6 +63,8 @@ class ASharePresentation:
     scale: tuple[int, OriginalPdfRegion] | None
     report_period: tuple[str, OriginalPdfRegion] | None
     calendar: OriginalPdfRegion | None
+    glossary_currency: OriginalPdfRegion | None = None
+    currency_support: tuple[OriginalPdfRegion, ...] = ()
 
 
 def read_pdf_boxes(
@@ -91,6 +99,41 @@ def read_pdf_boxes(
                 pieces.append("\n".join(" ".join(words) for words in lines.values()).strip())
             else:
                 pieces.append(page.get_textbox(region).strip())
+    return tuple(pieces)
+
+
+@lru_cache(maxsize=4)
+def read_ocr_pdf_boxes(
+    data: bytes,
+    *,
+    source_sha256: str,
+    locations: tuple[tuple[int, tuple[float, float, float, float]], ...],
+) -> tuple[str, ...]:
+    """Read cited OCR text lines again from the digest-bound scan and their original boxes."""
+    from app.ingest.ocr import is_scan_page, recognize_page
+
+    require_source_digest(data, source_sha256)
+    recognized: dict[int, list[tuple[tuple[float, float, float, float], str]]] = {}
+    with pymupdf.open(stream=data, filetype="pdf") as pdf:
+        for page_no in dict.fromkeys(number for number, _ in locations):
+            if not 1 <= page_no <= len(pdf):
+                raise ValueError("original_source_locator_invalid")
+            page = pdf[page_no - 1]
+            recognized[page_no] = []
+            if not is_scan_page(page, page.get_text()):
+                continue
+            lines = recognize_page(page, page_no=page_no, start_order=0, minimum_confidence=0.85)
+            recognized[page_no] = [
+                ((box.x0, box.y0, box.x1, box.y1), line.text)
+                for line in lines.blocks if (box := line.bbox) is not None
+            ]
+    pieces = []
+    for page_no, bbox in locations:
+        candidates = [
+            quote for position, quote in recognized[page_no]
+            if all(abs(a - b) <= 1 for a, b in zip(position, bbox, strict=True))
+        ]
+        pieces.append(candidates[0] if len(candidates) == 1 else "")
     return tuple(pieces)
 
 
@@ -203,12 +246,24 @@ def read_pdf_a_share_presentation(data: bytes, *, source_sha256: str) -> AShareP
     """Read report-wide CNY, scale and calendar declarations in the native PDF."""
     require_source_digest(data, source_sha256)
     proof = None
+    glossary = None
+    currency_notes: list[CurrencyNote] = []
+    currency_support: tuple[OriginalPdfRegion, ...] = ()
     scales: dict[int, OriginalPdfRegion] = {}
     periods: dict[str, OriginalPdfRegion] = {}
     calendars: dict[tuple[str, ...], OriginalPdfRegion] = {}
     with pymupdf.open(stream=data, filetype="pdf") as pdf:
         for page_no, page in enumerate(pdf, 1):
-            for block in page.get_text("blocks"):
+            blocks = page.get_text("blocks")
+            text = "\n".join(block[4] for block in blocks if block[6] == 0)
+            currency_notes.extend(pdf_currency_notes(page, text))
+            if page_no <= 10 and "释义" in text and "万元" in text:
+                for box, quote, cny in pdf_unit_glossary(page):
+                    if not cny:
+                        return None
+                    if glossary is None:
+                        glossary = OriginalPdfRegion(page_no, box, quote, "currency")
+            for block in blocks:
                 if block[6] != 0:
                     continue
                 quote = block[4].strip()
@@ -235,9 +290,23 @@ def read_pdf_a_share_presentation(data: bytes, *, source_sha256: str) -> AShareP
                     calendars.setdefault(
                         dates, OriginalPdfRegion(page_no, tuple(block[:4]), quote, "calendar")
                     )
+    paired = paired_pdf_currencies(currency_notes)
+    if paired.keys() - {"CNY"}:
+        return None
+    if proof is None and "CNY" in paired:
+        declaration, functional = (
+            OriginalPdfRegion(
+                note.page_no, (note.bbox.x0, note.bbox.y0, note.bbox.x1, note.bbox.y1),
+                note.text, "currency",
+            )
+            for note in paired["CNY"]
+        )
+        proof, currency_support = declaration, (functional,)
     return ASharePresentation(
         currency=proof,
         scale=next(iter(scales.items())) if len(scales) == 1 else None,
         report_period=next(iter(periods.items())) if len(periods) == 1 else None,
         calendar=calendars.get(("1", "1", "12", "31")) if len(calendars) == 1 else None,
+        glossary_currency=glossary,
+        currency_support=currency_support,
     )

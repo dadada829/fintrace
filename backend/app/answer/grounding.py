@@ -2,6 +2,7 @@
 
 import json
 import re
+from asyncio import to_thread
 from collections import defaultdict
 from typing import Any
 from uuid import UUID
@@ -11,7 +12,7 @@ from app.api.product_quotes import QuoteDecision, _matches_witness, coverage_quo
 from app.api.schemas.retrieve import EvidenceBundleModel
 from app.ingest.normalize import parse_number
 from app.rag.hydration import OriginalSourceLoader, normalize_quote, quote_hash
-from app.rag.original_pdf import read_pdf_boxes
+from app.rag.original_pdf import read_ocr_pdf_boxes, read_pdf_boxes
 
 
 class GroundingUnavailableError(ValueError):
@@ -38,7 +39,9 @@ def _same_pdf_text(expected: str, actual: str) -> bool:
     )
 
 
-def check_pdf_citations(raw: bytes, source_sha256: str, citations: list[dict[str, Any]]) -> bool:
+def check_pdf_citations(
+    raw: bytes, source_sha256: str, citations: list[dict[str, Any]], *, allow_ocr: bool = False
+) -> bool:
     """Read the exact physical locations, retaining the complete surrounding wording."""
     locations = []
     for citation in citations:
@@ -62,17 +65,39 @@ def check_pdf_citations(raw: bytes, source_sha256: str, citations: list[dict[str
         native = "\n".join(blocks)
         actual = normalize_quote(native)
         if (
-            not all(blocks)
-            or expected != citation["quote_normalized"]
+            expected != citation["quote_normalized"]
             or quote_hash(expected) != citation["quote_hash"]
         ):
             return False
+        locators = citation["locators"]
+        if not all(blocks):
+            if (
+                not allow_ocr or parse_number(expected) is not None
+                or any(
+                    loc.get(key) is not None
+                    for loc in locators for key in ("table_ordinal", "row_idx", "col_idx")
+                )
+            ):
+                return False
+            missing = [index for index, block in enumerate(blocks) if not block]
+            try:
+                reread = read_ocr_pdf_boxes(
+                    raw, source_sha256=source_sha256,
+                    locations=tuple(locations[origin + index] for index in missing),
+                )
+            except (ValueError, RuntimeError):
+                return False
+            for index, text in zip(missing, reread, strict=True):
+                blocks[index] = text
+            if not all(blocks):
+                return False
+            native = "\n".join(blocks)
+            actual = normalize_quote(native)
         if _same_pdf_text(expected, actual):
             continue
         without_bullets = _NATIVE_LIST_BULLET.sub("", native)
         if without_bullets != native and _same_pdf_text(expected, normalize_quote(without_bullets)):
             continue
-        locators = citation["locators"]
         if (
             len(locators) != 1
             or locators[0].get("col_idx") is None
@@ -95,7 +120,9 @@ async def verify_native_citations(
         by_document[UUID(citation["doc_id"]), citation["document_hash"]].append(citation)
     for (doc_id, sha256), entries in by_document.items():
         raw = await loader(doc_id, sha256)
-        if raw is None or not check_pdf_citations(raw, sha256, entries):
+        if raw is None or not await to_thread(
+            check_pdf_citations, raw, sha256, entries, allow_ocr=True,
+        ):
             return False
     return bool(by_document)
 

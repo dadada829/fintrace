@@ -37,7 +37,7 @@ def test_complete_chinese_note_reference_is_not_a_label_fragment(note, accepted)
     assert table.grid[1][1] == note
 
 
-@pytest.mark.parametrize("note", ["36、", "( 五) 44"])
+@pytest.mark.parametrize("note", ["36、", "( 五) 44", "附注七、61", "附注七、1061"])
 @pytest.mark.parametrize("heading,accepted", [("附注 七", True), ("项目说明", False)])
 def test_numbered_note_needs_a_proven_note_column(note, heading, accepted):
     table = TableData(
@@ -52,6 +52,24 @@ def test_numbered_note_needs_a_proven_note_column(note, heading, accepted):
         currency="CNY",
     )
     assert bool(extract_table(table, scope=Scope.CONSOLIDATED).candidates) is accepted
+
+
+def test_numbered_note_in_a_value_column_is_not_ignored():
+    table = TableData(
+        grid=[
+            ["项目", "附注", "2024年度", "2023年度"],
+            ["营业收入", "附注七、61", "附注七、62", "90"],
+        ],
+        title="合并利润表",
+        extractor=Extractor.PDF_LINES,
+        statement_kind=StatementKind.INCOME_STATEMENT,
+        quality=ExtractQuality(numeric_ratio=0.3),
+        header_rows=1,
+        unit="元",
+        scale=1,
+        currency="CNY",
+    )
+    assert not extract_table(table, scope=Scope.CONSOLIDATED).candidates
 
 
 def pdf_table(label: str, *, tail: str = "") -> TableData:

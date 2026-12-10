@@ -18,16 +18,22 @@ from app.facts.models import PeriodPrecision, PeriodType, Scope
 from app.facts.official_reference import OfficialReferenceManifest
 from app.ingest.html_authority import layout_heading_text
 from app.ingest.models import Extractor, StatementKind
+from app.ingest.normalize import parse_number
 from app.ingest.statements import chinese_scoped_statement_title, consolidated_statement_heading
 from app.rag.evaluation import (
+    EvidenceItem,
     StatementRecheck,
+    _cell_locator_str,
     comparable_unit,
     qualify_table_item,
     within_rounding_tolerance,
 )
 from app.rag.hydration import (
+    HydratedFact,
+    HydratedTable,
     HydrationContext,
     HydrationFailure,
+    HydrationSnapshot,
     OriginalSourceLoader,
     SourceFragment,
     SourceLocator,
@@ -49,6 +55,68 @@ _LAYOUT_KINDS = {
     "balance": StatementKind.BALANCE_SHEET,
     "cash_flow": StatementKind.CASH_FLOW,
 }
+
+
+def _clipped_copy_of_fact(
+    row: HydratedTable,
+    answer: EvidenceItem,
+    dependency: HydratedFact,
+    snapshot: HydrationSnapshot,
+) -> bool:
+    """Prove that a conflicting PDF amount is a cut-off copy of the same Fact cell."""
+    origin = dependency.fragment
+    if row.fragment.report_version != origin.report_version:
+        return False
+    cells = row.statement_cells if row.statement_cells is not None else row.numeric_cells
+    cell = next(
+        (
+            cell
+            for cell in cells
+            if cell.locator.table_ordinal is not None
+            and cell.locator.row_idx is not None
+            and cell.locator.col_idx is not None
+            and _cell_locator_str(cell) == answer.numeric_cell_locator
+        ),
+        None,
+    )
+    if cell is None or cell.locator.page_no is None or not cell.locator.bbox or not cell.raw_text:
+        return False
+    page = cell.locator.page_no
+    left, top, right, bottom = cell.locator.bbox
+    words = [
+        region
+        for region in snapshot.original_pages.get((origin.doc_id, page), ())
+        if region.kind == "word"
+        and region.bbox[0] < right
+        and region.bbox[2] > left
+        and top <= (region.bbox[1] + region.bbox[3]) / 2 < bottom
+        and parse_number(region.quote) is not None
+    ]
+    if len(words) != 1:
+        return False
+    (word,) = words
+    whole = normalize_quote(word.quote)
+    clipped = normalize_quote(cell.raw_text)
+    value = parse_number(whole)
+    x0, y0, x1, y1 = word.bbox
+    return (
+        x0 < left - 0.5
+        and x1 <= right + 0.5
+        and value is not None
+        and answer.scale is not None
+        and value * answer.scale == dependency.fact.scaled_value
+        and parse_number(clipped) == cell.value
+        and whole == origin.quote_normalized
+        and whole != clipped
+        and whole.endswith(clipped)
+        and any(
+            locator.page_no == page
+            and locator.bbox is not None
+            and locator.bbox[0] <= x0 < x1 <= locator.bbox[2]
+            and locator.bbox[1] <= (y0 + y1) / 2 < locator.bbox[3]
+            for locator in origin.locators
+        )
+    )
 
 
 async def _adjacent_statement_headings(
@@ -148,7 +216,7 @@ async def recheck_statement_rows(
         return None
     allowed = parsed.constraints.allowed_doc_ids
     documents = {item.fact.doc_id for item in dependencies if item.fact.doc_id in allowed}
-    examined = qualified = 0
+    examined = qualified = clipped_rows = 0
     conflicts = []
     incomplete = None
     candidates_by_metric: dict[tuple[UUID, str, str | None], set[UUID]] = {}
@@ -339,9 +407,17 @@ async def recheck_statement_rows(
                     value = table.scaled_value
                     if value is None:
                         continue
+                    disagrees = not within_rounding_tolerance(value, fact.scaled_value)
+                    if (
+                        disagrees
+                        and scoped_pdf
+                        and _clipped_copy_of_fact(row, table, dependency, snapshot)
+                    ):
+                        clipped_rows += 1
+                        continue
                     pending_variants.discard(table.source_fragments[0].doc_id)
                     qualified += 1
-                    if not within_rounding_tolerance(value, fact.scaled_value):
+                    if disagrees:
                         conflicts.append(
                             replace(
                                 table,
@@ -357,5 +433,5 @@ async def recheck_statement_rows(
     except TimeoutError:
         incomplete = "同版报表的冲突复核超过请求截止时间"
     return StatementRecheck(
-        tuple(sorted(documents)), examined, qualified, tuple(conflicts), incomplete
+        tuple(sorted(documents)), examined, qualified, tuple(conflicts), incomplete, clipped_rows
     )

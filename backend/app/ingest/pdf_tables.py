@@ -43,6 +43,13 @@ from app.ingest.normalize import (
     normalize_text,
     parse_number,
 )
+from app.ingest.ocr import is_scan_page, recognize_page
+from app.ingest.pdf_context import (
+    CurrencyNote,
+    paired_pdf_currencies,
+    pdf_currency_notes,
+    pdf_unit_glossary,
+)
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.ingest")
@@ -172,6 +179,8 @@ def extract_pages(
     pymupdf = _import_pymupdf()
     result = ParseResult(source_kind=SourceKind.NATIVE_PDF, extractor=Extractor.PDF_LINES)
     report_currencies: set[str] = set()
+    glossary_cny: set[bool] = set()
+    currency_notes: list[CurrencyNote] = []
     report_periods: dict[str, dict[str, str | int]] = {}
     accounting_years: dict[tuple[int, ...], dict[str, str | int]] = {}
     current_authority = "unknown"
@@ -191,7 +200,10 @@ def extract_pages(
             # from the front matter. Only plain text is read on skipped pages.
             raw_text = page.get_text()
             report_currencies.update(detect_report_currencies(raw_text))
+            currency_notes.extend(pdf_currency_notes(page, raw_text))
             if page_index < 10:
+                if "释义" in raw_text and "万元" in raw_text:
+                    glossary_cny.update(cny for _, _, cny in pdf_unit_glossary(page))
                 for match in CN_ANNUAL_REPORT_PERIOD.finditer(raw_text):
                     year = match["year"]
                     report_periods[year] = {
@@ -215,8 +227,7 @@ def extract_pages(
                         current_authority = authority
                 continue
             page_no = page_index + 1
-            if not raw_text.strip() and page.get_images() and ocr_enabled:
-                from app.ingest.ocr import recognize_page
+            if ocr_enabled and is_scan_page(page, raw_text):
 
                 recognized = recognize_page(page, page_no=page_no, start_order=len(result.blocks))
                 if recognized.blocks:
@@ -331,7 +342,13 @@ def extract_pages(
         for table in result.tables:
             table.quality.extraction_parameters.update(annual_context)
 
-    if len(report_currencies) == 1:
+    report_currencies.update(paired_pdf_currencies(currency_notes))
+    if glossary_cny == {True}:
+        report_currencies.add("CNY")
+    conflicting_currency = (
+        len(report_currencies) > 1 or "unknown" in report_currencies or False in glossary_cny
+    )
+    if report_currencies and not conflicting_currency:
         report_currency = next(iter(report_currencies))
         for table in result.tables:
             explicit = {
@@ -355,7 +372,7 @@ def extract_pages(
         result.warnings.append(
             f"PDF 报告级币种声明明确为 {report_currency}；已用于无明确表内币种的表"
         )
-    elif len(report_currencies) > 1:
+    elif conflicting_currency:
         result.warnings.append("PDF 报告级币种声明冲突；未为缺币种表补充报告币种")
 
     if not result.tables:

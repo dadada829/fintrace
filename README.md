@@ -65,7 +65,9 @@ python scripts/p7_same_origin_proxy.py --listen 127.0.0.1:3002 --frontend 127.0.
 
 ## 适用范围
 
-项目处于**开发预览**。当前产品主线是 **中国内地 A 股非金融上市公司的中文官方 PDF 年报**，以自然年度、人民币和合并口径为主，所需页面应具有可用文本层。季度、跨市场和扫描件处理属于实验范围。 [产品范围](docs/adr/0081-v1-release-support-profile.md) · [验收协议](docs/evaluation/fintrace-v1-acceptance.md)
+项目处于**开发预览**。当前产品主线是 **中国内地 A 股非金融上市公司的中文官方 PDF 年报**，以自然年度、人民币和合并口径为主。扫描页支持 OCR 提取、检索和原页引用。精确金额需要可核验的财务表格单元格。季度和跨市场仍为实验范围。 [产品范围](docs/adr/0081-v1-release-support-profile.md) · [验收协议](docs/evaluation/fintrace-v1-acceptance.md)
+
+`python scripts/dev.py install` 会安装扫描识别依赖。单独配置后端时，可在 `backend` 目录执行 `uv sync --frozen --extra ocr`。OCR 来源会在引用中标明，可打开同版 PDF 核对原页。
 
 ## 参与贡献
 
