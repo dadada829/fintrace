@@ -145,3 +145,9 @@ python scripts/fintrace_v1_g3_readiness.py --manifest frozen.json --handoff hand
 正式判分给消融命令追加 `--supplement-readiness readiness.json`。判分会重新读取准入回执引用的签收及各项输入，复核它们的摘要，并比对本次使用的关闭侧索引和资格结果。完整回答和安全退出须带绑定响应摘要的独立评审。工程判分可省略准入参数，输出以 `evaluation_mode: engineering` 标识。
 
 保留已签收的关闭侧采集目录。隔离工程采集器可以用 `--enabled-only --qualification-manifest frozen.json --ablation gap_retrieval_enabled` 单独采集开启侧。配对时将关闭侧目录传给 `--supplement-capture`，将开启侧目录传给 `--supplement-enabled-capture`。双侧同目录归档也可继续使用。
+
+### 同报告收入政策复核题（2026-12-08）
+
+从已登记的原件池整理 **10 家、15 道**同报告披露题。按相同版本的 PDF 逐题回读合并营业收入金额格、时点确认条件及可变对价或重大融资成分的计量条件，复算原件摘要并核对 **30 处**披露位置。另 19 份在币种证据或完整披露条件上待补。按项目负责人指定分工，题单待负责人复核。已登记原件可答性，首轮候选缺口和实际补证收益待运行，产品问答请求为 0。 [逐题复核](../../backend/var/v1-g3-owner-review-20261208/review.md) · [标注和原格坐标](../../backend/var/v1-g3-owner-review-20261208/disclosure-draft.json)
+
+项目负责人回复「复核通过」。回执绑定上述 15 道标注的原件摘要。用当前修复版在隔离副本摄取其余 **9/9** 份报告，形成 **41 份年报、6,880 条**活跃 Fact 的同候选快照。**14/15** 道拥有通过金额、期间、口径和原格复核的同版营业收入 Fact。百联股份 2024 年报已入库，快照中缺该年的营业收入 Fact。尚待同候选 G1/G2 通过回执和首遍补证资格，G3 正式判分、产品问答及模型调用均为 0。 [负责人回执](../../backend/var/v1-g3-owner-review-20261208/owner-review.json) · [同候选数值预检](../../backend/var/v1-g3-owner-review-20261208/current-corpus/numeric-preflight.json)

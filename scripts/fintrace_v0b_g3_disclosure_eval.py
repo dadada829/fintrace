@@ -362,6 +362,7 @@ async def main(
     initial_pool_only=False,
     enabled_only=False,
     qualification_manifest=None,
+    database_port=15547,
 ):
     if initial_pool_only and feature != "gap_retrieval_enabled":
         raise ValueError("initial pool capture requires a supplement ablation")
@@ -405,11 +406,11 @@ async def main(
     data = load(source / "ingestion.json")
     admitted = {key: value for key, value in data["reports"].items() if "doc_id" in value}
     reports = {r["id"]: r for r in data_manifest["reports"] if r["id"] in admitted}
-    assert len(reports) == 13 and all(
+    assert reports and reports.keys() == admitted.keys() and all(
         sha(ROOT / r["path"]) == r["sha256"] for r in reports.values()
     )
     cases = load(questions) if questions else build_questions(reports)
-    url = f"postgresql+asyncpg://postgres@127.0.0.1:15547/{database}"
+    url = f"postgresql+asyncpg://postgres@127.0.0.1:{database_port}/{database}"
     engine = create_async_engine(url, hide_parameters=True)
     factory = async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
     app = FastAPI()
@@ -721,6 +722,7 @@ async def main(
                         "candidate_files": candidate_files,
                         "data_manifest_sha256": sha(source / "manifest.json"),
                         "database": database,
+                        "database_port": database_port,
                         "fixture_calibration": calibration,
                         "offline_config": configuration,
                         "provider_host": HOST,

@@ -525,6 +525,24 @@ def test_joint_question_keeps_full_disclosure_and_parts(separator):
     assert split_joint_question(question.replace("同一份年报", "另一份年报")) is None
 
 
+@pytest.mark.parametrize(
+    ("pricing_clause", "expected"),
+    [
+        ("合同包含重大融资成分时，如何确定交易价格", True),
+        ("可变对价计入交易价格时受什么限制", True),
+        ("交易价格应怎样估计", True),
+        ("纳入交易价格需要满足哪些约束", True),
+        ("按年报披露的交易价格核对收入确认时点", False),
+    ],
+)
+def test_joint_question_recognizes_transaction_price_measurement(pricing_clause, expected):
+    question = f"2025年合并营业收入是多少？同一份年报中，收入何时确认，{pricing_clause}？"
+    result = split_joint_question(question)
+    assert result is not None
+    assert DisclosureAspect.RECOGNITION_TIMING in result.disclosure.aspects
+    assert (DisclosureAspect.MEASUREMENT_METHOD in result.disclosure.aspects) is expected
+
+
 async def test_profile_answers_split_question_before_retrieval(monkeypatch):
     topic = "同一份报告内安装合同的收入确认时点和计量方法是什么"
     case = _case_request(monkeypatch, disclosure=topic)
