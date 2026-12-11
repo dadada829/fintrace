@@ -872,12 +872,16 @@ def _native_numeric_bbox(
     leading = {line.bbox for line in matches if line.kind == "line" and line.leading_space}
     trailing = {line.bbox for line in matches if line.kind == "line" and line.trailing_space}
     height = word[3] - word[1]
-    # A padded line and its uniquely located word can describe the same token.
+    # A line ending in padded spaces may have a taller glyph box than the same
+    # numeric word. Keep the line's vertical extent within one token.
+    vertical_padding = max(0.5, height * 0.15)
     if all(
         -0.5 <= word[0] - other[0] <= (height if other in leading else 0.5)
-        and abs(other[1] - word[1]) <= 0.5
+        and abs(other[1] - word[1])
+        <= (vertical_padding if other in leading or other in trailing else 0.5)
         and -0.5 <= other[2] - word[2] <= max(3, height * (1.5 if other in trailing else 0.3))
-        and abs(other[3] - word[3]) <= 0.5
+        and abs(other[3] - word[3])
+        <= (vertical_padding if other in leading or other in trailing else 0.5)
         for other in bounds
     ):
         return word

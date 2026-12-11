@@ -91,6 +91,10 @@ def test_native_amount_ignores_only_a_coincident_line_with_trailing_space():
     separate = OriginalPdfRegion(1, (45, 20, 75, 30), value, "word")
     assert _native_numeric_bbox(cell, (word, line, separate)) is None
     assert _native_numeric_bbox(cell, (word, replace(separate, kind="line"))) is None
+    padded_line = replace(line, bbox=(10, 18.75, 45, 30), trailing_space=True)
+    assert _native_numeric_bbox(cell, (word, padded_line), allow_contained=True) == word.bbox
+    unrelated_line = replace(padded_line, bbox=(10, 18, 45, 32))
+    assert _native_numeric_bbox(cell, (word, unrelated_line), allow_contained=True) is None
 
 
 def test_annual_fact_original_cell_allows_one_off_center_amount():

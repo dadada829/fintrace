@@ -68,8 +68,8 @@ _DISCLOSURE = "公司如何确认收入？"
         ("委员会核 准后确认。", "委员会核准后确认。", True),
         ("第 14 号 -- 收入", "第14号——收入", True),
         (
-            '相关资产 (简称“合同成本” )采用相同基础。',
-            '相关资产 (简称“合同成本”)采用相同基础。',
+            "相关资产 (简称“合同成本” )采用相同基础。",
+            "相关资产 (简称“合同成本”)采用相同基础。",
             True,
         ),
         ('产品标签("ABC" DEF)', '产品标签("ABC"DEF)', False),
@@ -132,6 +132,33 @@ def test_native_amount_uses_cell_word_centers_when_a_neighbour_touches_its_box()
     assert not check_pdf_citations(data, digest, [citation("1,234.58", both)])
 
 
+def test_native_financial_context_keeps_words_at_their_original_row():
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((60, 40), "2024 annual")
+        page.insert_text((60, 53), "2025 annual")
+        prior, _, target, last = page.get_text("words")
+        area = [target[0] - 2, prior[3] - 0.1, last[2] + 2, target[3] + 1]
+        assert page.get_textbox(pymupdf.Rect(area)).splitlines() == ["2024 annual", "2025 annual"]
+        data = pdf.tobytes()
+    digest = sha256(data).hexdigest()
+
+    def citation(quote, bbox):
+        return {
+            "quote": quote,
+            "quote_normalized": quote,
+            "quote_hash": quote_hash(quote),
+            "locators": [{"page_no": 1, "bbox": bbox}],
+        }
+
+    context = {"metric_code": "total_revenue", "period_end": "2025-12-31"}
+    assert check_pdf_citations(data, digest, [citation("2025 annual", area) | context])
+    assert not check_pdf_citations(data, digest, [citation("2025 annual", area)])
+    assert not check_pdf_citations(data, digest, [citation("2024 annual", area) | context])
+    both = [area[0], prior[1] - 1, area[2], area[3]]
+    assert not check_pdf_citations(data, digest, [citation("2025 annual", both) | context])
+
+
 def test_scanned_disclosure_is_recovered_only_at_the_claimed_box(monkeypatch):
     quote = "公司在履行履约义务时确认收入。"
     position = (60, 220, 210, 236)
@@ -145,7 +172,11 @@ def test_scanned_disclosure_is_recovered_only_at_the_claimed_box(monkeypatch):
     def fake_ocr(page, *, page_no, start_order, minimum_confidence):
         assert minimum_confidence > 0.5
         block = BlockData(
-            BlockKind.PARA, start_order, text=quote, bbox=BBox(*position), page_no=page_no,
+            BlockKind.PARA,
+            start_order,
+            text=quote,
+            bbox=BBox(*position),
+            page_no=page_no,
         )
         return OcrPage([block], 0)
 
@@ -153,7 +184,9 @@ def test_scanned_disclosure_is_recovered_only_at_the_claimed_box(monkeypatch):
     digest = sha256(data).hexdigest()
     locator = {"page_no": 1, "bbox": position}
     citation = {
-        "quote": quote, "quote_normalized": quote, "quote_hash": quote_hash(quote),
+        "quote": quote,
+        "quote_normalized": quote,
+        "quote_hash": quote_hash(quote),
         "locators": [locator],
     }
     assert check_pdf_citations(data, digest, [citation], allow_ocr=True)
@@ -161,7 +194,10 @@ def test_scanned_disclosure_is_recovered_only_at_the_claimed_box(monkeypatch):
     assert not check_pdf_citations(data, "0" * 64, [citation], allow_ocr=True)
     for different in (locator | {"bbox": (60, 241, 210, 257)}, locator | {"col_idx": 1}):
         assert not check_pdf_citations(
-            data, digest, [citation | {"locators": [different]}], allow_ocr=True,
+            data,
+            digest,
+            [citation | {"locators": [different]}],
+            allow_ocr=True,
         )
 
 
@@ -236,9 +272,7 @@ def test_conversation_publishes_same_report_annual_comparison(defect):
     prior.source_fragments = [prior_source]
     calc.source_fragments = [*current.source_fragments, prior_source]
     sources = frozenset(
-        SourceIdentity.model_validate(
-            fragment.model_dump(include=set(SourceIdentity.model_fields))
-        )
+        SourceIdentity.model_validate(fragment.model_dump(include=set(SourceIdentity.model_fields)))
         for fragment in calc.source_fragments
     )
     period = PeriodWindow(
@@ -292,8 +326,13 @@ def _case_request(
     text.ranking.config_ref = {"coverage_policy": COMPOSITE_COVERAGE_POLICY}
     doc_id = UUID(anchor.doc_id)
     rows = {
-        (UUID(fragment.doc_id), fragment.document_hash, fragment.source_version,
-         "报告.pdf", SourceKind.NATIVE_PDF)
+        (
+            UUID(fragment.doc_id),
+            fragment.document_hash,
+            fragment.source_version,
+            "报告.pdf",
+            SourceKind.NATIVE_PDF,
+        )
         for item in numeric.items
         for fragment in item.source_fragments
     }

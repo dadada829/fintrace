@@ -57,6 +57,7 @@ def check_pdf_citations(
     except (ValueError, RuntimeError):
         return False
     offset = 0
+    centered_checks: list[tuple[tuple[int, tuple[float, float, float, float]], str]] = []
     for citation in citations:
         blocks = [next(pieces) for _ in citation["locators"]]
         origin = offset
@@ -72,17 +73,20 @@ def check_pdf_citations(
         locators = citation["locators"]
         if not all(blocks):
             if (
-                not allow_ocr or parse_number(expected) is not None
+                not allow_ocr
+                or parse_number(expected) is not None
                 or any(
                     loc.get(key) is not None
-                    for loc in locators for key in ("table_ordinal", "row_idx", "col_idx")
+                    for loc in locators
+                    for key in ("table_ordinal", "row_idx", "col_idx")
                 )
             ):
                 return False
             missing = [index for index, block in enumerate(blocks) if not block]
             try:
                 reread = read_ocr_pdf_boxes(
-                    raw, source_sha256=source_sha256,
+                    raw,
+                    source_sha256=source_sha256,
                     locations=tuple(locations[origin + index] for index in missing),
                 )
             except (ValueError, RuntimeError):
@@ -98,16 +102,29 @@ def check_pdf_citations(
         without_bullets = _NATIVE_LIST_BULLET.sub("", native)
         if without_bullets != native and _same_pdf_text(expected, normalize_quote(without_bullets)):
             continue
-        if (
-            len(locators) != 1
-            or locators[0].get("col_idx") is None
-            or parse_number(expected) is None
-        ):
+        if len(locators) != 1:
             return False
-        (cell_text,) = read_pdf_boxes(
-            raw, source_sha256=source_sha256, locations=(locations[origin],), use_word_centers=True
-        )
-        if not _same_pdf_text(expected, normalize_quote(cell_text)):
+        # A numeric fact also carries labels and date or currency witnesses from
+        # the same table. Adjacent rows can touch any of these boxes.
+        financial_context = bool(citation.get("metric_code") and citation.get("period_end"))
+        numeric_cell = locators[0].get("col_idx") is not None and parse_number(expected) is not None
+        if not (financial_context or numeric_cell):
+            return False
+        centered_checks.append((locations[origin], expected))
+    if centered_checks:
+        try:
+            centered = read_pdf_boxes(
+                raw,
+                source_sha256=source_sha256,
+                locations=tuple(location for location, _ in centered_checks),
+                use_word_centers=True,
+            )
+        except (ValueError, RuntimeError):
+            return False
+        if any(
+            not _same_pdf_text(expected, normalize_quote(actual))
+            for (_, expected), actual in zip(centered_checks, centered, strict=True)
+        ):
             return False
     return bool(citations)
 
@@ -121,7 +138,11 @@ async def verify_native_citations(
     for (doc_id, sha256), entries in by_document.items():
         raw = await loader(doc_id, sha256)
         if raw is None or not await to_thread(
-            check_pdf_citations, raw, sha256, entries, allow_ocr=True,
+            check_pdf_citations,
+            raw,
+            sha256,
+            entries,
+            allow_ocr=True,
         ):
             return False
     return bool(by_document)
