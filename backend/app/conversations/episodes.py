@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 
 from app.api.schemas.retrieve import EvidenceBundleModel, SourceFragmentModel
 from app.conversations.history import history_reference
+from app.conversations.resolver import is_subjectless_metric_question
 from app.conversations.schemas import ConversationContext, SourceIdentity
 from app.db.models.conversations import ConversationTurn
 from app.rag.models import Intent, PeriodWindow
@@ -254,6 +255,15 @@ def episode_query(question: str) -> EpisodeQuery | None:
         required_metrics,
         ("earlier" if order["order"] == "早" else "later") if order else None,
     )
+
+
+def allows_reduced_episode_scope(question: str) -> bool:
+    """Permit narrowing only when the recall names no issuer, even by an unknown alias."""
+    query = episode_query(question)
+    if query is None or not query.terms:
+        return False
+    topic = _historical_topic(question.strip().casefold())
+    return bool(topic and is_subjectless_metric_question(_PERIOD_ORDER_SUFFIX.sub("", topic)))
 
 
 def _located(fragment: SourceFragmentModel) -> bool:

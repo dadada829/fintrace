@@ -363,6 +363,7 @@ class ConversationTurns:
         body: SubmitTurn,
         *,
         budget_seconds: float,
+        allow_reduced_scope: bool = False,
     ) -> Admission | UUID | None:
         fingerprint = digest(body.model_dump(mode="json", exclude={"client_request_id"}))
         async with self.factory() as db, db.begin():
@@ -404,7 +405,9 @@ class ConversationTurns:
                 raise ValidationError("澄清后的问题超过输入容量上界")
             doc_ids = set(row.selected_doc_ids)
             sources = await self._visible(db, doc_ids)
-            if {source.doc_id for source in sources} != doc_ids:
+            if {source.doc_id for source in sources} != doc_ids and (
+                not allow_reduced_scope or not sources or body.clarification is not None
+            ):
                 raise ForbiddenError("所选文档不在当前授权范围")
             documents = await load_selected(db, sources)
             turn_id, question_id = uuid4(), uuid4()
@@ -584,6 +587,32 @@ class ConversationTurns:
             turn.source_dependencies = turn.frozen_scope["sources"]
             if isinstance(resolution, ResolvedQuestion):
                 parsed = resolution.parsed
+                if self._memory_writes is not None and proof is not None:
+                    focus = context.focus
+                    dependencies = {
+                        source
+                        for slot in (
+                            focus.entity,
+                            focus.metric,
+                            focus.period,
+                            focus.scope,
+                            focus.currency,
+                            focus.comparison,
+                            focus.disclosure_topic,
+                        )
+                        if slot is not None
+                        for source in slot.dependencies
+                    }
+                    dependencies.update(
+                        doc.source
+                        for doc in admitted.documents
+                        if doc.entity_id == parsed.constraints.entity_id
+                        or doc.source.doc_id in parsed.constraints.allowed_doc_ids
+                    )
+                    turn.source_dependencies = _SOURCES.dump_python(
+                        sorted(dependencies, key=lambda source: source.doc_id),
+                        mode="json",
+                    )
                 if preference_used:
                     parsed = replace(parsed, constraints=replace(parsed.constraints, scope=None))
                 turn.parsed_question = {"query": _PARSED.dump_python(parsed, mode="json")}
@@ -657,8 +686,14 @@ class ConversationTurns:
         execute: Executor,
         prepare: PrepareResolution | None = None,
         publication_check: PublicationCheck | None = None,
+        allow_reduced_scope: bool = False,
     ) -> TurnView:
-        admitted = await self._admit(session_id, body, budget_seconds=budget_seconds)
+        admitted = await self._admit(
+            session_id,
+            body,
+            budget_seconds=budget_seconds,
+            allow_reduced_scope=allow_reduced_scope,
+        )
         if admitted is None:
             raise RunStateConflictError("上轮已收尾，请刷新会话版本")
         if isinstance(admitted, UUID):

@@ -1243,7 +1243,11 @@ _COMMON_CONTROL_NOTE = re.compile(
 
 
 def _common_control_note(
-    grid: Grid, end: OriginalPdfRegion, outside: Sequence[OriginalPdfRegion]
+    grid: Grid,
+    end: OriginalPdfRegion,
+    outside: Sequence[OriginalPdfRegion],
+    *,
+    next_page_top_limit: float | None = None,
 ) -> tuple[OriginalPdfRegion, ...]:
     """Recognize one complete, adjacent disclosure after a closed income grid."""
     if not (
@@ -1252,15 +1256,18 @@ def _common_control_note(
         and _CLOSINGS["income_statement"].fullmatch(_metric_label(grid.rows[-1].texts[0]))
     ):
         return ()
+    same_page = next_page_top_limit is None
+    start = grid.bbox[3] if same_page else 0
+    latest = start + 24 if next_page_top_limit is None else next_page_top_limit
     after = [
         r
         for r in outside
-        if r.bbox[1] >= grid.bbox[3]
-        and r.bbox[3] <= (end.bbox[1] if end.page_no == grid.page else float("inf"))
+        if r.bbox[1] >= start
+        and r.bbox[3] <= (end.bbox[1] if r.page_no == end.page_no else float("inf"))
     ]
     # The note must start immediately below the terminal row, not after a
     # signature, amount line, or another substantive paragraph.
-    if not after or after[0].bbox[1] - grid.bbox[3] > 24:
+    if not after or after[0].bbox[1] > latest:
         return ()
     parts: list[OriginalPdfRegion] = []
     for line in after[:3]:
@@ -4522,6 +4529,32 @@ def _scan(
         if kind == "income_statement" and grid is not None and not common_control_note:
             common_control_note = _common_control_note(grid, end, outside)
         last_grid = grid or (grids[-1] if grids else None)
+        if (
+            kind == "income_statement"
+            and grid is None
+            and not common_control_note
+            and pn == end.page_no
+            and last_grid is not None
+            and last_grid.page == pn - 1
+            and last_grid.bbox[3] >= doc[pn - 2].rect.height * 0.82
+            and (footer_sequence := _footer_sequence(footers, pn))
+            and any(line.page_no == pn - 1 for line in footer_sequence)
+        ):
+            footer = footers[pn]
+            content = [
+                line
+                for line in outside
+                if line not in separated_titles
+                and line not in (footer.line, footer.caption)
+                and line != repeated_title
+                and not _running_title(line, page.rect.height)
+            ]
+            common_control_note = _common_control_note(
+                last_grid,
+                end,
+                content,
+                next_page_top_limit=page.rect.height * 0.17,
+            )
         signatures = (
             _signed_grid_page(grid, outside)
             if grid is not None and (page_title is not None or pn + 1 in continuation_titles)

@@ -37,6 +37,7 @@ from app.api.schemas.retrieve import EvidenceBundleModel, RetrieveRequest
 from app.conversations.admission import check_admission
 from app.conversations.episode_intent import EpisodeIntentTurn
 from app.conversations.episode_parser import MeteredEpisodeParser
+from app.conversations.episodes import allows_reduced_episode_scope
 from app.conversations.focus_history import FocusHistoryTurn
 from app.conversations.memory_writes import ConversationMemoryWrites
 from app.conversations.repository import ConversationRepository
@@ -606,6 +607,11 @@ async def submit_turn(
         execute=execute_history if history is not None else execute,
         prepare=prepare_turn,
         publication_check=check_history_publication if history is not None else None,
+        allow_reduced_scope=(
+            history is not None
+            and body.clarification is None
+            and allows_reduced_episode_scope(body.question)
+        ),
     )
     if saved.execution_status in {"pending", "running"}:
         response.status_code = 202

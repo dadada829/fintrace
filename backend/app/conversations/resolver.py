@@ -277,9 +277,22 @@ def _parse(
             # Never discard an unrecognized metric, negation, unit or qualifier.
             return UnsupportedQuestion("unsupported_expression")
         parts = replace(parts, metric=metric)
+    elif parts.comparison is not None and parts.entity is None:
+        # A bare operator still refers to the previous measure, even with a value suffix.
+        parts = replace(parts, follow_up=True)
     if parts == _QuestionParts(follow_up=follow_up):
         return UnsupportedQuestion("unsupported_expression")
     return parts
+
+
+def is_subjectless_metric_question(text: str) -> bool:
+    """Recognize a complete metric expression with no issuer tokens."""
+    parts = _parse(text, (), None, metric_aliases=_HISTORY_METRIC_ALIASES)
+    return (
+        isinstance(parts, _QuestionParts)
+        and parts.metric is not None
+        and not (parts.change_entity or parts.r06 or parts.growth)
+    )
 
 
 def _current(
@@ -651,13 +664,30 @@ def _resolve_parts(
         period = _current(previous.period, sources) if inherit else None
         if period is not None and period.value.period_type != definition.period_type:
             window = _for_metric_period(period.value, definition.period_type)
+            dependencies = period.dependencies
+            end = period.value.period_end
+            if (
+                window is None
+                and definition.period_type == PeriodType.DURATION
+                and period.value.period_type == PeriodType.POINT_IN_TIME
+                and (end.month, end.day) == (12, 31)
+            ):
+                annual, annual_sources = _period_for(
+                    f"{end.year}年",
+                    metric.value,
+                    definition.period_type,
+                    entity_docs,
+                )
+                if annual is not None and annual.period_end == end:
+                    window = annual
+                    dependencies = tuple(dict.fromkeys((*dependencies, *annual_sources)))
             period = (
                 ContextValue(
                     value=window,
                     origin="derived",
                     source_turn_id=turn_id,
                     confirmation="verified",
-                    dependencies=period.dependencies,
+                    dependencies=dependencies,
                 )
                 if window is not None
                 else None

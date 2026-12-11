@@ -92,14 +92,14 @@ async def _change_context(client, path, **changes):
 
 
 @asynccontextmanager
-async def _second_document(factory):
+async def _second_document(factory, *, expose_revocation=False):
     raw = annual(cik="1234568").replace(b"Upload Test Inc.", b"Other Test Inc.")
     raw = raw.replace(b"USD in millions", b"CNY in millions").replace(b">100<", b">125<")
     worker, facts, job, result = await upload(factory, raw)
     try:
         assert result.status == "succeeded", result.reason
-        await _install_authority(factory, job.doc_id, "upload", None)
-        yield job.doc_id
+        _, revoke = await _install_authority(factory, job.doc_id, "upload", None)
+        yield (job.doc_id, revoke) if expose_revocation else job.doc_id
     finally:
         await worker.close()
         await facts.close()
@@ -107,7 +107,7 @@ async def _second_document(factory):
 
 async def test_reviewed_conversation_scopes_each_turn_to_its_resolved_company(exact_http):
     client, factory, first_doc, app, profile, _ = exact_http
-    async with _second_document(factory) as other:
+    async with _second_document(factory, expose_revocation=True) as (other, revoke):
         async with factory.begin() as db:
             doc = await db.get(Document, other)
             job = await db.scalar(
@@ -159,9 +159,24 @@ async def test_reviewed_conversation_scopes_each_turn_to_its_resolved_company(ex
         assert reply.status_code == 200, reply.text
         await check_company(reply.json()["data"], "125", other)
         named = _FIRST_QUESTION.replace("Upload Test Inc.", "Other Test Incorporated")
-        await check_company(await _ask(client, path, named), "125", other)
+        other_answer = await _ask(client, path, named)
+        await check_company(other_answer, "125", other)
         await check_company(await _ask(client, path, _FIRST_QUESTION), "100", first_doc)
         await check_company(await _ask(client, path, "上一家公司"), "125", other)
+
+        async with factory.begin() as db:
+            await db.execute(revoke)
+        blocked = await client.get(f"{path}/turns/{other_answer['turn_id']}")
+        assert blocked.status_code == 200, blocked.text
+        assert blocked.json()["data"]["content_hidden"]
+        for issuer in ("Other Test Incorporated", "000002"):
+            denied = await client.post(
+                f"{path}/turns",
+                json=await _body(client, path, f"前面提到的{issuer} 2025年合并营业收入"),
+            )
+            assert denied.status_code == 403, denied.text
+        recalled = await _ask(client, path, "前面提到的2025年合并营业收入")
+        await check_company(recalled, "100", first_doc)
         await _no_model_rows(factory)
 
 

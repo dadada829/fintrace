@@ -1484,6 +1484,43 @@ def scan_income(data):
     return scan_statement(data, digest=hashlib.sha256(data).hexdigest(), kind="income_statement")
 
 
+@pytest.mark.parametrize("mode", ["valid", "broken_folio", "early_grid", "intervening_text"])
+def test_closing_note_on_parent_statement_page_requires_physical_continuity(mode):
+    with pymupdf.open() as document:
+        front = document.new_page(width=595, height=842)
+        put(front, 525, 794, "15")
+        page = document.new_page(width=595, height=842)
+        top = 460 if mode == "early_grid" else 679
+        put(page, 210, top - 58, "合并利润表")
+        put(page, 250, top - 35, "2025年1—12月")
+        put(page, 340, top - 14, "单位：元 币种：人民币")
+        grid(
+            page,
+            top,
+            [
+                ["项目", "2025年度", "2024年度"],
+                ["营业收入", "250.00", "225.00"],
+                ["净利润", "100.00", "90.00"],
+                ["（二）稀释每股收益", "1.00", "0.90"],
+            ],
+        )
+        put(page, 525, 794, "16")
+        page = document.new_page(width=595, height=842)
+        if mode == "intervening_text":
+            put(page, 62, 71, "净利润 999.00")
+        put(page, 62, 97, f"{_COMMON_CONTROL_HEAD}1.00元，")
+        put(page, 62, 112, f"{_COMMON_CONTROL_TAIL}2.00元。")
+        put(page, 210, 150, "母公司利润表")
+        put(page, 525, 794, "22" if mode == "broken_folio" else "17")
+        result = scan_income(document.tobytes())
+    if mode == "valid":
+        assert isinstance(result, CoveredStatement)
+        assert all(region.page_no == 3 for region in result.common_control_note)
+        assert result.inspect(["净利润"], 2025).cells[0].yuan == Decimal("100.00")
+    else:
+        assert isinstance(result, ScanFailure)
+
+
 @pytest.mark.parametrize(
     "mode",
     [
