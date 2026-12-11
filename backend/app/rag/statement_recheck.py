@@ -46,6 +46,7 @@ from app.rag.hydration import (
 )
 from app.rag.lexical import matches_statement_label, statement_rows
 from app.rag.models import ParsedQuery, PeriodWindow, RouteChannel, StructuredOutcome
+from app.rag.original_pdf import OriginalPdfPageCache
 from app.rag.rerank_stage import RankedItem
 
 _ROW_LIMIT = 48
@@ -193,6 +194,7 @@ async def recheck_statement_rows(
     deadline: float,
     original_source: OriginalSourceLoader | None = None,
     official_references: OfficialReferenceManifest | None = None,
+    pdf_pages: OriginalPdfPageCache | None = None,
 ) -> StatementRecheck | None:
     """Check each hydrated dependency in its own authorized immutable report version."""
     if (
@@ -332,7 +334,7 @@ async def recheck_statement_rows(
                 )
                 if read_pdf or scoped_pdf or (pending_variants and original_source is not None):
                     snapshot = await attach_original_pdf_context(
-                        snapshot, original_source, context.allowed_doc_ids
+                        snapshot, original_source, context.allowed_doc_ids, pdf_pages=pdf_pages
                     )
                 stated_identity = replace(
                     parsed,

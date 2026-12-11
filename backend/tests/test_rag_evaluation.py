@@ -2122,7 +2122,7 @@ async def test_direct_fact_checks_authorized_statement_rows(
         loaded_original = True
         return b"%PDF-fixture" if source == "pdf" else None
 
-    async def attach(snapshot, loader, doc_ids):
+    async def attach(snapshot, loader, doc_ids, *, pdf_pages=None):
         assert not session_open and doc_ids == frozenset({DOC})
         if await loader(DOC, HASH) is None:
             snapshot.context_warnings = ("original_pdf_context_source_missing",)

@@ -257,7 +257,7 @@ def _install_stubs(monkeypatch, *, outcome, fanout=None, ranking=None, structure
 
     monkeypatch.setattr(retrieve_router, "_hydrate_ranking", _hydrate_ranking)
 
-    async def _hydrate_structured(_deps, _parsed, _outcome, *, parser_version):
+    async def _hydrate_structured(_deps, _parsed, _outcome, *, parser_version, pdf_pages=None):
         if structured is not None:
             return structured
         # 默认桩：fragment 带上真实解析版本（验证 manifest 透传）

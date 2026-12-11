@@ -14,6 +14,7 @@ from types import SimpleNamespace
 import pymupdf
 import pytest
 
+from app.rag import original_pdf
 from app.rag.evaluation import SourceType, _retrieval_items
 from app.rag.hydration import (
     HydrationContext,
@@ -38,6 +39,7 @@ from app.rag.hydration import (
     hydrate_table_chunk,
 )
 from app.rag.original_pdf import (
+    OriginalPdfPageCache,
     OriginalPdfRegion,
     read_pdf_a_share_presentation,
     read_pdf_regions,
@@ -60,6 +62,32 @@ def original():
     raw = (FIXTURE / "maotai-page7.pdf").read_bytes()
     assert content_sha256(raw) == data["fixture_pdf_sha256"]
     return data, raw
+
+
+def test_overlapping_pdf_windows_reuse_only_verified_pages(monkeypatch):
+    with pymupdf.open() as pdf:
+        for number in (1, 2, 3):
+            pdf.new_page().insert_text((50, 50), f"Page {number}: 1,234.56")
+        raw = pdf.tobytes()
+    digest = content_sha256(raw)
+    wanted = frozenset({2, 3})
+    expected = read_pdf_regions(raw, source_sha256=digest, pages=wanted)
+    reads = []
+
+    def read_pages(data, *, source_sha256, pages):
+        reads.append(pages)
+        return read_pdf_regions(data, source_sha256=source_sha256, pages=pages)
+
+    monkeypatch.setattr(original_pdf, "read_pdf_regions", read_pages)
+    cache = OriginalPdfPageCache()
+    cache.read(raw, source_sha256=digest, pages=frozenset({1, 2}))
+    assert cache.read(raw, source_sha256=digest, pages=wanted) == expected
+    assert reads == [frozenset({1, 2}), frozenset({3})]
+
+    with pytest.raises(ValueError, match="original_source_hash_mismatch"):
+        cache.read(raw + b"\n", source_sha256=digest, pages=wanted)
+    with pytest.raises(ValueError, match="original_source_page_out_of_range"):
+        cache.read(raw, source_sha256=digest, pages=frozenset({2, 4}))
 
 
 def test_native_amount_ignores_only_a_coincident_line_with_trailing_space():

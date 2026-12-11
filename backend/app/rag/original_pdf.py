@@ -161,6 +161,27 @@ def read_pdf_regions(
     )
 
 
+class OriginalPdfPageCache:
+    """Reuse overlapping page windows within one evidence retrieval."""
+
+    def __init__(self) -> None:
+        self._sources: dict[str, dict[int, tuple[OriginalPdfRegion, ...]]] = {}
+
+    def read(
+        self, data: bytes, *, source_sha256: str, pages: frozenset[int]
+    ) -> tuple[OriginalPdfRegion, ...]:
+        known = self._sources.setdefault(source_sha256, {})
+        missing = pages.difference(known)
+        if missing:
+            found: dict[int, list[OriginalPdfRegion]] = {page: [] for page in missing}
+            for region in read_pdf_regions(data, source_sha256=source_sha256, pages=missing):
+                found[region.page_no].append(region)
+            known.update((page, tuple(regions)) for page, regions in found.items())
+        else:
+            require_source_digest(data, source_sha256)
+        return tuple(region for page in sorted(pages) for region in known[page])
+
+
 def read_pdf_neighbors(data: bytes, source_sha256: str, page: int) -> tuple[OriginalPdfRegion, ...]:
     """Read a bounded supplement window without caching PDF bytes in the worker."""
     return _read_pdf_regions(
@@ -191,16 +212,19 @@ def _read_pdf_regions(
             )
         for page_no in sorted(pages):
             page = pdf[page_no - 1]
-            quote = page.get_text("text").strip()
+            # Keep image blocks in the layout so native line block numbers stay stable.
+            text_page = page.get_textpage(flags=pymupdf.TEXTFLAGS_DICT)
+            quote = page.get_text("text", textpage=text_page).strip()
             if not quote:
                 continue
             result.append(OriginalPdfRegion(page_no, tuple(page.rect), quote, "page"))
             result.extend(
                 OriginalPdfRegion(page_no, (x0, y0, x1, y1), word, "word")
-                for x0, y0, x1, y1, word, *_ in page.get_text("words")
+                for x0, y0, x1, y1, word, *_ in page.get_text("words", textpage=text_page)
                 if word == "$" or _NUMERIC_WORD.fullmatch(word)
             )
-            for block_index, block in enumerate(page.get_text("dict")["blocks"]):
+            blocks = page.get_text("dict", textpage=text_page)["blocks"]
+            for block_index, block in enumerate(blocks):
                 if block["type"] != 0:
                     continue
                 for line in block["lines"]:

@@ -113,3 +113,17 @@ PDF 表头定位和报告级列示复用一次文字提取，表格中的词按�
 最终候选按原协议重跑 **4 道真实题**，两组的金额、指标、期间与原格均与前一轮核验结果一致。隔离服务和 HTTP 探针各 **40 对**，新增 P95 为 **20.603 ms** 和 **32.106 ms**。同一工作进程预热两组后，四道真实题的新增 P95 为 **25.627 ms**，E21 的 V2 热请求耗时 **184.486 ms**。按原协议冷启动的新增 P95 为 **427.514 ms**，仍高于 **50 ms** 发布门槛。 [原协议复测](../../../../backend/var/g4-independent-20261211/real-latency-repair/final-latency/latency-review.json) · [热路径诊断](../../../../backend/var/g4-independent-20261211/real-latency-repair/warm-pairs/report.json)
 
 冷启动配对的最大差值出现在 X32。另一次分段诊断中，该题 V1、V2 的请求分别耗时 **311.175 ms** 和 **404.461 ms**，其中事实证据组装与原表冲突复核合计分别耗时 **224.926 ms** 和 **254.450 ms**，发布分别耗时 **19.859 ms** 和 **26.442 ms**。 [V1 分段回执](../../../../backend/var/g4-independent-20261211/real-latency-repair/final-attribution-v1/X32.json) · [V2 分段回执](../../../../backend/var/g4-independent-20261211/real-latency-repair/final-attribution-v2/X32.json)
+
+## 2026-12-11 事实证据组装与冲突复核冷启动修复
+
+X32 的源格、同行格和表头格查询原先产生整表顺序扫描，检查约 **48.7 万格**。新查询先通过主键定位源格，再从相应表读取同行和表头，合并此请求中排名候选所需的格。实际执行计划返回相同 **27 格**，耗时从 **65.493 ms** 降至 **0.266 ms**。 [修复前执行计划](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/cell-plan-before.log) · [修复后执行计划](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/cell-plan-after.log)
+
+事实证据组装和冲突复核在同一请求内共享已核验的 PDF 页，并检查新增的每一页。X32 原先依次读取第 127–128 页与第 127–131 页，复核现在只额外读取第 129–131 页。摘要不符或页码超界仍按原有方式退出。两次分段诊断中，V2 第二轮从 **466.603 ms** 降至最终候选的 **350.627 ms**，组装与复核合计从 **273.546 ms** 降至 **201.421 ms**。 [修复前分段](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/baseline-v2/X32.json) · [最终候选分段](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/after-final-v2/X32.json)
+
+四个真实题按原协议进行首轮冷启动开发复测，新增 P95 为 **60.061 ms**，X32 是该轮最大差值。随后让每页的全文、数字词及原始行结构共用一次字层提取。对 5 份原件的 **263 页**，新旧的全文、词坐标和文字块完全一致。 [首轮延迟](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/latency-review.json) · [逐页抽取对照](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/native-text-modes.json)
+
+最终候选在两批共 **12 份未用于本轮修复的年报**上验证，**34/34 场景、75/75 步**符合既有金额、原格与权限预期，落库来源异常为 0。**302 项**定向回归及 Ruff、mypy 通过。 [多公司与撤权验证](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/final-multifocus-score.json) · [原格与同比验证](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/final-original-score.json) · [回归日志](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/regression-final.log)
+
+最终候选 `06694d372b7e` 的 **4/4** 对真实题均取得可比证据，两组各题的金额、口径和原格沿用此前核验结果。隔离服务与 HTTP 探针各 **40 对**，新增 P95 分别为 **26.522 ms** 和 **33.520 ms**。真实冷启动新增 P95 为 **91.269 ms**，最大差值来自 E31，X32 为 **53.290 ms**。保留首轮记录；最终候选仍高于 **50 ms** 发布门槛。 [最终延迟](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/final-latency/latency-review.json) · [原格一致性](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/final-latency/evidence-comparison.json)
+
+E31 的两次同版本 V1 冷启动补充诊断分别耗时约 **1.588 s** 和 **2.158 s**，其中 PDF 工作进程分别耗时 **1.479 s** 和 **2.061 s**。该对照记录相同版本下的运行波动，四对真实题的判分沿用原回执。 [首次 V1 回执](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/e31-v1-control-1/E31.json) · [第二次 V1 回执](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/e31-v1-control-2/E31.json)

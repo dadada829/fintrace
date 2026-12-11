@@ -113,6 +113,7 @@ from app.rag.models import (
     StructuredOutcome,
 )
 from app.rag.native_statement_probe import observe_native_statement
+from app.rag.original_pdf import OriginalPdfPageCache
 from app.rag.query_analysis import (
     ExplicitConstraints,
     a_share_lexical_query,
@@ -596,6 +597,7 @@ async def _hydrate_structured(
     outcome: StructuredOutcome,
     *,
     parser_version: str,
+    pdf_pages: OriginalPdfPageCache | None = None,
 ) -> StructuredHydration | None:
     """Facts / Calc 全部输入的 hydration（确定性输入不进 Top-8 预算）。"""
     facts = tuple(outcome.input_facts) or tuple(outcome.facts)
@@ -618,6 +620,7 @@ async def _hydrate_structured(
             or bool(parsed.annual_trend_reports)
             or parsed.a_share_report_column_fact
         ),
+        pdf_pages=pdf_pages,
     )
     context = HydrationContext(
         allowed_doc_ids=parsed.constraints.allowed_doc_ids,
@@ -815,8 +818,9 @@ async def run_evidence_retrieval(
             deps, parsed, deadline=deadline, parser_version=parser_version, route=outcome.channel
         )
 
+    pdf_pages = OriginalPdfPageCache() if deps.original_source is not None else None
     structured_hydration = await _hydrate_structured(
-        deps, parsed, outcome, parser_version=parser_version
+        deps, parsed, outcome, parser_version=parser_version, pdf_pages=pdf_pages
     )
     statement_recheck = await recheck_statement_rows(
         deps.session_factory,
@@ -827,6 +831,7 @@ async def run_evidence_retrieval(
         deadline=deadline,
         original_source=deps.original_source,
         official_references=deps.official_references,
+        pdf_pages=pdf_pages,
     )
 
     manifest_ref: dict[str, object] = {
