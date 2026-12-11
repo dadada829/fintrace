@@ -101,3 +101,15 @@
 定向回归 **630 项一次通过、14 项按配置跳过**。一项测试首次在准备入库数据时出错，独立重跑通过。Ruff、格式及 mypy 检查通过。 [回归日志](../../../../backend/var/g4-independent-20261211/last-four-repair/regression.log) · [重跑日志](../../../../backend/var/g4-independent-20261211/last-four-repair/regression-rerun.log)
 
 隔离服务和 HTTP 快路径各测 **40 对**，新增 P95 分别为 **22.699 ms** 和 **29.722 ms**。原登记的 **4 道真实题**均取得两组可比证据，新增 P95 为 **537.344 ms**，超过 **50 ms** 门槛。E21 为最大差值，V1 和 V2 的提交请求分别耗时 **4.939 s** 和 **5.476 s**，两组都未读历史。延迟仍是发布阻塞项。 [延迟配对明细](../../../../backend/var/g4-independent-20261211/last-four-repair/latency-review.json)
+
+## 2026-12-11 真实题延迟诊断与修复
+
+E21 的一次 V2 请求耗时 **3.289 s**，PDF 原表取证占 **2.806 s**，其中 PDF 工作进程占 **2.775 s**。另外，证券简称查询计划由文本页驱动，重复扫描版面块索引 **3,313 次**。改为先在已选报告和页范围内找候选、再校验来源类型和原生文字层后，同一 SQL 样本由 **148.727 ms** 降至 **2.069 ms**，返回相同三条声明。 [分段回执](../../../../backend/var/g4-independent-20261211/real-latency-repair/baseline-v2/E21.json) · [SQL 执行计划](../../../../backend/var/g4-independent-20261211/real-latency-repair/alias-plan-after.log)
+
+PDF 表头定位和报告级列示复用一次文字提取，表格中的词按纵坐标缩小检查范围。E21 的冷扫描中，文字层提取次数由 **324 次降至 186 次**。四份对应利润表、现金流量表和资产负债表的完整取证结果保持一致。PDF 工作进程会复用同一摘要、同类报表下已成功核验的原表结果，每次仍先验证原件摘要。 [修复前 PDF 剖析](../../../../backend/var/g4-independent-20261211/real-latency-repair/before-pdf-profile.log) · [修复后 PDF 剖析](../../../../backend/var/g4-independent-20261211/real-latency-repair/cold-pass-pdf-profile.log)
+
+候选 `986a0f6515de` 在未参与本轮优化的 **6 份年报**上通过 **11/11 场景、46/46 步**。原格、金额、授权和落库检查异常为 0。**418 项**定向回归以及 Ruff、mypy 通过。 [新年报核验](../../../../backend/var/g4-independent-20261211/real-latency-repair/holdout-final-score.json) · [回归日志](../../../../backend/var/g4-independent-20261211/real-latency-repair/regression-final.log)
+
+最终候选按原协议重跑 **4 道真实题**，两组的金额、指标、期间与原格均与前一轮核验结果一致。隔离服务和 HTTP 探针各 **40 对**，新增 P95 为 **20.603 ms** 和 **32.106 ms**。同一工作进程预热两组后，四道真实题的新增 P95 为 **25.627 ms**，E21 的 V2 热请求耗时 **184.486 ms**。按原协议冷启动的新增 P95 为 **427.514 ms**，仍高于 **50 ms** 发布门槛。 [原协议复测](../../../../backend/var/g4-independent-20261211/real-latency-repair/final-latency/latency-review.json) · [热路径诊断](../../../../backend/var/g4-independent-20261211/real-latency-repair/warm-pairs/report.json)
+
+冷启动配对的最大差值出现在 X32。另一次分段诊断中，该题 V1、V2 的请求分别耗时 **311.175 ms** 和 **404.461 ms**，其中事实证据组装与原表冲突复核合计分别耗时 **224.926 ms** 和 **254.450 ms**，发布分别耗时 **19.859 ms** 和 **26.442 ms**。 [V1 分段回执](../../../../backend/var/g4-independent-20261211/real-latency-repair/final-attribution-v1/X32.json) · [V2 分段回执](../../../../backend/var/g4-independent-20261211/real-latency-repair/final-attribution-v2/X32.json)

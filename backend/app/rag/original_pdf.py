@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -44,6 +45,9 @@ _NUMERIC_WORD = re.compile(r"[$()−+\-]*\d[\d,.]*[)%]*")
 _CNY_REPORT_SCALE = re.compile(
     r"人民币\s*[，,]\s*除有特别说明外\s*[，,]\s*均以人民币(?P<unit>元|千元|万元|亿元)为单位表示"
 )
+
+
+PdfTextBlock = tuple[float, float, float, float, str, int, int]
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,12 +129,14 @@ def read_ocr_pdf_boxes(
             lines = recognize_page(page, page_no=page_no, start_order=0, minimum_confidence=0.85)
             recognized[page_no] = [
                 ((box.x0, box.y0, box.x1, box.y1), line.text)
-                for line in lines.blocks if (box := line.bbox) is not None
+                for line in lines.blocks
+                if (box := line.bbox) is not None
             ]
     pieces = []
     for page_no, bbox in locations:
         candidates = [
-            quote for position, quote in recognized[page_no]
+            quote
+            for position, quote in recognized[page_no]
             if all(abs(a - b) <= 1 for a, b in zip(position, bbox, strict=True))
         ]
         pieces.append(candidates[0] if len(candidates) == 1 else "")
@@ -245,6 +251,14 @@ def read_pdf_usd_presentation(data: bytes, *, source_sha256: str) -> OriginalPdf
 def read_pdf_a_share_presentation(data: bytes, *, source_sha256: str) -> ASharePresentation | None:
     """Read report-wide CNY, scale and calendar declarations in the native PDF."""
     require_source_digest(data, source_sha256)
+    with pymupdf.open(stream=data, filetype="pdf") as pdf:
+        return read_a_share_presentation((page, page.get_text("blocks")) for page in pdf)
+
+
+def read_a_share_presentation(
+    pages: Iterable[tuple[pymupdf.Page, Sequence[PdfTextBlock]]],
+) -> ASharePresentation | None:
+    """Prove presentation from native blocks of an already verified PDF."""
     proof = None
     glossary = None
     currency_notes: list[CurrencyNote] = []
@@ -252,52 +266,50 @@ def read_pdf_a_share_presentation(data: bytes, *, source_sha256: str) -> AShareP
     scales: dict[int, OriginalPdfRegion] = {}
     periods: dict[str, OriginalPdfRegion] = {}
     calendars: dict[tuple[str, ...], OriginalPdfRegion] = {}
-    with pymupdf.open(stream=data, filetype="pdf") as pdf:
-        for page_no, page in enumerate(pdf, 1):
-            blocks = page.get_text("blocks")
-            text = "\n".join(block[4] for block in blocks if block[6] == 0)
-            currency_notes.extend(pdf_currency_notes(page, text))
-            if page_no <= 10 and "释义" in text and "万元" in text:
-                for box, quote, cny in pdf_unit_glossary(page):
-                    if not cny:
-                        return None
-                    if glossary is None:
-                        glossary = OriginalPdfRegion(page_no, box, quote, "currency")
-            for block in blocks:
-                if block[6] != 0:
-                    continue
-                quote = block[4].strip()
-                currencies = detect_report_currencies(quote)
-                if currencies - {"CNY"}:
+    for page, blocks in pages:
+        page_no = page.number + 1
+        text = "\n".join(block[4] for block in blocks if block[6] == 0)
+        currency_notes.extend(pdf_currency_notes(page, text))
+        if page_no <= 10 and "释义" in text and "万元" in text:
+            for box, quote, cny in pdf_unit_glossary(page):
+                if not cny:
                     return None
-                if proof is None and currencies:
-                    proof = OriginalPdfRegion(page_no, tuple(block[:4]), quote, "currency")
-                if currencies == {"CNY"}:
-                    for match in _CNY_REPORT_SCALE.finditer(normalize_text(quote)):
-                        _, scale = detect_unit_scale(match["unit"])
-                        if scale is not None:
-                            scales.setdefault(
-                                scale, OriginalPdfRegion(page_no, tuple(block[:4]), quote, "scale")
-                            )
-                if page_no <= 10:
-                    for match in CN_ANNUAL_REPORT_PERIOD.finditer(quote):
-                        periods.setdefault(
-                            match["year"],
-                            OriginalPdfRegion(page_no, tuple(block[:4]), quote, "period"),
-                        )
-                for match in CN_ACCOUNTING_YEAR.finditer(quote):
-                    dates = tuple(str(int(value)) for value in match.groups())
-                    calendars.setdefault(
-                        dates, OriginalPdfRegion(page_no, tuple(block[:4]), quote, "calendar")
+                if glossary is None:
+                    glossary = OriginalPdfRegion(page_no, box, quote, "currency")
+        for x0, y0, x1, y1, raw, _, block_kind in blocks:
+            if block_kind != 0:
+                continue
+            bounds = (x0, y0, x1, y1)
+            quote = raw.strip()
+            currencies = detect_report_currencies(quote)
+            if currencies - {"CNY"}:
+                return None
+            if proof is None and currencies:
+                proof = OriginalPdfRegion(page_no, bounds, quote, "currency")
+            if currencies == {"CNY"}:
+                for match in _CNY_REPORT_SCALE.finditer(normalize_text(quote)):
+                    _, scale = detect_unit_scale(match["unit"])
+                    if scale is not None:
+                        scales.setdefault(scale, OriginalPdfRegion(page_no, bounds, quote, "scale"))
+            if page_no <= 10:
+                for match in CN_ANNUAL_REPORT_PERIOD.finditer(quote):
+                    periods.setdefault(
+                        match["year"],
+                        OriginalPdfRegion(page_no, bounds, quote, "period"),
                     )
+            for match in CN_ACCOUNTING_YEAR.finditer(quote):
+                dates = tuple(str(int(value)) for value in match.groups())
+                calendars.setdefault(dates, OriginalPdfRegion(page_no, bounds, quote, "calendar"))
     paired = paired_pdf_currencies(currency_notes)
     if paired.keys() - {"CNY"}:
         return None
     if proof is None and "CNY" in paired:
         declaration, functional = (
             OriginalPdfRegion(
-                note.page_no, (note.bbox.x0, note.bbox.y0, note.bbox.x1, note.bbox.y1),
-                note.text, "currency",
+                note.page_no,
+                (note.bbox.x0, note.bbox.y0, note.bbox.x1, note.bbox.y1),
+                note.text,
+                "currency",
             )
             for note in paired["CNY"]
         )

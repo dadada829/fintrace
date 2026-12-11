@@ -7,6 +7,8 @@ The receipt carries original-source witnesses for engineering review.
 from __future__ import annotations
 
 import re
+from bisect import bisect_left
+from collections import OrderedDict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Decimal
@@ -35,7 +37,8 @@ from app.ingest.statements import chinese_scoped_statement_title, chinese_statem
 from app.rag.original_pdf import (
     ASharePresentation,
     OriginalPdfRegion,
-    read_pdf_a_share_presentation,
+    PdfTextBlock,
+    read_a_share_presentation,
 )
 from app.rag.original_source import OriginalSourceDigestError, require_source_digest
 
@@ -379,6 +382,11 @@ class ScanFailure:
     native_quote: str | None = None
 
 
+# Keep certificates in the PDF worker without retaining the input PDF bytes.
+_STATEMENT_CACHE_LIMIT = 16
+_statement_cache: OrderedDict[tuple[str, str], CoveredStatement] = OrderedDict()
+
+
 @dataclass(frozen=True)
 class GridRow:
     page: int
@@ -413,12 +421,16 @@ def _metric_label(label: str) -> str:
     return _compact(canonical_label(label))
 
 
-def _lines(page: pymupdf.Page) -> tuple[OriginalPdfRegion, ...]:
+def _lines(
+    page: pymupdf.Page, text_page: pymupdf.TextPage | None = None
+) -> tuple[OriginalPdfRegion, ...]:
+    if text_page is None:
+        text_page = page.get_textpage(flags=pymupdf.TEXTFLAGS_TEXT)
     return tuple(
         sorted(
             (
                 OriginalPdfRegion(page.number + 1, tuple(line["bbox"]), value, "line")
-                for block in page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"]
+                for block in text_page.extractDICT()["blocks"]
                 for line in block.get("lines", ())
                 if (value := "".join(span["text"] for span in line["spans"]).strip())
             ),
@@ -918,6 +930,9 @@ def _read_grid(
         for w in page.get_text("words")
         if table.bbox[1] <= (w[1] + w[3]) / 2 < table.bbox[3]
     ]
+    # Cell bounds index the vertical centers, but original order still determines the quote.
+    by_height = sorted(((box[1] + box[3]) / 2, i) for i, (_, box) in enumerate(words))
+    heights = [center for center, _ in by_height]
     # Check every visible token in the grid's full vertical band, including
     # outside its x bounds. An omitted or multiply covered token makes it incomplete.
     tokens_seen: set[int] = set()
@@ -928,7 +943,11 @@ def _read_grid(
         boxes = tuple(tuple(box) if box else None for box in row.cells)
         token_lists = []
         for box in boxes:
-            indices = [i for i, (_, word) in enumerate(words) if box and _inside(box, word)]
+            indices = []
+            if box is not None:
+                start = bisect_left(heights, box[1])
+                stop = bisect_left(heights, box[3])
+                indices = sorted(i for _, i in by_height[start:stop] if _inside(box, words[i][1]))
             if tokens_seen.intersection(indices):
                 return ScanFailure("overlapping_native_cells", page.number + 1)
             tokens_seen.update(indices)
@@ -3248,11 +3267,20 @@ def scan_statement(data: bytes, *, digest: str, kind: str) -> CoveredStatement |
         return ScanFailure("source_digest_mismatch")
     if kind not in _TITLES or not data.startswith(b"%PDF-"):
         return ScanFailure("unsupported_source_or_statement")
+    key = (digest, kind)
+    if (cached := _statement_cache.get(key)) is not None:
+        _statement_cache.move_to_end(key)
+        return cached
     try:
         with pymupdf.open(stream=data, filetype="pdf") as doc:
-            return _scan(doc, data, digest, kind)
+            scan = _scan(doc, digest, kind)
     except (RuntimeError, ValueError, TypeError):
         return ScanFailure("incomplete_native_read")
+    if isinstance(scan, CoveredStatement):
+        _statement_cache[key] = scan
+        if len(_statement_cache) > _STATEMENT_CACHE_LIMIT:
+            _statement_cache.popitem(last=False)
+    return scan
 
 
 def _adjustment_schedule_headings(
@@ -4004,7 +4032,7 @@ def _header_before_continued_audit(
 
 def _scan_underlined_section(
     doc: pymupdf.Document,
-    data: bytes,
+    page_blocks: Sequence[Sequence[PdfTextBlock]],
     digest: str,
     kind: str,
     head: OriginalPdfRegion,
@@ -4212,7 +4240,7 @@ def _scan_underlined_section(
         return ScanFailure("unproven_underlined_end_boundary", end.page_no)
     return _seal_statement(
         doc,
-        data,
+        page_blocks,
         digest,
         kind,
         head,
@@ -4231,9 +4259,7 @@ def _scan_underlined_section(
     )
 
 
-def _scan(
-    doc: pymupdf.Document, data: bytes, digest: str, kind: str
-) -> CoveredStatement | ScanFailure:
+def _scan(doc: pymupdf.Document, digest: str, kind: str) -> CoveredStatement | ScanFailure:
     if len(doc) > _MAX_PDF_PAGES:
         return ScanFailure("report_page_budget_exceeded")
     boundaries: list[OriginalPdfRegion] = []
@@ -4244,9 +4270,13 @@ def _scan(
     previous_title: OriginalPdfRegion | None = None
     scopes = {*_TITLES.values(), "母公司资产负债表", "母公司利润表", "母公司现金流量表"}
     summary = False
+    page_blocks: list[list[PdfTextBlock]] = []
     for index in range(len(doc)):
         page = doc[index]
-        lines = _lines(page)
+        # Reuse the same native text pass for boundaries and report-level declarations.
+        text_page = page.get_textpage(flags=pymupdf.TEXTFLAGS_TEXT)
+        page_blocks.append(text_page.extractBLOCKS())
+        lines = _lines(page, text_page)
         for line in lines:
             if "第" not in line.quote or "节" not in line.quote:
                 continue
@@ -4304,7 +4334,7 @@ def _scan(
     }
     finished = _scan_underlined_section(
         doc,
-        data,
+        page_blocks,
         digest,
         kind,
         head,
@@ -4741,7 +4771,7 @@ def _scan(
         return ScanFailure("missing_ruled_grid")
     return _seal_statement(
         doc,
-        data,
+        page_blocks,
         digest,
         kind,
         head,
@@ -4765,7 +4795,7 @@ def _scan(
 
 def _seal_statement(
     doc: pymupdf.Document,
-    data: bytes,
+    page_blocks: Sequence[Sequence[PdfTextBlock]],
     digest: str,
     kind: str,
     head: OriginalPdfRegion,
@@ -4809,7 +4839,9 @@ def _seal_statement(
     if first_data is None or _metric_label(first_data.texts[0]) not in openings[kind]:
         return ScanFailure("statement_opening_not_verified", first.page)
     headers = (first.texts[-2], first.texts[-1])
-    presentation = read_pdf_a_share_presentation(data, source_sha256=digest)
+    presentation = read_a_share_presentation(
+        (doc[index], blocks) for index, blocks in enumerate(page_blocks)
+    )
     report_period = _explicit_report_period(doc, presentation)
     if isinstance(report_period, ScanFailure):
         return report_period

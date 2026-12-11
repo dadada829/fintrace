@@ -61,22 +61,36 @@ async def _declared_stock_short_names(
     verified = {doc_id: next(iter(values)) for doc_id, values in codes.items() if len(values) == 1}
     if not verified:
         return {}
-    rows = await db.execute(
+    # Bound the block search before joining pages. Otherwise PostgreSQL can drive
+    # the join from every text-layer page and rescan each selected report repeatedly.
+    candidates_query = (
         select(Block.doc_id, Block.text, Block.page_no)
-        .join(Page, and_(Page.doc_id == Block.doc_id, Page.page_no == Block.page_no))
-        .join(Document, Document.doc_id == Block.doc_id)
         .where(
             Block.doc_id.in_(verified),
             Block.page_no.between(1, 12),
             Block.block_type == BlockKind.PARA,
             Block.bbox.is_not(None),
-            Document.source_kind.in_((SourceKind.NATIVE_PDF, SourceKind.SCANNED_PDF)),
-            Page.text_layer_ok.is_(True),
             or_(
                 Block.text.startswith("股票简称"),
                 Block.text.startswith("证券简称"),
                 and_(Block.page_no == 1, Block.text.startswith("公司代码")),
             ),
+        )
+        .cte("stock_name_candidates")
+        .prefix_with("MATERIALIZED", dialect="postgresql")
+    )
+    rows = await db.execute(
+        select(candidates_query.c.doc_id, candidates_query.c.text, candidates_query.c.page_no)
+        .join(
+            Page,
+            and_(
+                Page.doc_id == candidates_query.c.doc_id, Page.page_no == candidates_query.c.page_no
+            ),
+        )
+        .join(Document, Document.doc_id == candidates_query.c.doc_id)
+        .where(
+            Document.source_kind.in_((SourceKind.NATIVE_PDF, SourceKind.SCANNED_PDF)),
+            Page.text_layer_ok.is_(True),
         )
     )
     candidates: dict[UUID, set[str]] = defaultdict(set)

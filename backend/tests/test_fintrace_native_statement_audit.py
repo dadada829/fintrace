@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import sys
+from collections import OrderedDict
 from decimal import Decimal
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import pymupdf
 import pytest
 
 from app.ingest.pdf_context import pdf_glossary_defines_cny
+from app.rag import native_statement
 from app.rag.native_statement import (
     Grid,
     _cell_quote_box,
@@ -1293,6 +1295,25 @@ def test_incomplete_statement_fails_closed(mode, reason):
 def test_wrong_version_is_refused_before_pdf_scan():
     result = scan_statement(native_report(), digest="0" * 64, kind="balance_sheet")
     assert result == ScanFailure("source_digest_mismatch")
+
+
+def test_cached_native_proof_still_requires_matching_pdf_bytes_and_statement(monkeypatch):
+    monkeypatch.setattr(native_statement, "_statement_cache", OrderedDict())
+    raw = native_report()
+    digest = hashlib.sha256(raw).hexdigest()
+    original = scan_statement(raw, digest=digest, kind="balance_sheet")
+    assert isinstance(original, CoveredStatement)
+
+    def unexpected_scan(*args):
+        pytest.fail("A verified proof for the same PDF and statement should be reused")
+
+    with monkeypatch.context() as cached:
+        cached.setattr(native_statement, "_scan", unexpected_scan)
+        assert scan_statement(raw, digest=digest, kind="balance_sheet") is original
+        assert scan_statement(raw + b"\n", digest=digest, kind="balance_sheet") == ScanFailure(
+            "source_digest_mismatch"
+        )
+    assert isinstance(scan_statement(raw, digest=digest, kind="cash_flow"), ScanFailure)
 
 
 @pytest.mark.parametrize(
