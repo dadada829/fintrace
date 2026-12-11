@@ -13,10 +13,10 @@ from fastapi import Depends, Query, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.answer.a_share import (
-    admit_reports,
     check_expression,
     constrain_query,
     resolve_profile_question,
+    validate_reports,
 )
 from app.answer.composite import bind_composite_number
 from app.answer.execution import (
@@ -215,6 +215,20 @@ async def _run_turn(
             await guard(session, "profile_read")
 
         deps = retrieve.a_share_retrieval_deps(deps, profile, selected, authorize_read)
+        if parsed.intent is Intent.FACT_QUERY and parsed.constraints.period is not None:
+            year = parsed.constraints.period.period_end.year
+            report = next(
+                (
+                    report
+                    for report in profile.reports
+                    if report.doc_id in selected
+                    and report.fiscal_year == year
+                    and report.entity_id == parsed.constraints.entity_id
+                ),
+                None,
+            )
+            if report is not None and profile.native_statement_fallback_enabled:
+                deps = replace(deps, native_statement_audit_report=report)
     if resolution.r06:
 
         async def fetch_fact(fact_query: ParsedQuery) -> EvidenceBundleModel:
@@ -325,6 +339,8 @@ async def _run_turn(
                 parsed=parsed,
                 deadline=deadline,
                 structured_only=facts_only or growth is not None,
+                allow_native_fallback=facts_only and growth is None,
+                prefer_current_report=growth is None,
             ),
             choose_quotes=lambda bundle: select_quotes(
                 manager,
@@ -407,7 +423,7 @@ async def submit_turn(
             return admitted
         async with turns.factory() as session:
             await guard(session, "profile_admission")
-            docs = await admit_reports(session, profile, admitted.documents)
+            docs = await validate_reports(session, profile, admitted.documents)
         return replace(admitted, documents=docs)
 
     async def prepare(admitted: Admission, deadline: float, guard: DispatchGuard) -> Resolution:
@@ -458,6 +474,7 @@ async def submit_turn(
                 ),
                 request_budget,
                 clarification_reply=body.clarification is not None,
+                allow_annual_delta=True,
             )
         except ValidationError as exc:
             return UnsupportedQuestion(exc.details.get("reason", "unsupported_profile"))
@@ -499,7 +516,10 @@ async def submit_turn(
         ):
             return None
         try:
-            return replace(resolution, parsed=constrain_query(profile, resolution.parsed))
+            return replace(
+                resolution,
+                parsed=constrain_query(profile, resolution.parsed, allow_annual_delta=True),
+            )
         except ValidationError:
             return None
 

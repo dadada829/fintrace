@@ -13,9 +13,11 @@ from app.api.routers import conversations
 from app.conversations.episode_store import EpisodeStore
 from app.conversations.focus_history import FocusHistoryTurn
 from app.db.models.conversations import ConversationTurn
+from app.db.models.fact_jobs import EntityIdentifier, FactProductionJob
 from app.db.models.index_jobs import ProductModelCall
 from app.db.models.ingest import Document
 from app.errors import RunStateConflictError
+from app.ingest.models import SourceKind
 from tests.test_adr0079_m3 import (
     _FIRST_QUESTION,
     _PREVIOUS,
@@ -101,6 +103,66 @@ async def _second_document(factory):
     finally:
         await worker.close()
         await facts.close()
+
+
+async def test_reviewed_conversation_scopes_each_turn_to_its_resolved_company(exact_http):
+    client, factory, first_doc, app, profile, _ = exact_http
+    async with _second_document(factory) as other:
+        async with factory.begin() as db:
+            doc = await db.get(Document, other)
+            job = await db.scalar(
+                select(FactProductionJob).where(FactProductionJob.doc_id == other)
+            )
+            doc.source_kind = SourceKind.NATIVE_PDF
+            db.add(EntityIdentifier(namespace="cn-szse", value="000002", entity_id=job.entity_id))
+            await db.flush()
+            job.entity_namespace, job.entity_value = "cn-szse", "000002"
+            (first,) = profile.reports
+            second = first.model_copy(
+                update={
+                    "doc_id": other,
+                    "sha256": doc.file_hash,
+                    "entity_id": job.entity_id,
+                    "ticker": "000002",
+                    "source_version": doc.version,
+                    "issuer_name": "Other Test Incorporated",
+                }
+            )
+        app.state.config.file.answer_synthesis.a_share_profile = profile.model_copy(
+            update={"reports": (first, second)}
+        )
+        path = await _new_session(client, first_doc, other)
+
+        async def check_company(turn, value, doc_id):
+            evidence = _answer(turn, value, 2025)
+            assert {
+                f["doc_id"] for item in evidence["items"] for f in item["source_fragments"]
+            } == {str(doc_id)}
+            async with factory() as db:
+                saved = await db.get(ConversationTurn, UUID(turn["turn_id"]))
+                assert saved.parsed_question["query"]["constraints"]["allowed_doc_ids"] == [
+                    str(doc_id)
+                ]
+
+        choice = await _ask(client, path, "2025年合并营业收入是多少？")
+        assert choice["answer"] is None
+        assert set(choice["clarification"]["entity_options"]) == {
+            str(first.entity_id),
+            str(second.entity_id),
+        }
+        body = await _body(client, path, "Other Test Inc.")
+        body["clarification"] = {
+            "clarification_of_turn_id": choice["turn_id"],
+            "answer": str(second.entity_id),
+        }
+        reply = await client.post(f"{path}/turns", json=body)
+        assert reply.status_code == 200, reply.text
+        await check_company(reply.json()["data"], "125", other)
+        named = _FIRST_QUESTION.replace("Upload Test Inc.", "Other Test Incorporated")
+        await check_company(await _ask(client, path, named), "125", other)
+        await check_company(await _ask(client, path, _FIRST_QUESTION), "100", first_doc)
+        await check_company(await _ask(client, path, "上一家公司"), "125", other)
+        await _no_model_rows(factory)
 
 
 async def test_exact_timeline_does_not_slide_over_failed_turn(exact_http, monkeypatch):

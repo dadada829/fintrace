@@ -176,7 +176,9 @@ async def test_reviewed_report_requires_current_original_and_issuer(defect, pdf_
         )
     )
     if defect is None:
-        assert await a_share.admit_reports(db, profile, (doc,)) == (doc,)
+        assert await a_share.admit_reports(db, profile, (doc,)) == (
+            replace(doc, reviewed_fiscal_year=profile.reports[0].fiscal_year),
+        )
     else:
         with pytest.raises(ValidationError):
             await a_share.admit_reports(db, profile, (doc,))

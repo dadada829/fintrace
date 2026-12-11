@@ -11,7 +11,7 @@ from uuid import UUID
 
 from app.conversations.schemas import ContextValue, ConversationContext, Focus, SourceIdentity
 from app.facts.models import PeriodType, Scope
-from app.rag.models import ComparisonKind, PeriodWindow
+from app.rag.models import Comparison, ComparisonKind, ParsedQuery, PeriodWindow
 
 if TYPE_CHECKING:
     from app.conversations.resolver import SelectedDocument
@@ -28,6 +28,7 @@ _TURN_REFERENCE = re.compile(
     rf"^(?:继续|回到|接着)?\s*第\s*(?P<number>{_NUMBER})\s*(?:个问题|轮(?=$|[\s呢]))"
     r"(?P<tail>.*)$"
 )
+_TURN_REVIEW = re.compile(r"(?:再)?(?:给我|帮我)?(?:看一看|看看|看一下|看下|看)")
 
 
 @dataclass(frozen=True)
@@ -53,10 +54,12 @@ def history_reference(question: str) -> HistoryReference | None:
     text = question.strip().rstrip("？?。！!").strip()
     text = re.sub(r"^请(?:问)?\s*", "", text)
     if match := _TURN_REFERENCE.fullmatch(text):
-        tail = match["tail"].strip()
-        return HistoryReference("turn", _ordinal(match["number"]), "" if tail == "呢" else tail)
+        tail = match["tail"].strip().lstrip("，,：:").strip()
+        if tail == "呢" or _TURN_REVIEW.fullmatch(tail):
+            tail = ""
+        return HistoryReference("turn", _ordinal(match["number"]), tail)
     if match := _COMPANY_REFERENCE.fullmatch(text):
-        tail = match["tail"].strip().removeprefix("的").strip()
+        tail = match["tail"].strip().removeprefix("的").strip().lstrip("，,：:").strip()
         if match["previous"]:
             return HistoryReference("previous_company", None, "" if tail == "呢" else tail)
         return HistoryReference("company", _ordinal(match["number"]), "" if tail == "呢" else tail)
@@ -71,6 +74,14 @@ def _period_key(period: PeriodWindow | None) -> PeriodKey | None:
     if period is None:
         return None
     return period.period_type, period.period_start, period.period_end
+
+
+def _comparison_key(
+    comparison: Comparison | None,
+) -> tuple[ComparisonKind, str, PeriodKey | None] | None:
+    if comparison is None:
+        return None
+    return comparison.kind, comparison.output, _period_key(comparison.base_period)
 
 
 @dataclass(frozen=True)
@@ -140,9 +151,29 @@ class TurnMemory:
 
 
 @dataclass(frozen=True)
+class UnansweredTopic:
+    seq: int
+    entity: UUID
+    query: ParsedQuery
+    dependencies: frozenset[SourceIdentity]
+
+    def matches(self, topic: FocusRecord) -> bool:
+        constraints = self.query.constraints
+        return (
+            constraints.metric_code == topic.key.metric
+            and _period_key(constraints.period) == topic.key.period
+            and constraints.scope == topic.key.scope
+            and constraints.currency in (None, topic.key.currency)
+            and _comparison_key(self.query.comparison)
+            == _comparison_key(_value(topic.focus.comparison))
+        )
+
+
+@dataclass(frozen=True)
 class SubjectMemory:
     focus: Focus
     topics: tuple[FocusRecord, ...] = ()
+    unanswered_topic: bool = False
 
     @property
     def needs_topic(self) -> bool:
@@ -163,10 +194,12 @@ class HistorySnapshot:
         order_known: bool,
         focuses: tuple[FocusRecord, ...],
         documents: tuple[SelectedDocument, ...],
+        unanswered: tuple[UnansweredTopic, ...] = (),
     ) -> None:
         self._epoch = epoch
         self._order_known = order_known
         self._focuses = tuple(row for row in focuses if row.epoch == epoch)
+        self._unanswered = unanswered
         self._bindings = frozenset((document.source, document.entity_id) for document in documents)
         self._sources = frozenset(document.source for document in documents)
         self._entities = frozenset(document.entity_id for document in documents)
@@ -204,16 +237,25 @@ class HistorySnapshot:
         ]
         if not legal:
             return None
+        recent = max(legal, key=lambda row: row.last_seq)
+        if any(
+            row.entity == entity
+            and bool(row.dependencies)
+            and row.dependencies <= self._sources
+            and not any(row.matches(topic) for topic in legal)
+            for row in self._unanswered
+        ):
+            return SubjectMemory(Focus(entity=recent.focus.entity), unanswered_topic=True)
         if len(legal) == 1:
             return SubjectMemory(legal[0].focus)
-        recent = max(legal, key=lambda row: row.last_seq)
         return SubjectMemory(Focus(entity=recent.focus.entity), topics=tuple(legal))
 
     def company_at(self, ordinal: int) -> SubjectMemory | None:
         if not self._order_known or ordinal < 1:
             return None
-        chronological = sorted(self._focuses, key=lambda row: row.first_seq)
-        entities = list(dict.fromkeys(row.key.entity for row in chronological))
+        positions = [(row.first_seq, row.key.entity) for row in self._focuses]
+        positions.extend((row.seq, row.entity) for row in self._unanswered)
+        entities = list(dict.fromkeys(entity for _, entity in sorted(positions)))
         if ordinal > len(entities):
             return None
         return self._subject(entities[ordinal - 1])
@@ -221,12 +263,10 @@ class HistorySnapshot:
     def previous_company(self, current_entity: UUID | None) -> SubjectMemory | None:
         if current_entity is None:
             return None
-        last_other = max(
-            (row for row in self._focuses if row.key.entity != current_entity),
-            key=lambda row: row.last_seq,
-            default=None,
-        )
-        return self._subject(last_other.key.entity) if last_other is not None else None
+        positions = [(row.last_seq, row.key.entity) for row in self._focuses]
+        positions.extend((row.seq, row.entity) for row in self._unanswered)
+        last_other = max((row for row in positions if row[1] != current_entity), default=None)
+        return self._subject(last_other[1]) if last_other is not None else None
 
     def focus_at_turn(self, seq: int, turn: TurnMemory | None) -> Focus | None:
         """Validate the exact timeline row returned by the owner-scoped seq lookup."""

@@ -653,6 +653,8 @@ async def run_evidence_retrieval(
     body: RetrieveRequest,
     deadline: float,
     structured_only: bool = False,
+    allow_native_fallback: bool = False,
+    prefer_current_report: bool = False,
     parsed: ParsedQuery | None = None,
 ) -> EvidenceBundle:
     """全链编排（与 HTTP 层解耦；测试直接喂假 deps 与假时钟）。"""
@@ -719,19 +721,42 @@ async def run_evidence_retrieval(
         and outcome.channel is RouteChannel.TABLE_FALLBACK
         and parsed.intent is Intent.FACT_QUERY
         and len(parsed.constraints.allowed_doc_ids) != 1
+        and deps.native_statement_audit_report is None
     ):
         outcome = StructuredOutcome(
             RouteChannel.CLARIFY,
             ProbeReason.AMBIGUOUS_IDENTITY,
             reason_detail="原表回退需要指定一份已审核的报告",
         )
+    numeric = outcome.numeric
+    preferred_report = deps.native_statement_audit_report
+    prefer_current_column = (
+        prefer_current_report
+        and deps.native_statement_fallback
+        and preferred_report is not None
+        and outcome.channel is RouteChannel.FACTS
+        and numeric is not None
+        and numeric.doc_id != preferred_report.doc_id
+    )
+    native_comparison = (
+        parsed.a_share_annual_yoy
+        and prefer_current_report
+        and outcome.channel is RouteChannel.CALCULATION
+        and outcome.reason in {ProbeReason.FACT_ABSENT, ProbeReason.MISSING_PRIOR}
+    )
     audit_report = (
         deps.native_statement_audit_report
-        if not structured_only
-        and body.as_of is None
+        if body.as_of is None
         and deps.authorize_read is not None
-        and outcome.channel is RouteChannel.TABLE_FALLBACK
-        and outcome.reason is ProbeReason.FACT_ABSENT
+        and (
+            prefer_current_column
+            or native_comparison
+            or (
+                (not structured_only or allow_native_fallback)
+                and outcome.channel is RouteChannel.TABLE_FALLBACK
+                and outcome.reason is ProbeReason.FACT_ABSENT
+            )
+        )
         else None
     )
     source_loader = deps.original_source
@@ -764,7 +789,17 @@ async def run_evidence_retrieval(
     )
     native_audit = (
         await observe_native_statement(
-            audit_report, parsed, deps.original_source, deadline=deadline, for_publication=True
+            audit_report,
+            replace(
+                parsed,
+                constraints=replace(
+                    parsed.constraints, allowed_doc_ids=frozenset({audit_report.doc_id})
+                ),
+            ),
+            deps.original_source,
+            deadline=deadline,
+            for_publication=True,
+            comparison_facts=outcome.facts if native_comparison else None,
         )
         if deps.native_statement_fallback and audit_report is not None and not esef_conflicts
         else None
@@ -803,8 +838,23 @@ async def run_evidence_retrieval(
         manifest_ref["native_statement_audit"] = {
             **native_audit.receipt,
             "status": native_audit.status,
-            "mode": "deterministic_fallback",
+            "mode": (
+                "current_report_citation" if prefer_current_column else "deterministic_fallback"
+            ),
         }
+        if prefer_current_column:
+            # An annual comparison column can supply the numeric Fact. Cite the
+            # fiscal-year original only when its independently proven cell agrees.
+            item = native_audit.item
+            if (
+                item is None
+                or numeric is None
+                or item.value is None
+                or item.scale is None
+                or item.currency != numeric.currency
+                or item.value * item.scale != numeric.value * numeric.scale
+            ):
+                native_audit = None
     if cutoff is not None and body.as_of is not None:
         manifest_ref["report_cutoff"] = {
             "as_of": body.as_of.isoformat(),
@@ -899,6 +949,13 @@ async def run_evidence_retrieval(
             + (structured_hydration.context_warnings if structured_hydration else ()),
         )
     )
+    if (
+        prefer_current_column
+        and native_audit is not None
+        and native_audit.item is not None
+        and any(slot.evidence_id == native_audit.item.evidence_id for slot in bundle.answer_slots)
+    ):
+        bundle = replace(bundle, route=RouteChannel.TABLE_FALLBACK)
     if not deps.native_statement_fallback and audit_report is not None and not esef_conflicts:
         audit = await observe_native_statement(
             audit_report, parsed, deps.original_source, deadline=deadline

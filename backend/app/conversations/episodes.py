@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
@@ -53,7 +54,7 @@ _METRICS = {
 }
 _HISTORY_REFERENCE = (
     r"(?:我们\s*)?(?:之前|以前|上[回次]|刚才|刚刚|先前|此前|前[面次])"
-    r"(?:\s*我们)?\s*(?:提[到起]?|说到?|谈到?|讲到?|聊到?|看|分析|讨论|回顾)(?:过的|过|的)"
+    r"(?:\s*我们)?\s*(?:提[到起]?|说到?|谈到?|讲到?|聊到?|问|看|分析|讨论|回顾)(?:过的|过|的)"
 )
 _REQUEST_LEAD = (
     r"(?:(?:请问?|麻烦)\s*)?(?:(?:我们?|你们?)\s*)?"
@@ -68,9 +69,12 @@ _QUESTION_END = r"\s*(?:吧|好吗|可以吗|吗)?[。！？.!?]*"
 _HISTORY = re.compile(rf"{_REQUEST_LEAD}(?:{_RECALL_ACTION}\s*)?{_HISTORY_REFERENCE}")
 _HISTORY_CONTINUE = r"(?:继续|接着)\s*(?:讲|说|聊|看)(?:一下|下)?"
 _HISTORY_PERIOD_ORDER = (
-    r"[，,]\s*(?:按|按照)\s*(?:报告期|财报期|期间)\s*(?:取|选|看)\s*"
-    r"(?:更|较)(?:早|晚)的?那(?:一)?次"
+    r"[，,]\s*(?:(?:按|按照)\s*(?:报告期|财报期|期间)\s*(?:取|选|看)"
+    r"|(?:取|选|看)\s*(?:报告期|财报期|期间)"
+    r"|(?:继续|接着)?\s*(?:讲|说|看)\s*(?:报告期|财报期|期间))\s*"
+    r"(?:更|较)(?P<order>早|晚)的?那(?:一)?次"
 )
+_PERIOD_ORDER_SUFFIX = re.compile(rf"{_HISTORY_PERIOD_ORDER}{_QUESTION_END}$")
 _HISTORY_OBJECT_COMMAND = re.compile(
     rf"{_REQUEST_LEAD}[把将]\s*{_HISTORY_REFERENCE}\s*(?P<topic>[^，,。！？!?；;：:\n]+?)\s*"
     rf"(?:{_RETRIEVE_ACTION}(?:{_HISTORY_PERIOD_ORDER})?|{_HISTORY_CONTINUE}){_QUESTION_END}"
@@ -162,6 +166,7 @@ class EpisodeQuery:
     terms: tuple[str, ...]
     year: int | None = None
     required_metrics: tuple[str, ...] = ()
+    period_order: Literal["earlier", "later"] | None = None
 
 
 def _mentions(text: str, aliases: tuple[str, ...]) -> bool:
@@ -198,6 +203,7 @@ def episode_query(question: str) -> EpisodeQuery | None:
     if text is None:
         return None
     years = {int(year) for year in _YEAR.findall(text)}
+    order = _PERIOD_ORDER_SUFFIX.search(question_text)
     if (
         not text
         or text.startswith(("不", "未", "没", "别"))
@@ -205,6 +211,7 @@ def episode_query(question: str) -> EpisodeQuery | None:
         or _SUBANNUAL.search(text)
         or history_reference(text)
         or len(years) > 1
+        or (order is not None and years)
     ):
         return EpisodeQuery((), ())
     text = re.sub(r"归母\s+净(利润|收益)", r"归母净\1", text)
@@ -245,6 +252,7 @@ def episode_query(question: str) -> EpisodeQuery | None:
         tuple(terms),
         next(iter(years), None),
         required_metrics,
+        ("earlier" if order["order"] == "早" else "later") if order else None,
     )
 
 

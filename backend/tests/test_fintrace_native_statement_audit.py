@@ -8,6 +8,7 @@ from pathlib import Path
 import pymupdf
 import pytest
 
+from app.ingest.pdf_context import pdf_glossary_defines_cny
 from app.rag.native_statement import (
     Grid,
     _cell_quote_box,
@@ -332,18 +333,25 @@ def test_explicit_opening_date_checks_each_disclosed_applicability_choice(varian
         put(statement, 210, 80, "合并资产负债表")
         put(statement, 210, 100, "2025年12月31日")
         put(statement, 340, 120, "单位：元 币种：人民币")
-        grid(statement, 145, [
-            ["项目", "2025年12月31日", "2025年1月1日"],
-            ["货币资金", "100.00", "90.00"],
-            ["负债和所有者权益总计", "800.00", "700.00"],
-        ])
+        grid(
+            statement,
+            145,
+            [
+                ["项目", "2025年12月31日", "2025年1月1日"],
+                ["货币资金", "100.00", "90.00"],
+                ["负债和所有者权益总计", "800.00", "700.00"],
+            ],
+        )
         put(statement, 210, 240, "母公司资产负债表")
         notes = document.new_page()
         year = 2024 if variant == "other_year" else 2025
         answer = "√适用 □不适用" if variant == "applies" else "□适用 √不适用"
         entries = (
-            "29、重要会计政策和会计估计变更", "（1）重要会计政策变更", "□适用 √不适用",
-            "（2）重要会计估计变更", "□适用 √不适用",
+            "29、重要会计政策和会计估计变更",
+            "（1）重要会计政策变更",
+            "□适用 √不适用",
+            "（2）重要会计估计变更",
+            "□适用 √不适用",
             f"（3）{year}年起首次执行新会计准则调整首次执行当年年初财务报表相关项目情况",
             answer,
         )
@@ -376,11 +384,15 @@ def test_declarative_no_restatement_needs_a_clean_consolidated_equity_bridge(var
         put(statement, 210, 80, "合并资产负债表")
         put(statement, 210, 100, "2024年12月31日")
         put(statement, 340, 120, "单位：元 币种：人民币")
-        grid(statement, 150, [
-            ["项目", "2024年12月31日", "2024年1月1日"],
-            ["货币资金", "100.00", "90.00"],
-            ["负债和所有者权益总计", "800.00", "700.00"],
-        ])
+        grid(
+            statement,
+            150,
+            [
+                ["项目", "2024年12月31日", "2024年1月1日"],
+                ["货币资金", "100.00", "90.00"],
+                ["负债和所有者权益总计", "800.00", "700.00"],
+            ],
+        )
         put(statement, 210, 238, "母公司资产负债表")
         equity = doc.new_page()
         put(equity, 60, 70, "7、合并所有者权益变动表")
@@ -389,15 +401,20 @@ def test_declarative_no_restatement_needs_a_clean_consolidated_equity_bridge(var
         has_adjustment = variant in {"policy_amount", "offsetting_changes"}
         delta = ["1.00", "", "1.00"] if has_adjustment else [""] * 3
         error = ["-1.00", "", "-1.00"] if variant == "offsetting_changes" else [""] * 3
-        grid(equity, 94, [
-            ["项目", "2023年度" if variant == "different_year" else "2024年度", "", ""],
-            ["", "归属于母公司所有者权益", "少数股东权益", "所有者权益合计"],
-            ["一、上年年末余额", *first],
-            ["加：会计政策变更", *delta],
-            ["前期差错更正", *error],
-            ["其他", "", "", ""],
-            ["二、本年期初余额", *second],
-        ], xs=(60, 210, 350, 440, 535))
+        grid(
+            equity,
+            94,
+            [
+                ["项目", "2023年度" if variant == "different_year" else "2024年度", "", ""],
+                ["", "归属于母公司所有者权益", "少数股东权益", "所有者权益合计"],
+                ["一、上年年末余额", *first],
+                ["加：会计政策变更", *delta],
+                ["前期差错更正", *error],
+                ["其他", "", "", ""],
+                ["二、本年期初余额", *second],
+            ],
+            xs=(60, 210, 350, 440, 535),
+        )
         if variant == "late_note":
             note = doc.new_page()
             put(note, 60, 75, "执行新制度，调整期初负债2.00元。")
@@ -422,8 +439,12 @@ def test_bare_yuan_unit_needs_matching_audited_consolidated_revenue(variant):
         put(opinion, 60, 70, "一、审计意见")
         put(opinion, 60, 104, f"我们审计了{issuer}（以下简称某某电器）财务报表，包括2025")
         put(opinion, 60, 122, "年12月31日的合并及母公司资产负债表，2025年度的合并及母公司利润表、")
-        put(opinion, 60, 140,
-            "合并及母公司现金流量表、合并及母公司所有者权益变动表，以及相关财务报表附注。")
+        put(
+            opinion,
+            60,
+            140,
+            "合并及母公司现金流量表、合并及母公司所有者权益变动表，以及相关财务报表附注。",
+        )
         if variant == "foreign_glossary":
             put(opinion, 60, 185, "释义")
             put(opinion, 60, 208, "元、万元指美元、万美元")
@@ -438,22 +459,31 @@ def test_bare_yuan_unit_needs_matching_audited_consolidated_revenue(variant):
         put(statement, 210, 83, "合并资产负债表")
         put(statement, 210, 107, "2025年12月31日")
         put(statement, 340, 127, "单位：元")
-        grid(statement, 145, [
-            ["项目", "2025年12月31日", "2024年12月31日"],
-            ["货币资金", "100.00", "90.00"],
-            ["负债和所有者权益总计", "800.00", "700.00"],
-        ])
+        grid(
+            statement,
+            145,
+            [
+                ["项目", "2025年12月31日", "2024年12月31日"],
+                ["货币资金", "100.00", "90.00"],
+                ["负债和所有者权益总计", "800.00", "700.00"],
+            ],
+        )
         put(statement, 210, 240, "母公司资产负债表")
         notes = document.new_page()
         scope = "母公司" if variant == "wrong_scope" else "合并财务报表"
         put(notes, 60, 70, f"七、{scope}项目注释")
         put(notes, 60, 100, "41、营业收入和营业成本")
         amount = "250.10" if variant == "wrong_amount" else "250.00"
-        grid(notes, 120, [
-            ["项目", "本期发生额", "", "上期发生额", ""],
-            ["", "收入", "成本", "收入", "成本"],
-            ["主营业务", amount, "230.00", "220.00", "200.00"],
-        ], xs=(60, 202, 289, 368, 449, 536))
+        grid(
+            notes,
+            120,
+            [
+                ["项目", "本期发生额", "", "上期发生额", ""],
+                ["", "收入", "成本", "收入", "成本"],
+                ["主营业务", amount, "230.00", "220.00", "200.00"],
+            ],
+            xs=(60, 202, 289, 368, 449, 536),
+        )
         result = scan(document.tobytes())
     if variant == "corroborated":
         assert isinstance(result, CoveredStatement)
@@ -467,7 +497,10 @@ def test_bare_yuan_unit_needs_matching_audited_consolidated_revenue(variant):
 @pytest.mark.parametrize(
     "mode",
     [
-        "report_period", "adjustment", "continued_adjustment", "wrapped_adjustment",
+        "report_period",
+        "adjustment",
+        "continued_adjustment",
+        "wrapped_adjustment",
         "ordinary_duplicate",
     ],
 )
@@ -503,7 +536,9 @@ def test_period_end_can_be_proven_without_certifying_opening_as_prior_close(mode
                 )
                 wrapped = mode == "wrapped_adjustment"
                 put(
-                    note, 65, 80,
+                    note,
+                    65,
+                    80,
                     adjustment_title[:-3] if wrapped else adjustment_title,
                 )
                 if wrapped:
@@ -554,7 +589,9 @@ def test_filled_vertical_rules_restore_the_printed_amount_columns():
         for x in (60, 530):
             page.draw_line((x, 140), (x, 180), width=0.5)
         for x, label, value in zip(
-            (60, 250, 390), ("项目", "期末余额", "期初余额"), ("货币资金", "100.00", "90.00"),
+            (60, 250, 390),
+            ("项目", "期末余额", "期初余额"),
+            ("货币资金", "100.00", "90.00"),
             strict=True,
         ):
             put(page, x + 6, 154, label)
@@ -683,6 +720,77 @@ def test_matching_running_title_does_not_hide_other_native_text():
     assert isinstance(result, ScanFailure)
     assert result.reason == "uncovered_native_text_between_boundaries"
     assert result.native_quote in {"货币资金", "102.00"}
+
+
+@pytest.mark.parametrize("mode", ["matching", "year_mismatch", "no_rule", "extra_text"])
+def test_short_running_title_requires_matching_page_and_separator(mode):
+    with pymupdf.open(stream=native_report(pagination="right"), filetype="pdf") as document:
+        for index in (0, 1):
+            page = document[index]
+            year = 2024 if index == 1 and mode == "year_mismatch" else 2025
+            put(page, 409, 52, f"公司{year}年年度报告全文")
+            if index == 0 or mode != "no_rule":
+                page.draw_line((55, 58), (545, 58), width=0.6)
+        if mode == "extra_text":
+            put(document[1], 230, 67, "未绑定项目 1.00")
+        result = scan(document.tobytes())
+    if mode == "matching":
+        assert isinstance(result, CoveredStatement)
+        assert len(result.separated_title_witnesses) == 2
+    else:
+        assert isinstance(result, ScanFailure)
+
+
+@pytest.mark.parametrize("tail", ["宁", "白", "25.00"])
+def test_wrapped_signatory_name_requires_a_complete_companion_name(tail):
+    with pymupdf.open(stream=native_report(), filetype="pdf") as document:
+        page = document[1]
+        put(page, 60, 150, "法定代表人：张三")
+        put(page, 190, 150, "主管会计工作负责人：李晓宁")
+        put(page, 416, 150, "会计机构负责人：李晓")
+        put(page, 60, 163, tail)
+        result = scan(document.tobytes())
+    if tail == "宁":
+        assert isinstance(result, CoveredStatement)
+    else:
+        assert isinstance(result, ScanFailure)
+
+
+@pytest.mark.parametrize("mode", ["matching", "other_year", "unbalanced", "amount_without_label"])
+def test_paired_balance_panels_require_aligned_years_and_matching_totals(mode):
+    with pymupdf.open() as document:
+        page = document.new_page(width=840, height=842)
+        put(page, 215, 65, "合并资产负债表")
+        put(page, 215, 88, "2025年12月31日")
+        put(page, 392, 110, "单位：元 币种：人民币")
+        headings = ["项目", "2025年12月31日", "2024年12月31日"]
+        right = headings if mode != "other_year" else [*headings[:2], "2023年12月31日"]
+        grid(
+            page,
+            128,
+            [
+                [*headings, *right],
+                ["流动资产：", "", "", "流动负债：", "", ""],
+                ["资产总计", "81.00", "70.00", "应付账款", "50.00", "40.00"],
+                [
+                    "",
+                    "1.00" if mode == "amount_without_label" else "",
+                    "",
+                    "负债和所有者权益总计",
+                    "80.00" if mode == "unbalanced" else "81.00",
+                    "70.00",
+                ],
+            ],
+            xs=(50, 165, 285, 405, 555, 675, 795),
+        )
+        put(page, 215, 300, "母公司资产负债表")
+        result = scan(document.tobytes())
+    if mode == "matching":
+        assert isinstance(result, CoveredStatement)
+        assert result.inspect(["资产总计"], 2025).cells[0].yuan == Decimal("81.00")
+        assert result.inspect(["应付账款"], 2024).cells[0].yuan == Decimal("40.00")
+    else:
+        assert isinstance(result, ScanFailure)
 
 
 def balance_with_note_and_glossary(
@@ -869,8 +977,20 @@ def test_subsidiary_currency_uses_the_same_accounting_note(variant):
 @pytest.mark.parametrize(
     "variant",
     [
-        "quoted", "rounded", "wrong_fx", "foreign_books", "parent_only", "no_fx_policy",
-        "explicit_presentation", "explicit_foreign", "explicit_parent_only",
+        "quoted",
+        "rounded",
+        "wrong_fx",
+        "foreign_books",
+        "parent_only",
+        "no_fx_policy",
+        "explicit_presentation",
+        "explicit_foreign",
+        "explicit_parent_only",
+        "functional_reference",
+        "foreign_functional_reference",
+        "unrelated_functional_reference",
+        "closing_functional_reference",
+        "unrelated_closing_functional_reference",
     ],
 )
 def test_bare_yuan_can_use_corroborated_group_fx_disclosure(variant):
@@ -880,18 +1000,41 @@ def test_bare_yuan_can_use_corroborated_group_fx_disclosure(variant):
         put(policy, 60, 70, "五、重要会计政策及会计估计")
         put(policy, 60, 94, "4、记账本位币")
         explicit = variant.startswith("explicit_")
-        currency_name = "美元" if variant == "explicit_foreign" else "人民币"
+        reference = variant.endswith("functional_reference")
+        currency_name = (
+            "美元" if variant in {"explicit_foreign", "foreign_functional_reference"} else "人民币"
+        )
         declaration = (
             f"公司以人民币为记账本位币，编制财务报表采用的货币为{currency_name}。"
-            if explicit else "本公司采用人民币为记账本位币。"
+            if explicit
+            else "本公司采用人民币为记账本位币。"
         )
+        if reference:
+            declaration = f"本公司的记账本位币为{currency_name}。"
         put(policy, 60, 118, declaration)
         if variant != "no_fx_policy" and not explicit:
             put(policy, 60, 230, "10、外币业务和外币报表折算")
         currency = "美元" if variant == "foreign_books" else "人民币"
         books = f"外币交易在初始确认时，采用交易发生日的即期汇率折算为{currency}金额。"
-        put(policy, 60, 254, books)
-        put(policy, 60, 292, "（2）外币财务报表折算")
+        if reference:
+            put(policy, 83, 254, "（1）外币交易时折算汇率的确定方法")
+            put(policy, 83, 275, "本公司外币交易初始确认时采用交易发生日的即期汇率")
+            put(policy, 60, 290, "折算为记账本位币。")
+            if variant.startswith("unrelated_"):
+                put(policy, 60, 311, "11、长期股权投资")
+            if "closing_" in variant:
+                put(policy, 83, 330, "（2）资产负债表日外币货币性项目的折算方法")
+                put(
+                    policy,
+                    83,
+                    353,
+                    "在资产负债表日，对于外币货币性项目，采用资产负债表日的即期汇率折算。",
+                )
+            else:
+                put(policy, 83, 330, "（3）外币报表折算方法")
+        else:
+            put(policy, 60, 254, books)
+            put(policy, 60, 292, "（2）外币财务报表折算")
         notes = doc.new_page()
         scope = "母公司" if variant in {"parent_only", "explicit_parent_only"} else "合并财务报表"
         put(notes, 60, 70, f"七、{scope}项目注释")
@@ -899,12 +1042,23 @@ def test_bare_yuan_can_use_corroborated_group_fx_disclosure(variant):
         converted = {"quoted": "3,000.00", "rounded": "3,000.01"}.get(variant, "3,000.00")
         if variant == "wrong_fx":
             converted = "300.00"
-        grid(notes, 155, [
-            ["项目", "期末外币余额", "折算汇率", "期末折算人民币余额"],
-            ["其中：欧元", "500.00", "6.0000", converted],
-        ], xs=(60, 177, 291, 393, 530))
+        grid(
+            notes,
+            155,
+            [
+                ["项目", "期末外币余额", "折算汇率", "期末折算人民币余额"],
+                ["其中：欧元", "500.00", "6.0000", converted],
+            ],
+            xs=(60, 177, 291, 393, 530),
+        )
         result = scan(doc.tobytes())
-    if variant in {"quoted", "rounded", "explicit_presentation"}:
+    if variant in {
+        "quoted",
+        "rounded",
+        "explicit_presentation",
+        "functional_reference",
+        "closing_functional_reference",
+    }:
         assert isinstance(result, CoveredStatement)
         assert ("编制财务报表采用的货币" if explicit else "期末折算人民币余额") in (
             result.currency_witness.quote
@@ -964,10 +1118,14 @@ def test_repeated_statement_caption_binds_only_a_physical_continuation(variant):
                 row = "货币资金" if index == 0 else "负债和所有者权益总计"
                 if index == 0 and variant == "already_closed":
                     row = "负债和所有者权益总计"
-                grid(page, 145, [
-                    ["项目", "2025年12月31日", "2024年12月31日"],
-                    [row, "100.00", "90.00"],
-                ])
+                grid(
+                    page,
+                    145,
+                    [
+                        ["项目", "2025年12月31日", "2024年12月31日"],
+                        [row, "100.00", "90.00"],
+                    ],
+                )
             put(page, 285, 800, f"{index + 1}/3")
         result = scan(document.tobytes())
     if variant in ("marked", "repeated"):
@@ -1018,11 +1176,16 @@ def test_audited_current_column_remains_distinct_from_restated_comparison(prior_
         put(page, 210, 80, "合并资产负债表")
         put(page, 210, 100, "2025年12月31日")
         put(page, 340, 120, "单位：元 币种：人民币")
-        grid(page, 140, [
-            ["项目", "2025年12月31日（经审计）", prior_header],
-            ["货币资金", "100.00", "90.00"],
-            ["负债和所有者权益总计", "800.00", "700.00"],
-        ], xs=(50, 220, 390, 559))
+        grid(
+            page,
+            140,
+            [
+                ["项目", "2025年12月31日（经审计）", prior_header],
+                ["货币资金", "100.00", "90.00"],
+                ["负债和所有者权益总计", "800.00", "700.00"],
+            ],
+            xs=(50, 220, 390, 559),
+        )
         put(page, 210, 240, "母公司资产负债表")
         result = scan(document.tobytes())
     assert isinstance(result, CoveredStatement)
@@ -1055,14 +1218,18 @@ def test_note_divider_can_shift_while_both_amount_columns_stay_fixed():
         put(page, 210, 80, "合并现金流量表")
         put(page, 210, 100, "2025年1-12月")
         put(page, 340, 120, "单位：元 币种：人民币")
-        grid(page, 140, [["项目", "附注七", "2025年度", "2024年度"]],
-             xs=(60, 228, 320, 428, 535))
+        grid(page, 140, [["项目", "附注七", "2025年度", "2024年度"]], xs=(60, 228, 320, 428, 535))
         page.draw_rect((60, 160, 535, 180), width=0.5)
         put(page, 65, 174, "一、经营活动产生的现金流量：")
-        grid(page, 180, [
-            ["销售商品、提供劳务收到的现金", "", "300.00", "200.00"],
-            ["期末现金及现金等价物余额", "", "150.00", "100.00"],
-        ], xs=(60, 242, 320, 428, 535))
+        grid(
+            page,
+            180,
+            [
+                ["销售商品、提供劳务收到的现金", "", "300.00", "200.00"],
+                ["期末现金及现金等价物余额", "", "150.00", "100.00"],
+            ],
+            xs=(60, 242, 320, 428, 535),
+        )
         put(page, 210, 265, "母公司现金流量表")
         data = document.tobytes()
     result = scan_statement(data, digest=hashlib.sha256(data).hexdigest(), kind="cash_flow")
@@ -1227,6 +1394,18 @@ def test_report_currency_requires_a_ruled_glossary_and_local_cells(variant):
     assert result.quote == f"元、万元、亿元\n指\n{definition}"
 
 
+@pytest.mark.parametrize(
+    ("definition", "proved"),
+    [
+        ("如无特别约定，指人民币元；万元；亿元。", True),
+        ("如无特别约定，指人民币元；美元万元；亿元。", False),
+        ("如无特别约定，指人民币元；亿元；万元。", False),
+    ],
+)
+def test_unit_glossary_keeps_currency_and_printed_order(definition, proved):
+    assert pdf_glossary_defines_cny("元；万元；亿元", definition) is proved
+
+
 _COMMON_CONTROL_HEAD = "本期发生同一控制下企业合并的，被合并方在合并前实现的净利润为："
 _COMMON_CONTROL_TAIL = "上期被合并方实现的净利润为："
 
@@ -1279,11 +1458,13 @@ def income_with_note(mode):
                 note_y + tail_offset + (11 if mode == "touching_signature" else 0),
                 "公司负责人：李明",
             )
-        if mode == "bilingual_signature":
+        if mode in {"bilingual_signature", "extra_accounting_signatory"}:
+            chief = "总会计师：周甲" if mode == "extra_accounting_signatory" else ""
             page.insert_text(
                 (62, note_y + tail_offset + 9),
-                "公司负责人：John Li（李明）主管会计工作负责人：张三会计机构负责人：王伍",
-                fontname="china-s", fontsize=8,
+                f"公司负责人：John Li（李明）主管会计工作负责人：张三{chief}会计机构负责人：王伍",
+                fontname="china-s",
+                fontsize=8,
             )
         if mode == "side_amount":
             put(page, 470, note_y + 14, "100.00")
@@ -1312,6 +1493,7 @@ def scan_income(data):
         "spaced_note",
         "touching_signature",
         "bilingual_signature",
+        "extra_accounting_signatory",
         "one_line_overhang",
         "ideographic_separator",
     ],
@@ -1355,14 +1537,25 @@ def test_profit_total_keeps_the_original_amount_cells_when_the_label_crosses_pag
         put(first, 210, 610, "合并利润表")
         put(first, 210, 635, "2025年1—12月")
         put(first, 340, 655, "单位：元 币种：人民币")
-        grid(first, 680, [
-            columns, ["营业收入", "250.00", "225.00"],
-            ["四、利润总额（亏损总额以“－”", "125.00", "100.00"],
-        ])
+        grid(
+            first,
+            680,
+            [
+                columns,
+                ["营业收入", "250.00", "225.00"],
+                ["四、利润总额（亏损总额以“－”", "125.00", "100.00"],
+            ],
+        )
         second = document.new_page()
-        grid(second, 80, [
-            columns, ["号填列）", tail_amount, ""], ["（二）稀释每股收益", "1.00", "0.90"],
-        ])
+        grid(
+            second,
+            80,
+            [
+                columns,
+                ["号填列）", tail_amount, ""],
+                ["（二）稀释每股收益", "1.00", "0.90"],
+            ],
+        )
         put(second, 210, 172, "母公司利润表")
         result = scan_income(document.tobytes())
     if tail_amount:
@@ -1377,8 +1570,13 @@ def test_profit_total_keeps_the_original_amount_cells_when_the_label_crosses_pag
 
 @pytest.mark.parametrize(
     ("reference", "x"),
-    [("附注七、68", 181), ("附注七、1068", 181), ("附注七、68元", 181),
-     ("七、68", 186), ("七、68元", 186)],
+    [
+        ("附注七、68", 181),
+        ("附注七、1068", 181),
+        ("附注七、68元", 181),
+        ("七、68", 186),
+        ("七、68元", 186),
+    ],
 )
 def test_cross_column_native_word_requires_a_note_reference(reference, x):
     with pymupdf.open() as document:
@@ -1419,6 +1617,8 @@ def test_cross_column_native_word_requires_a_note_reference(reference, x):
         ("报告期、本报告期\n指\n2025年1月1日—2025年12月31日", "pass"),
         ("报告期、本期\n指\n2025年1月1日至12月31日", "pass"),
         ("报告期\n指\n2025年1-12月", "pass"),
+        ("报告期\n指\n2025年度1月-12月", "pass"),
+        ("报告期\n指\n2025年度1月-6月", "unproven_report_period_declaration"),
         ("报告期\n指\n2025年1-11月", "unproven_report_period_declaration"),
         ("报告期、本报告期\n指\n2024年1月1日至2024年12月31日", "unproven_calendar_columns"),
         ("报告期指2025年度", "unproven_calendar_columns"),
@@ -1564,11 +1764,15 @@ def income_with_calendar_policy(
             put(consolidation, 60, 80, consolidation_heading)
             put(consolidation, 60, 104, "（2）合并程序")
             put(
-                consolidation, 75, 130,
+                consolidation,
+                75,
+                130,
                 "所有纳入合并财务报表合并范围的子公司所采用的会计政策、会计期间与本公司一致，如子公司采用的会计政策、",
             )
             put(
-                consolidation, 60, 147,
+                consolidation,
+                60,
+                147,
                 "会计期间与本公司不一致的，在编制合并财务报表时，按本公司的会计政策、会计期间进行必要的调整。",
             )
         return document.tobytes()
@@ -1600,12 +1804,18 @@ def test_annual_columns_bind_cover_to_group_calendar_policy(policy):
     ],
 )
 def test_ruled_year_only_columns_require_matching_annual_caption_and_calendar(
-    caption, policy, covered,
+    caption,
+    policy,
+    covered,
 ):
-    result = scan_income(income_with_calendar_policy(
-        cover="二〇二五年度报告", statement_caption=caption,
-        policies=(policy,), headers=("2025年", "2024年（经重述）"),
-    ))
+    result = scan_income(
+        income_with_calendar_policy(
+            cover="二〇二五年度报告",
+            statement_caption=caption,
+            policies=(policy,),
+            headers=("2025年", "2024年（经重述）"),
+        )
+    )
     if covered:
         assert isinstance(result, CoveredStatement)
         assert result.headers == ("2025年", "2024年(经重述)")
@@ -1633,12 +1843,16 @@ def test_audited_year_requires_matching_group_and_year(issuer_matches, audit_yea
         put(statement, 210, 85, "合并利润表")
         put(statement, 210, 105, "2025年度")
         put(statement, 340, 122, "单位：元 币种：人民币")
-        grid(statement, 142, [
-            ["项目", "2025年度", "2024年度"],
-            ["营业收入", "250.00", "225.00"],
-            ["净利润", "100.00", "90.00"],
-            ["（二）稀释每股收益", "1.00", "0.90"],
-        ])
+        grid(
+            statement,
+            142,
+            [
+                ["项目", "2025年度", "2024年度"],
+                ["营业收入", "250.00", "225.00"],
+                ["净利润", "100.00", "90.00"],
+                ["（二）稀释每股收益", "1.00", "0.90"],
+            ],
+        )
         put(statement, 210, 350, "母公司利润表")
         note = doc.new_page()
         put(note, 60, 60, issuer)
@@ -1667,10 +1881,12 @@ def test_audited_year_requires_matching_group_and_year(issuer_matches, audit_yea
     ],
 )
 def test_parent_calendar_requires_group_consolidation_period_alignment(heading, covered):
-    result = scan_income(income_with_calendar_policy(
-        policies=("本公司自公历1月1日至12月31日止为一个会计年度。",),
-        consolidation_heading=heading,
-    ))
+    result = scan_income(
+        income_with_calendar_policy(
+            policies=("本公司自公历1月1日至12月31日止为一个会计年度。",),
+            consolidation_heading=heading,
+        )
+    )
     if covered:
         assert isinstance(result, CoveredStatement)
         assert [region.page_no for region in result.period_support] == [3, 4, 4, 4, 4]
@@ -1685,7 +1901,8 @@ def test_underlined_statement_rebinds_each_page_without_mixing_amounts(variant):
     def right_aligned(page, right, y, text):
         width = (
             pymupdf.Font("helv").text_length(text, fontsize=10)
-            if text.isascii() else len(text) * 10
+            if text.isascii()
+            else len(text) * 10
         )
         put(page, right - width, y, text)
 
@@ -1695,7 +1912,9 @@ def test_underlined_statement_rebinds_each_page_without_mixing_amounts(variant):
             put(page, 225, 58, "某某泵业2025年度报告")
             put(page, 230, 87, "某某泵业股份有限公司")
             put(
-                page, 220, 102,
+                page,
+                220,
+                102,
                 ("合并资产负债表", "合并资产负债表（续）", "母公司资产负债表")[index],
             )
             if index == 2:
@@ -1709,7 +1928,7 @@ def test_underlined_statement_rebinds_each_page_without_mixing_amounts(variant):
                 right_aligned(page, right, 162, f"{year}年")
                 right_aligned(page, right, 178, "12月31日")
                 width = len("12月31日") * 10
-                page.draw_line((right - width, 179), (right - 1, 179), width=.5)
+                page.draw_line((right - width, 179), (right - 1, 179), width=0.5)
             if index == 0:
                 put(page, 271, 177, "附注")
             if variant == "restated":
@@ -1726,12 +1945,14 @@ def test_underlined_statement_rebinds_each_page_without_mixing_amounts(variant):
             right_aligned(page, current_right, 270, "1,123")
             right_aligned(page, prior_right, 270, "1,001")
             for right in (current_right, prior_right):
-                page.draw_line((right - 70, 275), (right - 1, 275), width=.5)
+                page.draw_line((right - 70, 275), (right - 1, 275), width=0.5)
             if variant == "overlay" and index == 0:
                 pixmap = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 500, 3), False)
                 pixmap.clear_with(0)
                 page.insert_image(
-                    pymupdf.Rect(350, 266, 535, 268), pixmap=pixmap, keep_proportion=False,
+                    pymupdf.Rect(350, 266, 535, 268),
+                    pixmap=pixmap,
+                    keep_proportion=False,
                 )
             if variant == "extra_amount" and index == 0:
                 right_aligned(page, current_right, 273, "999")
@@ -1825,9 +2046,11 @@ def test_ruled_glossary_recovers_only_the_period_row_from_a_merged_block(period_
 
 @pytest.mark.parametrize("alias", ["本年", "本年度", "本期", "下年度"])
 def test_current_year_alias_is_bound_to_the_full_annual_window(alias):
-    result = scan_income(income_with_glossary(
-        f"报告期、本报告期、{alias}\n指\n2025年1月1日至2025年12月31日",
-    ))
+    result = scan_income(
+        income_with_glossary(
+            f"报告期、本报告期、{alias}\n指\n2025年1月1日至2025年12月31日",
+        )
+    )
     if alias == "下年度":
         assert isinstance(result, ScanFailure)
         assert result.reason == "unproven_calendar_columns"
@@ -1838,9 +2061,11 @@ def test_current_year_alias_is_bound_to_the_full_annual_window(alias):
 
 @pytest.mark.parametrize("end,months", [("12月31日", 12), ("12月30日", 12), ("12月31日", 11)])
 def test_trailing_period_must_describe_exactly_the_calendar_year(end, months):
-    result = scan_income(income_with_glossary(
-        f"报告期、本报告期\n指\n截至2025年{end}止的{months}个月",
-    ))
+    result = scan_income(
+        income_with_glossary(
+            f"报告期、本报告期\n指\n截至2025年{end}止的{months}个月",
+        )
+    )
     if end == "12月31日" and months == 12:
         assert isinstance(result, CoveredStatement) and result.years == (2025, 2024)
     else:
@@ -1856,11 +2081,16 @@ def test_nested_statement_name_requires_physical_restatement_table_before_ignori
         top = ["项目", "注", "2024年度", "调整", "2024年度(重述后)"]
         if not adjustment:
             top[-1] = "2023年度"
-        grid(page, 135, [
-            top,
-            ["营业成本", "合并利润表", "50.00", "2.00", "52.00"],
-            ["营业成本", "母公司利润表", "40.00", "1.00", "41.00"],
-        ], xs=(55, 150, 251, 339, 425, 559))
+        grid(
+            page,
+            135,
+            [
+                top,
+                ["营业成本", "合并利润表", "50.00", "2.00", "52.00"],
+                ["营业成本", "母公司利润表", "40.00", "1.00", "41.00"],
+            ],
+            xs=(55, 150, 251, 339, 425, 559),
+        )
         result = scan_income(document.tobytes())
     if not adjustment:
         assert result == ScanFailure("missing_or_ambiguous_boundary")
@@ -1869,6 +2099,38 @@ def test_nested_statement_name_requires_physical_restatement_table_before_ignori
     assert result.inspect(("净利润",), 2025).cells[0].yuan == Decimal("100.00")
     prior = result.inspect(("净利润",), 2024)
     assert prior.status == "comparative_period_restated" and not prior.cells
+
+
+@pytest.mark.parametrize("paired_periods", [True, False])
+def test_balance_restatement_schedule_requires_matching_opening_dates_for_both_scopes(
+    paired_periods,
+):
+    with pymupdf.open(stream=balance_with_note_and_glossary("附注"), filetype="pdf") as document:
+        page = document.new_page(width=690, height=842)
+        put(page, 60, 105, "会计政策调整的影响")
+        grid(
+            page,
+            135,
+            [
+                ["受重要影响的报表项目名称", "合并资产负债表", "", "母公司资产负债表", ""],
+                [
+                    "",
+                    "2025年1月1日",
+                    "2024年1月1日",
+                    "2025年1月1日",
+                    "2024年1月1日" if paired_periods else "2023年1月1日",
+                ],
+                ["递延所得税资产", "18.00", "15.00", "12.00", "10.00"],
+            ],
+            xs=(35, 195, 310, 425, 540, 655),
+        )
+        result = scan(document.tobytes())
+    if not paired_periods:
+        assert result == ScanFailure("missing_or_ambiguous_boundary")
+        return
+    assert isinstance(result, CoveredStatement)
+    assert result.inspect(("货币资金",), 2025).cells[0].yuan == Decimal("1000000")
+    assert result.inspect(("货币资金",), 2024).status == "comparative_period_restated"
 
 
 @pytest.mark.parametrize(

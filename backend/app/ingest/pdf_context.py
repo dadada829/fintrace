@@ -64,13 +64,20 @@ _A_SHARE_QUARTER_REPORT = re.compile(
     r"(?<!\d)((?:19|20)\d{2})\s*年\s*第?\s*([一二三四1-4])\s*季度\s*报告"
 )
 _QUARTER_NUMBER = {"一": 1, "二": 2, "三": 3, "四": 4, "1": 1, "2": 2, "3": 3, "4": 4}
-_UNIT_GLOSSARY = re.compile(r"(?P<units>元[、，,/]万元(?:[、，,/]亿元)?)指(?P<definition>.+)")
+_UNIT_SEPARATOR = r"[、，,/；;]"
+PDF_GLOSSARY_UNIT_LABEL = rf"元{_UNIT_SEPARATOR}万元(?:{_UNIT_SEPARATOR}亿元)?"
+_UNIT_GLOSSARY = re.compile(rf"(?P<units>{PDF_GLOSSARY_UNIT_LABEL})指(?P<definition>.+)")
 _NOTE_NUMBER = r"(?:(?:\([0-9一二三四五六七八九十]+\)|[0-9一二三四五六七八九十]+[.、]))?"
 _FUNCTIONAL_HEADING = re.compile(rf"{_NOTE_NUMBER}记账本位币")
 _TRANSLATION_HEADING = re.compile(rf"{_NOTE_NUMBER}外币财务报表的折算")
 _FUNCTIONAL_NOTE = re.compile(
     r"(?P<subject>本公司|本集团)?(?:以|采用)"
     r"(?P<currency>[\u3400-\u9fff]{1,8}?)(?:作为|为)记账本位币[。.]?"
+)
+_FUNCTIONAL_NOTE_POSTPOSED = re.compile(
+    r"(?P<subject>本公司|本集团)的?记账本位币(?:为|是)(?P<currency>[\u3400-\u9fff]{1,8})"
+    r"(?:[,，]境外(?:\(分\))?子公司(?:按|以)(?:其)?经营所处的主要经济环境中的货币"
+    r"(?:为|作为)记账本位币)?[。.]?"
 )
 _SUBSIDIARY_TRANSLATION = re.compile(
     r"境外子公司以其经营所处的主要经济环境中的货币为记账本位币[,，]"
@@ -136,10 +143,14 @@ def pdf_unit_glossary(
 
 def pdf_glossary_defines_cny(units_text: str, definition: str) -> bool:
     """Check that the definition assigns RMB to the printed units in order."""
-    units = re.split(r"[、，,/]", units_text)
-    definition = re.sub(r"^[如若]无特别说明[,，](?:为)?", "", definition)
-    definition = re.sub(r"[,，]特别注明的除外[。.]?$", "", definition).rstrip("。.")
-    stated = re.split(r"[、，,/]", definition)
+    units = re.split(_UNIT_SEPARATOR, units_text)
+    definition = re.sub(r"^[如若]无特别(?:说明|约定)[,，](?:指|为)?", "", definition)
+    definition = re.sub(
+        r"[,，](?:特别注明的除外|中华人民共和国法定货币单位)[。.]?$",
+        "",
+        definition,
+    ).rstrip("。.")
+    stated = re.split(_UNIT_SEPARATOR, definition)
     return stated in [["人民币" + units[0], *units[1:]], ["人民币" + unit for unit in units]]
 
 
@@ -188,26 +199,47 @@ def pdf_currency_notes(page: Any, raw_text: str) -> tuple[CurrencyNote, ...]:
                     if 0 <= next_box.y0 - box.y1 <= 15 and 0 <= box.x0 - next_box.x0 <= 30:
                         proof = _SUBSIDIARY_TRANSLATION.fullmatch(tail + next_line)
                         proof_text = f"{text}\n{next_text}"
-                        proof_box = BBox(min(box.x0, next_box.x0), box.y0,
-                                         max(box.x1, next_box.x1), next_box.y1)
+                        proof_box = BBox(
+                            min(box.x0, next_box.x0), box.y0, max(box.x1, next_box.x1), next_box.y1
+                        )
                 if proof is not None:
                     # Both clauses may share a physical line, so keep its full original text.
-                    notes.append(CurrencyNote(
-                        page.number + 1, box, text, functional["subject"],
-                        _NOTE_CURRENCIES.get(functional["currency"], "unknown"), False,
-                    ))
-                    notes.append(CurrencyNote(
-                        page.number + 1, proof_box, proof_text, functional["subject"],
-                        _NOTE_CURRENCIES.get(proof["currency"], "unknown"), True,
-                    ))
+                    notes.append(
+                        CurrencyNote(
+                            page.number + 1,
+                            box,
+                            text,
+                            functional["subject"],
+                            _NOTE_CURRENCIES.get(functional["currency"], "unknown"),
+                            False,
+                        )
+                    )
+                    notes.append(
+                        CurrencyNote(
+                            page.number + 1,
+                            proof_box,
+                            proof_text,
+                            functional["subject"],
+                            _NOTE_CURRENCIES.get(proof["currency"], "unknown"),
+                            True,
+                        )
+                    )
                 continue
-            match = declaration.match(compact) if translation else declaration.fullmatch(compact)
+            match = (
+                declaration.match(compact)
+                if translation
+                else declaration.fullmatch(compact) or _FUNCTIONAL_NOTE_POSTPOSED.fullmatch(compact)
+            )
             if match is not None:
                 currency = _NOTE_CURRENCIES.get(match["currency"], "unknown")
                 notes.append(
                     CurrencyNote(
-                        page.number + 1, box, text, match["subject"] or "本公司",
-                        currency, translation,
+                        page.number + 1,
+                        box,
+                        text,
+                        match["subject"] or "本公司",
+                        currency,
+                        translation,
                     )
                 )
     return tuple(notes)

@@ -24,6 +24,7 @@ from fastapi.testclient import TestClient
 
 from app.api.routers import retrieve as retrieve_router
 from app.config.models import AShareReport
+from app.conversations.turns import _native_comparison_pair
 from app.facts.query import FactSource, FactView
 from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
 from app.rag.facts_scope import ScopedFactView
@@ -37,6 +38,7 @@ from app.rag.hydration import (
     StructuredHydration,
 )
 from app.rag.models import (
+    ANNUAL_YOY_FORMULA,
     NumericCarrier,
     NumericSlot,
     ProbeReason,
@@ -541,6 +543,98 @@ async def test_native_statement_audit_and_publication(
         assert "amount_locator" not in receipt
     if mode == "wrong_digest":
         assert receipt["reason"] == "source_digest_mismatch"
+
+
+@pytest.mark.parametrize("mode", ["ok", "blank_amount", "known_conflict", "known_match"])
+async def test_missing_yoy_facts_require_two_original_cells(monkeypatch, mode):
+    raw = native_report("blank_amount" if mode == "blank_amount" else "ok")
+    digest = sha256(raw).hexdigest()
+    seed = _fact_view()
+    report = AShareReport(
+        doc_id=DOC,
+        sha256=digest,
+        entity_id=seed.entity_id,
+        source_version=1,
+        parser_version="test-parser-v1",
+        locator_version="locator-v1",
+        fiscal_year=2025,
+        exchange_namespace="cn-sse",
+        ticker="600001",
+        official_report_ref="fixture-report",
+        nonfinancial_industry_ref="fixture-industry",
+    )
+    known = ()
+    if mode.startswith("known"):
+        known = (
+            ScopedFactView(
+                replace(
+                    seed,
+                    metric_code="cash_and_equivalents",
+                    period_type="point_in_time",
+                    period_end=date(2025, 12, 31),
+                    period_start=None,
+                    unit="元",
+                    scale=1,
+                    currency="CNY",
+                    value=Decimal("101" if mode == "known_conflict" else "100"),
+                ),
+                DOC,
+                digest,
+                source_version=1,
+            ),
+        )
+    _install_stubs(
+        monkeypatch,
+        outcome=StructuredOutcome(RouteChannel.CALCULATION, ProbeReason.FACT_ABSENT, facts=known),
+        structured=StructuredHydration(items=(), dropped=(), requested=0),
+    )
+    source = AsyncMock(return_value=raw)
+    deps = replace(
+        _fake_deps(),
+        original_source=source,
+        authorize_read=AsyncMock(),
+        native_statement_audit_report=report,
+        native_statement_fallback=True,
+    )
+    body = retrieve_router.RetrieveRequest(
+        query="2025年合并货币资金同比增长率",
+        allowed_doc_ids=[DOC],
+        entity_id=report.entity_id,
+        metric_code="cash_and_equivalents",
+        scope="consolidated",
+        currency="CNY",
+        period_end=date(2025, 12, 31),
+    )
+    parsed = replace(retrieve_router._parse(body), a_share_annual_yoy=True)
+    bundle = await retrieve_router.run_evidence_retrieval(
+        deps,
+        body=body,
+        parsed=parsed,
+        deadline=time.monotonic() + 12,
+        prefer_current_report=True,
+    )
+    if mode not in {"ok", "known_match"}:
+        assert bundle.sufficiency == ("conflicting" if mode == "known_conflict" else "insufficient")
+        assert not bundle.answer_slots
+        return
+    assert bundle.sufficiency == "sufficient"
+    source.assert_awaited_once_with(DOC, digest)
+    wire = retrieve_router.bundle_to_model(bundle)
+    (slot,) = wire.answer_slots
+    calc = next(item for item in wire.items if item.evidence_id == slot.evidence_id)
+    assert Decimal(slot.value) == Decimal(10) / Decimal(90)
+    assert len(calc.input_evidence_ids) == 2 and not calc.input_fact_ids
+    pair = _native_comparison_pair(wire, calc, "cash_and_equivalents", ANNUAL_YOY_FORMULA)
+    assert pair is not None and [one.value for one in pair] == ["100.00", "90.00"]
+    assert (
+        _native_comparison_pair(
+            wire,
+            calc.model_copy(update={"value": "0"}),
+            "cash_and_equivalents",
+            ANNUAL_YOY_FORMULA,
+        )
+        is None
+    )
 
 
 class TestParameterErrors:

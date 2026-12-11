@@ -24,7 +24,12 @@ from app.ingest.normalize import (
     normalize_text,
     parse_number,
 )
-from app.ingest.pdf_context import CurrencyNote, pdf_currency_notes, pdf_glossary_defines_cny
+from app.ingest.pdf_context import (
+    PDF_GLOSSARY_UNIT_LABEL,
+    CurrencyNote,
+    pdf_currency_notes,
+    pdf_glossary_defines_cny,
+)
 from app.ingest.pdf_labels import is_split_equity_total_start, split_equity_total_label
 from app.ingest.statements import chinese_scoped_statement_title, chinese_statement_continuation
 from app.rag.original_pdf import (
@@ -77,16 +82,14 @@ _OPENING_ADJUSTMENT_QUESTION = re.compile(
 _NOT_APPLICABLE = re.compile(r"□适用[☑✓√\uf052]不适用")
 _ANNUAL = re.compile(r"((?:19|20)\d{2})年度")
 _ANNUAL_YEAR = re.compile(r"((?:19|20)\d{2})年")
-_CALENDAR = re.compile(
-    r"(?:截至)?((?:19|20)\d{2})年(?:1[-—–至]12月|12月31日止(?:的)?年度)"
-)
+_CALENDAR = re.compile(r"(?:截至)?((?:19|20)\d{2})年(?:1[-—–至]12月|12月31日止(?:的)?年度)")
 _NOTE_HEADER = re.compile(r"注|附注(?:[一二三四五六七八九十百]+|[0-9]+)?")
 _NOTE_REFERENCE = re.compile(
     rf"\([一二三四五六七八九十百]+\)|{CN_INDEXED_NOTE_REFERENCE.pattern}"
     r"|[一二三四五六七八九十百]+、[0-9]+"
 )
 _GLOSSARY_HEADER = ("释义项", "指", "释义内容")
-_CURRENCY_UNITS = re.compile(r"元[、，/,]万元(?:[、，/,]亿元)?")
+_CURRENCY_UNITS = re.compile(PDF_GLOSSARY_UNIT_LABEL)
 _CURRENCY_DEFAULT = re.compile(r"若无特别说明[,，]均以人民币为度量货币[。.]?")
 _REPORT_SECTION = re.compile(r"第[一二三四五六七八九十\d]+节")
 _REPORT_PERIOD_LABEL = r"报告期(?:内)?(?:[、,，](?:本报告期|本期|本年度?))*"
@@ -97,7 +100,7 @@ _REPORT_YEAR_LABEL = re.compile(rf"{_REPORT_PERIOD_KEY}{_ANNUAL.pattern}[。.]?"
 _REPORT_PERIOD = re.compile(
     rf"{_REPORT_PERIOD_KEY}(?P<year>(?:19|20)[0-9]{{2}})年"
     r"(?:0?1月0?1日(?:至|到|-{1,2}|[—–]{1,2})(?:(?P=year)年)?12月31日"
-    r"|1[-—–至]12月)(?:[,，、](?P=year)年度)?[。.]?"
+    r"|度?0?1月?[-—–至]12月)(?:[,，、](?P=year)年度)?[。.]?"
 )
 _REPORT_TRAILING_YEAR = re.compile(
     rf"{_REPORT_PERIOD_KEY}截至(?P<year>(?:19|20)[0-9]{{2}})年12月31日止的12个月[。.]?"
@@ -109,6 +112,7 @@ _PAREN_ANNUAL_TITLE = re.compile(
     r"(?:19|20)\d{2}年年度报告(?:全文)?"
 )
 _ANNUAL_HEADER_LABEL = re.compile(r"((?:19|20)\d{2})年年度报告(?:全文)?")
+_SHORT_ANNUAL_HEADER = re.compile(rf"(?:本?公司|本集团){_ANNUAL_HEADER_LABEL.pattern}")
 _CHINESE_ANNUAL_TITLE = re.compile(r"([一二][〇零一二三四五六七八九]{3})年度报告(?:全文)?")
 _CHINESE_YEAR_DIGITS = str.maketrans("〇零一二三四五六七八九", "00123456789")
 _HEADER_COMPANY_NAME = re.compile(r"[\u3400-\u9fff]{3,40}(?:有限公司|有限责任公司)")
@@ -122,8 +126,9 @@ _ACCOUNTING_YEAR_DATES = re.compile(
 )
 _CALENDAR_DATES = r"公历(\d{1,2})月(\d{1,2})日(?:起)?至(\d{1,2})月(\d{1,2})日"
 _PARENT_ACCOUNTING_CALENDAR = re.compile(
-    rf"本公司(?:自{_CALENDAR_DATES}止为一个会计年度|的会计期间为{_CALENDAR_DATES}"
-    rf"|会计年度自{_CALENDAR_DATES}止)[。.]?"
+    rf"(?:本公司(?:会计年度)?自{_CALENDAR_DATES}止(?:为一个会计年度)?"
+    rf"|本公司的会计期间为{_CALENDAR_DATES}"
+    rf"|自{_CALENDAR_DATES}止为一个会计年度)[。.]?"
 )
 _NOTES_NUMBERING = r"(?:[0-9]+|[一二三四五六七八九十]+)[、.]"
 _ACCOUNTING_POLICIES = re.compile(
@@ -132,7 +137,9 @@ _ACCOUNTING_POLICIES = re.compile(
 _OPENING_POLICY_SECTION = re.compile(rf"{_ACCOUNTING_POLICIES.pattern}变更")
 _ACCOUNTING_SUBSECTION = re.compile(rf"{_NOTES_NUMBERING}[\u3400-\u9fff]{{2,30}}")
 _CONSOLIDATION_POLICY = re.compile(rf"{_NOTES_NUMBERING}控制的判断标准和合并财务报表的编制方法")
-_CONSOLIDATION_PROCEDURE = re.compile(r"\(\d+\)合并程序")
+_CONSOLIDATION_PROCEDURE = re.compile(
+    rf"(?:\(\d+\)|{_NOTES_NUMBERING})(?:合并程序|合并财务报表的编制方法)"
+)
 _SAME_GROUP_PERIOD = re.compile(
     r"所有纳入合并财务报表合并范围的子公司所采用的会计政策[,，、]会计期间与本公司一致[,，]"
     r"如子公司采用的会计政策[,，、]会计期间与本公司不一致的[,，]在编制合并财务报表时[,，]"
@@ -141,6 +148,11 @@ _SAME_GROUP_PERIOD = re.compile(
 _GROUP_PERIOD_ADJUSTMENT = re.compile(
     r"在编制合并财务报表时[,，]子公司与本公司采用的会计政策或会计期间不一致的[,，]"
     r"按照本公司的会计政策和会计期间对子公司财务报表进行必要的调整[。.]"
+)
+_CONSOLIDATION_BASE = "本公司以自身和子公司的财务报表为基础,根据其他有关资料,编制合并财务报表。"
+_UNIFORM_GROUP_PERIOD = (
+    "本公司编制合并财务报表,将整个企业集团视为一个会计主体,依据相关企业会计准则的确认、"
+    "计量和列报要求,按照统一的会计政策和会计期间,反映企业集团整体财务状况、经营成果和现金流量。"
 )
 _ACCOUNTING_PERIOD = re.compile(rf"(?:{_NOTES_NUMBERING})?会计期间")
 _MAJOR_NOTE_NUMBERING = r"[一二三四五六七八九十]+[、.]"
@@ -155,7 +167,17 @@ _FX_BOOKS = re.compile(
     r"|外币业务交易在初始确认时[,，]采用交易发生日的即期汇率作为折算汇率折合成)"
     r"(?P<currency>人民币|美元|港币|港元|欧元)(?:记账|金额)[。.]"
 )
-_FX_STATEMENTS = re.compile(r"(?:\(\d+\)|\d+[.、])外币(?:财务)?报表(?:的)?折算")
+_FX_BOOKS_SUBSECTION = re.compile(r"\(\d+\)外币交易时折算汇率的确定方法")
+_FX_FUNCTIONAL_BOOKS = re.compile(
+    r"本公司外币交易(?:在)?初始确认时[,]?采用交易发生日的即期汇率"
+    r"(?:或采用按照系统合理的方法确定的、与交易发生日即期汇率近似的汇率"
+    r"(?:\(以下简称即期汇率的近似汇率\))?)?折算为记账本位币[。.]"
+)
+_FX_CLOSING_SUBSECTION = re.compile(r"\(\d+\)资产负债表日外币货币性项目的折算方法")
+_FX_CLOSING_RATE = re.compile(
+    r"在资产负债表日[,，]?对于外币货币性项目[,，]?采用资产负债表日的即期汇率折算[。.]"
+)
+_FX_STATEMENTS = re.compile(r"(?:\(\d+\)|\d+[.、])外币(?:财务)?报表(?:的)?折算(?:方法)?")
 _FX_NOTE = re.compile(rf"{_NOTES_NUMBERING}外币货币性项目")
 _FX_TABLE = ("项目", "期末外币余额", "折算汇率", "期末折算人民币余额")
 _FX_RATE = re.compile(r"[0-9]+\.[0-9]{3,8}")
@@ -374,6 +396,7 @@ class Grid:
     rows: tuple[GridRow, ...]
     framed_header: bool = False
     underlined_header: bool = False
+    paired_header: GridRow | None = None
 
 
 def _compact(value: str) -> str:
@@ -476,8 +499,12 @@ def _grid(
     if len(windows) != 1 or not inside:
         return ScanFailure("grid_crosses_or_repeats_within_section", page.number + 1)
     table = windows[0]
-    if statement is not None and table.col_count == 5 and (
-        grid := _header_only_divider_grid(page, table)
+    if statement == "balance_sheet" and table.col_count == 6:
+        return _paired_balance_grid(page, table)
+    if (
+        statement is not None
+        and table.col_count == 5
+        and (grid := _header_only_divider_grid(page, table))
     ):
         return grid
     if any(cell is None for cell in table.rows[0].cells):
@@ -537,21 +564,30 @@ _MERGED_SECTION_LABELS = {
 
 
 def _recover_partial_grid(
-    page: pymupdf.Page, partials: Sequence[pymupdf.table.Table],
-    low: float, high: float, kind: str,
+    page: pymupdf.Page,
+    partials: Sequence[pymupdf.table.Table],
+    low: float,
+    high: float,
+    kind: str,
 ) -> Grid | None:
     """Use the outer frame for width and retain the strict grid's rows and interior dividers."""
-    candidates = [table for table in page.find_tables(strategy="lines").tables
-                  if table.bbox[1] < high - 1 and table.bbox[3] > low + 1]
+    candidates = [
+        table
+        for table in page.find_tables(strategy="lines").tables
+        if table.bbox[1] < high - 1 and table.bbox[3] > low + 1
+    ]
     if len(candidates) != 1 or candidates[0].col_count < 4:
         return None
     left, top, right, bottom = candidates[0].bbox
     if not low - 1 <= top < bottom <= high + 1:
         return None
-    if any(not (
-        left + 8 < partial.bbox[0] < partial.bbox[2] < right - 8
-        and top - 2 <= partial.bbox[1] < partial.bbox[3] <= bottom + 2
-    ) for partial in partials):
+    if any(
+        not (
+            left + 8 < partial.bbox[0] < partial.bbox[2] < right - 8
+            and top - 2 <= partial.bbox[1] < partial.bbox[3] <= bottom + 2
+        )
+        for partial in partials
+    ):
         return None
     fills = [path["rect"] for path in page.get_drawings() if path["type"] == "f"]
     words = tuple((word[4], tuple(word[:4])) for word in page.get_text("words"))
@@ -583,7 +619,8 @@ def _recover_partial_grid(
     first_y, last_y = partials[0].bbox[1], partials[-1].bbox[3]
     if any(
         sum(_inside(box, word) for row in rows for box in row.boxes if box is not None) != 1
-        for _, word in words if first_y < (word[1] + word[3]) / 2 < last_y
+        for _, word in words
+        if first_y < (word[1] + word[3]) / 2 < last_y
     ):
         return None
     return Grid(page.number + 1, (left, first_y, right, last_y), tuple(rows))
@@ -609,12 +646,20 @@ def _words_in_row(
 
 
 def _merged_section(
-    page: pymupdf.Page, left: float, right: float, top: float, bottom: float,
-    kind: str, fills: Sequence[pymupdf.Rect],
+    page: pymupdf.Page,
+    left: float,
+    right: float,
+    top: float,
+    bottom: float,
+    kind: str,
+    fills: Sequence[pymupdf.Rect],
 ) -> OriginalPdfRegion | None:
     if not 5 <= bottom - top <= 50 or not any(
-        abs(fill.x0 - left) <= 2 and abs(fill.x1 - right) <= 2
-        and abs(fill.y0 - top) <= 2 and abs(fill.y1 - bottom) <= 2 for fill in fills
+        abs(fill.x0 - left) <= 2
+        and abs(fill.x1 - right) <= 2
+        and abs(fill.y0 - top) <= 2
+        and abs(fill.y1 - bottom) <= 2
+        for fill in fills
     ):
         return None
     gap = [line for line in _lines(page) if top < (line.bbox[1] + line.bbox[3]) / 2 < bottom]
@@ -625,9 +670,12 @@ def _merged_section(
 
 def _merged_grid_row(label: OriginalPdfRegion, bounds: Box, width: int) -> GridRow:
     return GridRow(
-        label.page_no, (_compact(label.quote), *("",) * (width - 1)),
+        label.page_no,
+        (_compact(label.quote), *("",) * (width - 1)),
         (bounds, *(None,) * (width - 1)),
-        (((label.quote, label.bbox),), *((),) * (width - 1)), label.quote, label.bbox,
+        (((label.quote, label.bbox),), *((),) * (width - 1)),
+        label.quote,
+        label.bbox,
     )
 
 
@@ -646,17 +694,27 @@ def _joined_header_row(
     texts = row.texts
     period = _DATE if kind == "balance_sheet" else _ANNUAL
     if (
-        texts[0] != "项目" or (len(texts) == 4 and not _NOTE_HEADER.fullmatch(texts[1]))
+        texts[0] != "项目"
+        or (len(texts) == 4 and not _NOTE_HEADER.fullmatch(texts[1]))
         or not all(period.fullmatch(text) for text in texts[-2:])
     ):
         return None
-    printed = [(_compact(v or ""), box) for v, box in zip(
-        table.extract()[0], table.rows[0].cells, strict=True,
-    ) if box is not None]
-    if not all(any(
-        label == text and abs(cell[0] - box[0]) <= 2 and abs(cell[2] - box[2]) <= 2
-        for text, box in zip(texts, boxes, strict=True)
-    ) for label, cell in printed):
+    printed = [
+        (_compact(v or ""), box)
+        for v, box in zip(
+            table.extract()[0],
+            table.rows[0].cells,
+            strict=True,
+        )
+        if box is not None
+    ]
+    if not all(
+        any(
+            label == text and abs(cell[0] - box[0]) <= 2 and abs(cell[2] - box[2]) <= 2
+            for text, box in zip(texts, boxes, strict=True)
+        )
+        for label, cell in printed
+    ):
         return None
     return row
 
@@ -677,12 +735,15 @@ def _join_ruled_sections(
         if not isinstance(fragment, Grid) or table.col_count != found_columns:
             return None
         complete.append(fragment)
-    columns = next((tuple(box for box in row.boxes if box) for row in complete[0].rows
-                    if all(row.boxes)), ())
+    columns = next(
+        (tuple(box for box in row.boxes if box) for row in complete[0].rows if all(row.boxes)), ()
+    )
     if len(columns) != found_columns or any(
         abs(cell[0] - column[0]) > 2 or abs(cell[2] - column[2]) > 2
-        for fragment in complete for row in fragment.rows
-        for cell, column in zip(row.boxes[-2:], columns[-2:], strict=True) if cell
+        for fragment in complete
+        for row in fragment.rows
+        for cell, column in zip(row.boxes[-2:], columns[-2:], strict=True)
+        if cell
     ):
         return None
     left, right = columns[0][0], columns[-1][2]
@@ -692,8 +753,10 @@ def _join_ruled_sections(
         header = _joined_header_row(page, table, columns, kind)
         if header is None:
             return None
-        fragments = [Grid(complete[0].page, (left, table.bbox[1], right, table.bbox[3]), (header,)),
-                     *complete]
+        fragments = [
+            Grid(complete[0].page, (left, table.bbox[1], right, table.bbox[3]), (header,)),
+            *complete,
+        ]
     fills = [path["rect"] for path in page.get_drawings() if path["type"] == "f"]
     rows = list(fragments[0].rows)
     for previous, following in pairwise(fragments):
@@ -707,8 +770,9 @@ def _join_ruled_sections(
         rows.extend(following.rows)
     if len(rows) > _MAX_ROWS:
         return None
-    return Grid(page.number + 1, (left, fragments[0].bbox[1], right, fragments[-1].bbox[3]),
-                tuple(rows))
+    return Grid(
+        page.number + 1, (left, fragments[0].bbox[1], right, fragments[-1].bbox[3]), tuple(rows)
+    )
 
 
 def _filled_vertical_grid(page: pymupdf.Page, bounds: Box) -> pymupdf.table.Table | None:
@@ -728,7 +792,8 @@ def _filled_vertical_grid(page: pymupdf.Page, bounds: Box) -> pymupdf.table.Tabl
         return None
     tables = page.find_tables(strategy="lines_strict", add_lines=rules).tables
     matches = [
-        table for table in tables
+        table
+        for table in tables
         if all(abs(a - b) <= 1 for a, b in zip(table.bbox, bounds, strict=True))
     ]
     return matches[0] if len(matches) == 1 else None
@@ -737,9 +802,11 @@ def _filled_vertical_grid(page: pymupdf.Page, bounds: Box) -> pymupdf.table.Tabl
 def _framed_annual_grid(page: pymupdf.Page, low: float, high: float) -> Grid | None:
     """Bind an unruled table body to the printed four-column annual header."""
     headers = [
-        table for table in page.find_tables(strategy="lines").tables
+        table
+        for table in page.find_tables(strategy="lines").tables
         if low <= table.bbox[1] < table.bbox[3] < high
-        and table.row_count == 1 and table.col_count == 4
+        and table.row_count == 1
+        and table.col_count == 4
     ]
     if len(headers) != 1:
         return None
@@ -838,8 +905,13 @@ def _framed_body_row(
     )
 
 
-def _read_grid(page: pymupdf.Page, table: pymupdf.table.Table) -> Grid | ScanFailure:
-    if table.col_count not in {3, 4} or table.row_count > _MAX_ROWS:
+def _read_grid(
+    page: pymupdf.Page,
+    table: pymupdf.table.Table,
+    *,
+    columns: frozenset[int] = frozenset({3, 4}),
+) -> Grid | ScanFailure:
+    if table.col_count not in columns or table.row_count > _MAX_ROWS:
         return ScanFailure("unsupported_grid_shape", page.number + 1)
     words = [
         (w[4], tuple(w[:4]))
@@ -880,6 +952,44 @@ def _read_grid(page: pymupdf.Page, table: pymupdf.table.Table) -> Grid | ScanFai
     if len(tokens_seen) != len(words):
         return ScanFailure("uncovered_native_word_in_table_band", page.number + 1)
     return Grid(page.number + 1, tuple(table.bbox), tuple(rows))
+
+
+def _paired_balance_grid(page: pymupdf.Page, table: pymupdf.table.Table) -> Grid | ScanFailure:
+    """Read both complete ruled panels with independently bound date columns."""
+    full = _read_grid(page, table, columns=frozenset({6}))
+    if isinstance(full, ScanFailure):
+        return full
+    left: list[GridRow] = []
+    right: list[GridRow] = []
+    for rows, offset in ((left, 0), (right, 3)):
+        for row in full.rows:
+            texts = row.texts[offset : offset + 3]
+            if not any(texts):
+                continue
+            boxes = row.boxes[offset : offset + 3]
+            if not texts[0] or boxes[0] is None:
+                return ScanFailure("unproven_balance_panel_row", row.page)
+            label = page.get_textbox(pymupdf.Rect(boxes[0])).strip()
+            if _compact(label) != texts[0]:
+                return ScanFailure("unproven_balance_panel_row", row.page)
+            rows.append(GridRow(row.page, texts, boxes, row.tokens[offset : offset + 3], label))
+    if (
+        len(left) < 3
+        or len(right) < 3
+        or left[0].texts != right[0].texts
+        or left[0].texts[0] != "项目"
+        or not all(_DATE.fullmatch(t) for t in left[0].texts[1:])
+        or _compact(left[1].texts[0]).rstrip(":：") != "流动资产"
+        or _compact(right[1].texts[0]).rstrip(":：") != "流动负债"
+        or _metric_label(left[-1].texts[0]) != "资产总计"
+        or not _CLOSINGS["balance_sheet"].fullmatch(_metric_label(right[-1].texts[0]))
+        or any(
+            (assets := parse_number(a)) is None or assets != parse_number(b)
+            for a, b in zip(left[-1].texts[1:], right[-1].texts[1:], strict=True)
+        )
+    ):
+        return ScanFailure("unproven_balance_panels", full.page)
+    return replace(full, rows=(*left, *right[1:]), paired_header=right[0])
 
 
 def _running_title(region: OriginalPdfRegion, page_height: float) -> bool:
@@ -946,7 +1056,8 @@ def _footer(page: pymupdf.Page, lines: Sequence[OriginalPdfRegion]) -> _Footer |
         else:
             continue
         neighbors = [
-            other for other in lines
+            other
+            for other in lines
             if other is not line and min(y1, other.bbox[3]) - max(y0, other.bbox[1]) > 2
         ]
         caption = None
@@ -961,15 +1072,28 @@ def _footer(page: pymupdf.Page, lines: Sequence[OriginalPdfRegion]) -> _Footer |
                 text,
             ):
                 continue
-        review.append(_Footer(
-            line, number, total, side, center if caption else edge,
-            width, height, chinese is not None, caption,
-        ))
+        review.append(
+            _Footer(
+                line,
+                number,
+                total,
+                side,
+                center if caption else edge,
+                width,
+                height,
+                chinese is not None,
+                caption,
+            )
+        )
     return review[0] if len(review) == 1 else None
 
 
 def _matching_footer_page(
-    peer: _Footer, current: _Footer, offset: int, *, vertical_tolerance: float = 3,
+    peer: _Footer,
+    current: _Footer,
+    offset: int,
+    *,
+    vertical_tolerance: float = 3,
 ) -> bool:
     return (
         peer.number - current.number == offset
@@ -1000,7 +1124,8 @@ def _footer_sequence(footers: Mapping[int, _Footer], page_no: int) -> tuple[Orig
             if length == 3:
                 anchors = (first,)
             elif (first.chinese_numbering or first.caption) and {
-                first.anchor_side, second.anchor_side,
+                first.anchor_side,
+                second.anchor_side,
             } == {"left", "right"}:
                 # Four pages prove both sides repeat, with identical numbering and height.
                 anchors = (first, second)
@@ -1027,7 +1152,7 @@ def _matching_footer_caption(
 
 
 _SIGNATURE = re.compile(
-    r"(?:(?:公司负责人|法定代表人|主管会计工作负责人|会计机构负责人)[:：]"
+    r"(?:(?:公司负责人|公司董事长|法定代表人|主管会计工作负责人|会计机构负责人)[:：]"
     r"[\u3400-\u9fff·]{1,8}){1,3}"
 )
 
@@ -1038,8 +1163,9 @@ _PRINTED_SIGNATURE_NAME = (
     rf"(?:{_SIGNATURE_NAME}|{_LATIN_SIGNATURE_NAME}(?:\({_SIGNATURE_NAME}\))?)"
 )
 _COMBINED_SIGNATURE = re.compile(
-    rf"公司负责人[:：]{_PRINTED_SIGNATURE_NAME}"
+    rf"(?:公司负责人|公司董事长|法定代表人)[:：]{_PRINTED_SIGNATURE_NAME}"
     rf"主管会计工作负责人[:：]{_PRINTED_SIGNATURE_NAME}"
+    rf"(?:总会计师[:：]{_PRINTED_SIGNATURE_NAME})?"
     rf"会计机构负责人[:：]{_PRINTED_SIGNATURE_NAME}"
 )
 _CLIPPED_LEAD = re.compile(rf"司负责人[:：](?P<name>{_SIGNATURE_NAME})")
@@ -1142,7 +1268,7 @@ def _common_control_note(
         # Bordered tables can be inset from the running text margins. Allow a
         # small overhang for this exact disclosure after the terminal row.
         overhang = max(10, (grid.bbox[2] - grid.bbox[0]) * 0.06)
-        if not grid.bbox[0] - 6 <= left < right <= grid.bbox[2] + overhang:
+        if not grid.bbox[0] - min(10, overhang) <= left < right <= grid.bbox[2] + overhang:
             break
         if parts:
             previous_top, previous_bottom = parts[-1].bbox[1::2]
@@ -1192,8 +1318,11 @@ def _separator_title(
     candidates = [r for r in lines if r.bbox[3] <= rule.y0 and r.bbox[3] >= rule.y0 - 12]
     if len(candidates) == 1:
         (region,) = candidates
-        if _running_title(region, page_height) or _PAREN_ANNUAL_TITLE.fullmatch(
-            _compact(region.quote)
+        label = _compact(region.quote)
+        if (
+            _running_title(region, page_height)
+            or _PAREN_ANNUAL_TITLE.fullmatch(label)
+            or _SHORT_ANNUAL_HEADER.fullmatch(label)
         ):
             return (region,)
         if _ANNUAL_HEADER_LABEL.fullmatch(_compact(region.quote)):
@@ -1277,8 +1406,10 @@ def _separated_image_headers(
             or image_gap > (16 if vertically_aligned else 12)
             or box.x0 < rule.x0 - (6 if detached_title else 3)
             or box.x1 > rule.x1 + (6 if detached_title else 3)
-            or any((box & pymupdf.Rect(r.bbox)).width > (width * 0.02 if detached_title else 1)
-                   for r in header.title)
+            or any(
+                (box & pymupdf.Rect(r.bbox)).width > (width * 0.02 if detached_title else 1)
+                for r in header.title
+            )
         ):
             continue
         rendered = page.get_pixmap(clip=box, alpha=False)
@@ -1296,15 +1427,20 @@ def _separated_image_headers(
 
 
 def _facing_page_banner(
-    doc: pymupdf.Document, page: pymupdf.Page, image: dict,
-    lines: Sequence[OriginalPdfRegion], before: float,
+    doc: pymupdf.Document,
+    page: pymupdf.Page,
+    image: dict,
+    lines: Sequence[OriginalPdfRegion],
+    before: float,
 ) -> ImageHeaderWitness | None:
     """Corroborate a printed top-margin banner on another same-side page."""
     width, height = page.rect.width, page.rect.height
     box = pymupdf.Rect(image["bbox"])
     if (
-        not 0 <= box.y0 <= 2 or not 0 < box.height <= height * 0.08
-        or not 0 < box.width <= width * 0.64 or box.y1 + 28 > before
+        not 0 <= box.y0 <= 2
+        or not 0 < box.height <= height * 0.08
+        or not 0 < box.width <= width * 0.64
+        or box.y1 + 28 > before
         or min(abs(box.x0), abs(box.x1 - width)) > 2
     ):
         return None
@@ -1313,8 +1449,10 @@ def _facing_page_banner(
         return None
     (title,) = titles
     rules = [
-        item["rect"] for item in page.get_drawings()
-        if item["rect"].width >= width * 0.65 and item["rect"].height <= 2
+        item["rect"]
+        for item in page.get_drawings()
+        if item["rect"].width >= width * 0.65
+        and item["rect"].height <= 2
         and box.y1 + 8 <= item["rect"].y0 <= min(before - 8, height * 0.113)
     ]
     if len(rules) != 1:
@@ -1334,13 +1472,21 @@ def _facing_page_banner(
             for line in _lines(peer)
         ):
             continue
-        if any(
-            item["digest"] == image["digest"] and tuple(item["bbox"]) == bounds
-            for item in peer.get_image_info(hashes=True)
-        ) and sha256(peer.get_pixmap(clip=box, alpha=False).samples).hexdigest() == rendered:
+        if (
+            any(
+                item["digest"] == image["digest"] and tuple(item["bbox"]) == bounds
+                for item in peer.get_image_info(hashes=True)
+            )
+            and sha256(peer.get_pixmap(clip=box, alpha=False).samples).hexdigest() == rendered
+        ):
             return ImageHeaderWitness(
-                page.number + 1, bounds, image["digest"].hex(), rendered, tuple(rule),
-                (title,), (width, height),
+                page.number + 1,
+                bounds,
+                image["digest"].hex(),
+                rendered,
+                tuple(rule),
+                (title,),
+                (width, height),
             )
     return None
 
@@ -1377,7 +1523,8 @@ def _heading_caption(
     page_lines: Sequence[OriginalPdfRegion], title: OriginalPdfRegion, grid: Grid
 ) -> tuple[OriginalPdfRegion, ...]:
     return tuple(
-        line for line in page_lines
+        line
+        for line in page_lines
         if line != title
         and title.bbox[1] < line.bbox[1]
         and (line.bbox[1] + line.bbox[3]) / 2 < grid.bbox[1]
@@ -1394,11 +1541,15 @@ def _issuer_page_header(
         return ()
     if len(prefix) == 1:
         (issuer,) = prefix
-        return (issuer,) if (
-            _HEADER_COMPANY_NAME.fullmatch(_compact(issuer.quote))
-            and issuer.bbox[3] <= page_height * 0.13
-            and 0 <= heading.bbox[1] - issuer.bbox[3] <= 18
-        ) else ()
+        return (
+            (issuer,)
+            if (
+                _HEADER_COMPANY_NAME.fullmatch(_compact(issuer.quote))
+                and issuer.bbox[3] <= page_height * 0.13
+                and 0 <= heading.bbox[1] - issuer.bbox[3] <= 18
+            )
+            else ()
+        )
     if len(prefix) != 2:
         return ()
     issuer, date = prefix
@@ -1415,14 +1566,20 @@ def _issuer_page_header(
 def _paired_issuer_page_header(
     anchor: tuple[OriginalPdfRegion, ...], peer: tuple[OriginalPdfRegion, ...]
 ) -> tuple[OriginalPdfRegion, ...]:
-    return peer if anchor and len(anchor) == len(peer) and all(
-        _compact(left.quote) == _compact(right.quote)
+    return (
+        peer
+        if anchor
+        and len(anchor) == len(peer)
         and all(
-            abs(a - b) <= (6 if len(anchor) == 1 and i in {1, 3} else 3)
-            for i, (a, b) in enumerate(zip(left.bbox, right.bbox, strict=True))
+            _compact(left.quote) == _compact(right.quote)
+            and all(
+                abs(a - b) <= (6 if len(anchor) == 1 and i in {1, 3} else 3)
+                for i, (a, b) in enumerate(zip(left.bbox, right.bbox, strict=True))
+            )
+            for left, right in zip(anchor, peer, strict=True)
         )
-        for left, right in zip(anchor, peer, strict=True)
-    ) else ()
+        else ()
+    )
 
 
 _SIGNOFF_ROLES = {"法定代表人", "主管会计工作负责人", "会计机构负责人"}
@@ -1435,8 +1592,9 @@ def _role_signoff(
     grid: Grid, outside: Sequence[OriginalPdfRegion]
 ) -> tuple[OriginalPdfRegion, ...]:
     leads = [
-        line for line in outside if 0 <= line.bbox[1] - grid.bbox[3] <= 60
-        and _SIGNOFF_LEAD.fullmatch(_compact(line.quote))
+        line
+        for line in outside
+        if 0 <= line.bbox[1] - grid.bbox[3] <= 60 and _SIGNOFF_LEAD.fullmatch(_compact(line.quote))
     ]
     if len(leads) not in {1, 2}:
         return ()
@@ -1447,16 +1605,21 @@ def _role_signoff(
     ):
         return ()
     lead = leads[-1]
-    roles = [line for line in outside if _compact(line.quote) in _SIGNOFF_ROLES
-             and 0 < line.bbox[1] - lead.bbox[3] <= 110]
+    roles = [
+        line
+        for line in outside
+        if _compact(line.quote) in _SIGNOFF_ROLES and 0 < line.bbox[1] - lead.bbox[3] <= 110
+    ]
     if (
-        len(roles) != 3 or {_compact(line.quote) for line in roles} != _SIGNOFF_ROLES
+        len(roles) != 3
+        or {_compact(line.quote) for line in roles} != _SIGNOFF_ROLES
         or max(line.bbox[1] for line in roles) - min(line.bbox[1] for line in roles) > 4
     ):
         return ()
     low = min(line.bbox[1] for line in roles)
-    names = [line for line in outside if line.bbox[1] > lead.bbox[3]
-             and 0 < low - line.bbox[1] <= 32]
+    names = [
+        line for line in outside if line.bbox[1] > lead.bbox[3] and 0 < low - line.bbox[1] <= 32
+    ]
     if len(names) not in {1, 3} or not all(
         re.fullmatch(r"[\u3400-\u9fff·]{2,16}", _compact(line.quote)) for line in names
     ):
@@ -1469,7 +1632,9 @@ def _role_signoff(
 
 
 def _signature_lines_after_grid(
-    grid: Grid, outside: Sequence[OriginalPdfRegion], footer: OriginalPdfRegion,
+    grid: Grid,
+    outside: Sequence[OriginalPdfRegion],
+    footer: OriginalPdfRegion,
 ) -> tuple[OriginalPdfRegion, ...]:
     """Bind the three printed signatory roles to their adjacent signature lines."""
     tail = [r for r in outside if grid.bbox[3] - 1 <= r.bbox[1] < footer.bbox[1]]
@@ -1477,11 +1642,14 @@ def _signature_lines_after_grid(
     if tail and _BOARD_APPROVAL.fullmatch(_compact(tail[0].quote)):
         approval = (tail.pop(0),)
     roles = [
-        (region, match) for region in tail
-        if (match := re.fullmatch(
-            r"(公司负责人|法定代表人|主管会计工作负责人|会计机构负责人)[:：](_{6,})?",
-            _compact(region.quote),
-        ))
+        (region, match)
+        for region in tail
+        if (
+            match := re.fullmatch(
+                r"(公司负责人|法定代表人|主管会计工作负责人|会计机构负责人)[:：](_{6,})?",
+                _compact(region.quote),
+            )
+        )
     ]
     expected = {"主管会计工作负责人", "会计机构负责人"}
     role_names = {match[1] for _, match in roles}
@@ -1489,40 +1657,57 @@ def _signature_lines_after_grid(
         return ()
     accepted: list[OriginalPdfRegion] = []
     for role, match in roles:
-        rules = [
-            r for r in tail if re.fullmatch(r"_{6,}", _compact(r.quote))
-            and abs(r.bbox[1] - role.bbox[1]) <= 3
-            and 0 <= r.bbox[0] - role.bbox[2] <= 80
-        ] if not match[2] else [role]
+        rules = (
+            [
+                r
+                for r in tail
+                if re.fullmatch(r"_{6,}", _compact(r.quote))
+                and abs(r.bbox[1] - role.bbox[1]) <= 3
+                and 0 <= r.bbox[0] - role.bbox[2] <= 80
+            ]
+            if not match[2]
+            else [role]
+        )
         if len(rules) != 1:
             return ()
         (rule,) = rules
         names = [
-            r for r in tail if re.fullmatch(_SIGNATURE_NAME, _compact(r.quote))
+            r
+            for r in tail
+            if re.fullmatch(_SIGNATURE_NAME, _compact(r.quote))
             and 0 <= r.bbox[1] - rule.bbox[3] <= 12
             and (
                 rule.bbox[0] + 36 <= r.bbox[0] < rule.bbox[2]
-                if rule == role else abs(rule.bbox[0] - r.bbox[0]) <= 3
+                if rule == role
+                else abs(rule.bbox[0] - r.bbox[0]) <= 3
             )
         ]
         if len(names) != 1 or rule in accepted or names[0] in accepted:
             return ()
         accepted.extend((role, *(() if rule == role else (rule,)), names[0]))
-    seal = [r for r in tail if _compact(r.quote) == "(公司盖章)" and any(
-        match[1] == "会计机构负责人" and abs(r.bbox[1] - role.bbox[1]) <= 3
-        for role, match in roles
-    )]
+    seal = [
+        r
+        for r in tail
+        if _compact(r.quote) == "(公司盖章)"
+        and any(
+            match[1] == "会计机构负责人" and abs(r.bbox[1] - role.bbox[1]) <= 3
+            for role, match in roles
+        )
+    ]
     return (*approval, *accepted, *seal) if set(tail) == {*accepted, *seal} else ()
 
 
 def _ruled_notes_footer(
-    grid: Grid, lines: Sequence[OriginalPdfRegion], marker: _Footer | None,
+    grid: Grid,
+    lines: Sequence[OriginalPdfRegion],
+    marker: _Footer | None,
 ) -> OriginalPdfRegion | None:
     if marker is None:
         return None
     candidates = [
-        r for r in lines
-        if max(grid.bbox[3], marker.height * .81) <= r.bbox[1]
+        r
+        for r in lines
+        if max(grid.bbox[3], marker.height * 0.81) <= r.bbox[1]
         and r.bbox[3] + 10 < marker.line.bbox[1]
         and _STATEMENT_NOTES_FOOTER.fullmatch(_compact(r.quote))
     ]
@@ -1533,21 +1718,24 @@ def _signed_grid_page(
     grid: Grid, outside: Sequence[OriginalPdfRegion]
 ) -> tuple[OriginalPdfRegion, ...]:
     signatures = tuple(
-        line for line in outside
-        if -1 <= line.bbox[1] - grid.bbox[3] <= 18
-        and _SIGNATURE.fullmatch(_compact(line.quote))
+        line
+        for line in outside
+        if -1 <= line.bbox[1] - grid.bbox[3] <= 18 and _SIGNATURE.fullmatch(_compact(line.quote))
     )
-    if len(signatures) != 3 or max(r.bbox[1] for r in signatures) - min(
-        r.bbox[1] for r in signatures
-    ) > 3:
+    if (
+        len(signatures) != 3
+        or max(r.bbox[1] for r in signatures) - min(r.bbox[1] for r in signatures) > 3
+    ):
         return ()
-    roles = {
-        re.split(r"[:：]", _compact(line.quote), maxsplit=1)[0] for line in signatures
-    }
-    return signatures if (
-        {"主管会计工作负责人", "会计机构负责人"} < roles
-        and roles & {"公司负责人", "法定代表人"}
-    ) else ()
+    roles = {re.split(r"[:：]", _compact(line.quote), maxsplit=1)[0] for line in signatures}
+    return (
+        signatures
+        if (
+            {"主管会计工作负责人", "会计机构负责人"} < roles
+            and roles & {"公司负责人", "法定代表人"}
+        )
+        else ()
+    )
 
 
 def _detached_grid_signature(lines: Sequence[OriginalPdfRegion]) -> bool:
@@ -1563,6 +1751,45 @@ def _detached_grid_signature(lines: Sequence[OriginalPdfRegion]) -> bool:
     )
 
 
+def _wrapped_grid_signature(
+    grid: Grid,
+    outside: Sequence[OriginalPdfRegion],
+) -> tuple[OriginalPdfRegion, ...]:
+    """Verify a wrapped name against the complete name in the other financial role."""
+    candidates = [line for line in outside if grid.bbox[3] - 1 <= line.bbox[1]]
+    for first, supervisor, accountant, tail in zip(
+        candidates,
+        candidates[1:],
+        candidates[2:],
+        candidates[3:],
+        strict=False,
+    ):
+        roles = (first, supervisor, accountant)
+        if (
+            first.bbox[1] - grid.bbox[3] > 38
+            or max(r.bbox[1] for r in roles) - min(r.bbox[1] for r in roles) > 2
+            or not first.bbox[2] < supervisor.bbox[0] < supervisor.bbox[2] < accountant.bbox[0]
+            or not 0 <= tail.bbox[1] - max(r.bbox[3] for r in roles) <= 10
+            or abs(tail.bbox[0] - first.bbox[0]) > 3
+        ):
+            continue
+        role = re.fullmatch(
+            rf"主管会计工作负责人[:：]({_SIGNATURE_NAME})",
+            _compact(supervisor.quote),
+        )
+        name = re.fullmatch(rf"会计机构负责人[:：]({_SIGNATURE_NAME})", _compact(accountant.quote))
+        suffix = _compact(tail.quote)
+        if (
+            role is not None
+            and name is not None
+            and re.fullmatch(r"[\u3400-\u9fff·]{1,3}", suffix)
+            and name[1] + suffix == role[1]
+            and _COMBINED_SIGNATURE.fullmatch("".join(_compact(r.quote) for r in (*roles, tail)))
+        ):
+            return (*roles, tail)
+    return ()
+
+
 def _audit_page_number(page: pymupdf.Page) -> int | None:
     lines = _lines(page)
     if not any(_compact(region.quote).startswith("审计报告") for region in lines):
@@ -1571,16 +1798,21 @@ def _audit_page_number(page: pymupdf.Page) -> int | None:
     if marker is not None:
         return marker.number
     dashed = [
-        int(match[1]) for region in lines
-        if region.bbox[1] >= page.rect.height * .89
-        and page.rect.width * .35 <= (region.bbox[0] + region.bbox[2]) / 2 <= page.rect.width * .65
+        int(match[1])
+        for region in lines
+        if region.bbox[1] >= page.rect.height * 0.89
+        and page.rect.width * 0.35
+        <= (region.bbox[0] + region.bbox[2]) / 2
+        <= page.rect.width * 0.65
         and (match := re.fullmatch(r"-([1-9][0-9]?)-", _compact(region.quote)))
     ]
     return dashed[0] if len(dashed) == 1 else None
 
 
 def _audited_statement_index(
-    doc: pymupdf.Document, page: pymupdf.Page, lines: Sequence[OriginalPdfRegion],
+    doc: pymupdf.Document,
+    page: pymupdf.Page,
+    lines: Sequence[OriginalPdfRegion],
 ) -> dict[str, tuple[int, int]]:
     """Resolve printed contents against audit-page folios, including a cover leaf."""
     captions = [r for r in lines if _compact(r.quote) == "目录"]
@@ -1592,8 +1824,11 @@ def _audited_statement_index(
         if scope is None or scope not in _TITLES.values() or title.bbox[1] < captions[0].bbox[3]:
             continue
         references = sorted(
-            (line for line in lines if line.bbox[0] > title.bbox[2] + 15
-             and abs(line.bbox[1] - title.bbox[1]) <= 4),
+            (
+                line
+                for line in lines
+                if line.bbox[0] > title.bbox[2] + 15 and abs(line.bbox[1] - title.bbox[1]) <= 4
+            ),
             key=lambda line: line.bbox[0],
         )
         value = "".join(_compact(line.quote) for line in references)
@@ -1634,13 +1869,13 @@ def _indexed_raster_page(doc: pymupdf.Document, pages: tuple[int, int]) -> int |
         rendered = page.rect
         rotation = page.rotation_matrix
         if any(
-            box.y0 < rendered.height * .90 and box.y1 > rendered.height * .10
+            box.y0 < rendered.height * 0.90 and box.y1 > rendered.height * 0.10
             for box in (pymupdf.Rect(region.bbox) * rotation for region in _lines(page))
         ):
             continue
         if any(
             ((pymupdf.Rect(item["bbox"]) * rotation) & rendered).get_area()
-            >= rendered.get_area() * .90
+            >= rendered.get_area() * 0.90
             for item in page.get_image_info()
         ):
             return number
@@ -1661,7 +1896,8 @@ def _period_entries(page: pymupdf.Page) -> tuple[OriginalPdfRegion, ...]:
             continue
         region = OriginalPdfRegion(page.number + 1, (x0, y0, x1, y1), quote.strip(), "period")
         if (
-            _REPORT_PERIOD.fullmatch(text) or _REPORT_TRAILING_YEAR.fullmatch(text)
+            _REPORT_PERIOD.fullmatch(text)
+            or _REPORT_TRAILING_YEAR.fullmatch(text)
             or _REPORT_YEAR_LABEL.fullmatch(text)
         ):
             entries.append(region)
@@ -1772,6 +2008,70 @@ def _glossary_columns(row: GridRow) -> tuple[float, ...]:
     return tuple(edge for box in row.boxes if box for edge in (box[0], box[2]))
 
 
+def _fx_policy_body(
+    lines: Sequence[OriginalPdfRegion],
+    start: int,
+) -> tuple[tuple[OriginalPdfRegion, ...], str] | None:
+    heading = lines[start]
+    body = []
+    for region in lines[start + 1 :]:
+        distance = region.bbox[1] - heading.bbox[3]
+        if distance < 0:
+            continue
+        if distance > 380 or (
+            abs(region.bbox[0] - heading.bbox[0]) <= 4
+            and re.match(rf"(?:{_NOTES_NUMBERING}|{_MAJOR_NOTE_NUMBERING})", _compact(region.quote))
+            and not _FX_STATEMENTS.fullmatch(_compact(region.quote))
+        ):
+            break
+        body.append(region)
+    books = []
+    for i, region in enumerate(body):
+        text = _compact(region.quote)
+        if match := _FX_BOOKS.match(text):
+            books.append((region, match["currency"]))
+        if not _FX_BOOKS_SUBSECTION.fullmatch(text) or len(body) <= i + 1:
+            continue
+        first = body[i + 1]
+        if not 0 <= first.bbox[1] - region.bbox[3] <= 32:
+            continue
+        if _FX_FUNCTIONAL_BOOKS.fullmatch(_compact(first.quote)):
+            books.append((first, "functional"))
+        elif len(body) > i + 2:
+            second = body[i + 2]
+            if (
+                0 <= second.bbox[1] - first.bbox[3] <= 14
+                and 0 <= first.bbox[0] - second.bbox[0] <= 32
+                and _FX_FUNCTIONAL_BOOKS.fullmatch(_compact(first.quote + second.quote))
+            ):
+                rectangle = pymupdf.Rect(first.bbox) | pymupdf.Rect(second.bbox)
+                joined = replace(
+                    first,
+                    bbox=tuple(rectangle),
+                    quote=f"{first.quote}\n{second.quote}",
+                )
+                books.append((joined, "functional"))
+    translation = [r for r in body if _FX_STATEMENTS.fullmatch(_compact(r.quote))]
+    if len(books) == len(translation) == 1 and books[0][0].bbox[3] < translation[0].bbox[1]:
+        booking, currency = books[0]
+        return (booking, translation[0]), currency
+    if len(books) == 1 and not translation:
+        booking, currency = books[0]
+        # A closing-rate policy corroborates the separately reconciled RMB
+        # column for these same monetary items in the consolidated notes.
+        closing = [
+            (label, clause)
+            for label, clause in pairwise(body)
+            if booking.bbox[3] < label.bbox[1]
+            and _FX_CLOSING_SUBSECTION.fullmatch(_compact(label.quote))
+            and 0 <= clause.bbox[1] - label.bbox[3] <= 32
+            and _FX_CLOSING_RATE.match(_compact(clause.quote))
+        ]
+        if len(closing) == 1:
+            return (booking, *closing[0]), currency
+    return None
+
+
 def _report_fx_currency_witnesses(
     doc: pymupdf.Document, after: int
 ) -> tuple[OriginalPdfRegion, ...]:
@@ -1785,9 +2085,7 @@ def _report_fx_currency_witnesses(
     for index in range(after - 1, len(doc)):
         page = doc[index]
         native = page.get_text()
-        functional.extend(
-            note for note in pdf_currency_notes(page, native) if not note.translation
-        )
+        functional.extend(note for note in pdf_currency_notes(page, native) if not note.translation)
         if "外币" not in native and "、" not in native:
             continue
         lines = _lines(page)
@@ -1796,37 +2094,34 @@ def _report_fx_currency_witnesses(
             if _ACCOUNTING_POLICIES.fullmatch(text):
                 accounting = line
             elif (
-                accounting is not None and _MAJOR_NOTE_SECTION.fullmatch(text)
+                accounting is not None
+                and _MAJOR_NOTE_SECTION.fullmatch(text)
                 and abs(line.bbox[0] - accounting.bbox[0]) <= 4
             ):
                 accounting = None
             if accounting is not None and _FUNCTIONAL_CURRENCY_HEADING.fullmatch(text):
-                for declaration in lines[i + 1:i + 3]:
+                for declaration in lines[i + 1 : i + 3]:
                     if (
                         0 <= declaration.bbox[1] - line.bbox[3] <= 45
                         and 0 <= declaration.bbox[0] - line.bbox[0] <= 32
-                        and (match := _EXPLICIT_PRESENTATION_CURRENCY.match(
-                            _compact(declaration.quote)
-                        ))
+                        and (
+                            match := _EXPLICIT_PRESENTATION_CURRENCY.match(
+                                _compact(declaration.quote)
+                            )
+                        )
                     ):
                         explicit.append((accounting, line, declaration, match))
             if _GROUP_NOTES_SECTION.fullmatch(text):
                 section = line
             elif (
-                section is not None and _MAJOR_NOTE_SECTION.fullmatch(text)
+                section is not None
+                and _MAJOR_NOTE_SECTION.fullmatch(text)
                 and abs(line.bbox[0] - section.bbox[0]) <= 4
                 and line.bbox[3] - line.bbox[1] >= (section.bbox[3] - section.bbox[1]) * 0.9
             ):
                 section = None
-            if _FX_POLICY.fullmatch(text):
-                body = [r for r in lines[i + 1 :] if 0 <= r.bbox[1] - line.bbox[3] <= 145]
-                books = [(r, m) for r in body if (m := _FX_BOOKS.match(_compact(r.quote)))]
-                translation = [r for r in body if _FX_STATEMENTS.fullmatch(_compact(r.quote))]
-                if (
-                    len(books) == len(translation) == 1
-                    and books[0][0].bbox[3] < translation[0].bbox[1]
-                ):
-                    policies.append((line, books[0][0], translation[0], books[0][1]["currency"]))
+            if _FX_POLICY.fullmatch(text) and (body := _fx_policy_body(lines, i)) is not None:
+                policies.append((line, *body))
             if section is None or not _FX_NOTE.fullmatch(text):
                 continue
             if "折算人民币余额" not in _compact(native):
@@ -1849,40 +2144,51 @@ def _report_fx_currency_witnesses(
     ((section, fx_heading, table, conversion),) = conversions
     if explicit:
         if (
-            len(explicit) != 1 or any(note.currency != "CNY" for note in functional)
-            or any(currency != "人民币" for _, _, _, currency in policies)
+            len(explicit) != 1
+            or any(note.currency != "CNY" for note in functional)
+            or any(currency not in {"人民币", "functional"} for _, _, currency in policies)
         ):
             return ()
         ((policy, heading, declaration, currencies),) = explicit
-        if (
-            currencies["functional"] == currencies["reported"] == "人民币"
-            and (declaration.page_no, declaration.bbox[1]) < (section.page_no, section.bbox[1])
-        ):
+        if currencies["functional"] == currencies["reported"] == "人民币" and (
+            declaration.page_no,
+            declaration.bbox[1],
+        ) < (section.page_no, section.bbox[1]):
             return (declaration, policy, heading, section, fx_heading, table, conversion)
         return ()
     if len(functional) != 1 or len(policies) != 1:
         return ()
     (note,) = functional
-    ((heading, booking_policy, translation_policy, currency),) = policies
+    ((heading, policy_lines, currency),) = policies
     if (
-        note.currency != "CNY" or currency != "人民币"
+        note.currency != "CNY"
+        or currency not in {"人民币", "functional"}
         or not note.page_no <= heading.page_no < section.page_no
     ):
         return ()
     functional_region = OriginalPdfRegion(
-        note.page_no, (note.bbox.x0, note.bbox.y0, note.bbox.x1, note.bbox.y1),
-        note.text, "currency",
+        note.page_no,
+        (note.bbox.x0, note.bbox.y0, note.bbox.x1, note.bbox.y1),
+        note.text,
+        "currency",
     )
     return (
-        table, functional_region, heading, booking_policy, translation_policy,
-        section, fx_heading, conversion,
+        table,
+        functional_region,
+        heading,
+        *policy_lines,
+        section,
+        fx_heading,
+        conversion,
     )
 
 
 def _fx_conversion_reconciles(amount_text: str, rate_text: str, converted_text: str) -> bool:
     if (
-        not _MONEY.fullmatch(amount_text) or not _MONEY.fullmatch(converted_text)
-        or not amount_text[:-2].endswith(".") or not converted_text[:-2].endswith(".")
+        not _MONEY.fullmatch(amount_text)
+        or not _MONEY.fullmatch(converted_text)
+        or not amount_text[:-2].endswith(".")
+        or not converted_text[:-2].endswith(".")
         or not _FX_RATE.fullmatch(rate_text)
     ):
         return False
@@ -1926,14 +2232,16 @@ def _audited_notes_currency(
 ) -> tuple[OriginalPdfRegion, ...]:
     """Join the audited notes cover to the main statements' printed unit reference."""
     units = [
-        line for line in _lines(doc[head.page_no - 1])
+        line
+        for line in _lines(doc[head.page_no - 1])
         if _NOTE_YUAN_UNIT.fullmatch(_compact(line.quote))
         and 0 <= head.bbox[1] - line.bbox[3] <= 65
     ]
     if len(units) != 1:
         return ()
     scopes = [
-        scope for index in range(max(0, head.page_no - 9), head.page_no - 1)
+        scope
+        for index in range(max(0, head.page_no - 9), head.page_no - 1)
         for scope in _audit_scopes(_lines(doc[index]))
     ]
     if len(scopes) != 1 or scopes[0][0]["year"] != str(year):
@@ -1966,7 +2274,8 @@ def _audit_currency_witnesses(
 ) -> tuple[OriginalPdfRegion, ...]:
     """Use a currency named by the auditor and corroborated in the group notes."""
     units = [
-        line for line in _lines(doc[head.page_no - 1])
+        line
+        for line in _lines(doc[head.page_no - 1])
         if _NOTE_YUAN_UNIT.fullmatch(_compact(line.quote))
         and 0 <= head.bbox[1] - line.bbox[3] <= 65
     ]
@@ -1992,7 +2301,8 @@ def _audit_currency_witnesses(
         return ()
     (scope, scope_lines), (amount, declaration) = scopes[0], amounts[0]
     if (
-        scope["year"] != amount["year"] or amount["year"] != str(year)
+        scope["year"] != amount["year"]
+        or amount["year"] != str(year)
         or amount["issuer"] not in {scope["issuer"], scope["alias"]}
         or scope_lines[-1].page_no > declaration.page_no
         or amount["currency"] != "人民币"
@@ -2033,7 +2343,8 @@ def _group_revenue_witness(
                 if not 0 < table.bbox[1] - line.bbox[3] <= 55:
                     continue
                 local_units = [
-                    unit for peer in lines[i + 1 :]
+                    unit
+                    for peer in lines[i + 1 :]
                     if peer.bbox[3] < table.bbox[1]
                     and (unit := chinese_amount_declaration(peer.quote)) is not None
                 ]
@@ -2041,7 +2352,11 @@ def _group_revenue_witness(
                     continue
                 raw = [tuple(_compact(cell or "") for cell in row) for row in table.extract()[:3]]
                 if raw[0] != ("项目", "本期发生额", "", "上期发生额", "") or raw[1] != (
-                    "", "收入", "成本", "收入", "成本",
+                    "",
+                    "收入",
+                    "成本",
+                    "收入",
+                    "成本",
                 ):
                     continue
                 if raw[2][:2] != ("主营业务", printed):
@@ -2158,7 +2473,8 @@ def _accounting_policy_anchors(
     previous = doc[page.number - 1]
     previous_lines = _lines(previous)
     notes_header = (
-        len(lines) >= 4 and bool(_HEADER_COMPANY_NAME.fullmatch(_compact(lines[0].quote)))
+        len(lines) >= 4
+        and bool(_HEADER_COMPANY_NAME.fullmatch(_compact(lines[0].quote)))
         and bool(re.fullmatch(r"截至(?:19|20)\d{2}年12月31日止财务报表", _compact(lines[1].quote)))
         and lines[1].bbox[3] <= page.rect.height * 0.10
         and [_compact(r.quote) for r in lines[2:4]] == ["2、", "会计期间"]
@@ -2168,23 +2484,28 @@ def _accounting_policy_anchors(
     )
     if notes_header:
         return tuple(
-            r for r in previous_lines if _ACCOUNTING_POLICIES.fullmatch(_compact(r.quote))
+            r
+            for r in previous_lines
+            if _ACCOUNTING_POLICIES.fullmatch(_compact(r.quote))
             and any(
-                later.bbox[1] > r.bbox[3]
-                and _compact(later.quote) == "遵循企业会计准则的声明"
+                later.bbox[1] > r.bbox[3] and _compact(later.quote) == "遵循企业会计准则的声明"
                 for later in previous_lines
             )
         )
     titles = [r for r in lines if _running_title(r, page.rect.height)]
     previous_titles = [r for r in previous_lines if _running_title(r, previous.rect.height)]
     if (
-        len(titles) != 1 or len(previous_titles) != 1
+        len(titles) != 1
+        or len(previous_titles) != 1
         or _compact(titles[0].quote) != _compact(previous_titles[0].quote)
-        or len(lines) < 2 or _compact(lines[1].quote) != "1、遵循企业会计准则的声明"
+        or len(lines) < 2
+        or _compact(lines[1].quote) != "1、遵循企业会计准则的声明"
     ):
         return ()
     return tuple(
-        r for r in previous_lines if r.bbox[1] >= previous.rect.height * 0.75
+        r
+        for r in previous_lines
+        if r.bbox[1] >= previous.rect.height * 0.75
         and _ACCOUNTING_POLICIES.fullmatch(_compact(r.quote))
         and not any(
             later.bbox[1] > r.bbox[3] and _ACCOUNTING_SUBSECTION.fullmatch(_compact(later.quote))
@@ -2211,11 +2532,16 @@ def _group_period_alignment(
             if line.page_no == declaration.page_no and line.bbox[1] < declaration.bbox[3]:
                 continue
             text = _compact(line.quote)
-            if _ACCOUNTING_SUBSECTION.fullmatch(text):
-                policy = line if _CONSOLIDATION_POLICY.fullmatch(text) else None
+            if policy is not None and _CONSOLIDATION_PROCEDURE.fullmatch(text):
+                procedure = line
+            elif _ACCOUNTING_SUBSECTION.fullmatch(text):
+                if _CONSOLIDATION_POLICY.fullmatch(text):
+                    policy = line
+                elif policy is not None and line.bbox[0] <= policy.bbox[0] + 4:
+                    policy = None
                 procedure = None
             elif policy is not None and re.match(r"\(\d+\)", text):
-                procedure = line if _CONSOLIDATION_PROCEDURE.fullmatch(text) else None
+                procedure = None
             elif policy is not None:
                 continuation: tuple[OriginalPdfRegion, ...] = ()
                 if i + 1 < len(lines):
@@ -2233,6 +2559,14 @@ def _group_period_alignment(
                     proofs.append((*witnesses, line))
                 elif continuation and same_period.match(text + _compact(continuation[0].quote)):
                     proofs.append((*witnesses, line, *continuation))
+                elif procedure is not None and text.replace("，", ",") == _CONSOLIDATION_BASE:
+                    paragraph = lines[i + 1 : i + 3]
+                    if "".join(_compact(r.quote) for r in paragraph).replace(
+                        "，", ","
+                    ) == _UNIFORM_GROUP_PERIOD and all(
+                        0 <= b.bbox[1] - a.bbox[3] <= 16 for a, b in pairwise((line, *paragraph))
+                    ):
+                        proofs.append((policy, procedure, line, *paragraph))
     return proofs[0] if len(proofs) == 1 else ()
 
 
@@ -2246,7 +2580,9 @@ def _annual_title_and_calendar(
     if report_title is None:
         statement_page = doc[before.page_no - 1]
         statement_lines = _lines(statement_page)
-        prefix = _underlined_prefix(statement_page, statement_lines[:statement_lines.index(before)])
+        prefix = _underlined_prefix(
+            statement_page, statement_lines[: statement_lines.index(before)]
+        )
         if prefix is None:
             return None
         audited_issuer = _compact(prefix[1].quote)
@@ -2269,35 +2605,39 @@ def _annual_title_and_calendar(
         blocks = [
             OriginalPdfRegion(index + 1, (x0, y0, x1, y1), quote.strip(), "calendar")
             for x0, y0, x1, y1, quote, _, kind in page.get_text("blocks")
-            if kind == 0
-            and (index + 1 > after.page_no or y0 >= after.bbox[3])
+            if kind == 0 and (index + 1 > after.page_no or y0 >= after.bbox[3])
         ]
         declarations = []
         for i, block in enumerate(blocks):
             text = _compact(block.quote)
-            if (
-                _ACCOUNTING_GROUP_YEAR.match(_ACCOUNTING_INTERIM_INTRO.sub("", text, 1))
-                or _PARENT_ACCOUNTING_CALENDAR.fullmatch(text)
-            ):
+            if _ACCOUNTING_GROUP_YEAR.match(
+                _ACCOUNTING_INTERIM_INTRO.sub("", text, 1)
+            ) or _PARENT_ACCOUNTING_CALENDAR.fullmatch(text):
                 declarations.append(block)
             elif i > 0 and text.startswith("集团会计年度"):
                 previous = blocks[i - 1]
                 intro = _compact(previous.quote)
                 if (
-                    intro.endswith("本") and _ACCOUNTING_INTERIM_INTRO.fullmatch(intro[:-1])
+                    intro.endswith("本")
+                    and _ACCOUNTING_INTERIM_INTRO.fullmatch(intro[:-1])
                     and abs(previous.bbox[0] - block.bbox[0]) <= 4
                     and 0 <= block.bbox[1] - previous.bbox[3] <= 15
                 ):
                     bounds = pymupdf.Rect(previous.bbox) | pymupdf.Rect(block.bbox)
-                    declarations.append(OriginalPdfRegion(
-                        block.page_no, tuple(bounds),
-                        f"{previous.quote}\n{block.quote}", "calendar",
-                    ))
+                    declarations.append(
+                        OriginalPdfRegion(
+                            block.page_no,
+                            tuple(bounds),
+                            f"{previous.quote}\n{block.quote}",
+                            "calendar",
+                        )
+                    )
         if not declarations and not any("会计年度" in block.quote for block in blocks):
             continue
         lines = _lines(page)
         if audited_issuer is not None and (
-            len(lines) < 3 or _compact(lines[0].quote) != audited_issuer
+            len(lines) < 3
+            or _compact(lines[0].quote) != audited_issuer
             or _compact(lines[1].quote) not in {"财务报表附注", "财务报表附注(续)"}
             or _compact(lines[2].quote) != f"{year}年度"
         ):
@@ -2306,10 +2646,9 @@ def _annual_title_and_calendar(
         # in one text block. Keep the independently printed calendar line.
         for line in lines:
             text = _compact(line.quote)
-            if (
-                (index + 1 == after.page_no and line.bbox[1] < after.bbox[3])
-                or not (_ACCOUNTING_YEAR_DATES.fullmatch(text)
-                        or CN_ACCOUNTING_YEAR.fullmatch(text.replace("釆用", "采用")))
+            if (index + 1 == after.page_no and line.bbox[1] < after.bbox[3]) or not (
+                _ACCOUNTING_YEAR_DATES.fullmatch(text)
+                or CN_ACCOUNTING_YEAR.fullmatch(text.replace("釆用", "采用"))
             ):
                 continue
             containing = [region for region in declarations if _inside(region.bbox, line.bbox)]
@@ -2319,7 +2658,7 @@ def _annual_title_and_calendar(
                 (block,) = containing
                 block_text = _compact(block.quote)
                 if block_text.startswith(text) and _ACCOUNTING_SUBSECTION.fullmatch(
-                    block_text[len(text):]
+                    block_text[len(text) :]
                 ):
                     declarations[declarations.index(block)] = replace(line, kind="calendar")
         anchors = _accounting_policy_anchors(doc, page, lines)
@@ -2345,7 +2684,8 @@ def _annual_title_and_calendar(
             if parent_dates is not None and not group_alignment:
                 continue
             dates = (
-                parent_dates or _ACCOUNTING_YEAR_DATES.fullmatch(text)
+                parent_dates
+                or _ACCOUNTING_YEAR_DATES.fullmatch(text)
                 or CN_ACCOUNTING_YEAR.fullmatch(text.replace("釆用", "采用"))
             )
             if dates is None:
@@ -2373,7 +2713,8 @@ def _years(
     if len(witnesses) > 1:
         return None
     captions = [
-        int(match[1]) for region in preamble
+        int(match[1])
+        for region in preamble
         if kind != "balance_sheet" and (match := _ANNUAL.fullmatch(_compact(region.quote)))
     ]
     if kind == "balance_sheet" and headers == ("期末余额", "期初余额"):
@@ -2460,7 +2801,8 @@ def _no_opening_adjustment_selection(
             continue
         lines = _lines(page)
         sections = [
-            i for i, line in enumerate(lines)
+            i
+            for i, line in enumerate(lines)
             if _OPENING_POLICY_SECTION.fullmatch(_compact(line.quote))
         ]
         for i, line in enumerate(lines):
@@ -2472,7 +2814,8 @@ def _no_opening_adjustment_selection(
                 return ()
             answer = lines[i + 1]
             if (
-                len(sections) != 1 or sections[0] >= i
+                len(sections) != 1
+                or sections[0] >= i
                 or not _NOT_APPLICABLE.fullmatch(_compact(answer.quote))
                 or abs(answer.bbox[0] - line.bbox[0]) > 5
                 or not 0 <= answer.bbox[1] - line.bbox[3] <= 30
@@ -2498,7 +2841,8 @@ def _unadjusted_equity_bridge(
             continue
         lines = _lines(page)
         headings = [
-            line for line in lines
+            line
+            for line in lines
             if re.fullmatch(rf"(?:{_NOTES_NUMBERING})?合并所有者权益变动表", _compact(line.quote))
         ]
         if len(headings) != 1:
@@ -2508,7 +2852,8 @@ def _unadjusted_equity_bridge(
                 continue
             raw = [tuple(_compact(cell or "") for cell in row) for row in table.extract()]
             if (
-                len(raw) < 7 or raw[0][:2] != ("项目", f"{year}年度")
+                len(raw) < 7
+                or raw[0][:2] != ("项目", f"{year}年度")
                 or "归属于母公司所有者权益" not in raw[1]
             ):
                 continue
@@ -2522,16 +2867,21 @@ def _unadjusted_equity_bridge(
                 ):
                     continue
                 if (
-                    closing[1:] != opening[1:] or not _MONEY.fullmatch(opening[-1])
+                    closing[1:] != opening[1:]
+                    or not _MONEY.fullmatch(opening[-1])
                     or any(value and not _MONEY.fullmatch(value) for value in opening[1:])
                     or any(
                         value and (not _MONEY.fullmatch(value) or parse_number(value) != 0)
-                        for row in (policy, error, other) for value in row[1:]
+                        for row in (policy, error, other)
+                        for value in row[1:]
                     )
                 ):
                     return ()
                 box = (
-                    table.bbox[0], table.rows[i].bbox[1], table.bbox[2], table.rows[i + 4].bbox[3],
+                    table.bbox[0],
+                    table.rows[i].bbox[1],
+                    table.bbox[2],
+                    table.rows[i + 4].bbox[3],
                 )
                 quote = page.get_textbox(pymupdf.Rect(box)).strip()
                 bridge = OriginalPdfRegion(index + 1, box, quote, "opening_balance")
@@ -2550,15 +2900,18 @@ def _opening_policy_not_applicable(
         return ()
     start = headings[0]
     stop = next(
-        (i for i in range(start + 1, len(lines))
-         if _ACCOUNTING_SUBSECTION.fullmatch(_compact(lines[i].quote))),
+        (
+            i
+            for i in range(start + 1, len(lines))
+            if _ACCOUNTING_SUBSECTION.fullmatch(_compact(lines[i].quote))
+        ),
         len(lines),
     )
     if stop - start != 7 or stop == len(lines):
         return ()
-    section, policy, policy_answer, estimate, estimate_answer, opening, opening_answer = (
-        lines[start:stop]
-    )
+    section, policy, policy_answer, estimate, estimate_answer, opening, opening_answer = lines[
+        start:stop
+    ]
     year_match = _OPENING_ADJUSTMENT_QUESTION.fullmatch(_compact(opening.quote))
     if (
         not _POLICY_CHANGE.fullmatch(_compact(policy.quote))
@@ -2596,7 +2949,8 @@ def _policy_page_spread(
     peer = doc[index + 1]
     following = [line for line in _lines(peer) if not _running_title(line, peer.rect.height)]
     if (
-        lines[-1] != footer or not following
+        lines[-1] != footer
+        or not following
         or following[0].bbox[1] > peer.rect.height * 0.18
         or not _ACCOUNTING_SUBSECTION.fullmatch(_compact(following[0].quote))
     ):
@@ -2633,7 +2987,8 @@ def _zero_policy_effect(
             return ()
         lines = _lines(page)
         tables = [
-            table for table in page.find_tables(strategy="lines_strict").tables
+            table
+            for table in page.find_tables(strategy="lines_strict").tables
             if tuple(_compact(cell or "") for cell in table.extract()[0]) == _POLICY_EFFECT_HEADER
         ]
         if len(tables) != 1:
@@ -2647,8 +3002,7 @@ def _zero_policy_effect(
             return ()
         if previous is None:
             if not any(
-                _POLICY_CHANGE.fullmatch(_compact(r.quote))
-                and 0 < grid.bbox[1] - r.bbox[3] <= 130
+                _POLICY_CHANGE.fullmatch(_compact(r.quote)) and 0 < grid.bbox[1] - r.bbox[3] <= 130
                 for r in lines
             ):
                 return ()
@@ -2738,10 +3092,14 @@ class _GlyphQuotes:
     def page_lines(self) -> list[tuple[Box, tuple[tuple[str, Box], ...]]]:
         if self.lines is None:
             self.lines = [
-                (tuple(line["bbox"]), tuple(
-                    (char["c"], tuple(char["bbox"]))
-                    for span in line["spans"] for char in span["chars"]
-                ))
+                (
+                    tuple(line["bbox"]),
+                    tuple(
+                        (char["c"], tuple(char["bbox"]))
+                        for span in line["spans"]
+                        for char in span["chars"]
+                    ),
+                )
                 for block in self.page.get_text("rawdict", flags=pymupdf.TEXTFLAGS_TEXT)["blocks"]
                 for line in block.get("lines", ())
             ]
@@ -2749,7 +3107,9 @@ class _GlyphQuotes:
 
     def read(self, box: Box) -> str:
         return "\n".join(
-            text for bounds, chars in self.page_lines() if _overlapping_boxes(box, bounds)
+            text
+            for bounds, chars in self.page_lines()
+            if _overlapping_boxes(box, bounds)
             if (text := "".join(char for char, glyph in chars if _overlapping_boxes(box, glyph)))
         )
 
@@ -2796,8 +3156,7 @@ def _citable_row(row: GridRow, scale: int, glyphs: _GlyphQuotes) -> AuditRow:
     for column in (-2, -1):
         amount = _reading(row, column, scale)
         box = (
-            _cell_quote_box(glyphs, amount.bbox, row.boxes[column], amount.raw)
-            if amount else None
+            _cell_quote_box(glyphs, amount.bbox, row.boxes[column], amount.raw) if amount else None
         )
         amounts.append(replace(amount, bbox=box) if amount and box else None)
     label = replace(label, bbox=label_box)
@@ -2900,25 +3259,30 @@ def _adjustment_schedule_headings(
             subsections.append(line)
         elif re.match(r"(?:\(\d+\)[.]?)?(?:19|20)\d{2}年起首次执行", text):
             next_line = next(
-                (r for r in lines[i + 1:] if r.bbox[1] >= line.bbox[3] - 1), None,
+                (r for r in lines[i + 1 :] if r.bbox[1] >= line.bbox[3] - 1),
+                None,
             )
             if (
-                next_line and next_line.bbox[1] <= line.bbox[3] + 10
+                next_line
+                and next_line.bbox[1] <= line.bbox[3] + 10
                 and abs(next_line.bbox[0] - line.bbox[0]) <= 28
-                and _OPENING_ADJUSTMENT_EXPLANATION.fullmatch(
-                    text + _compact(next_line.quote)
-                )
+                and _OPENING_ADJUSTMENT_EXPLANATION.fullmatch(text + _compact(next_line.quote))
             ):
                 bounds = pymupdf.Rect(line.bbox) | pymupdf.Rect(next_line.bbox)
-                subsections.append(replace(
-                    line, bbox=tuple(bounds), quote=f"{line.quote}\n{next_line.quote}",
-                ))
+                subsections.append(
+                    replace(
+                        line,
+                        bbox=tuple(bounds),
+                        quote=f"{line.quote}\n{next_line.quote}",
+                    )
+                )
     if len(subsections) != 1:
         return set()
     start = subsections[0].bbox[3]
     applicable = r"[☑✓√\uf052]适用□不适用"
     selections = [
-        r for r in lines
+        r
+        for r in lines
         if 0 <= r.bbox[1] - start <= 40 and re.fullmatch(applicable, _compact(r.quote))
     ]
     narrative = _OPENING_ADJUSTMENT_EXPLANATION.fullmatch(_compact(subsections[0].quote))
@@ -2930,13 +3294,15 @@ def _adjustment_schedule_headings(
             return set()
         previous = selections[0].bbox[3] if len(selections) == 1 else start
         explanations = [
-            r for r in lines
+            r
+            for r in lines
             if 0 <= r.bbox[1] - previous <= 25
             and _compact(r.quote) == "调整当年年初财务报表的原因说明"
         ]
     elif len(selections) == 1:
         explanations = [
-            r for r in lines
+            r
+            for r in lines
             if 0 <= r.bbox[1] - selections[0].bbox[3] <= 40
             and re.fullmatch(r"调整情况说明[:：]", _compact(r.quote))
         ]
@@ -3016,29 +3382,49 @@ def _restatement_table_titles(
                 0 <= table.bbox[1] - line.bbox[3] <= 40
                 and re.fullmatch(
                     r"上述会计政策变更对(?:19|20)\d{2}年度合并利润表及母公司利润表"
-                    r"各项目的影响汇总如下[:：]", _compact(line.quote),
+                    r"各项目的影响汇总如下[:：]",
+                    _compact(line.quote),
                 )
                 for line in lines
             )
         )
+        # The schedule groups the same pair of opening dates under each scope.
+        opening_dates = raw[1][1:]
+        paired_opening_dates = (
+            first == ("受重要影响的报表项目名称", "合并资产负债表", "", "母公司资产负债表", "")
+            and len(opening_dates) == 4
+            and opening_dates[:2] == opening_dates[2:]
+            and opening_dates[0] != opening_dates[1]
+            and all(_OPENING_DATE.fullmatch(label) for label in opening_dates)
+        )
         adjustment_columns = (
-            first[0] == "受重要影响的报表项目"
-            and bool(re.fullmatch(r"(?:19|20)\d{2}年度影响金额", first[1]))
-        ) or (
-            first[0] == "项目" and any(label in {"调整", "调整数"} for label in first)
-            and any("重述" in label for label in first)
-        ) or any("会计政策影响报表项目金额" in cell for cell in first) or (
-            raw[1][1:4] == ("调整前", "调整金额", "调整后")
-        ) or (
-            first == ("项目", "合并资产负债表", "母公司资产负债表")
-            and any(re.search(r"追溯调整后.{0,25}资产负债表金额如下", _compact(line.quote))
-                    and 0 <= table.bbox[1] - line.bbox[3] <= 24 for line in lines)
+            (
+                first[0] == "受重要影响的报表项目"
+                and bool(re.fullmatch(r"(?:19|20)\d{2}年度影响金额", first[1]))
+            )
+            or (
+                first[0] == "项目"
+                and any(label in {"调整", "调整数"} for label in first)
+                and any("重述" in label for label in first)
+            )
+            or paired_opening_dates
+            or any("会计政策影响报表项目金额" in cell for cell in first)
+            or (raw[1][1:4] == ("调整前", "调整金额", "调整后"))
+            or (
+                first == ("项目", "合并资产负债表", "母公司资产负债表")
+                and any(
+                    re.search(r"追溯调整后.{0,25}资产负债表金额如下", _compact(line.quote))
+                    and 0 <= table.bbox[1] - line.bbox[3] <= 24
+                    for line in lines
+                )
+            )
         )
         if not (adjustment_columns or current_policy_effect):
             continue
         for title in contained:
             if any(
-                cell is not None and _inside(tuple(cell), title.bbox)
+                cell is not None
+                and _inside(tuple(cell), title.bbox)
                 and text == _compact(title.quote)
                 for row, physical in zip(raw, table.rows, strict=True)
                 for text, cell in zip(row, physical.cells, strict=True)
@@ -3053,14 +3439,20 @@ _MULTI_YEAR_SUMMARY = re.compile(r"第[一二三四五六七八九十\d]+节近[
 
 
 def _summary_statement_titles(
-    lines: Sequence[OriginalPdfRegion], titles: Sequence[OriginalPdfRegion], in_summary: bool,
+    lines: Sequence[OriginalPdfRegion],
+    titles: Sequence[OriginalPdfRegion],
+    in_summary: bool,
 ) -> set[OriginalPdfRegion]:
     if not in_summary:
         return set()
     result = set()
     for title in titles:
-        dates = [line for line in lines if 0 <= line.bbox[1] - title.bbox[3] <= 100
-                 and re.fullmatch(r"(?:19|20)\d{2}年", _compact(line.quote))]
+        dates = [
+            line
+            for line in lines
+            if 0 <= line.bbox[1] - title.bbox[3] <= 100
+            and re.fullmatch(r"(?:19|20)\d{2}年", _compact(line.quote))
+        ]
         if len({_compact(line.quote) for line in dates}) >= 3 and (
             max(line.bbox[1] for line in dates) - min(line.bbox[1] for line in dates) <= 4
         ):
@@ -3074,9 +3466,14 @@ def _dated_restatement_titles(
     """Bind two scope headings to adjacent old-closing/new-opening date columns."""
     if [_compact(title.quote) for title in titles] != ["合并资产负债表", "母公司资产负债表"]:
         return set()
-    anchors = [line for line in lines if re.fullmatch(
-        r"上述会计政策变更引起的追溯调整对本公司财务报表的主要影响如下[:：]", _compact(line.quote)
-    )]
+    anchors = [
+        line
+        for line in lines
+        if re.fullmatch(
+            r"上述会计政策变更引起的追溯调整对本公司财务报表的主要影响如下[:：]",
+            _compact(line.quote),
+        )
+    ]
     if len(anchors) != 1 or not 0 <= titles[0].bbox[1] - anchors[0].bbox[3] <= 35:
         return set()
     for title in titles:
@@ -3085,8 +3482,10 @@ def _dated_restatement_titles(
             (before := _OLD_CLOSE_DATE.fullmatch(_compact(left.quote)))
             and (after := _NEW_START_DATE.fullmatch(_compact(right.quote)))
             and int(after[1]) == int(before[1]) + 1
-            and left.bbox[2] < right.bbox[0] and abs(left.bbox[1] - right.bbox[1]) <= 3
-            for left in dates for right in dates
+            and left.bbox[2] < right.bbox[0]
+            and abs(left.bbox[1] - right.bbox[1]) <= 3
+            for left in dates
+            for right in dates
         ):
             return set()
     return set(titles)
@@ -3097,7 +3496,9 @@ def _vertical_center(region: OriginalPdfRegion) -> float:
 
 
 def _underlined_columns(
-    page: pymupdf.Page, lines: Sequence[OriginalPdfRegion], kind: str,
+    page: pymupdf.Page,
+    lines: Sequence[OriginalPdfRegion],
+    kind: str,
 ) -> tuple[GridRow, tuple[OriginalPdfRegion, ...]] | None:
     """Bind individually underlined period labels to separate pairs of subtotal rules."""
     notes = [region for region in lines if _NOTE_HEADER.fullmatch(_compact(region.quote))]
@@ -3108,7 +3509,8 @@ def _underlined_columns(
         return None
     header = [region for region in lines if region.bbox[1] - lines[0].bbox[1] <= 45]
     period_pattern = (
-        re.compile(r"(?:19|20)\d{2}年(?:12月31日)?") if kind == "balance_sheet"
+        re.compile(r"(?:19|20)\d{2}年(?:12月31日)?")
+        if kind == "balance_sheet"
         else re.compile(r"(?:19|20)\d{2}年(?:度)?")
     )
     years = sorted(
@@ -3121,13 +3523,19 @@ def _underlined_columns(
     columns = []
     for year in years:
         right = year.bbox[2]
-        column = (year, *(region for region in header if (
-            0 < region.bbox[1] - year.bbox[1] <= 42
-            and abs(region.bbox[2] - right) <= (
-                6 if _compact(region.quote).startswith("(") else 2.5
-            )
-            and later.fullmatch(_compact(region.quote))
-        )))
+        column = (
+            year,
+            *(
+                region
+                for region in header
+                if (
+                    0 < region.bbox[1] - year.bbox[1] <= 42
+                    and abs(region.bbox[2] - right)
+                    <= (6 if _compact(region.quote).startswith("(") else 2.5)
+                    and later.fullmatch(_compact(region.quote))
+                )
+            ),
+        )
         label = _compact(year.quote)
         if kind != "balance_sheet" and label.endswith("年"):
             label += "度"
@@ -3138,46 +3546,63 @@ def _underlined_columns(
             return None
         columns.append((column, text))
     section_labels = [
-        region for region in header if kind == "balance_sheet" and note is not None
+        region
+        for region in header
+        if kind == "balance_sheet"
+        and note is not None
         and abs(_vertical_center(region) - _vertical_center(note)) <= 3
         and region.bbox[2] < note.bbox[0]
         and _UNDERLINED_BALANCE_LABEL.fullmatch(_compact(region.quote))
     ]
     header_lines = (
-        *notes, *section_labels, *(region for column, _ in columns for region in column),
+        *notes,
+        *section_labels,
+        *(region for column, _ in columns for region in column),
     )
     top = min(region.bbox[1] for region in header_lines)
     bottom = max(region.bbox[3] for region in header_lines)
     if (
-        len(section_labels) > 1 or years[1].bbox[2] - years[0].bbox[2] < 50
+        len(section_labels) > 1
+        or years[1].bbox[2] - years[0].bbox[2] < 50
         or any(region.bbox[1] < bottom - 1 and region not in header_lines for region in lines)
     ):
         return None
     drawings = page.get_drawings()
     if any(
-        d["rect"].width <= 2 and d["rect"].height >= 12 and d["rect"].y0 >= top
-        for d in drawings
+        d["rect"].width <= 2 and d["rect"].height >= 12 and d["rect"].y0 >= top for d in drawings
     ):
         return None
     rules = [
-        drawing["rect"] for drawing in drawings
-        if drawing["rect"].width >= 18 and drawing["rect"].height <= 1
+        drawing["rect"]
+        for drawing in drawings
+        if drawing["rect"].width >= 18
+        and drawing["rect"].height <= 1
         and all(item[0] in {"l", "re"} for item in drawing["items"])
     ]
+
     def underlined(column: Sequence[OriginalPdfRegion]) -> bool:
         return any(
-            abs(rule.x0 - region.bbox[0]) <= 3 and -1.5 <= region.bbox[2] - rule.x1 <= 11
+            abs(rule.x0 - region.bbox[0]) <= 3
+            and -1.5 <= region.bbox[2] - rule.x1 <= 11
             and abs(rule.y0 - region.bbox[3]) <= 3
-            for region in column for rule in rules
+            for region in column
+            for rule in rules
         )
 
-    body_rules = [[
-        rule for rule in rules if rule.y0 > bottom + 8
-        and -1.5 <= year.bbox[2] - rule.x1 <= 11 and rule.width >= 35
-    ] for year in years]
+    body_rules = [
+        [
+            rule
+            for rule in rules
+            if rule.y0 > bottom + 8 and -1.5 <= year.bbox[2] - rule.x1 <= 11 and rule.width >= 35
+        ]
+        for year in years
+    ]
     pairs = [
-        (left, right) for left in body_rules[0] for right in body_rules[1]
-        if abs(left.y0 - right.y0) <= 1 and left.x1 + 1 < right.x0
+        (left, right)
+        for left in body_rules[0]
+        for right in body_rules[1]
+        if abs(left.y0 - right.y0) <= 1
+        and left.x1 + 1 < right.x0
         and (note is None or left.x0 >= note.bbox[2] - 4)
     ]
     if not pairs or (
@@ -3194,18 +3619,24 @@ def _underlined_columns(
     if note_left <= 0 or first_left < note_left:
         return None
     bounds = (
-        (0., top, note_left, bottom),
+        (0.0, top, note_left, bottom),
         (note_left, top, first_left, bottom),
         (first_left, top, years[0].bbox[2], bottom),
         (second_left, top, years[1].bbox[2], bottom),
     )
-    tokens = ((), ((note.quote, note.bbox),) if note else (), *(
-        tuple((region.quote, region.bbox) for region in column) for column, _ in columns
-    ))
+    tokens = (
+        (),
+        ((note.quote, note.bbox),) if note else (),
+        *(tuple((region.quote, region.bbox) for region in column) for column, _ in columns),
+    )
     return (
-        GridRow(page.number + 1, ("", _compact(note.quote) if note else "",
-                                *(text for _, text in columns)),
-                bounds, tokens, ""),
+        GridRow(
+            page.number + 1,
+            ("", _compact(note.quote) if note else "", *(text for _, text in columns)),
+            bounds,
+            tokens,
+            "",
+        ),
         header_lines,
     )
 
@@ -3223,7 +3654,8 @@ def _underlined_signatures(lines: Sequence[OriginalPdfRegion]) -> tuple[Original
                 and re.fullmatch(rf"{label}[:：](?:{_SIGNATURE_NAME})?", _compact(role.quote))
                 for label, role in zip(
                     ("(?:公司)?法定代表人", "主管会计工作负责人", "会计机构负责人"),
-                    roles, strict=True,
+                    roles,
+                    strict=True,
                 )
             )
         ):
@@ -3236,8 +3668,8 @@ def _underlined_signatures(lines: Sequence[OriginalPdfRegion]) -> tuple[Original
         roles = sorted(names_and_roles[3:6], key=lambda region: region.bbox[0])
         if (
             max(region.bbox[1] for region in names) - min(region.bbox[1] for region in names) <= 3
-            and max(region.bbox[1] for region in roles)
-            - min(region.bbox[1] for region in roles) <= 3
+            and max(region.bbox[1] for region in roles) - min(region.bbox[1] for region in roles)
+            <= 3
             and all(
                 re.fullmatch(_SIGNATURE_NAME, _compact(name.quote))
                 and abs(name.bbox[0] - role.bbox[0]) <= 2
@@ -3249,7 +3681,8 @@ def _underlined_signatures(lines: Sequence[OriginalPdfRegion]) -> tuple[Original
             and (
                 (size == 6 and _compact(roles[1].quote) == "主管会计工作负责人")
                 or (
-                    size == 7 and _compact(roles[1].quote) == "主管会计工作的"
+                    size == 7
+                    and _compact(roles[1].quote) == "主管会计工作的"
                     and _compact(lines[-1].quote) == "公司负责人"
                     and abs(lines[-1].bbox[0] - roles[1].bbox[0]) <= 2
                     and 0 <= lines[-1].bbox[1] - roles[1].bbox[3] <= 8
@@ -3261,7 +3694,9 @@ def _underlined_signatures(lines: Sequence[OriginalPdfRegion]) -> tuple[Original
 
 
 def _reconciled_underlined_subtotals(
-    page: pymupdf.Page, header: GridRow, unmatched: Sequence[tuple[int, OriginalPdfRegion]],
+    page: pymupdf.Page,
+    header: GridRow,
+    unmatched: Sequence[tuple[int, OriginalPdfRegion]],
     labelled_cells: Sequence[Mapping[int, OriginalPdfRegion]],
 ) -> bool:
     """Accept unlabeled ruled subtotals only when both published amounts reconcile."""
@@ -3274,8 +3709,7 @@ def _reconciled_underlined_subtotals(
     if len(current) != len(prior):
         return False
     rules = [
-        d["rect"] for d in page.get_drawings()
-        if d["rect"].height <= 1 and d["rect"].width >= 35
+        d["rect"] for d in page.get_drawings() if d["rect"].height <= 1 and d["rect"].width >= 35
     ]
     for left, right in zip(current, prior, strict=True):
         if abs(_vertical_center(left) - _vertical_center(right)) > 2:
@@ -3285,9 +3719,10 @@ def _reconciled_underlined_subtotals(
         if not preceding or not {2, 3} <= preceding[-1].keys():
             return False
         group_start = next(
-            (i for i in reversed(range(len(preceding))) if not {2, 3} & preceding[i].keys()), None,
+            (i for i in reversed(range(len(preceding))) if not {2, 3} & preceding[i].keys()),
+            None,
         )
-        group = preceding[group_start + 1:] if group_start is not None else []
+        group = preceding[group_start + 1 :] if group_start is not None else []
         values = (left, right)
         repeated = all(
             _compact(preceding[-1][column].quote) == _compact(value.quote)
@@ -3298,8 +3733,10 @@ def _reconciled_underlined_subtotals(
                 return False
             for column, value in enumerate(values, start=2):
                 operands = tuple(
-                    Decimal(0) if _compact(row[column].quote) in {"-", "—", "–"}
-                    else parse_number(row[column].quote) for row in group
+                    Decimal(0)
+                    if _compact(row[column].quote) in {"-", "—", "–"}
+                    else parse_number(row[column].quote)
+                    for row in group
                 )
                 if None in operands or parse_number(value.quote) != sum(
                     amount for amount in operands if amount is not None
@@ -3311,25 +3748,28 @@ def _reconciled_underlined_subtotals(
             if bounds is None:
                 return False
             top_rule = [
-                rule for rule in rules
-                if abs(rule.x1 - bounds[2]) <= 6 and rule.x0 < value.bbox[0]
+                rule
+                for rule in rules
+                if abs(rule.x1 - bounds[2]) <= 6
+                and rule.x0 < value.bbox[0]
                 and original.bbox[3] - 1 <= rule.y0 <= low
             ]
             bottom_rule = [
-                rule for rule in rules
-                if abs(rule.x1 - bounds[2]) <= 6 and rule.x0 < value.bbox[0]
+                rule
+                for rule in rules
+                if abs(rule.x1 - bounds[2]) <= 6
+                and rule.x0 < value.bbox[0]
                 and abs(rule.y0 - value.bbox[3]) <= 5
             ]
-            if (
-                not 0 < value.bbox[1] - original.bbox[1] <= 24
-                or not top_rule or not bottom_rule
-            ):
+            if not 0 < value.bbox[1] - original.bbox[1] <= 24 or not top_rule or not bottom_rule:
                 return False
     return True
 
 
 def _underlined_body(
-    page: pymupdf.Page, header: GridRow, lines: Sequence[OriginalPdfRegion],
+    page: pymupdf.Page,
+    header: GridRow,
+    lines: Sequence[OriginalPdfRegion],
 ) -> tuple[tuple[GridRow, ...], tuple[OriginalPdfRegion, ...]] | ScanFailure:
     """Assign body text only when each note or amount has one unambiguous row."""
     _, note, current, prior = header.boxes
@@ -3343,7 +3783,8 @@ def _underlined_body(
         x0, _, x1, _ = region.bbox
         per_share = _PER_SHARE_AMOUNT.fullmatch(text)
         value_columns = [
-            index for index, box in enumerate((current, prior), start=2)
+            index
+            for index, box in enumerate((current, prior), start=2)
             if box[0] - 1 <= x0 and abs(box[2] - x1) <= 7
         ]
         if len(value_columns) == 1 and (
@@ -3353,7 +3794,9 @@ def _underlined_body(
         elif header.texts[1] and note[0] <= x0 < x1 <= note[2] + 3 and _NOTE_INDEX.fullmatch(text):
             supplementary.append((1, region))
         elif (
-            x0 < note[0] and x1 <= note[2] + 1 and re.search(r"[\u3400-\u9fff]", text)
+            x0 < note[0]
+            and x1 <= note[2] + 1
+            and re.search(r"[\u3400-\u9fff]", text)
             and not text.startswith(("注:", "注：", "单位", "币种", "金额单位"))
         ):
             if re.fullmatch(_NOTES_NUMBERING, text):
@@ -3366,7 +3809,8 @@ def _underlined_body(
             )
     for prefix in enumerations:
         adjacent = [
-            i for i, label in enumerate(labels)
+            i
+            for i, label in enumerate(labels)
             if abs(_vertical_center(label) - _vertical_center(prefix)) <= 2
             and 0 <= label.bbox[0] - prefix.bbox[2] <= 22
         ]
@@ -3375,16 +3819,22 @@ def _underlined_body(
         (index,) = adjacent
         label = labels[index]
         labels[index] = replace(
-            label, quote=f"{prefix.quote} {label.quote}",
-            bbox=(prefix.bbox[0], min(prefix.bbox[1], label.bbox[1]),
-                  label.bbox[2], max(prefix.bbox[3], label.bbox[3])),
+            label,
+            quote=f"{prefix.quote} {label.quote}",
+            bbox=(
+                prefix.bbox[0],
+                min(prefix.bbox[1], label.bbox[1]),
+                label.bbox[2],
+                max(prefix.bbox[3], label.bbox[3]),
+            ),
         )
     cells: list[dict[int, OriginalPdfRegion]] = [{0: label} for label in labels]
     unmatched = []
     for column, region in supplementary:
         per_share = _PER_SHARE_AMOUNT.fullmatch(_compact(region.quote))
         candidates = [
-            index for index, label in enumerate(labels)
+            index
+            for index, label in enumerate(labels)
             if abs(_vertical_center(label) - _vertical_center(region)) <= 5
             and (column != 1 or label.bbox[2] < region.bbox[0])
             and (not per_share or "每股收益" in label.quote)
@@ -3409,18 +3859,26 @@ def _underlined_body(
             for box in header.boxes
         )
         if (
-            rows and _WRAPPED_LABEL_TAIL.fullmatch(texts[0])
-            and not any(rows[-1].texts[1:]) and (previous := rows[-1].label_bbox) is not None
+            rows
+            and _WRAPPED_LABEL_TAIL.fullmatch(texts[0])
+            and not any(rows[-1].texts[1:])
+            and (previous := rows[-1].label_bbox) is not None
             and 5 <= label.bbox[0] - previous[0] <= 55
             and 0 <= label.bbox[1] - previous[3] <= 10
         ):
             lead = rows.pop()
             quote = f"{lead.label_quote}\n{label.quote}"
             label_box = previous[0], previous[1], max(previous[2], label.bbox[2]), label.bbox[3]
-            rows.append(GridRow(
-                label.page_no, (_compact(quote), *texts[1:]), boxes,
-                (lead.tokens[0] + tokens[0], *tokens[1:]), quote, label_box,
-            ))
+            rows.append(
+                GridRow(
+                    label.page_no,
+                    (_compact(quote), *texts[1:]),
+                    boxes,
+                    (lead.tokens[0] + tokens[0], *tokens[1:]),
+                    quote,
+                    label_box,
+                )
+            )
         else:
             rows.append(GridRow(label.page_no, texts, boxes, tokens, label.quote, label.bbox))
     if not any(all(row.texts[-2:]) for row in rows):
@@ -3429,7 +3887,9 @@ def _underlined_body(
 
 
 def _underlined_rules_images(
-    page: pymupdf.Page, header: GridRow, body: Sequence[OriginalPdfRegion],
+    page: pymupdf.Page,
+    header: GridRow,
+    body: Sequence[OriginalPdfRegion],
 ) -> bool:
     """Allow narrow subtotal-rule images between text rows, including attached tips."""
     images = page.get_image_info(xrefs=True)
@@ -3452,21 +3912,21 @@ def _underlined_rules_images(
             or not (0 < bottom - top <= 2.3 and 0 < info["height"] <= 12)
         ):
             return False
-        if bottom - top <= .75 and right - left <= 5:
+        if bottom - top <= 0.75 and right - left <= 5:
             tips.append(box)
         elif left < current[2] and right >= prior[2] - 6 and right - left >= 90:
             strips.append(box)
         else:
             return False
     return all(
-        any(left <= x0 <= right and top <= y0 < y1 <= bottom
-            for left, top, right, bottom in strips)
+        any(left <= x0 <= right and top <= y0 < y1 <= bottom for left, top, right, bottom in strips)
         for x0, y0, _, y1 in tips
     )
 
 
 def _underlined_prefix(
-    page: pymupdf.Page, before_title: Sequence[OriginalPdfRegion],
+    page: pymupdf.Page,
+    before_title: Sequence[OriginalPdfRegion],
 ) -> tuple[str, OriginalPdfRegion] | None:
     if len(before_title) not in {1, 2}:
         return None
@@ -3476,41 +3936,50 @@ def _underlined_prefix(
     if len(before_title) == 1:
         return "", issuer
     name = _compact(before_title[0].quote)
-    return (name, issuer) if (
-        before_title[0].bbox[1] <= page.rect.height * .085
-        and _UNDERLINED_RUNNING_TITLE.fullmatch(name)
-    ) else None
+    return (
+        (name, issuer)
+        if (
+            before_title[0].bbox[1] <= page.rect.height * 0.085
+            and _UNDERLINED_RUNNING_TITLE.fullmatch(name)
+        )
+        else None
+    )
 
 
 def _next_unqualified_balance_title(
-    page: pymupdf.Page, expected_year: str,
+    page: pymupdf.Page,
+    expected_year: str,
 ) -> OriginalPdfRegion | None:
     """Some reports group the three company-only statements after the consolidated set."""
     lines = _lines(page)
     for i, line in enumerate(lines[1:3], start=1):
         if (
-            _compact(line.quote) == "资产负债表" and _underlined_prefix(page, lines[:i])
+            _compact(line.quote) == "资产负债表"
+            and _underlined_prefix(page, lines[:i])
             and len(lines) >= i + 5
             and _compact(lines[i + 1].quote) == f"{expected_year}年12月31日"
             and chinese_amount_declaration(lines[i + 2].quote) is not None
             and _STATEMENT_NOTES_FOOTER.fullmatch(_compact(lines[-2].quote))
-            and _underlined_columns(page, lines[i + 3:-2], "balance_sheet") is not None
+            and _underlined_columns(page, lines[i + 3 : -2], "balance_sheet") is not None
         ):
             return line
     return None
 
 
 def _header_before_continued_audit(
-    page: pymupdf.Page, lines: Sequence[OriginalPdfRegion], heading: OriginalPdfRegion,
+    page: pymupdf.Page,
+    lines: Sequence[OriginalPdfRegion],
+    heading: OriginalPdfRegion,
     repeated: OriginalPdfRegion,
 ) -> tuple[OriginalPdfRegion, ...]:
     """Identify a duplicate page header printed above a continued audit opinion."""
     index = lines.index(heading)
-    suffix = lines[index + 1:]
+    suffix = lines[index + 1 :]
     if (
         _compact(heading.quote) != _compact(repeated.quote)
         or _underlined_prefix(page, lines[:index]) is None
-        or page.get_image_info() or len(suffix) < 5
+        or page.get_image_info()
+        or len(suffix) < 5
         or not _DATE.fullmatch(_compact(suffix[0].quote))
         or chinese_amount_declaration(suffix[1].quote) is None
         or _compact(suffix[2].quote) != "审计报告(续)"
@@ -3519,17 +3988,23 @@ def _header_before_continued_audit(
     ):
         return ()
     signatures = tuple(
-        region for region in suffix if re.fullmatch(
-            rf"中国注册会计师[:：]{_SIGNATURE_NAME}", _compact(region.quote)
-        )
+        region
+        for region in suffix
+        if re.fullmatch(rf"中国注册会计师[:：]{_SIGNATURE_NAME}", _compact(region.quote))
     )
     return (heading, suffix[2], *signatures) if len(signatures) == 2 else ()
 
 
 def _scan_underlined_section(
-    doc: pymupdf.Document, data: bytes, digest: str, kind: str, head: OriginalPdfRegion,
-    end: OriginalPdfRegion, continuation: Mapping[int, OriginalPdfRegion],
-    opening_adjustment: bool, restated: bool,
+    doc: pymupdf.Document,
+    data: bytes,
+    digest: str,
+    kind: str,
+    head: OriginalPdfRegion,
+    end: OriginalPdfRegion,
+    continuation: Mapping[int, OriginalPdfRegion],
+    opening_adjustment: bool,
+    restated: bool,
 ) -> CoveredStatement | ScanFailure | None:
     first_page = doc[head.page_no - 1]
     first_lines = _lines(first_page)
@@ -3540,8 +4015,8 @@ def _scan_underlined_section(
         if audit_header:
             replay_lines = _lines(doc[repeated.page_no - 1])
             previous_index, replay_index = first_lines.index(head), replay_lines.index(repeated)
-            previous_masthead = first_lines[previous_index - 1:previous_index + 3]
-            replay_masthead = replay_lines[replay_index - 1:replay_index + 3]
+            previous_masthead = first_lines[previous_index - 1 : previous_index + 3]
+            replay_masthead = replay_lines[replay_index - 1 : replay_index + 3]
             if tuple(_compact(r.quote) for r in previous_masthead) != tuple(
                 _compact(r.quote) for r in replay_masthead
             ):
@@ -3558,9 +4033,12 @@ def _scan_underlined_section(
         fiscal_year = (
             _ANNUAL.fullmatch(_compact(first_lines[i].quote)) if i < len(first_lines) else None
         )
-        if fiscal_year and (parent_title := _next_unqualified_balance_title(
-            doc[after_continuation - 1], fiscal_year[1],
-        )):
+        if fiscal_year and (
+            parent_title := _next_unqualified_balance_title(
+                doc[after_continuation - 1],
+                fiscal_year[1],
+            )
+        ):
             end = parent_title
     if not 1 <= end.page_no - head.page_no <= _MAX_UNDERLINED_PAGES:
         return None
@@ -3582,7 +4060,7 @@ def _scan_underlined_section(
         if page.rotation or prefix is None:
             return None
         native_title, issuer_line = prefix
-        caption = lines[index + 1:index + 3]
+        caption = lines[index + 1 : index + 3]
         if len(caption) != 2 or not (
             (_DATE if kind == "balance_sheet" else _ANNUAL).fullmatch(_compact(caption[0].quote))
             and chinese_amount_declaration(caption[1].quote)
@@ -3592,36 +4070,41 @@ def _scan_underlined_section(
         if marker is None or marker.line != lines[-1] or marker.caption is not None:
             return None
         notes_footers = [
-            r for r in lines[index + 3:-1] if r.bbox[1] >= page.rect.height * .70
+            r
+            for r in lines[index + 3 : -1]
+            if r.bbox[1] >= page.rect.height * 0.70
             and _STATEMENT_NOTES_FOOTER.fullmatch(_compact(r.quote))
         ]
         if len(notes_footers) != 1:
             return None
         (footer,) = notes_footers
         footer_index = lines.index(footer)
-        after_footer = lines[footer_index + 1:-1]
+        after_footer = lines[footer_index + 1 : -1]
         if after_footer:
             roles = sorted(after_footer, key=lambda region: region.bbox[0])
             if (
-                number != end.page_no - 1 or len(roles) != 3
+                number != end.page_no - 1
+                or len(roles) != 3
                 or any(abs(role.bbox[1] - roles[0].bbox[1]) > 3 for role in roles)
                 or not all(
                     re.fullmatch(rf"{label}[:：]{_SIGNATURE_NAME}", _compact(role.quote))
                     for label, role in zip(
                         ("(?:公司)?法定代表人", "主管会计工作负责人", "会计机构负责人"),
-                        roles, strict=True,
+                        roles,
+                        strict=True,
                     )
                 )
             ):
                 return ScanFailure("unverified_text_after_underlined_notes", number)
-        elif footer.bbox[1] < page.rect.height * .81:
+        elif footer.bbox[1] < page.rect.height * 0.81:
             return None
         native_issuer = _compact(issuer_line.quote)
         if not grids:
             issuer, note_footer, preamble = native_issuer, _compact(footer.quote), caption
             running_title = native_title
         elif (
-            native_title != running_title or native_issuer != issuer
+            native_title != running_title
+            or native_issuer != issuer
             or _compact(footer.quote) != note_footer
             or tuple(_compact(r.quote) for r in caption)
             != tuple(_compact(r.quote) for r in preamble)
@@ -3630,9 +4113,10 @@ def _scan_underlined_section(
             or abs(marker.anchor_x - markers[-1].anchor_x) > 3
         ):
             return ScanFailure("unproven_underlined_continuation", number)
-        table_lines = lines[index + 3:footer_index]
+        table_lines = lines[index + 3 : footer_index]
         if (
-            not grids and len(table_lines) > 2
+            not grids
+            and len(table_lines) > 2
             and 0 <= table_lines[1].bbox[1] - table_lines[0].bbox[3] <= 7
             and abs(table_lines[0].bbox[0] - table_lines[1].bbox[0]) <= 3
             and _STATEMENT_SUPPLEMENT_NOTICE.fullmatch(
@@ -3648,7 +4132,8 @@ def _scan_underlined_section(
         if not grids and not header.texts[1]:
             return None
         if _compact(caption[0].quote) != header.texts[-2].removesuffix("(经审计)") or (
-            grids and (
+            grids
+            and (
                 header.texts[-2:] != grids[0].rows[0].texts[-2:]
                 or header.texts[1] not in {"", grids[0].rows[0].texts[1]}
             )
@@ -3660,7 +4145,7 @@ def _scan_underlined_section(
             return ScanFailure("nonterminal_underlined_signoff", number)
         trailing: list[OriginalPdfRegion] = []
         if signatures:
-            body = body[:-len(signatures)]
+            body = body[: -len(signatures)]
             if body and _BOARD_APPROVAL.fullmatch(_compact(body[-1].quote)):
                 trailing.append(body[-1])
                 body = body[:-1]
@@ -3670,9 +4155,13 @@ def _scan_underlined_section(
                     restatement = _COMMON_CONTROL_RESTATEMENT.fullmatch(
                         "".join(_compact(part.quote) for part in parts)
                     )
-                    if restatement and restatement["year"] == header.texts[-2][:4] and all(
-                        abs(a.bbox[0] - b.bbox[0]) <= 3 and 0 <= b.bbox[1] - a.bbox[3] <= 6
-                        for a, b in pairwise(parts)
+                    if (
+                        restatement
+                        and restatement["year"] == header.texts[-2][:4]
+                        and all(
+                            abs(a.bbox[0] - b.bbox[0]) <= 3 and 0 <= b.bbox[1] - a.bbox[3] <= 6
+                            for a, b in pairwise(parts)
+                        )
                     ):
                         trailing.extend(parts)
                         body = body[:-width]
@@ -3687,26 +4176,51 @@ def _scan_underlined_section(
             return parsed_body
         rows, subtotal_witnesses = parsed_body
         bbox = (
-            min(region.bbox[0] for region in body), min(region.bbox[1] for region in header_lines),
-            max(region.bbox[2] for region in (*body, *header_lines)), max(r.bbox[3] for r in body),
+            min(region.bbox[0] for region in body),
+            min(region.bbox[1] for region in header_lines),
+            max(region.bbox[2] for region in (*body, *header_lines)),
+            max(r.bbox[3] for r in body),
         )
         grids.append(Grid(number, bbox, (header, *rows), underlined_header=True))
         markers.append(marker)
         witnesses.extend(
-            (title, issuer_line, *caption, *header_lines, *subtotal_witnesses,
-             *trailing, *signatures, footer, *after_footer)
+            (
+                title,
+                issuer_line,
+                *caption,
+                *header_lines,
+                *subtotal_witnesses,
+                *trailing,
+                *signatures,
+                footer,
+                *after_footer,
+            )
         )
     end_page = doc[end.page_no - 1]
     boundary_lines = _lines(end_page)
-    boundary_prefix = _underlined_prefix(end_page, boundary_lines[:boundary_lines.index(end)])
+    boundary_prefix = _underlined_prefix(end_page, boundary_lines[: boundary_lines.index(end)])
     if boundary_prefix is None or (
         boundary_prefix[0] != running_title or _compact(boundary_prefix[1].quote) != issuer
     ):
         return ScanFailure("unproven_underlined_end_boundary", end.page_no)
     return _seal_statement(
-        doc, data, digest, kind, head, end, grids, preamble,
+        doc,
+        data,
+        digest,
+        kind,
+        head,
+        end,
+        grids,
+        preamble,
         (tuple(marker.line for marker in markers),),
-        (), (), (), (), (), tuple(witnesses), opening_adjustment, restated,
+        (),
+        (),
+        (),
+        (),
+        (),
+        tuple(witnesses),
+        opening_adjustment,
+        restated,
     )
 
 
@@ -3752,7 +4266,8 @@ def _scan(
             if region in schedules or region in adjusted_titles or region in summary_titles:
                 continue
             if (
-                border == _TITLES[kind] and previous_title is not None
+                border == _TITLES[kind]
+                and previous_title is not None
                 and _border(previous_title) == border
                 and region.page_no == previous_title.page_no + 1
                 and region.bbox[1] <= page.rect.height * 0.24
@@ -3776,11 +4291,18 @@ def _scan(
         return ScanFailure("missing_or_ambiguous_boundary")
     head, end = boundaries[opening[0] : opening[0] + 2]
     continuation_titles = {
-        number: title for number, title in continuation_titles.items()
+        number: title
+        for number, title in continuation_titles.items()
         if head.page_no < number <= end.page_no
     }
     finished = _scan_underlined_section(
-        doc, data, digest, kind, head, end, continuation_titles,
+        doc,
+        data,
+        digest,
+        kind,
+        head,
+        end,
+        continuation_titles,
         any(r.page_no >= end.page_no for r in adjustment_headings),
         any(_border(r) == _TITLES[kind] for r in restatements),
     )
@@ -3811,10 +4333,19 @@ def _scan(
         and image["bbox"][3] < head.bbox[1]
     }
     separated_anchor = None
-    if heading_images or any(
+    short_header = any(
         r.bbox[3] <= heading_page.rect.height * 0.085
-        and _ANNUAL_HEADER_LABEL.fullmatch(_compact(r.quote))
+        and _SHORT_ANNUAL_HEADER.fullmatch(_compact(r.quote))
         for r in heading_lines
+    )
+    if (
+        heading_images
+        or short_header
+        or any(
+            r.bbox[3] <= heading_page.rect.height * 0.085
+            and _ANNUAL_HEADER_LABEL.fullmatch(_compact(r.quote))
+            for r in heading_lines
+        )
     ):
         separated_anchor = _separated_annual_title(heading_page, heading_lines, head.bbox[1])
     separated_anchors = _separated_image_headers(heading_page, heading_images, separated_anchor)
@@ -3846,9 +4377,14 @@ def _scan(
             return grid
         page_title = continuation_titles.get(pn)
         local_title = page_title or (end if pn == end.page_no and pn != head.page_no else None)
-        issuer_header = _paired_issuer_page_header(
-            issuer_anchor, _issuer_page_header(lines, local_title, page.rect.height),
-        ) if local_title is not None else ()
+        issuer_header = (
+            _paired_issuer_page_header(
+                issuer_anchor,
+                _issuer_page_header(lines, local_title, page.rect.height),
+            )
+            if local_title is not None
+            else ()
+        )
         repeated_caption: tuple[OriginalPdfRegion, ...] = ()
         if page_title is not None:
             if grid is None or not grids:
@@ -3858,15 +4394,20 @@ def _scan(
             if (
                 not any(
                     pattern.fullmatch(_compact(r.quote))
-                    for r in inherited for pattern in (_DATE, _CALENDAR, _ANNUAL)
+                    for r in inherited
+                    for pattern in (_DATE, _CALENDAR, _ANNUAL)
                 )
-                or not (issuer_anchor or any(
-                    _compact(r.quote).startswith(("编制单位:", "编制单位：")) for r in inherited
-                ))
+                or not (
+                    issuer_anchor
+                    or any(
+                        _compact(r.quote).startswith(("编制单位:", "编制单位：")) for r in inherited
+                    )
+                )
                 or sorted(_compact(r.quote) for r in inherited)
                 != sorted(_compact(r.quote) for r in repeated)
                 or grid.rows[0].texts != grids[0].rows[0].texts
-                or not _footer_sequence(footers, pn - 1) or not _footer_sequence(footers, pn)
+                or not _footer_sequence(footers, pn - 1)
+                or not _footer_sequence(footers, pn)
                 or any(_CLOSINGS[kind].fullmatch(_metric_label(r.texts[0])) for r in grids[-1].rows)
             ):
                 return ScanFailure("unproven_page_continuation", pn)
@@ -3879,10 +4420,12 @@ def _scan(
         if pn == head.page_no and grid is not None:
             caption = _heading_caption(heading_lines, head, grid)
             if grid.framed_header or any(
-                line.bbox[1] < low and (
+                line.bbox[1] < low
+                and (
                     _DATE.fullmatch(_compact(line.quote))
                     or _CALENDAR.fullmatch(_compact(line.quote))
-                ) for line in caption
+                )
+                for line in caption
             ):
                 # PDF font bounds can extend into the physically separate caption.
                 low = (head.bbox[1] + head.bbox[3]) / 2
@@ -3908,15 +4451,15 @@ def _scan(
         page_images = heading_images if pn == head.page_no else page.get_image_info(hashes=True)
         separated_titles: set[OriginalPdfRegion] = set()
         separated_headers = {}
-        if (
-            pn > head.page_no
-            and (detached_title or (separated_anchors and page_images))
+        if pn > head.page_no and (
+            detached_title or short_header or (separated_anchors and page_images)
         ):
             header = _separated_annual_title(page, lines, grid.bbox[1] if grid else high)
             if (
                 header is not None
                 and separated_anchor is not None
                 and separated_anchor.matches_title(header)
+                and (not short_header or _footer_sequence(footers, pn))
             ):
                 separated_titles.update(header.title)
                 if not separated_title_witnesses:
@@ -3946,10 +4489,17 @@ def _scan(
             ):
                 continue
             if (
-                continuation_titles and _footer_sequence(footers, pn)
-                and (banner := _facing_page_banner(
-                    doc, page, image, lines, grid.bbox[1] if grid else high,
-                ))
+                continuation_titles
+                and _footer_sequence(footers, pn)
+                and (
+                    banner := _facing_page_banner(
+                        doc,
+                        page,
+                        image,
+                        lines,
+                        grid.bbox[1] if grid else high,
+                    )
+                )
             ):
                 image_header_witnesses.append(banner)
                 continue
@@ -3988,9 +4538,15 @@ def _scan(
         role_signoff = (
             _role_signoff(grid, outside) if grid is not None and signature_after_close else ()
         )
+        wrapped_signature = (
+            _wrapped_grid_signature(grid, outside)
+            if grid is not None and signature_after_close
+            else ()
+        )
         notes_footer = (
             _ruled_notes_footer(grid, outside, footers.get(pn))
-            if grid is not None and _footer_sequence(footers, pn) else None
+            if grid is not None and _footer_sequence(footers, pn)
+            else None
         )
         if notes_footer is not None:
             if not grids:
@@ -4003,7 +4559,8 @@ def _scan(
                 notes_footer = None
         signoff_lines = (
             _signature_lines_after_grid(grid, outside, notes_footer)
-            if signature_after_close and grid is not None and notes_footer is not None else ()
+            if signature_after_close and grid is not None and notes_footer is not None
+            else ()
         )
         if notes_footer:
             footer_witnesses.append((notes_footer, *_footer_sequence(footers, pn)))
@@ -4012,37 +4569,52 @@ def _scan(
         combined_signoff_anchor = (
             common_control_note[-1].bbox[3]
             if common_control_note and common_control_note[-1].page_no == pn
-            else grid.bbox[3] if grid is not None else None
+            else grid.bbox[3]
+            if grid is not None
+            else None
         )
         detached_signatures: tuple[OriginalPdfRegion, ...] = ()
         if (
-            grid is None and signature_after_close and pn + 1 == end.page_no
-            and last_grid is not None and last_grid.page == pn - 1
+            grid is None
+            and signature_after_close
+            and pn in {end.page_no - 1, end.page_no}
+            and last_grid is not None
+            and last_grid.page == pn - 1
             and _footer_sequence(footers, pn)
         ):
             footer = footers[pn]
             peers = tuple(
-                line for line in outside
-                if line not in separated_titles and line not in (footer.line, footer.caption)
-                and line != repeated_title and not _running_title(line, page.rect.height)
+                line
+                for line in outside
+                if line not in separated_titles
+                and line not in (footer.line, footer.caption)
+                and line != repeated_title
+                and not _running_title(line, page.rect.height)
             )
             if _detached_grid_signature(peers):
                 detached_signatures = peers
                 detached_signature_page = pn
         for r in outside:
-            if r in (
-                *common_control_note,
-                *clipped_signature_witnesses,
-                *repeated_caption,
-                *signatures,
-                *role_signoff,
-                *signoff_lines,
-                *issuer_header,
-                *detached_signatures,
-            ) or r == notes_footer or _running_title(r, page.rect.height):
+            if (
+                r
+                in (
+                    *common_control_note,
+                    *clipped_signature_witnesses,
+                    *repeated_caption,
+                    *signatures,
+                    *role_signoff,
+                    *wrapped_signature,
+                    *signoff_lines,
+                    *issuer_header,
+                    *detached_signatures,
+                )
+                or r == notes_footer
+                or _running_title(r, page.rect.height)
+            ):
                 continue
             if (
-                continuation_titles and _footer_sequence(footers, pn)
+                continuation_titles
+                and _footer_sequence(footers, pn)
                 and _section_masthead(r, heading_lines, page.rect.width, page.rect.height)
             ):
                 continue
@@ -4101,7 +4673,8 @@ def _scan(
             if pn == head.page_no and pn < end.page_no and head.bbox[1] >= page.rect.height * 0.75:
                 continue
             if detached_signatures or (
-                pn == end.page_no and grids
+                pn == end.page_no
+                and grids
                 and (grids[-1].page == pn - 1 or detached_signature_page == pn - 1)
             ):
                 continue
@@ -4245,7 +4818,8 @@ def _seal_statement(
     if headers == ("期末余额", "期初余额") and period_witness not in preamble:
         restatement = None if has_opening_adjustment else _no_restatement(doc, head.page_no)
         policy = (
-            () if restatement is None
+            ()
+            if restatement is None
             else _no_opening_adjustment_selection(doc, end.page_no, resolved_years[0])
         )
         if restatement and policy:
@@ -4268,7 +4842,8 @@ def _seal_statement(
         if currency is None and scale in (1, 10_000):
             glossary = presentation.glossary_currency
             glossary_proof = (
-                glossary if glossary and glossary.page_no < head.page_no
+                glossary
+                if glossary and glossary.page_no < head.page_no
                 else _ruled_glossary_currency(doc, head.page_no)
             )
             if isinstance(glossary_proof, ScanFailure):
@@ -4282,7 +4857,9 @@ def _seal_statement(
             currency, *support = audit_currency
             currency_support = tuple(support)
     if (
-        currency is None and presentation is not None and scale == 1
+        currency is None
+        and presentation is not None
+        and scale == 1
         and (witnesses := _report_fx_currency_witnesses(doc, end.page_no))
     ):
         currency, *support = witnesses
@@ -4298,8 +4875,16 @@ def _seal_statement(
     )
     for grid_index, grid in enumerate(grids):
         glyphs = _GlyphQuotes(doc[grid.page - 1])
-        reference = grid.rows[0] if grid.page in rebound_grid_pages else first
+        standard_header = grid.rows[0] if grid.page in rebound_grid_pages else first
         for i, row in enumerate(grid.rows):
+            reference = standard_header
+            if (
+                (peer := grid.paired_header) is not None
+                and peer.boxes[0] is not None
+                and row.boxes[0] is not None
+                and row.boxes[0][0] >= peer.boxes[0][0] - 1
+            ):
+                reference = peer
             if len(row.texts) != len(first.texts):
                 return ScanFailure("column_count_change", row.page)
             # Ruled amount cells may be merged on a section-label row; wherever
@@ -4371,9 +4956,12 @@ def _seal_statement(
     if len(rows) > _MAX_ROWS:
         return ScanFailure("statement_row_budget_exceeded")
     closings = [
-        i for i, row in enumerate(rows)
-        if _CLOSINGS[kind].fullmatch(_metric_label(row.label)) or (
-            underlined and kind == "income_statement"
+        i
+        for i, row in enumerate(rows)
+        if _CLOSINGS[kind].fullmatch(_metric_label(row.label))
+        or (
+            underlined
+            and kind == "income_statement"
             and _BASIC_AND_DILUTED.fullmatch(_metric_label(row.label))
         )
     ]

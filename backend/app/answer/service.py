@@ -70,8 +70,10 @@ def _bind_slot(slot: AnswerSlotModel, item: EvidenceItemModel, expected_type: st
         raise PresentationUnavailableError("数值槽与证据身份不一致")
     if slot.source_type == "fact" and (not item.fact_id or item.xbrl_agreement == "mismatch"):
         raise PresentationUnavailableError("缺少可交付的已提交事实")
-    if slot.source_type == "calc" and (not item.calc_formula or not item.input_fact_ids):
-        raise PresentationUnavailableError("计算缺少公式或输入事实")
+    if slot.source_type == "calc" and (
+        not item.calc_formula or bool(item.input_fact_ids) == bool(item.input_evidence_ids)
+    ):
+        raise PresentationUnavailableError("计算缺少公式或可核对的输入证据")
     if slot.source_type == "table":
         cells = {
             key
@@ -104,22 +106,25 @@ async def _resolve_sources(
     async with factory() as session:
         rows = await session.execute(
             select(
-                Document.doc_id, Document.file_hash, Document.version, Document.filename,
+                Document.doc_id,
+                Document.file_hash,
+                Document.version,
+                Document.filename,
                 Document.source_kind,
             ).where(Document.doc_id.in_(ids))
         )
         documents = {
-            str(doc_id): (sha, version, name, kind)
-            for doc_id, sha, version, name, kind in rows
+            str(doc_id): (sha, version, name, kind) for doc_id, sha, version, name, kind in rows
         }
         scanned_locations = {
             (uuid.UUID(citation["doc_id"]), location["page_no"])
             for citation in citations
             if citation["doc_id"] in documents
             and documents[citation["doc_id"]][3] == SourceKind.SCANNED_PDF
-            for location in citation["locators"] if location.get("page_no") is not None
+            for location in citation["locators"]
+            if location.get("page_no") is not None
         }
-        ocr_pages = set()
+        ocr_pages: set[tuple[str, int]] = set()
         if scanned_locations:
             pages = await session.execute(
                 select(Page.doc_id, Page.page_no).where(
@@ -145,11 +150,13 @@ async def _resolve_sources(
         ):
             raise PresentationUnavailableError("来源原文、定位或文档版本无法验证")
         label = metadata[2] or "原文文档"
-        scan_pages = sorted({
-            loc["page_no"]
-            for loc in citation["locators"]
-            if (citation["doc_id"], loc.get("page_no")) in ocr_pages
-        })
+        scan_pages = sorted(
+            {
+                loc["page_no"]
+                for loc in citation["locators"]
+                if (citation["doc_id"], loc.get("page_no")) in ocr_pages
+            }
+        )
         if scan_pages:
             label = f"{label}（OCR 识别）"
         sources.append(
@@ -267,6 +274,7 @@ async def _present_numeric(
                     "scope": item.scope,
                     "calc_formula": item.calc_formula,
                     "input_fact_ids": item.input_fact_ids,
+                    "input_evidence_ids": item.input_evidence_ids,
                     "numeric_cell_locator": item.numeric_cell_locator,
                     "xbrl_agreement": item.xbrl_agreement,
                 },

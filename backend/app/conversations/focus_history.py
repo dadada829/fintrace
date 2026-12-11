@@ -18,6 +18,7 @@ from app.conversations.history import (
     HistoryReference,
     HistorySnapshot,
     TurnMemory,
+    UnansweredTopic,
     history_reference,
     record_focus,
 )
@@ -39,9 +40,10 @@ from app.conversations.turns import Admission, ConversationTurns, Executor
 from app.errors import ForbiddenError
 from app.facts.metric_dict import by_code
 from app.facts.models import Scope
-from app.rag.models import ComparisonKind
+from app.rag.models import ComparisonKind, ParsedQuery
 
 _SOURCES = TypeAdapter(list[SourceIdentity])
+_PARSED = TypeAdapter(ParsedQuery)
 _TOPIC_SEQ = re.compile(r" · 第([1-9]\d*)轮$")
 _TOPIC_SCOPE = {Scope.CONSOLIDATED: "合并口径", Scope.PARENT: "母公司口径"}
 _EPOCH = text("""
@@ -65,6 +67,14 @@ _SOURCE_TURN = """
       AND t.execution_status='completed' AND t.resolution_status='resolved'
       AND t.sufficiency='sufficient' AND t.memory_focus IS NOT NULL
 """
+_UNANSWERED = """
+    SELECT t.seq, t.parsed_question, t.source_dependencies
+    FROM conversation_turns AS t
+    WHERE t.session_id=:session AND t.memory_epoch=:epoch
+      AND t.execution_status='completed' AND t.resolution_status='resolved'
+      AND t.sufficiency='insufficient'
+    ORDER BY t.seq
+"""
 _TOPIC_FOCUS = """
     AND EXISTS (
         SELECT 1 FROM conversation_focuses AS f
@@ -79,6 +89,7 @@ class _HistoryRead:
     epoch: int | None
     focuses: tuple[tuple[UUID, FocusRecord], ...] = ()
     turn: tuple[UUID, TurnMemory] | None = None
+    unanswered: tuple[UnansweredTopic, ...] = ()
 
     def snapshot(self, admitted: Admission) -> HistorySnapshot:
         return HistorySnapshot(
@@ -86,6 +97,7 @@ class _HistoryRead:
             order_known=self.epoch is not None,
             focuses=tuple(focus for _, focus in self.focuses),
             documents=admitted.documents,
+            unanswered=self.unanswered,
         )
 
     def at_turn(self, seq: int) -> TurnMemory | None:
@@ -212,7 +224,24 @@ class FocusHistoryTurn:
                     replace(record, first_seq=row.first_seq, valid=row.status == "valid"),
                 )
             )
-        return _HistoryRead(epoch, focuses=tuple(records))
+        attempts = await db.execute(text(_UNANSWERED + (" FOR SHARE OF t" if lock else "")), params)
+        unanswered = []
+        for attempt in attempts:
+            parsed = attempt.parsed_question or {}
+            if not parsed.get("query") or parsed.get("temporary_preference_used"):
+                continue
+            parsed_query = _PARSED.validate_python(parsed["query"])
+            entity = parsed_query.constraints.entity_id
+            if entity is not None:
+                unanswered.append(
+                    UnansweredTopic(
+                        attempt.seq,
+                        entity,
+                        parsed_query,
+                        frozenset(_SOURCES.validate_python(attempt.source_dependencies or [])),
+                    )
+                )
+        return _HistoryRead(epoch, focuses=tuple(records), unanswered=tuple(unanswered))
 
     async def prepare(self, admitted: Admission, guard: DispatchGuard) -> Resolution:
         question, context = self.body.question, admitted.context

@@ -22,6 +22,7 @@ from app.answer.generation import (
 from app.api.product_budget import RequestModelBudget
 from app.config.models import AShareProfile
 from app.conversations.resolver import (
+    AmbiguousQuestion,
     Resolution,
     ResolvedQuestion,
     SelectedDocument,
@@ -48,7 +49,17 @@ def reject_profile(reason: str, message: str) -> Never:
 async def admit_reports(
     db: AsyncSession, profile: AShareProfile, documents: tuple[SelectedDocument, ...]
 ) -> tuple[SelectedDocument, ...]:
-    """Bind reviewed declarations to the current source identities and proven issuer."""
+    """Admit reports for a request whose material scope must identify one issuer."""
+    documents = await validate_reports(db, profile, documents)
+    if len({document.entity_id for document in documents}) != 1:
+        reject_profile("profile_scope_ambiguous", "请为 A_SHARE_V1 问题选定一个发行人")
+    return documents
+
+
+async def validate_reports(
+    db: AsyncSession, profile: AShareProfile, documents: tuple[SelectedDocument, ...]
+) -> tuple[SelectedDocument, ...]:
+    """Bind each selected report to its reviewed source identity and proven issuer."""
     registered = {report.doc_id: report for report in profile.reports}
     ids = {doc.source.doc_id for doc in documents}
     if not ids or len(ids) != len(documents):
@@ -73,6 +84,7 @@ async def admit_reports(
     )
     proven = set(issuer_rows.tuples())
     years: set[tuple[UUID, int]] = set()
+    validated = []
     for document in documents:
         source = document.source
         if (
@@ -111,9 +123,18 @@ async def admit_reports(
         if key in years:
             reject_profile("profile_version_ambiguous", "同一发行人年度的报告版本需要确认")
         years.add(key)
-    if len({entity for entity, _ in years}) != 1:
-        reject_profile("profile_scope_ambiguous", "请为 A_SHARE_V1 问题选定一个发行人")
-    return tuple(replace(doc, calendar_year_end=True) for doc in documents)
+        aliases = document.aliases
+        if report.issuer_name and report.issuer_name not in aliases:
+            aliases = (*aliases, report.issuer_name)
+        validated.append(
+            replace(
+                document,
+                aliases=aliases,
+                calendar_year_end=True,
+                reviewed_fiscal_year=report.fiscal_year,
+            )
+        )
+    return tuple(validated)
 
 
 def check_expression(question: str) -> None:
@@ -143,7 +164,11 @@ def _calendar_window(period: PeriodWindow | None) -> bool:
 
 
 def constrain_query(
-    profile: AShareProfile, parsed: ParsedQuery, *, disclosure_topic: bool = False
+    profile: AShareProfile,
+    parsed: ParsedQuery,
+    *,
+    disclosure_topic: bool = False,
+    allow_annual_delta: bool = False,
 ) -> ParsedQuery:
     constraints = parsed.constraints
     if (
@@ -178,20 +203,28 @@ def constrain_query(
                 "profile_comparison_pending", "该比较须通过 A_SHARE_V1 的可比性政策后才能执行"
             )
         period, base = constraints.period, parsed.comparison.base_period
+        reports = {
+            report.doc_id
+            for report in profile.reports
+            if period is not None
+            and report.doc_id in constraints.allowed_doc_ids
+            and report.fiscal_year == period.period_end.year
+            and constraints.entity_id in (None, report.entity_id)
+        }
         if (
             constraints.metric_code not in ANNUAL_COMPARISON_CODES
-            or parsed.comparison.output != "rate"
+            or (
+                parsed.comparison.output != "rate"
+                and not (allow_annual_delta and parsed.comparison.output == "delta")
+            )
             or period is None
             or base is None
             or base.period_end.year != period.period_end.year - 1
-            or len(constraints.allowed_doc_ids) != 1
-            or not any(
-                report.doc_id in constraints.allowed_doc_ids
-                and report.fiscal_year == period.period_end.year
-                for report in profile.reports
-            )
+            or len(reports) != 1
+            or (constraints.entity_id is None and len(constraints.allowed_doc_ids) != 1)
         ):
             reject_profile("profile_comparison_scope", "年度同比需要选定本期年报及合格基础指标")
+        constraints = replace(constraints, allowed_doc_ids=frozenset(reports))
     # These are retrieval predicates. They never supply missing source evidence.
     formula = (
         "(total_revenue - cost_of_revenue) / total_revenue"
@@ -363,8 +396,15 @@ async def resolve_profile_question(
     budget: RequestModelBudget,
     *,
     clarification_reply: bool = False,
+    allow_annual_delta: bool = False,
 ) -> Resolution:
-    check_expression(question)
+    try:
+        check_expression(question)
+    except ValidationError:
+        conflict = resolve(question)
+        if isinstance(conflict, AmbiguousQuestion) and conflict.gap.reason == "conflicting_scope":
+            return conflict
+        raise
     if (trend := annual_trend_expression(question)) is not None:
         return _resolve_annual_trend(question, trend, profile, resolve)
     citation_request = (
@@ -395,6 +435,8 @@ async def resolve_profile_question(
             replace(result.parsed, query=question) if citation_request else result.parsed
         )
         result = replace(
-            result, parsed=constrain_query(profile, resolved_query), growth_requirement=growth
+            result,
+            parsed=constrain_query(profile, resolved_query, allow_annual_delta=allow_annual_delta),
+            growth_requirement=growth,
         )
     return result

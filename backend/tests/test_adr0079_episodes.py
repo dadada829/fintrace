@@ -120,6 +120,20 @@ def test_explicit_historical_topic_query(question, topics):
         assert lookup is not None and lookup.topics == tuple(sorted(topics))
 
 
+@pytest.mark.parametrize(
+    ("question", "order"),
+    [
+        ("把刚才谈到的资产总计调出来，按报告期选更早的那次。", "earlier"),
+        ("前面提过的合并资产总计，接着看报告期更晚的那次。", "later"),
+        ("前面问过的合并资产总计，选报告期较早的那次。", "earlier"),
+    ],
+)
+def test_explicit_historical_period_order(question, order):
+    lookup = episode_query(question)
+    assert lookup is not None and lookup.period_order == order
+    assert lookup.year is None and "metric:total_assets" in lookup.terms
+
+
 async def _schema(factory, operation):
     async with factory.begin() as db:
         connection = await db.connection()
