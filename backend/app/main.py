@@ -90,6 +90,7 @@ from app.llm.client import LLMClient, get_llm_or_none, init_llm, reset_llm
 from app.observability.logging import get_logger, setup_logging
 from app.preparation.assembly import assemble as assemble_preparation
 from app.rag.calibration import load_calibrations
+from app.rag.native_statement_probe import prepare_native_statement_worker
 from app.rerank.client import RerankClient, get_rerank_or_none, init_rerank, reset_rerank
 from app.runs.runtime import RunsRuntime
 from app.runs.wiring import build_action_registry
@@ -380,6 +381,16 @@ def create_app(
                     facts=app.state.facts,
                 )
             app.state.conversation_history = history_runtime
+            profile = manager.file.answer_synthesis.a_share_profile
+            if (
+                engine is not None
+                and profile is not None
+                and (
+                    profile.native_statement_audit_enabled
+                    or profile.native_statement_fallback_enabled
+                )
+            ):
+                await prepare_native_statement_worker()
             _logger.info("app_started", extra={"health_checks": registry.names()})
             yield
         finally:

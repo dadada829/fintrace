@@ -127,3 +127,27 @@ X32 的源格、同行格和表头格查询原先产生整表顺序扫描，检�
 最终候选 `06694d372b7e` 的 **4/4** 对真实题均取得可比证据，两组各题的金额、口径和原格沿用此前核验结果。隔离服务与 HTTP 探针各 **40 对**，新增 P95 分别为 **26.522 ms** 和 **33.520 ms**。真实冷启动新增 P95 为 **91.269 ms**，最大差值来自 E31，X32 为 **53.290 ms**。保留首轮记录；最终候选仍高于 **50 ms** 发布门槛。 [最终延迟](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/final-latency/latency-review.json) · [原格一致性](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/final-latency/evidence-comparison.json)
 
 E31 的两次同版本 V1 冷启动补充诊断分别耗时约 **1.588 s** 和 **2.158 s**，其中 PDF 工作进程分别耗时 **1.479 s** 和 **2.061 s**。该对照记录相同版本下的运行波动，四对真实题的判分沿用原回执。 [首次 V1 回执](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/e31-v1-control-1/E31.json) · [第二次 V1 回执](../../../../backend/var/g4-independent-20261211/cold-evidence-repair/e31-v1-control-2/E31.json)
+
+## 2026-12-11 PDF 工作进程与真实题冷启动
+
+对 E31 另做三次同版本 V1 冷启动分段。每次第三轮沿用首轮的 PDF 工作进程，进程外调度及传输约 **4–5 ms**，第三轮进程内用时 **1.591–1.651 s**。这三次未重现早先约 570 ms 的差值。可确认的成本主要在原页文字提取、表格识别和人民币列示复核。另一次性初始化开销主要出现在每次测量的首轮。 [进程分段记录](../../../../backend/var/g4-independent-20261211/native-cold-tail-repair/worker-comparison.log)
+
+每份 PDF 在同次扫描内复用物理文字行、全文和文字块，用于报表边界、页脚、跨页排版和人民币列示核验。E31 第三轮的字层提取从 **394 次减至 227 次**；修复前后三次采样的进程内中位耗时分别为 **1.634 s** 和 **1.361 s**，其中人民币列示复核中位耗时从 **391.4 ms** 降至 **102.5 ms**。三次复测均得到相同数值与原件见证。 [修复后分段回执](../../../../backend/var/g4-independent-20261211/native-cold-tail-repair/candidate-2/E31.json)
+
+未参与本轮修复的两批 **12 份年报**通过 **34/34 场景、75/75 步**，落库来源核验异常为 0。**368 项**定向回归以及 Ruff、mypy 通过。 [会话与权限](../../../../backend/var/g4-independent-20261211/native-cold-tail-repair/holdout-multifocus-score.json) · [金额与原格](../../../../backend/var/g4-independent-20261211/native-cold-tail-repair/holdout-original-score.json) · [回归记录](../../../../backend/var/g4-independent-20261211/native-cold-tail-repair/regression.log)
+
+候选 `627f50cb488d` 按原协议复测全部 **4 对真实题**。两组的金额、口径与原格均和上一轮一致。隔离服务及 HTTP 探针各 **40 对**，新增 P95 分别为 **19.417 ms** 和 **32.417 ms**。真实题冷启动新增 P95 为 **166.395 ms**，四题逐对差值为 E21 **+166.395 ms**、E23 **+146.442 ms**、E31 **−210.512 ms**、X32 **+114.984 ms**。整体结果仍高于 **50 ms** 门槛。 [原协议复测](../../../../backend/var/g4-independent-20261211/native-cold-tail-repair/latency-review.json) · [原格一致性](../../../../backend/var/g4-independent-20261211/native-cold-tail-repair/evidence-comparison.json)
+
+E21 的补充分段中，进程内扫描分别耗时约 **1.433 s** 和 **2.483 s**，调用中进程内扫描以外的时间约为 **2.891 s** 和 **4.143 s**。这组独立诊断同时观察到首轮进程初始化与扫描阶段的耗时波动，保留原协议的四对实测成绩。 [V1 分段](../../../../backend/var/g4-independent-20261211/native-cold-tail-repair/e21-followup-v1/E21.json) · [V2 分段](../../../../backend/var/g4-independent-20261211/native-cold-tail-repair/e21-followup-v2/E21.json)
+
+## 2026-12-12 应用启动时初始化 PDF 工作进程
+
+启用原表审计或回退的应用在开始接收请求前初始化一个 PDF 工作进程。初始化仅加载解析器并创建空白页，真实报告仍在授权请求中按原件摘要核验。初始化失败或超时时记录日志，应用继续启动，后续请求仍由原有预算和失败出口控制。
+
+E21 的分段对照中，V2 首问从 **3.766 s** 降至 **1.483 s**，工作进程调用中扫描以外的耗时从 **2.470 s** 降至 **3.964 ms**。V2 应用初始化阶段从 **4.770 ms** 增至 **2.841 s**，该次测量中应用初始化与首问耗时之和从约 **3.77 s** 变为 **4.32 s**。V1 首问从 **3.954 s** 降至 **1.543 s**，应用初始化阶段从 **0.646 ms** 增至 **2.782 s**。首问仍需扫描报告并核验原格。 [基线分段](../../../../backend/var/g4-pdf-worker-startup-20261212/cold-baseline-v2/E21.json) · [候选分段](../../../../backend/var/g4-pdf-worker-startup-20261212/startup-candidate-v2/E21.json) · [启动耗时](../../../../backend/var/g4-pdf-worker-startup-20261212/startup-candidate-v2.log)
+
+两批未用于本轮调整的 **12 份年报**通过 **34/34 场景、75/75 步**，授权来源与落库核验异常为 0。**351 项**定向回归通过，1 项整库迁移演练按其配置跳过。Ruff 和 mypy 通过。 [多公司核验](../../../../backend/var/g4-pdf-worker-startup-20261212/holdout-multifocus-score.json) · [原格与同比核验](../../../../backend/var/g4-pdf-worker-startup-20261212/holdout-original-score.json) · [回归日志](../../../../backend/var/g4-pdf-worker-startup-20261212/regression.log)
+
+候选 `d5a7d8cf3509` 按原协议复测全部 **4 对真实题**，两组的金额、口径和原格均与前一轮一致。隔离服务和 HTTP 探针各 **40 对**，新增 P95 为 **10.818 ms** 和 **38.987 ms**。真实题逐对新增耗时为 E21 **−29.974 ms**、E23 **+188.270 ms**、E31 **+1,291.950 ms**、X32 **+28.288 ms**，新增 P95 仍高于 **50 ms** 门槛。 [四题复测](../../../../backend/var/g4-pdf-worker-startup-20261212/latency-review.json) · [原格一致性](../../../../backend/var/g4-pdf-worker-startup-20261212/evidence-comparison.json)
+
+E31 补充分段中，两组第三轮均沿用各自首轮的 PDF 进程，均提取 **227 次**字层、识别 **6 次**表格。V1、V2 分别耗时 **1.784 s**、**2.484 s**，其中进程内扫描分别耗时 **1.675 s**、**2.351 s**，进程外调度和传输都约 **6–7 ms**。这组诊断的主要差异仍位于报告扫描。 [V1 分段](../../../../backend/var/g4-pdf-worker-startup-20261212/e31-after-v1/E31.json) · [V2 分段](../../../../backend/var/g4-pdf-worker-startup-20261212/e31-after-v2/E31.json)

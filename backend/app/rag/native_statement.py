@@ -439,6 +439,13 @@ def _lines(
     )
 
 
+@dataclass(frozen=True, slots=True)
+class _PageText:
+    plain: str
+    blocks: Sequence[PdfTextBlock]
+    lines: tuple[OriginalPdfRegion, ...]
+
+
 def _border(line: OriginalPdfRegion) -> str | None:
     return chinese_scoped_statement_title(line.quote) or (
         "other" if _SECTION.fullmatch(_compact(line.quote)) else None
@@ -2099,7 +2106,7 @@ def _fx_policy_body(
 
 
 def _report_fx_currency_witnesses(
-    doc: pymupdf.Document, after: int
+    doc: pymupdf.Document, report_text: Sequence[_PageText], after: int
 ) -> tuple[OriginalPdfRegion, ...]:
     """Bind bare yuan to the group accounting policy and a reconciled RMB note."""
     functional: list[CurrencyNote] = []
@@ -2109,12 +2116,14 @@ def _report_fx_currency_witnesses(
     accounting = None
     explicit = []
     for index in range(after - 1, len(doc)):
-        page = doc[index]
-        native = page.get_text()
-        functional.extend(note for note in pdf_currency_notes(page, native) if not note.translation)
+        page_text = report_text[index]
+        native = page_text.plain
+        functional.extend(
+            note for note in pdf_currency_notes(doc[index], native) if not note.translation
+        )
         if "外币" not in native and "、" not in native:
             continue
-        lines = _lines(page)
+        lines = page_text.lines
         for i, line in enumerate(lines):
             text = _compact(line.quote)
             if _ACCOUNTING_POLICIES.fullmatch(text):
@@ -2152,6 +2161,7 @@ def _report_fx_currency_witnesses(
                 continue
             if "折算人民币余额" not in _compact(native):
                 continue
+            page = doc[index]
             for table in page.find_tables(strategy="lines_strict").tables:
                 if not 0 <= table.bbox[1] - line.bbox[3] <= 90:
                     continue
@@ -3259,6 +3269,12 @@ def _split_balance_closing(previous: Grid, following: Grid, boundary_page: int) 
     return combined
 
 
+def initialize_pdf_worker() -> None:
+    """Initialize the PDF parser in the worker without loading a report."""
+    with pymupdf.open() as doc:
+        doc.new_page()
+
+
 def scan_statement(data: bytes, *, digest: str, kind: str) -> CoveredStatement | ScanFailure:
     """Prove the bounded ruled-grid slice from original bytes, not indexed rows."""
     try:
@@ -4032,7 +4048,7 @@ def _header_before_continued_audit(
 
 def _scan_underlined_section(
     doc: pymupdf.Document,
-    page_blocks: Sequence[Sequence[PdfTextBlock]],
+    report_text: Sequence[_PageText],
     digest: str,
     kind: str,
     head: OriginalPdfRegion,
@@ -4042,13 +4058,13 @@ def _scan_underlined_section(
     restated: bool,
 ) -> CoveredStatement | ScanFailure | None:
     first_page = doc[head.page_no - 1]
-    first_lines = _lines(first_page)
+    first_lines = report_text[head.page_no - 1].lines
     audit_header: tuple[OriginalPdfRegion, ...] = ()
     repeated = continuation.get(head.page_no + 1)
     if kind == "balance_sheet" and repeated is not None:
         audit_header = _header_before_continued_audit(first_page, first_lines, head, repeated)
         if audit_header:
-            replay_lines = _lines(doc[repeated.page_no - 1])
+            replay_lines = report_text[repeated.page_no - 1].lines
             previous_index, replay_index = first_lines.index(head), replay_lines.index(repeated)
             previous_masthead = first_lines[previous_index - 1 : previous_index + 3]
             replay_masthead = replay_lines[replay_index - 1 : replay_index + 3]
@@ -4088,7 +4104,7 @@ def _scan_underlined_section(
     running_title = ""
     for number in range(head.page_no, end.page_no):
         page = doc[number - 1]
-        lines = first_lines if number == head.page_no else _lines(page)
+        lines = report_text[number - 1].lines
         title = head if number == head.page_no else continuation[number]
         index = lines.index(title)
         prefix = _underlined_prefix(page, lines[:index])
@@ -4232,7 +4248,7 @@ def _scan_underlined_section(
             )
         )
     end_page = doc[end.page_no - 1]
-    boundary_lines = _lines(end_page)
+    boundary_lines = report_text[end.page_no - 1].lines
     boundary_prefix = _underlined_prefix(end_page, boundary_lines[: boundary_lines.index(end)])
     if boundary_prefix is None or (
         boundary_prefix[0] != running_title or _compact(boundary_prefix[1].quote) != issuer
@@ -4240,7 +4256,7 @@ def _scan_underlined_section(
         return ScanFailure("unproven_underlined_end_boundary", end.page_no)
     return _seal_statement(
         doc,
-        page_blocks,
+        report_text,
         digest,
         kind,
         head,
@@ -4270,13 +4286,13 @@ def _scan(doc: pymupdf.Document, digest: str, kind: str) -> CoveredStatement | S
     previous_title: OriginalPdfRegion | None = None
     scopes = {*_TITLES.values(), "母公司资产负债表", "母公司利润表", "母公司现金流量表"}
     summary = False
-    page_blocks: list[list[PdfTextBlock]] = []
+    report_text: list[_PageText] = []
     for index in range(len(doc)):
         page = doc[index]
-        # Reuse the same native text pass for boundaries and report-level declarations.
+        # Boundaries and later currency checks use the same physical text layer.
         text_page = page.get_textpage(flags=pymupdf.TEXTFLAGS_TEXT)
-        page_blocks.append(text_page.extractBLOCKS())
         lines = _lines(page, text_page)
+        report_text.append(_PageText(text_page.extractText(), text_page.extractBLOCKS(), lines))
         for line in lines:
             if "第" not in line.quote or "节" not in line.quote:
                 continue
@@ -4334,7 +4350,7 @@ def _scan(doc: pymupdf.Document, digest: str, kind: str) -> CoveredStatement | S
     }
     finished = _scan_underlined_section(
         doc,
-        page_blocks,
+        report_text,
         digest,
         kind,
         head,
@@ -4348,7 +4364,7 @@ def _scan(doc: pymupdf.Document, digest: str, kind: str) -> CoveredStatement | S
     if end.page_no - head.page_no >= _MAX_STATEMENT_PAGES:
         return ScanFailure("statement_page_budget_exceeded", head.page_no)
     page_lines = {
-        pn: _lines(doc[pn - 1])
+        pn: report_text[pn - 1].lines
         for pn in range(max(1, head.page_no - 2), min(len(doc), end.page_no + 2) + 1)
     }
     footers = {
@@ -4771,7 +4787,7 @@ def _scan(doc: pymupdf.Document, digest: str, kind: str) -> CoveredStatement | S
         return ScanFailure("missing_ruled_grid")
     return _seal_statement(
         doc,
-        page_blocks,
+        report_text,
         digest,
         kind,
         head,
@@ -4795,7 +4811,7 @@ def _scan(doc: pymupdf.Document, digest: str, kind: str) -> CoveredStatement | S
 
 def _seal_statement(
     doc: pymupdf.Document,
-    page_blocks: Sequence[Sequence[PdfTextBlock]],
+    report_text: Sequence[_PageText],
     digest: str,
     kind: str,
     head: OriginalPdfRegion,
@@ -4840,7 +4856,7 @@ def _seal_statement(
         return ScanFailure("statement_opening_not_verified", first.page)
     headers = (first.texts[-2], first.texts[-1])
     presentation = read_a_share_presentation(
-        (doc[index], blocks) for index, blocks in enumerate(page_blocks)
+        (doc[index], page_text.blocks) for index, page_text in enumerate(report_text)
     )
     report_period = _explicit_report_period(doc, presentation)
     if isinstance(report_period, ScanFailure):
@@ -4925,7 +4941,7 @@ def _seal_statement(
         currency is None
         and presentation is not None
         and scale == 1
-        and (witnesses := _report_fx_currency_witnesses(doc, end.page_no))
+        and (witnesses := _report_fx_currency_witnesses(doc, report_text, end.page_no))
     ):
         currency, *support = witnesses
         currency_support = tuple(support)

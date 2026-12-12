@@ -15,6 +15,7 @@ from app.config.models import AShareReport
 from app.facts.metric_dict import A_SHARE_BASE_METRICS, by_code
 from app.facts.models import MetricDef, PeriodType, Scope
 from app.ingest.normalize import CNY_AMOUNT_UNITS_BY_SCALE, parse_number
+from app.observability.logging import get_logger
 from app.rag.cell_locator import pdf_cell_key
 from app.rag.evaluation import EvidenceItem, NativeStatementAudit, SourceType, ValueSourceTier
 from app.rag.facts_scope import ScopedFactView
@@ -33,7 +34,13 @@ from app.rag.models import (
     ParsedQuery,
     annual_comparison_value,
 )
-from app.rag.native_statement import AmountWitness, CoveredStatement, ScanFailure, scan_statement
+from app.rag.native_statement import (
+    AmountWitness,
+    CoveredStatement,
+    ScanFailure,
+    initialize_pdf_worker,
+    scan_statement,
+)
 from app.rag.numeric_requests import numeric_request_gap
 from app.rag.original_pdf import OriginalPdfRegion
 
@@ -41,6 +48,21 @@ _SCAN_LIMITER = CapacityLimiter(1)
 _SCAN_BUDGET_S = 4.0
 _FALLBACK_BUDGET_S = 8.0
 _RESPONSE_RESERVE_S = 0.1
+_logger = get_logger(__name__)
+
+
+async def prepare_native_statement_worker() -> None:
+    """Start the bounded PDF worker before the application accepts requests."""
+    try:
+        with fail_after(_FALLBACK_BUDGET_S):
+            await to_process.run_sync(
+                initialize_pdf_worker, cancellable=True, limiter=_SCAN_LIMITER
+            )
+    except (BrokenWorkerProcess, NotImplementedError, OSError, TimeoutError) as exc:
+        # A failed startup attempt leaves normal deadline-bound execution available.
+        _logger.warning(
+            "native_statement_worker_startup_failed", extra={"error": type(exc).__name__}
+        )
 
 
 async def observe_native_statement(
