@@ -53,7 +53,9 @@ async def test_stage_context_preserves_originals_and_publishes_only_used_citatio
     numeric = case.numeric.items[0].source_fragments[0]
     template = case.text.items[0]
     doc_id = UUID(numeric.doc_id)
-    case.session.execute.return_value = {(doc_id, digest, numeric.source_version, "报告.pdf")}
+    case.session.execute.return_value = {
+        (doc_id, digest, numeric.source_version, "报告.pdf", "native_pdf"),
+    }
 
     def bind(fragment, text, original):
         normalized = normalize_quote(text)

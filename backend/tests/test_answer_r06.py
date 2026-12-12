@@ -51,9 +51,9 @@ def _request(monkeypatch, *, cash="50", defect=None, fiscal_week_year=False):
         revenue_metric="total_revenue", max_period_day_difference=1, divergence_threshold="0.1"
     )
     manager.file.answer_synthesis.m3a_plan_receipt_enabled = True
-    metadata = (doc, source.document_hash, source.source_version, "报告.pdf")
+    metadata = (doc, source.document_hash, source.source_version, "报告.pdf", "native_pdf")
     if defect == "source_changed":
-        metadata = (doc, "b" * 64, source.source_version, "报告.pdf")
+        metadata = (doc, "b" * 64, source.source_version, "报告.pdf", "native_pdf")
     session = SimpleNamespace(
         execute=AsyncMock(return_value=[metadata]),
         scalar=AsyncMock(return_value=0),

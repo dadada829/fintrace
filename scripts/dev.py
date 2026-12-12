@@ -85,7 +85,7 @@ def install() -> int:
     code = lock_check()
     if code:
         return code
-    return run_uv("sync", "--frozen", "--extra", "dev")
+    return run_uv("sync", "--frozen", "--extra", "dev", "--extra", "ocr")
 
 
 def write_env() -> int:

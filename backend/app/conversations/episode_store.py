@@ -197,6 +197,18 @@ class EpisodeStore:
         *,
         lock: bool = False,
     ) -> EpisodeCandidate | None:
+        return await self.load_revision(
+            candidate.episode_id, candidate.revision, documents, lock=lock
+        )
+
+    async def load_revision(
+        self,
+        episode_id: UUID,
+        revision: int,
+        documents: tuple[SelectedDocument, ...],
+        *,
+        lock: bool = False,
+    ) -> EpisodeCandidate | None:
         scope = self._scope(documents)
         if scope is None:
             return None
@@ -204,8 +216,8 @@ class EpisodeStore:
             _LOCK if lock else _REVALIDATE,
             {
                 **scope,
-                "episode_id": candidate.episode_id,
-                "revision": candidate.revision,
+                "episode_id": episode_id,
+                "revision": revision,
             },
         )
         row = result.mappings().one_or_none()

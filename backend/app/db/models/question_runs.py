@@ -19,7 +19,7 @@ class AnnualQuestionRequest(Base):
     request_id: Mapped[UUID] = mapped_column(primary_key=True)
     request_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     run_id: Mapped[UUID] = mapped_column(ForeignKey("runs.run_id"), nullable=False, unique=True)
-    source: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    source: Mapped[dict[str, Any] | list[dict[str, Any]]] = mapped_column(JSONB, nullable=False)
     parsed: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     paused: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=false())

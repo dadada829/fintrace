@@ -10,7 +10,7 @@ from dataclasses import asdict, replace
 from decimal import Decimal, DecimalException
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import select
+from sqlalchemy import select, tuple_
 
 from app.answer.formatting import annual_trend_sentence, exact_value, numeric_sentence
 from app.answer.generation import (
@@ -33,8 +33,9 @@ from app.api.product_budget import DispatchGuard, RequestModelBudget
 from app.api.product_quotes import QuoteDecision
 from app.api.schemas.retrieve import AnswerSlotModel, EvidenceBundleModel, EvidenceItemModel
 from app.config.manager import ConfigManager
-from app.db.models.ingest import Document
+from app.db.models.ingest import Document, Page
 from app.embed.jobs import Factory, digest
+from app.ingest.models import SourceKind
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY
 from app.rag.cell_locator import table_cell_key
 from app.rag.evaluation import LEGAL_VALUE_PAIRS
@@ -69,8 +70,10 @@ def _bind_slot(slot: AnswerSlotModel, item: EvidenceItemModel, expected_type: st
         raise PresentationUnavailableError("数值槽与证据身份不一致")
     if slot.source_type == "fact" and (not item.fact_id or item.xbrl_agreement == "mismatch"):
         raise PresentationUnavailableError("缺少可交付的已提交事实")
-    if slot.source_type == "calc" and (not item.calc_formula or not item.input_fact_ids):
-        raise PresentationUnavailableError("计算缺少公式或输入事实")
+    if slot.source_type == "calc" and (
+        not item.calc_formula or bool(item.input_fact_ids) == bool(item.input_evidence_ids)
+    ):
+        raise PresentationUnavailableError("计算缺少公式或可核对的输入证据")
     if slot.source_type == "table":
         cells = {
             key
@@ -102,11 +105,34 @@ async def _resolve_sources(
         raise PresentationUnavailableError("引用不属于本次请求的文档范围")
     async with factory() as session:
         rows = await session.execute(
-            select(Document.doc_id, Document.file_hash, Document.version, Document.filename).where(
-                Document.doc_id.in_(ids)
-            )
+            select(
+                Document.doc_id,
+                Document.file_hash,
+                Document.version,
+                Document.filename,
+                Document.source_kind,
+            ).where(Document.doc_id.in_(ids))
         )
-        documents = {str(doc_id): (sha, version, name) for doc_id, sha, version, name in rows}
+        documents = {
+            str(doc_id): (sha, version, name, kind) for doc_id, sha, version, name, kind in rows
+        }
+        scanned_locations = {
+            (uuid.UUID(citation["doc_id"]), location["page_no"])
+            for citation in citations
+            if citation["doc_id"] in documents
+            and documents[citation["doc_id"]][3] == SourceKind.SCANNED_PDF
+            for location in citation["locators"]
+            if location.get("page_no") is not None
+        }
+        ocr_pages: set[tuple[str, int]] = set()
+        if scanned_locations:
+            pages = await session.execute(
+                select(Page.doc_id, Page.page_no).where(
+                    tuple_(Page.doc_id, Page.page_no).in_(scanned_locations),
+                    Page.text_layer_ok.is_(False),
+                )
+            )
+            ocr_pages.update((str(doc_id), page) for doc_id, page in pages)
     sources = []
     for index, citation in enumerate(citations, start=1):
         metadata = documents.get(citation["doc_id"])
@@ -124,6 +150,15 @@ async def _resolve_sources(
         ):
             raise PresentationUnavailableError("来源原文、定位或文档版本无法验证")
         label = metadata[2] or "原文文档"
+        scan_pages = sorted(
+            {
+                loc["page_no"]
+                for loc in citation["locators"]
+                if (citation["doc_id"], loc.get("page_no")) in ocr_pages
+            }
+        )
+        if scan_pages:
+            label = f"{label}（OCR 识别）"
         sources.append(
             {
                 "source_ref": f"S{index}",
@@ -137,6 +172,7 @@ async def _resolve_sources(
                 "quote_normalization_version": citation["quote_normalization_version"],
                 "quote_hash": citation["quote_hash"],
                 "locators": citation["locators"],
+                **({"ocr_pages": scan_pages} if scan_pages else {}),
             }
         )
     return sources
@@ -238,6 +274,7 @@ async def _present_numeric(
                     "scope": item.scope,
                     "calc_formula": item.calc_formula,
                     "input_fact_ids": item.input_fact_ids,
+                    "input_evidence_ids": item.input_evidence_ids,
                     "numeric_cell_locator": item.numeric_cell_locator,
                     "xbrl_agreement": item.xbrl_agreement,
                 },
@@ -374,14 +411,15 @@ async def synthesize_answer(
             if diagnostics is not None:
                 diagnostics.advance("disclosure_source")
             sources = await _resolve_sources(factory, baseline["citations"], allowed)
+            verify_original = verify_pdf or any(source.get("ocr_pages") for source in sources)
             if stage_context:
                 audit["context_policy"] = "a-share-stage-context-v1"
-            if verify_pdf:
+            if verify_original:
                 if dispatch_guard is not None:
                     async with factory() as session:
                         await dispatch_guard(session, "profile_read")
                 if (
-                    not decision.aspects
+                    (verify_pdf and not decision.aspects)
                     or original_source is None
                     or not await verify_native_citations(
                         [*numeric_citations, *baseline["citations"]], original_source
@@ -453,7 +491,7 @@ async def synthesize_answer(
                 diagnostics.observe_verification(verification, draft)
             validate_verification(draft, context, verification, disclosure_only=composite)
             citations = baseline["citations"]
-            if verify_pdf:
+            if verify_original:
                 used = {ref for segment in segments for ref in segment.get("source_refs", ())}
                 published = [
                     (citation, source)

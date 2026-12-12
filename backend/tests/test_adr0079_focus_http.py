@@ -13,9 +13,11 @@ from app.api.routers import conversations
 from app.conversations.episode_store import EpisodeStore
 from app.conversations.focus_history import FocusHistoryTurn
 from app.db.models.conversations import ConversationTurn
+from app.db.models.fact_jobs import EntityIdentifier, FactProductionJob
 from app.db.models.index_jobs import ProductModelCall
 from app.db.models.ingest import Document
 from app.errors import RunStateConflictError
+from app.ingest.models import SourceKind
 from tests.test_adr0079_m3 import (
     _FIRST_QUESTION,
     _PREVIOUS,
@@ -90,17 +92,92 @@ async def _change_context(client, path, **changes):
 
 
 @asynccontextmanager
-async def _second_document(factory):
+async def _second_document(factory, *, expose_revocation=False):
     raw = annual(cik="1234568").replace(b"Upload Test Inc.", b"Other Test Inc.")
     raw = raw.replace(b"USD in millions", b"CNY in millions").replace(b">100<", b">125<")
     worker, facts, job, result = await upload(factory, raw)
     try:
         assert result.status == "succeeded", result.reason
-        await _install_authority(factory, job.doc_id, "upload", None)
-        yield job.doc_id
+        _, revoke = await _install_authority(factory, job.doc_id, "upload", None)
+        yield (job.doc_id, revoke) if expose_revocation else job.doc_id
     finally:
         await worker.close()
         await facts.close()
+
+
+async def test_reviewed_conversation_scopes_each_turn_to_its_resolved_company(exact_http):
+    client, factory, first_doc, app, profile, _ = exact_http
+    async with _second_document(factory, expose_revocation=True) as (other, revoke):
+        async with factory.begin() as db:
+            doc = await db.get(Document, other)
+            job = await db.scalar(
+                select(FactProductionJob).where(FactProductionJob.doc_id == other)
+            )
+            doc.source_kind = SourceKind.NATIVE_PDF
+            db.add(EntityIdentifier(namespace="cn-szse", value="000002", entity_id=job.entity_id))
+            await db.flush()
+            job.entity_namespace, job.entity_value = "cn-szse", "000002"
+            (first,) = profile.reports
+            second = first.model_copy(
+                update={
+                    "doc_id": other,
+                    "sha256": doc.file_hash,
+                    "entity_id": job.entity_id,
+                    "ticker": "000002",
+                    "source_version": doc.version,
+                    "issuer_name": "Other Test Incorporated",
+                }
+            )
+        app.state.config.file.answer_synthesis.a_share_profile = profile.model_copy(
+            update={"reports": (first, second)}
+        )
+        path = await _new_session(client, first_doc, other)
+
+        async def check_company(turn, value, doc_id):
+            evidence = _answer(turn, value, 2025)
+            assert {
+                f["doc_id"] for item in evidence["items"] for f in item["source_fragments"]
+            } == {str(doc_id)}
+            async with factory() as db:
+                saved = await db.get(ConversationTurn, UUID(turn["turn_id"]))
+                assert saved.parsed_question["query"]["constraints"]["allowed_doc_ids"] == [
+                    str(doc_id)
+                ]
+
+        choice = await _ask(client, path, "2025年合并营业收入是多少？")
+        assert choice["answer"] is None
+        assert set(choice["clarification"]["entity_options"]) == {
+            str(first.entity_id),
+            str(second.entity_id),
+        }
+        body = await _body(client, path, "Other Test Inc.")
+        body["clarification"] = {
+            "clarification_of_turn_id": choice["turn_id"],
+            "answer": str(second.entity_id),
+        }
+        reply = await client.post(f"{path}/turns", json=body)
+        assert reply.status_code == 200, reply.text
+        await check_company(reply.json()["data"], "125", other)
+        named = _FIRST_QUESTION.replace("Upload Test Inc.", "Other Test Incorporated")
+        other_answer = await _ask(client, path, named)
+        await check_company(other_answer, "125", other)
+        await check_company(await _ask(client, path, _FIRST_QUESTION), "100", first_doc)
+        await check_company(await _ask(client, path, "上一家公司"), "125", other)
+
+        async with factory.begin() as db:
+            await db.execute(revoke)
+        blocked = await client.get(f"{path}/turns/{other_answer['turn_id']}")
+        assert blocked.status_code == 200, blocked.text
+        assert blocked.json()["data"]["content_hidden"]
+        for issuer in ("Other Test Incorporated", "000002"):
+            denied = await client.post(
+                f"{path}/turns",
+                json=await _body(client, path, f"前面提到的{issuer} 2025年合并营业收入"),
+            )
+            assert denied.status_code == 403, denied.text
+        recalled = await _ask(client, path, "前面提到的2025年合并营业收入")
+        await check_company(recalled, "100", first_doc)
+        await _no_model_rows(factory)
 
 
 async def test_exact_timeline_does_not_slide_over_failed_turn(exact_http, monkeypatch):
@@ -189,6 +266,41 @@ async def test_company_reference_keeps_all_topics_and_profile_gates(exact_http):
     )
     rejected = await _ask(client, other, "继续第一个问题")
     assert rejected["answer"] is None and rejected["reason"] == "profile_source_unverified"
+    await _no_model_rows(factory)
+
+
+@pytest.mark.parametrize("mode", ["live", "invalidated", "not_offered"])
+async def test_company_topic_choice_checks_its_original_focus(exact_http, mode):
+    client, factory, doc_id, _, _, _ = exact_http
+    path = await _new_session(client, doc_id)
+    first = await _ask(client, path, _FIRST_QUESTION)
+    _answer(first, "100", 2025)
+    _answer(await _ask(client, path, _PREVIOUS), "90", 2024)
+    clarification = await _ask(client, path, "回到第一家公司")
+    assert clarification["answer"] is None
+    options = clarification["clarification"]["answer_options"]
+    assert len(options) == 2
+    (topic,) = [option for option in options if "2025" in option]
+    if mode == "not_offered":
+        topic = topic.replace("第1轮", "第2轮")
+    body = await _body(client, path, topic)
+    body["clarification"] = {"clarification_of_turn_id": clarification["turn_id"], "answer": topic}
+    if mode == "invalidated":
+        async with factory.begin() as db:
+            await db.execute(
+                text("UPDATE conversation_focuses SET status='invalidated' WHERE focus_id=:id"),
+                {"id": UUID(first["turn_id"])},
+            )
+    response = await client.post(f"{path}/turns", json=body)
+    assert response.status_code == 200, response.text
+    result = response.json()["data"]
+    if mode == "invalidated":
+        assert result["answer"] is None
+        assert result["clarification"]["reason"] == "history_reference_unavailable"
+    elif mode == "not_offered":
+        assert result["answer"] is None and result["reason"] == "invalid_history_topic_choice"
+    else:
+        _answer(result, "100", 2025)
     await _no_model_rows(factory)
 
 
@@ -319,6 +431,52 @@ async def test_first_company_keeps_its_position_after_focus_invalidates(exact_ht
         # Clear the unresolved turn with a complete new query; B must still be the second company.
         _answer(await _ask(client, path, _FIRST_QUESTION.replace("Upload", "Other")), "125", 2025)
         _answer(await _ask(client, path, "回到第二家公司"), "125", 2025)
+        await _no_model_rows(factory)
+
+
+@pytest.mark.parametrize("invalidate", [False, True])
+async def test_history_company_choice_keeps_its_exact_episode(exact_http, invalidate):
+    client, factory, first_doc, app, _, _ = exact_http
+    app.state.config.file.answer_synthesis.a_share_profile = None
+    async with _second_document(factory) as other:
+        path = await _new_session(client, first_doc, other)
+        _answer(await _ask(client, path, _FIRST_QUESTION), "100", 2025)
+        _answer(await _ask(client, path, _FIRST_QUESTION.replace("Upload", "Other")), "125", 2025)
+        latest = await _ask(client, path, _FIRST_QUESTION)
+        _answer(latest, "100", 2025)
+
+        ask = await _ask(client, path, "前面讨论过的2025年合并营业收入")
+        assert ask["answer"] is None
+        gap = ask["clarification"]
+        assert gap["reason"] == "choose_history_entity"
+        assert {choice["name"] for choice in gap["entity_choices"]} == {
+            "Upload Test Inc.",
+            "Other Test Inc.",
+        }
+        choice = next(
+            option for option in gap["entity_choices"] if option["name"] == "Upload Test Inc."
+        )
+        body = await _body(client, path, choice["name"])
+        body["clarification"] = {
+            "clarification_of_turn_id": ask["turn_id"],
+            "answer": choice["entity_id"],
+        }
+        if invalidate:
+            async with factory.begin() as db:
+                await db.execute(
+                    text("UPDATE memory_episodes SET status='invalidated' WHERE episode_id=:id"),
+                    {"id": UUID(latest["turn_id"])},
+                )
+
+        reply = await client.post(f"{path}/turns", json=body)
+        assert reply.status_code == 200, reply.text
+        resolved = reply.json()["data"]
+        if invalidate:
+            assert resolved["answer"] is None
+            assert resolved["clarification"]["reason"] == "history_reference_unavailable"
+        else:
+            _answer(resolved, "100", 2025)
+            assert {item["doc_id"] for item in resolved["answer"]["citations"]} == {str(first_doc)}
         await _no_model_rows(factory)
 
 

@@ -15,12 +15,14 @@ import pymupdf
 import pytest
 from anyio import BrokenWorkerProcess, to_process
 
+from app.answer.disclosure_policy_cues import disclosure_policy_cues
 from app.answer.disclosure_supplement import (
     _adjacent_lines,
     _classification_condition,
     _initial_measurement,
     retrieve_disclosure_supplement,
 )
+from app.answer.grounding import check_pdf_citations
 from app.answer.planner import (
     DisclosureAspect,
     DisclosureQuestion,
@@ -134,7 +136,7 @@ def _pdf(method: str) -> bytes:
         doc.new_page().insert_text((50, 80), _TIMING, fontname="china-s")
         doc.new_page().insert_text((50, 80), method, fontname="china-s")
         doc.new_page().insert_text((50, 80), _METHOD, fontname="china-s")
-        return doc.tobytes()
+        return bytes(doc.tobytes())
 
 
 @pytest.mark.parametrize(
@@ -175,7 +177,9 @@ async def test_bounded_supplement_uses_original_report_and_one_selector(
     final_anchor = case.numeric.items[0].source_fragments[0]
     final_anchor.document_hash = digest
     doc_id = UUID(final_anchor.doc_id)
-    case.session.execute.return_value = {(doc_id, digest, final_anchor.source_version, "报告.pdf")}
+    case.session.execute.return_value = {
+        (doc_id, digest, final_anchor.source_version, "报告.pdf", "native_pdf"),
+    }
     primary = case.text.items[0].source_fragments[0]
     primary.document_hash = digest
     primary.locators = [SourceLocatorModel(page_no=1, bbox=[45, 60, 400, 95])]
@@ -325,12 +329,12 @@ def test_supplement_uses_shared_request_ceiling():
     assert budget.receipt()["reserved_roles"] == ["rerank"]
 
 
-def _supplement_case(monkeypatch, raw, quote):
+def _supplement_case(monkeypatch, raw, quote, *, question=_TOPIC, page=1):
     digest = sha256(raw).hexdigest()
     case = _case_request(monkeypatch, disclosure=_TOPIC)
     primary = case.text.items[0].source_fragments[0]
     primary.document_hash = digest
-    primary.locators = [SourceLocatorModel(page_no=1, bbox=[45, 60, 400, 95])]
+    primary.locators = [SourceLocatorModel(page_no=page, bbox=[45, 60, 400, 95])]
     primary.quote = quote
     primary.quote_normalized = normalize_quote(quote)
     primary.quote_hash = quote_hash(primary.quote_normalized)
@@ -342,12 +346,216 @@ def _supplement_case(monkeypatch, raw, quote):
         source_version=primary.source_version,
         parser_version=primary.parser_version,
         locator_version=primary.locator_version,
-        topic_sha256=sha256(_TOPIC.encode()).hexdigest(),
-        aspects=DisclosureQuestion.parse(_TOPIC).aspects,
+        topic_sha256=sha256(question.encode()).hexdigest(),
+        aspects=DisclosureQuestion.parse(question).aspects,
         dependencies=(),
         policy="test",
     )
     return case, requirement
+
+
+def _add_narrative(case, quote, page):
+    item = case.text.items[0].model_copy(deep=True)
+    item.evidence_id = str(UUID(int=100 + len(case.text.items)))
+    item.source_fragments[0] = item.source_fragments[0].model_copy(
+        update={
+            "quote": quote,
+            "quote_normalized": normalize_quote(quote),
+            "quote_hash": quote_hash(normalize_quote(quote)),
+            "locators": [SourceLocatorModel(page_no=page, bbox=[45, 60, 400, 115])],
+        }
+    )
+    case.text.items.append(item)
+
+
+async def _read_supplement(case, requirement, question, raw):
+    deadline = time.monotonic() + 5
+    return await retrieve_disclosure_supplement(
+        case.text,
+        requirement,
+        question=question,
+        factory=case.request.app.state.ingest.factory,
+        authorize_read=AsyncMock(),
+        original_source=AsyncMock(return_value=raw),
+        budget=RequestModelBudget(deadline, Decimal("1")),
+        deadline=deadline,
+    )
+
+
+@pytest.mark.parametrize("markers", [("A.", "B."), ("（ａ）", "（ｂ）"), ("1．", "2．")])
+async def test_research_policy_alias_allows_different_continued_ordinals(monkeypatch, markers):
+    question = "同一份年报中，研发支出资本化必须同时满足哪些适用条件"
+    lead = "开发阶段支出满足下列条件时可以资本化："
+    first = markers[0] + "技术上可行；"
+    second = markers[1] + "有足够资源完成开发。"
+    with pymupdf.open() as pdf:
+        policy = pdf.new_page()
+        policy.insert_text((50, 728), lead, fontname="china-s")
+        policy.insert_text((50, 745), first, fontname="china-s")
+        pdf.new_page().insert_text((50, 80), second, fontname="china-s")
+        raw = pdf.tobytes()
+    case, requirement = _supplement_case(monkeypatch, raw, lead + "\n" + first, question=question)
+    result = await _read_supplement(case, requirement, question, raw)
+    assert result.reason == "candidates_found"
+    fragment = result.items[0].source_fragments[0]
+    assert fragment.quote == second
+    assert fragment.locators[0].page_no == 2
+    assert check_pdf_citations(raw, requirement.source_sha256, [fragment.model_dump(mode="json")])
+
+
+@pytest.mark.parametrize("has_target", [True, False])
+async def test_weak_measurement_cue_must_attach_to_the_named_policy(monkeypatch, has_target):
+    question = "同一份年报中，专项政府补助的初始计量方法是什么"
+    unrelated = "本年度收到专项政府补助。投资性房地产按公允价值计量。"
+    native = "专项政府补助采用收到或应收的款项计量。"
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text((50, 80), unrelated, fontname="china-s")
+        pdf.new_page().insert_text(
+            (50, 80), native if has_target else unrelated, fontname="china-s"
+        )
+        raw = pdf.tobytes()
+    case, requirement = _supplement_case(monkeypatch, raw, unrelated, question=question)
+    result = await _read_supplement(case, requirement, question, raw)
+    assert result.anchor_page == 1
+    assert result.reason == ("candidates_found" if has_target else "no_new_candidate")
+    if has_target:
+        assert result.items[0].source_fragments[0].quote == native
+
+
+@pytest.mark.parametrize("right_section", [True, False])
+async def test_impairment_reversal_uses_only_the_named_policy_section(monkeypatch, right_section):
+    question = "同一份年报中，长期资产计提减值准备的适用条件是什么，已确认减值的后续计量方法是什么"
+    unrelated = "20、生物资产。上述资产减值损失一经确认不得转回。"
+    heading = "22、非流动非金融资产减值"
+    trigger = "可收回金额低于账面价值时，确认资产减值损失。"
+    reversal = "上述资产减值损失一经确认，以后年度不予转回。"
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text((50, 80), unrelated, fontname="china-s")
+        page = pdf.new_page()
+        page.insert_text((50, 80), heading, fontname="china-s")
+        page.insert_text((50, 98), trigger, fontname="china-s")
+        page = pdf.new_page()
+        if not right_section:
+            page.insert_text((50, 78), "23、存货", fontname="china-s")
+        page.insert_text((50, 100), reversal, fontname="china-s")
+        raw = pdf.tobytes()
+    case, requirement = _supplement_case(monkeypatch, raw, unrelated, question=question)
+    _add_narrative(case, heading + "\n" + trigger, 2)
+    result = await _read_supplement(case, requirement, question, raw)
+    assert result.anchor_page == 2
+    assert result.reason == ("candidates_found" if right_section else "no_new_candidate")
+    if right_section:
+        assert result.aspect_refs == ("R01.measurement_method",)
+        assert result.items[0].source_fragments[0].quote == reversal
+
+
+def test_significant_influence_candidate_requires_a_complete_policy_clause():
+    cues = disclosure_policy_cues("对被投资单位具有重大影响的适用条件是什么")
+    assert cues is not None
+    clipped = "重大影响指有权参与财务和经营政策决策，但不能控制或共同控制这些"
+    assert not cues.matches(DisclosureAspect.APPLICABILITY, clipped)
+    assert cues.matches(DisclosureAspect.APPLICABILITY, clipped + "政策的制定。")
+
+
+@pytest.mark.parametrize("inside_window", [True, False])
+async def test_classification_uses_named_list_and_skips_other_policy(monkeypatch, inside_window):
+    question = "同一份报告中，可抵扣差异列为递延所得税资产的适用条件是什么"
+    lead = "满足下列条件时，将其列为递延所得税资产："
+    condition = "（1）预期有充足应纳税所得额；"
+    known = "（2）递延所得税资产可于预计转回期间抵扣。"
+    with pymupdf.open() as pdf:
+        previous = pdf.new_page()
+        previous.insert_text((50, 730), lead, fontname="china-s")
+        previous.insert_text((50, 747), condition, fontname="china-s")
+        if not inside_window:
+            pdf.new_page()
+        current = pdf.new_page()
+        current.insert_text((50, 80), known, fontname="china-s")
+        current.insert_text(
+            (50, 132), "满足下列条件时，将其划分为预计负债类别：", fontname="china-s"
+        )
+        current.insert_text((50, 149), "（1）能够可靠地计量有关金额。", fontname="china-s")
+        raw = pdf.tobytes()
+    page = 2 if inside_window else 3
+    case, requirement = _supplement_case(monkeypatch, raw, known, question=question, page=page)
+    deadline = time.monotonic() + 5
+    result = await retrieve_disclosure_supplement(
+        case.text,
+        requirement,
+        question=question,
+        factory=case.request.app.state.ingest.factory,
+        authorize_read=AsyncMock(),
+        original_source=AsyncMock(return_value=raw),
+        budget=RequestModelBudget(deadline, Decimal("1")),
+        deadline=deadline,
+    )
+    assert result.anchor_page == page
+    if not inside_window:
+        assert result.reason == "no_new_candidate" and not result.items
+        return
+    assert result.reason == "candidates_found"
+    (item,) = result.items
+    (fragment,) = item.source_fragments
+    assert "预期有充足应纳税所得额" in fragment.quote
+    assert [loc.page_no for loc in fragment.locators] == [1]
+    assert check_pdf_citations(raw, requirement.source_sha256, [fragment.model_dump(mode="json")])
+
+
+@pytest.mark.parametrize("wrapped_clause", [False, True])
+async def test_required_conditions_prefer_policy_page_over_numeric_anchor(
+    monkeypatch, wrapped_clause
+):
+    question = "同一份报告中，请说明合同履约成本资本化必须同时满足哪些适用条件"
+    unrelated = "当期资本化合同履约成本为100万元。"
+    lead = "合同履约成本同时满足下列条件时予以资本化："
+    first = "①成本与当前合同直接相关"
+    second = "②成本预期能够收回。"
+    with pymupdf.open() as pdf:
+        pdf.new_page().insert_text((50, 80), unrelated, fontname="china-s")
+        pdf.new_page()
+        policy = pdf.new_page()
+        policy.insert_text((50, 730), lead, fontname="china-s")
+        ending = "，" if wrapped_clause else "；"
+        policy.insert_text((50, 747), first + ending, fontname="china-s")
+        continuation = pdf.new_page()
+        if wrapped_clause:
+            continuation.insert_text((50, 80), "且有可核验的合同明细；", fontname="china-s")
+        continuation.insert_text((50, 97), second, fontname="china-s")
+        continuation.insert_text((50, 154), "③这是后续章节中无关的经营事项。", fontname="china-s")
+        raw = pdf.tobytes()
+    case, requirement = _supplement_case(monkeypatch, raw, unrelated, question=question)
+    policy_item = case.text.items[0].model_copy(deep=True)
+    policy_item.evidence_id = str(UUID(int=51))
+    policy_quote = lead if wrapped_clause else lead + "\n" + first + ending
+    policy_item.source_fragments[0] = policy_item.source_fragments[0].model_copy(
+        update={
+            "quote": policy_quote,
+            "quote_normalized": normalize_quote(policy_quote),
+            "quote_hash": quote_hash(normalize_quote(policy_quote)),
+            "locators": [SourceLocatorModel(page_no=3, bbox=[45, 715, 400, 752])],
+        }
+    )
+    case.text.items.append(policy_item)
+    deadline = time.monotonic() + 5
+    result = await retrieve_disclosure_supplement(
+        case.text,
+        requirement,
+        question=question,
+        factory=case.request.app.state.ingest.factory,
+        authorize_read=AsyncMock(),
+        original_source=AsyncMock(return_value=raw),
+        budget=RequestModelBudget(deadline, Decimal("1")),
+        deadline=deadline,
+    )
+    assert result.reason == "candidates_found"
+    assert result.anchor_page == 3
+    fragments = [fragment for item in result.items for fragment in item.source_fragments]
+    assert any("成本预期能够收回" in fragment.quote for fragment in fragments)
+    assert all("后续章节" not in fragment.quote for fragment in fragments)
+    assert [loc.page_no for loc in fragments[0].locators] == ([3, 4] if wrapped_clause else [4])
+    assert check_pdf_citations(
+        raw, requirement.source_sha256, [frag.model_dump(mode="json") for frag in fragments]
+    )
 
 
 @pytest.mark.parametrize("recognition_page", [2, 3])

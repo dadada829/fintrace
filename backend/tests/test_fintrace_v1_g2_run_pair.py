@@ -58,6 +58,28 @@ def test_order_alternates_per_group_and_tampering_blocks_collection(tmp_path):
         read_cases(manifest, grants, reports, tmp_path)
 
 
+def test_provisional_roster_can_check_fewer_than_twelve_gaps(tmp_path):
+    key = "case-1"
+    (tmp_path / key).mkdir()
+    (tmp_path / key / "request.json").write_bytes(REQUEST)
+    manifest = {
+        "cases": [
+            {
+                "id": key,
+                "group": "natural_gap",
+                "issuer": "600001",
+                "request_sha256": sha256(REQUEST).hexdigest(),
+            }
+        ]
+    }
+    grants = {key: str(DOC)}
+    reports = {DOC: SimpleNamespace(ticker="600001")}
+    cases = read_cases(manifest, grants, reports, tmp_path, provisional=True)
+    assert [case.key for case in cases] == [key]
+    with pytest.raises(ValueError, match="at least 12 frozen natural gaps"):
+        read_cases(manifest, grants, reports, tmp_path)
+
+
 @pytest.mark.parametrize("fails", [False, True])
 async def test_collect_writes_the_first_exact_attempt_and_never_overwrites(tmp_path, fails):
     sent = []
@@ -100,7 +122,9 @@ def test_independent_admission_requires_signoff_for_this_manifest(monkeypatch):
         "scripts.fintrace_v1_g2_run_pair.verify_intake",
         lambda *_: signed,
     )
-    args = SimpleNamespace(engineering=False, handoff=Path("sources"), signoff=Path("signed"))
+    args = SimpleNamespace(
+        engineering=False, qualify_only=False, handoff=Path("sources"), signoff=Path("signed")
+    )
     manifest = {
         "identity": {"candidate_sha256": "a" * 64, "gold_sha256": "b" * 64},
         "cases": [
@@ -117,6 +141,17 @@ def test_independent_admission_requires_signoff_for_this_manifest(monkeypatch):
         validate_admission(args, {}, manifest, "e" * 64, reports)
     manifest["cases"][0].pop("negative_kind")
     with pytest.raises(ValueError, match="same-value distinct-cell negative"):
+        validate_admission(args, {}, manifest, "c" * 64, reports)
+    signed["run_manifest_sha256"] = None
+    with pytest.raises(ValueError, match="independent signoff"):
+        validate_admission(args, {}, manifest, "c" * 64, reports)
+    args.qualify_only = True
+    assert (
+        validate_admission(args, {}, manifest, "c" * 64, reports)["mode"]
+        == "independent_qualification"
+    )
+    signed["run_manifest_sha256"] = "e" * 64
+    with pytest.raises(ValueError, match="independent signoff"):
         validate_admission(args, {}, manifest, "c" * 64, reports)
 
 

@@ -123,12 +123,15 @@ def bind_composite_number(
             return None
         facts = tuple(by_fact[fact_id] for fact_id in item.input_fact_ids)
         current, prior = facts
-        if formula == ANNUAL_YOY_FORMULA:
-            metrics_match = annual_metric is not None and (
-                current.metric_code, prior.metric_code
+        if annual_metric is not None:
+            metrics_match = formula in {ANNUAL_YOY_FORMULA, "current - base"} and (
+                current.metric_code,
+                prior.metric_code,
             ) == ANNUAL_COMPARISON_CODES.get(annual_metric)
         else:
-            metrics_match = current.metric_code == prior.metric_code
+            metrics_match = (
+                formula != ANNUAL_YOY_FORMULA and current.metric_code == prior.metric_code
+            )
         if (
             not current.period_end
             or not prior.period_end

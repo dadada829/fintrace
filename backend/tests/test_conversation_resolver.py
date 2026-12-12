@@ -66,6 +66,46 @@ def test_named_issuer_year_end_total_assets():
     )
 
 
+@pytest.mark.parametrize(
+    "date_text,expected",
+    [
+        ("2025年末", date(2025, 1, 1)),
+        ("2025年9月30日", None),
+    ],
+)
+def test_switching_from_balance_to_flow_binds_only_a_proven_annual_period(date_text, expected):
+    seed = resolve(f"京东方A {date_text}合并总资产是多少", turn_id=TURN_ONE)
+    assert isinstance(seed, ResolvedQuestion)
+    current = resolve("经营活动产生的现金流量净额呢？", context=store(seed))
+    if expected is None:
+        assert isinstance(current, AmbiguousQuestion) and current.gap.field == "period"
+    else:
+        assert isinstance(current, ResolvedQuestion)
+        assert current.parsed.constraints.period.period_start == expected
+        assert DOC_A.source in current.focus.period.dependencies
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "截至2025年12月31日，京东方A（000725）的合并总资产是多少？",
+        "京东方A(000725)，截止至2025年12月31日的合并总资产是多少？",
+    ],
+)
+def test_named_issuer_code_and_absolute_date_must_bind_together(question):
+    result = resolve(question, docs=(DOC_A, DOC_B))
+    assert isinstance(result, ResolvedQuestion)
+    assert result.parsed.constraints.entity_id == ALPHA
+    assert result.parsed.constraints.period.period_end == date(2025, 12, 31)
+
+
+def test_switch_company_with_punctuation_preserves_explicit_slots():
+    result = resolve("换家公司，2024年末合并总资产是多少？", docs=(DOC_A, DOC_B))
+    assert isinstance(result, AmbiguousQuestion)
+    assert result.gap.field == "entity"
+    assert set(result.gap.entity_options) == {ALPHA, BETA}
+
+
 def test_balance_total_accepts_printed_shareholders_equity_label():
     result = resolve("京东方A 2024年合并负债和股东权益总计是多少？")
     assert isinstance(result, ResolvedQuestion)
@@ -138,6 +178,15 @@ def revenue():
             "rate",
         ),
         ("同比增长额呢？", 2024, "total_revenue", Scope.CONSOLIDATED, ComparisonKind.YOY, "delta"),
+        ("同比增减额呢？", 2024, "total_revenue", Scope.CONSOLIDATED, ComparisonKind.YOY, "delta"),
+        (
+            "同比增减额是多少？",
+            2024,
+            "total_revenue",
+            Scope.CONSOLIDATED,
+            ComparisonKind.YOY,
+            "delta",
+        ),
         ("2023 年呢？", 2023, "total_revenue", Scope.CONSOLIDATED, None, None),
         ("经营现金流呢？", 2024, "cfo_operating", Scope.CONSOLIDATED, None, None),
         ("换成母公司口径", 2024, "total_revenue", Scope.PARENT, None, None),
@@ -186,7 +235,10 @@ def test_follow_up_keeps_only_applicable_focus(
         ("不是合并口径的营业收入呢？", "unsupported", "unsupported_expression"),
         ("营业收入和净利润呢", "unsupported", "unsupported_expression"),
         ("2024年2023年呢", "ambiguous", "conflicting_period"),
+        ("截至2024年12月31日，2023年末合并总资产", "ambiguous", "conflicting_period"),
         ("合并母公司营业收入呢", "ambiguous", "conflicting_scope"),
+        ("2024年合并、母公司营业收入呢", "ambiguous", "conflicting_scope"),
+        ("京东方A（123456）2024年末合并总资产", "ambiguous", "conflicting_entity"),
         ("2024年2月30日营业收入是多少", "ambiguous", "choose_period"),
         ("那人民币计价美元计价呢", "ambiguous", "conflicting_currency"),
     ],

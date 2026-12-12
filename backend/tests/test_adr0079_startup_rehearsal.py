@@ -7,6 +7,7 @@ import re
 from contextlib import asynccontextmanager
 from os import getenv
 from pathlib import Path
+from unittest.mock import AsyncMock
 from uuid import UUID
 
 import httpx
@@ -14,6 +15,7 @@ import pytest
 import yaml
 from alembic import command
 from alembic.config import Config
+from anyio import BrokenWorkerProcess
 from pydantic import ValidationError
 from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.engine import make_url
@@ -21,7 +23,13 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.api.routers import conversations
 from app.config.manager import ConfigManager
-from app.config.models import ConfigFile, ConversationsSection
+from app.config.models import (
+    AnswerSynthesisSection,
+    AShareProfile,
+    AShareReport,
+    ConfigFile,
+    ConversationsSection,
+)
 from app.config.store import fetch_active_overrides
 from app.conversations.admission import _LOCK_KEY, check_admission, drain_status
 from app.db.models.dynamic_config import CONVERSATION_ADMISSIONS_PAUSED
@@ -29,6 +37,7 @@ from app.db.models.index_jobs import ProductQuestion
 from app.db.session import get_engine_or_none
 from app.errors import ConfigError
 from app.main import create_app
+from app.rag import native_statement_probe
 from tests.conftest import make_env
 from tests.test_adr0079_focus_http import _answer, _ask, _body, _memory_state, _new_session
 from tests.test_adr0079_m3 import _EARLIER, _FIRST_QUESTION, _OPTION_FIELDS, _PREVIOUS, _choice
@@ -59,6 +68,54 @@ def test_conversation_memory_v2_refuses_normal_production_start(tmp_path):
     env = make_env(env="prod", config_file=str(config))
     with pytest.raises(ConfigError, match="生产环境不可启用"):
         create_app(env, configure_logging=False, load_db_overrides=False)
+
+
+@pytest.mark.parametrize(
+    ("audit_enabled", "fallback_enabled", "worker_down"),
+    [(False, False, False), (True, False, False), (False, True, True)],
+)
+async def test_native_pdf_worker_prepares_for_enabled_profiles(
+    monkeypatch, audit_enabled, fallback_enabled, worker_down
+):
+    report = AShareReport(
+        doc_id=UUID(int=1),
+        entity_id=UUID(int=2),
+        sha256="1" * 64,
+        source_version=1,
+        parser_version="fixture",
+        locator_version="fixture",
+        exchange_namespace="cn-sse",
+        ticker="600001",
+        fiscal_year=2025,
+        official_report_ref="fixture",
+        nonfinancial_industry_ref="fixture",
+    )
+    profile = AShareProfile(
+        policy_version="native-startup-fixture",
+        reports=(report,),
+        metric_codes=frozenset({"total_assets"}),
+        native_statement_audit_enabled=audit_enabled,
+        native_statement_fallback_enabled=fallback_enabled,
+    )
+    run = AsyncMock(side_effect=BrokenWorkerProcess if worker_down else None)
+    monkeypatch.setattr(native_statement_probe.to_process, "run_sync", run)
+    env = make_env()
+    cfg = ConfigFile(answer_synthesis=AnswerSynthesisSection(a_share_profile=profile))
+    app = create_app(
+        env,
+        config=ConfigManager(env, file_config=cfg),
+        load_db_overrides=False,
+        configure_logging=False,
+    )
+    async with app.router.lifespan_context(app):
+        if audit_enabled or fallback_enabled:
+            run.assert_awaited_once_with(
+                native_statement_probe.initialize_pdf_worker,
+                cancellable=True,
+                limiter=native_statement_probe._SCAN_LIMITER,
+            )
+        else:
+            run.assert_not_awaited()
 
 
 @pytest.mark.parametrize("history", [False, True])

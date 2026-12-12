@@ -237,7 +237,7 @@ class EvidenceItem:
     - `narrative`：任何数值字段/坐标一律必须为空（给正文补 cell 坐标
       仍不能成为合法数值载体）；
     - `fact`：tier 必须是 `committed_fact` 且带 `fact_id`（不能只贴标签）；
-    - `calc`：tier 必须是 `deterministic_calc` 且带公式与全部输入 fact_id
+    - `calc`：tier 必须是 `deterministic_calc` 且带公式与全部 Fact 或原格证据 ID
       （输出没有单一源格，source_fragments 是**全部输入**的来源）；
     - `table`：row 片绑定确切 `numeric_cell_locator` 与 `value_num` 才能
       是 `table_cell` 数值载体；intro 片只作上下文，恒无数值。
@@ -259,6 +259,7 @@ class EvidenceItem:
     fact_id: uuid.UUID | None = None
     calc_formula: str | None = None
     input_fact_ids: tuple[uuid.UUID, ...] = ()
+    input_evidence_ids: tuple[uuid.UUID, ...] = ()
     numeric_cell_locator: str | None = None
     table_kind: str | None = None  # table item 专用："row" | "intro"
     # ---- 口径身份（fact item / calc 输入项携带，供结构化冲突分组）----
@@ -317,8 +318,8 @@ class EvidenceItem:
         elif self.source_type is SourceType.CALC:
             if self.value_source_tier is not ValueSourceTier.DETERMINISTIC_CALC:
                 raise ValueError("calc item 的 tier 必须是 deterministic_calc")
-            if not self.calc_formula or not self.input_fact_ids:
-                raise ValueError("calc item 必须带公式与全部输入 fact_id")
+            if not self.calc_formula or bool(self.input_fact_ids) == bool(self.input_evidence_ids):
+                raise ValueError("calc item 必须带公式与同一种来源的全部输入 ID")
             if self.value is None:
                 raise ValueError("calc item 必须带输出数值")
         elif self.source_type is SourceType.TABLE:
@@ -404,6 +405,7 @@ class NativeStatementAudit:
     receipt: Mapping[str, object]
     item: EvidenceItem | None = None
     request_gap: tuple[ProbeReason, str] | None = None
+    comparison_inputs: tuple[EvidenceItem, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -728,6 +730,7 @@ class StatementRecheck:
     qualified_rows: int
     conflicts: tuple[EvidenceItem, ...] = ()
     incomplete_reason: str | None = None
+    clipped_rows: int = 0
 
 
 @dataclass(frozen=True)
@@ -1744,7 +1747,7 @@ def evaluate(input: EvaluationInput) -> EvidenceBundle:
     gaps.extend(structured_gaps)
     native = input.native_statement
     if native is not None and native.item is not None:
-        items.append(native.item)
+        items.extend((*native.comparison_inputs, native.item))
 
     ranking = input.ranking_hydration
     retrieval_items: list[EvidenceItem] = []
@@ -2177,6 +2180,8 @@ def _check_calc_inputs(
     input: EvaluationInput, numeric: NumericSlot | None
 ) -> tuple[bool, str | None]:
     """calc 全部输入：身份完整、来源有效（水合成功）、公式带齐输入。"""
+    if input.native_statement and input.native_statement.comparison_inputs:
+        return True, None
     if numeric is None or numeric.carrier.value != ValueSourceTier.DETERMINISTIC_CALC.value:
         return False, "计算未产出数值槽（不可计算/缺输入）"
     hydration = input.structured_hydration
@@ -2215,6 +2220,13 @@ def _check_numeric(
             REASON_INPUTS_INVALID,
         )
     if route in (RouteChannel.FACTS, RouteChannel.CALCULATION):
+        if (
+            route is RouteChannel.CALCULATION
+            and (audit := input.native_statement) is not None
+            and audit.comparison_inputs
+            and audit.item is not None
+        ):
+            return True, _slot_of(audit.item), None, None
         candidates = [
             item
             for item in structured_items
@@ -2230,6 +2242,10 @@ def _check_numeric(
             if numeric is None and input.parsed.a_share_annual_yoy and input.outcome.reason_detail:
                 return False, None, input.outcome.reason_detail, code
             return False, None, "确定性数值证据缺失（未水合或无输出）", code
+        if route is RouteChannel.FACTS and (
+            input.native_statement is not None and input.native_statement.item is not None
+        ):
+            return True, _slot_of(input.native_statement.item), None, None
         return True, _slot_of(candidates[0]), None, None
 
     if (native := input.native_statement) is not None:

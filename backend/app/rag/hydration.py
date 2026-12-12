@@ -69,6 +69,7 @@ from app.rag.facts_scope import ScopedFactView
 from app.rag.original_html import OriginalHtmlRegion, read_html_regions
 from app.rag.original_pdf import (
     ASharePresentation,
+    OriginalPdfPageCache,
     OriginalPdfRegion,
     read_pdf_a_share_presentation,
     read_pdf_regions,
@@ -449,6 +450,7 @@ async def attach_original_pdf_context(
     *,
     a_share_table_proof: bool = False,
     a_share_native_rebind: bool = False,
+    pdf_pages: OriginalPdfPageCache | None = None,
 ) -> HydrationSnapshot:
     """回读已定位的 PDF 页及 HTML 格/块；摘要或原件不可用时保留缺口。"""
     if loader is None:
@@ -544,7 +546,8 @@ async def attach_original_pdf_context(
                 continue
             # 字层回读按事件循环顺序执行，避免两个请求在线程中并发调用 MuPDF。
             # 只处理已定位的少数页，重复原件/页集合复用不可变缓存。
-            regions = read_pdf_regions(raw, source_sha256=doc.file_hash, pages=frozenset(pages))
+            read_regions = pdf_pages.read if pdf_pages is not None else read_pdf_regions
+            regions = read_regions(raw, source_sha256=doc.file_hash, pages=frozenset(pages))
             if doc_id in currency_docs:
                 currency_proof = read_pdf_usd_presentation(raw, source_sha256=doc.file_hash)
                 if currency_proof is not None:
@@ -872,12 +875,16 @@ def _native_numeric_bbox(
     leading = {line.bbox for line in matches if line.kind == "line" and line.leading_space}
     trailing = {line.bbox for line in matches if line.kind == "line" and line.trailing_space}
     height = word[3] - word[1]
-    # A padded line and its uniquely located word can describe the same token.
+    # A line ending in padded spaces may have a taller glyph box than the same
+    # numeric word. Keep the line's vertical extent within one token.
+    vertical_padding = max(0.5, height * 0.15)
     if all(
         -0.5 <= word[0] - other[0] <= (height if other in leading else 0.5)
-        and abs(other[1] - word[1]) <= 0.5
+        and abs(other[1] - word[1])
+        <= (vertical_padding if other in leading or other in trailing else 0.5)
         and -0.5 <= other[2] - word[2] <= max(3, height * (1.5 if other in trailing else 0.3))
-        and abs(other[3] - word[3]) <= 0.5
+        and abs(other[3] - word[3])
+        <= (vertical_padding if other in leading or other in trailing else 0.5)
         for other in bounds
     ):
         return word
@@ -1219,10 +1226,29 @@ def _a_share_amount_proof(
         currencies.add("CNY")  # scale witness explicitly states CNY
     if not currencies:
         report = snapshot.original_pdf_currencies.get(document.doc_id)
-        if report is None or detect_report_currencies(report.quote) != {"CNY"}:
+        presentation = snapshot.original_a_share_presentation.get(document.doc_id)
+        if (
+            presentation
+            and report is not None
+            and report == presentation.currency
+            and presentation.currency_support
+        ):
+            sources.extend((report, *presentation.currency_support))
+        elif report is not None and detect_report_currencies(report.quote) == {"CNY"}:
+            sources.append(report)
+        elif report is None and presentation and presentation.glossary_currency:
+            glossary = presentation.glossary_currency
+            units = re.split(
+                r"[、，,/；;（()）]", "".join(glossary.quote.split()).partition("指")[0]
+            )
+            if _CNY_UNITS.get(next(iter(scales))) not in units:
+                return None
+            sources.append(glossary)
+        else:
             return None
-        sources.append(report)
     scale = scales.pop()
+    if scale not in _CNY_UNITS:
+        return None
     return (
         _CNY_UNITS[scale],
         scale,
@@ -2625,7 +2651,7 @@ async def load_hydration_snapshot(
     # cells：row 片要该 table+row_idx 的全部格（行内 row_idx 会跨表碰撞，
     # SQL 按 (table_id, row_idx) 精确配对，不取两个集合的笛卡尔积）；intro 片
     # 要表头格；facts 要 source_cell_id 的原格、同行格及表头格。
-    # 事实所属表/行通过子查询在同一轮 SQL 中解析，纯事实请求也交付上下文。
+    # 事实所属表/行在同一轮 SQL 中解析，纯事实请求也交付上下文。
     row_pairs = {
         (chunk.table_id, chunk.row_idx)
         for chunk in chunk_rows
@@ -2647,42 +2673,46 @@ async def load_hydration_snapshot(
                 TableCell.is_header.is_(True),
             )
         )
-    if fact_cells:
-        clauses.append(TableCell.cell_id.in_(list(fact_cells)))
-        clauses.append(
-            tuple_(TableCell.table_id, TableCell.row_idx).in_(
-                select(TableCell.table_id, TableCell.row_idx).where(
-                    TableCell.cell_id.in_(list(fact_cells))
-                )
-            )
-        )
-        clauses.append(
-            and_(
-                TableCell.table_id.in_(
-                    select(TableCell.table_id).where(TableCell.cell_id.in_(list(fact_cells)))
-                ),
-                TableCell.is_header.is_(True),
-            )
-        )
     cells: list[LoadedCell] = []
-    if clauses:
-        cell_rows = (
-            await session.execute(
-                select(
-                    TableCell.cell_id,
-                    TableCell.table_id,
-                    TableCell.row_idx,
-                    TableCell.col_idx,
-                    TableCell.raw_text,
-                    TableCell.norm_text,
-                    TableCell.value_num,
-                    TableCell.header_path,
-                    TableCell.bbox,
-                    TableCell.page_no,
-                    TableCell.is_header,
-                ).where(or_(*clauses))
+    if clauses or fact_cells:
+        columns = select(
+            TableCell.cell_id,
+            TableCell.table_id,
+            TableCell.row_idx,
+            TableCell.col_idx,
+            TableCell.raw_text,
+            TableCell.norm_text,
+            TableCell.value_num,
+            TableCell.header_path,
+            TableCell.bbox,
+            TableCell.page_no,
+            TableCell.is_header,
+        )
+        if fact_cells:
+            # Resolve source cells by primary key before expanding each source table.
+            # Keep this separate from chunk predicates so a hashed OR subplan cannot
+            # turn a single Fact lookup into a scan of every stored cell.
+            source_rows = (
+                select(TableCell.table_id, TableCell.row_idx)
+                .where(TableCell.cell_id.in_(list(fact_cells)))
+                .cte("fact_source_rows")
             )
-        ).all()
+            fact_related = select(TableCell.cell_id).join(
+                source_rows,
+                and_(
+                    TableCell.table_id == source_rows.c.table_id,
+                    or_(TableCell.row_idx == source_rows.c.row_idx, TableCell.is_header.is_(True)),
+                ),
+            )
+            ids = (
+                select(TableCell.cell_id).where(or_(*clauses)).union(fact_related)
+                if clauses
+                else fact_related
+            )
+            cell_query = columns.where(TableCell.cell_id.in_(ids))
+        else:
+            cell_query = columns.where(or_(*clauses))
+        cell_rows = (await session.execute(cell_query)).all()
         fact_row_pairs = {
             (row.table_id, row.row_idx) for row in cell_rows if row.cell_id in fact_cells
         }

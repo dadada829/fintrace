@@ -13,6 +13,7 @@ import { ProductError, productApi } from "./product-api";
 import styles from "./workspace.module.css";
 
 type Conversation = { session_id: string; title: string; selected_doc_ids: string[]; scope_valid: boolean };
+type EntityChoice = { entity_id: string; name: string };
 type Turn = {
   turn_id: string;
   question: string;
@@ -20,7 +21,7 @@ type Turn = {
   answer: Answer | null;
   content_hidden: boolean;
   clarification_turn_id: string | null;
-  clarification: { answer_options: string[] } | null;
+  clarification: { reason: string; field: string | null; answer_options: string[]; entity_choices?: EntityChoice[] } | null;
 };
 type TurnPage = { items: Turn[]; next_cursor: number | null; context_version: number; active_turn_id: string | null; scope_valid: boolean };
 type ConversationPage = { items: Conversation[]; next_cursor: string | null };
@@ -28,6 +29,10 @@ type Question = { client_request_id: string; expected_context_version: number; q
 
 const turnMessages: Record<string, string> = {
   pending: "问题已受理。", running: "正在核验证据。", failed: "本轮处理失败。", unknown: "本轮结果未知，请先核对会话记录。",
+};
+
+const clarificationMessages: Record<string, string> = {
+  history_reference_unavailable: "这条历史记录已不可用。请写明公司和报告期，再提一次问题。",
 };
 
 async function loadHistory(session: string): Promise<TurnPage> {
@@ -138,6 +143,13 @@ function SignedIn({ materials, preferencesEnabled, requestedDoc, onExpired }: { 
 
   const lastTurn = history?.items.at(-1);
   const clarificationId = lastTurn?.clarification_turn_id;
+  const pendingClarification = clarificationId ? lastTurn.clarification : null;
+  const entityChoices = pendingClarification?.entity_choices ?? [];
+  const topicChoices = pendingClarification?.reason === "choose_history_topic" && pendingClarification.field === null
+    ? pendingClarification.answer_options : [];
+  const hasChoices = entityChoices.length > 0 || topicChoices.length > 0;
+  const canTypeClarification = !!pendingClarification?.field && !hasChoices;
+  const clarificationMode = canTypeClarification && clarify;
   const askEnabled = !working && (session ? !!history?.scope_valid && !activeTurn : selected.length > 0);
 
   function ask(event: FormEvent<HTMLFormElement>) {
@@ -155,9 +167,19 @@ function SignedIn({ materials, preferencesEnabled, requestedDoc, onExpired }: { 
     }
     const body: Question = {
       client_request_id: crypto.randomUUID(), expected_context_version: history.context_version, question: query,
-      ...(clarify && clarificationId ? { clarification: { clarification_of_turn_id: clarificationId, answer: query } } : {}),
+      ...(clarificationMode && clarificationId ? { clarification: { clarification_of_turn_id: clarificationId, answer: query } } : {}),
     };
     sendTurn(session.session_id, body);
+  }
+
+  function chooseClarification(label: string, value: string) {
+    if (!session || !history || !clarificationId || !askEnabled || retry) return;
+    setSource(null);
+    sendTurn(session.session_id, {
+      client_request_id: crypto.randomUUID(), expected_context_version: history.context_version,
+      question: label,
+      clarification: { clarification_of_turn_id: clarificationId, answer: value },
+    });
   }
 
   function sendTurn(id: string, body: Question) {
@@ -247,16 +269,27 @@ function SignedIn({ materials, preferencesEnabled, requestedDoc, onExpired }: { 
       <section className={styles.history} aria-label={session ? "会话记录" : "问答结果"}>
         {session && history?.items.map((turn) => <article key={turn.turn_id}><h2>{turn.question}</h2>
           {turn.content_hidden ? <p>原件权限或版本已变化，历史答案已隐藏。</p> : turn.answer ? <AnswerEvidence answer={turn.answer} onSource={openSource} /> :
-            <p>{turn.clarification ? "请补充问题条件。" : turnMessages[turn.execution_status] ?? "暂不支持此问题。"}</p>}
+            turn.clarification_turn_id && hasChoices ? null :
+            <p>{turn.clarification ? clarificationMessages[turn.clarification.reason] ?? "请补充问题条件。" : turnMessages[turn.execution_status] ?? "暂不支持此问题。"}</p>}
         </article>)}
         {!session && answer && <article><h2>{answer.question}</h2><AnswerEvidence answer={answer.value} onSource={openSource} /></article>}
       </section>
       <form className={styles.composer} onSubmit={ask}>
         {session && history && !history.scope_valid && <p role="status">会话部分材料已失去访问权限。可选择当前有权的财报新建会话。</p>}
-        {clarificationId && <label><input type="checkbox" checked={clarify} onChange={(event) => { setClarify(event.target.checked); setQuestion(""); }} /> 回答本轮澄清</label>}
-        {clarify && lastTurn?.clarification?.answer_options.map((option) => <button type="button" key={option} className="button button--quiet" onClick={() => setQuestion(option)}>{option}</button>)}
+        {entityChoices.length > 0 && <fieldset className={styles.clarificationChoices} disabled={!askEnabled || !!retry}>
+          <legend>你要查哪家公司？</legend>
+          {entityChoices.map((choice) => <button type="button" key={choice.entity_id} className="button button--quiet"
+            onClick={() => chooseClarification(choice.name, choice.entity_id)}>{choice.name}</button>)}
+        </fieldset>}
+        {topicChoices.length > 0 && <fieldset className={styles.clarificationChoices} disabled={!askEnabled || !!retry}>
+          <legend>你要继续哪个主题？</legend>
+          {topicChoices.map((topic) => <button type="button" key={topic} className="button button--quiet"
+            onClick={() => chooseClarification(topic, topic)}>{topic}</button>)}
+        </fieldset>}
+        {canTypeClarification && <label><input type="checkbox" checked={clarify} onChange={(event) => { setClarify(event.target.checked); setQuestion(""); }} /> 回答本轮澄清</label>}
+        {clarificationMode && lastTurn?.clarification?.answer_options.map((option) => <button type="button" key={option} className="button button--quiet" onClick={() => setQuestion(option)}>{option}</button>)}
         <div className={styles.questionRow}>
-          <label className="ask-field"><span className="visually-hidden">{clarify ? "澄清答复" : "问题"}</span><textarea rows={2} placeholder={session ? "继续问这份年报…" : "输入关于当前财报的问题…"} value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={clarify ? 120 : undefined} disabled={working || !!retry} required /></label>
+          <label className="ask-field"><span className="visually-hidden">{clarificationMode ? "澄清答复" : "问题"}</span><textarea rows={2} placeholder={clarificationMode ? "输入澄清答复…" : session ? "继续提问…" : "输入关于当前财报的问题…"} value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={clarificationMode ? 120 : undefined} disabled={working || !!retry} required /></label>
           <button className="button button--primary" type="submit" disabled={!askEnabled || !question.trim() || !!retry}>{working ? "处理中…" : "提问"}</button>
         </div>
         <div className="ask-actions">

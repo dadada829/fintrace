@@ -1,4 +1,4 @@
-"""Isolated ADR-0075 vertical slice for existing authorized annual-report facts."""
+"""Durable analysis over existing authorized annual reports."""
 
 from __future__ import annotations
 
@@ -6,21 +6,40 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from typing import Any, Literal
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, TypeAdapter
+from pydantic import ValidationError as ModelValidationError
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.answer.a_share import admit_reports, check_expression, constrain_query
+from app.answer.a_share import (
+    admit_reports,
+    annual_trend_expression,
+    check_expression,
+    constrain_query,
+    resolve_annual_trend,
+)
 from app.answer.execution import render_answer
-from app.api.routers.retrieve import RetrievalDeps, bundle_to_model, run_evidence_retrieval
+from app.api.routers.retrieve import (
+    RetrievalDeps,
+    bundle_to_model,
+    collect_annual_trend_evidence,
+    load_original_source,
+    run_evidence_retrieval,
+)
 from app.api.schemas.retrieve import RetrieveRequest
 from app.config.models import AShareProfile
 from app.conversations.materials import current_sources, load_selected
 from app.conversations.repository import ConversationRepository
-from app.conversations.resolver import ResolvedQuestion, resolve_question
+from app.conversations.resolver import (
+    Resolution,
+    ResolvedQuestion,
+    UnsupportedQuestion,
+    resolve_question,
+)
 from app.conversations.schemas import ConversationContext, SourceIdentity
 from app.conversations.task_lookup import (
     ConversationTaskLookup,
@@ -40,11 +59,18 @@ from app.errors import (
     RunStateConflictError,
     ValidationError,
 )
-from app.rag.models import Intent, ParsedQuery
+from app.observability.logging import get_logger
+from app.rag.evaluation import EvaluationInput, EvidenceBundle, evaluate_annual_trend
+from app.rag.hydration import StructuredHydration
+from app.rag.models import Intent, ParsedQuery, ProbeReason, RouteChannel, StructuredOutcome
 from app.runs import repository
 from app.runs.recovery import reconcile_orphaned_steps
 
 _OPERATION = "annual_report_question.fact@1"
+_TREND_REPORT = "annual_report_question.trend_report@1"
+_TREND_ANSWER = "annual_report_question.trend_answer@1"
+_LEASE_TTL_S = 45
+_logger = get_logger("fintrace.question_runs")
 _LOOKUP_LIMIT = 5
 ControlAction = Literal["pause", "resume", "cancel"]
 _CONTROL_EVENTS: dict[ControlAction, str] = {
@@ -68,7 +94,89 @@ _PUBLIC_EVENTS = frozenset(
     }
 )
 _PARSED = TypeAdapter(ParsedQuery)
+_SOURCES: TypeAdapter[SourceIdentity | tuple[SourceIdentity, ...]] = TypeAdapter(
+    SourceIdentity | tuple[SourceIdentity, ...]
+)
+_HYDRATION = TypeAdapter(StructuredHydration)
 GrantCheck = Callable[[AsyncSession, str, set[UUID], bool], Awaitable[set[UUID]]]
+
+
+def _bound_sources(binding: AnnualQuestionRequest) -> tuple[SourceIdentity, ...]:
+    value = _SOURCES.validate_python(binding.source)
+    return (value,) if isinstance(value, SourceIdentity) else value
+
+
+def _plan(
+    parsed: ParsedQuery, request_id: UUID, signature: str, policy_version: str
+) -> list[repository.PlanStep]:
+    args = {"request_id": str(request_id), "sha256": signature}
+    if not parsed.annual_trend_reports:
+        return [
+            repository.PlanStep(logical_step_id="answer", operation=_OPERATION, canonical_args=args)
+        ]
+    inputs = [
+        repository.PlanStep(
+            logical_step_id=f"report-{year}",
+            operation=_TREND_REPORT,
+            canonical_args={"year": year, "doc_id": str(doc_id), "policy_version": policy_version},
+        )
+        for year, doc_id in parsed.annual_trend_reports
+    ]
+    return [
+        *inputs,
+        repository.PlanStep(
+            logical_step_id="answer",
+            operation=_TREND_ANSWER,
+            canonical_args={
+                **args,
+                "policy_version": policy_version,
+                "inputs": [step.logical_step_id for step in inputs],
+            },
+        ),
+    ]
+
+
+def _require_fragment_source(fragment: object, source: SourceIdentity) -> None:
+    verified = SourceIdentity.model_validate(fragment, from_attributes=True)
+    if verified != source:
+        raise ForbiddenError("答案证据与冻结原件不一致")
+
+
+def _trend_bundle(
+    parsed: ParsedQuery, steps: list[RunStep], sources: dict[UUID, SourceIdentity]
+) -> EvidenceBundle:
+    inputs = []
+    for step in steps:
+        if step.status is not StepStatus.SUCCEEDED or step.result is None:
+            raise ValidationError("趋势报告依赖尚未完成")
+        hydration = _HYDRATION.validate_python(step.result)
+        source = sources[UUID(step.canonical_args["doc_id"])]
+        for item in hydration.items:
+            if item.fact.doc_id != source.doc_id:
+                raise ForbiddenError("趋势输入不在冻结报告范围")
+            for fragment in (item.fragment, *item.context_fragments):
+                _require_fragment_source(fragment, source)
+        inputs.append(hydration)
+    items = tuple(item for one in inputs for item in one.items)
+    return evaluate_annual_trend(
+        EvaluationInput(
+            parsed=parsed,
+            outcome=StructuredOutcome(
+                RouteChannel.FACTS,
+                ProbeReason.UNIQUE_FACT,
+                facts=tuple(item.fact for item in items),
+            ),
+            structured_hydration=StructuredHydration(
+                items=items,
+                dropped=tuple(drop for one in inputs for drop in one.dropped),
+                requested=sum(one.requested for one in inputs),
+                context_warnings=tuple(
+                    warning for one in inputs for warning in one.context_warnings
+                ),
+            ),
+            manifest_ref={"parser_version_binding": "frozen-run-sources"},
+        )
+    )
 
 
 class SubmitAnnualQuestion(BaseModel):
@@ -132,7 +240,7 @@ class QuestionRunEvents:
 
 
 class AnnualQuestionRuns:
-    """Owner-authorized HTTP reads and a dedicated P4 claimant for deterministic facts."""
+    """Owner-authorized HTTP reads and a dedicated P4 claimant for deterministic analysis."""
 
     def __init__(self, factory: Factory, profile: AShareProfile, authorize: GrantCheck) -> None:
         self.factory = factory
@@ -142,11 +250,35 @@ class AnnualQuestionRuns:
     async def _source(
         self, db: AsyncSession, principal: str, source: SourceIdentity, *, lock: bool = False
     ) -> None:
-        ids = {source.doc_id}
+        await self._sources(db, principal, (source,), lock=lock)
+
+    async def _sources(
+        self,
+        db: AsyncSession,
+        principal: str,
+        sources: tuple[SourceIdentity, ...],
+        *,
+        lock: bool = False,
+    ) -> None:
+        ids = {source.doc_id for source in sources}
         active = await current_sources(db, ids, lock=lock)
-        if active != {source} or not ids <= await self.authorize(db, principal, ids, lock):
+        if active != set(sources) or not ids <= await self.authorize(db, principal, ids, lock):
             raise ForbiddenError("年报权限或原件版本已经变化")
         await admit_reports(db, self.profile, await load_selected(db, active))
+
+    async def _require_sources(
+        self,
+        db: AsyncSession,
+        principal: str,
+        binding: AnnualQuestionRequest,
+        *,
+        lock: bool = False,
+    ) -> None:
+        sources = _bound_sources(binding)
+        if len(sources) == 1:
+            await self._source(db, principal, sources[0], lock=lock)
+        else:
+            await self._sources(db, principal, sources, lock=lock)
 
     async def submit(self, principal: str, body: SubmitAnnualQuestion) -> QuestionRunView:
         signature = digest({"question": body.question})
@@ -157,7 +289,7 @@ class AnnualQuestionRuns:
                 return None
             if row.request_sha256 != signature:
                 raise RunStateConflictError("该请求键已用于其他问题")
-            await self._source(db, principal, SourceIdentity.model_validate(row.source))
+            await self._require_sources(db, principal, row, lock=True)
             run = await db.get(Run, row.run_id)
             if run is None or run.kind != QUESTION_RUN_KIND:
                 raise NotFoundError("问题任务不存在")
@@ -171,14 +303,41 @@ class AnnualQuestionRuns:
                 return await self.get(principal, run_id)
             ids = {entry.doc_id for entry in self.profile.reports}
             allowed = ids & await self.authorize(db, principal, ids, False)
-            documents = await load_selected(db, await current_sources(db, allowed))
             check_expression(body.question)
-            resolution = resolve_question(
-                body.question,
-                turn_id=uuid4(),
-                context=ConversationContext(),
-                documents=documents,
-                scope_revision=0,
+            trend = annual_trend_expression(body.question)
+            if trend is not None:
+                start, end = int(trend["start"]), int(trend["end"])
+                allowed &= {
+                    report.doc_id
+                    for report in self.profile.reports
+                    if start <= report.fiscal_year <= end
+                }
+            documents = await load_selected(db, await current_sources(db, allowed))
+            parsing_documents = documents
+            if trend is not None:
+                # A reviewed natural-year report can have no extracted duration
+                # facts. Use the calendar for parsing only. The selected family
+                # still has to pass admit_reports and the locked source check.
+                parsing_documents = tuple(
+                    replace(doc, calendar_year_end=True)
+                    if doc.calendar_year_end is None and not doc.annual_periods
+                    else doc
+                    for doc in documents
+                )
+
+            def resolve(question: str) -> Resolution:
+                return resolve_question(
+                    question,
+                    turn_id=uuid4(),
+                    context=ConversationContext(),
+                    documents=parsing_documents,
+                    scope_revision=0,
+                )
+
+            resolution = (
+                resolve_annual_trend(body.question, trend, self.profile, resolve)
+                if trend is not None
+                else resolve(body.question)
             )
             if (
                 not isinstance(resolution, ResolvedQuestion)
@@ -186,29 +345,43 @@ class AnnualQuestionRuns:
                 or resolution.growth_requirement is not None
                 or resolution.parsed.intent != Intent.FACT_QUERY
             ):
-                raise ValidationError("请明确发行人、年度和一个受支持的数值指标")
+                raise ValidationError(
+                    "请明确发行人、年度和一个受支持的数值指标",
+                    details={"reason": resolution.reason}
+                    if isinstance(resolution, UnsupportedQuestion)
+                    else None,
+                )
             parsed = constrain_query(self.profile, resolution.parsed)
             constraints = parsed.constraints
             period = constraints.period
-            if period is None or constraints.metric_code is None or constraints.entity_id is None:
+            if constraints.metric_code is None or constraints.entity_id is None:
                 raise ValidationError("请明确发行人、年度和指标")
-            matches = {
-                report.doc_id
-                for report in self.profile.reports
-                if report.entity_id == constraints.entity_id
-                and report.fiscal_year == period.period_end.year
-            }
+            if parsed.annual_trend_reports:
+                matches = {doc for _, doc in parsed.annual_trend_reports}
+            else:
+                if period is None:
+                    raise ValidationError("请明确发行人、年度和指标")
+                matches = {
+                    report.doc_id
+                    for report in self.profile.reports
+                    if report.entity_id == constraints.entity_id
+                    and report.fiscal_year == period.period_end.year
+                }
             selected = tuple(doc for doc in documents if doc.source.doc_id in matches)
-            if len(selected) != 1:
+            if not parsed.annual_trend_reports and len(selected) != 1:
                 raise ValidationError("没有唯一可用的已授权年度报告")
             await admit_reports(db, self.profile, selected)
-            source = selected[0].source
+            sources = tuple(doc.source for doc in selected)
             parsed = replace(
-                parsed, constraints=replace(constraints, allowed_doc_ids=frozenset({source.doc_id}))
+                parsed,
+                constraints=replace(
+                    constraints, allowed_doc_ids=frozenset(s.doc_id for s in sources)
+                ),
             )
+        plan = _plan(parsed, body.request_id, signature, self.profile.policy_version)
 
         async def pin(db: AsyncSession) -> None:
-            await self._source(db, principal, source, lock=True)
+            await self._sources(db, principal, sources, lock=True)
 
         async def save(db: AsyncSession, run: Run) -> None:
             db.add(
@@ -217,7 +390,9 @@ class AnnualQuestionRuns:
                     request_id=body.request_id,
                     request_sha256=signature,
                     run_id=run.run_id,
-                    source=source.model_dump(mode="json"),
+                    source=_SOURCES.dump_python(
+                        sources if parsed.annual_trend_reports else sources[0], mode="json"
+                    ),
                     parsed=_PARSED.dump_python(parsed, mode="json"),
                     deadline=datetime.now(UTC) + timedelta(minutes=5),
                 )
@@ -226,15 +401,9 @@ class AnnualQuestionRuns:
         run = await repository.create_run(
             self.factory,
             kind=QUESTION_RUN_KIND,
-            plan=[
-                repository.PlanStep(
-                    logical_step_id="answer",
-                    operation=_OPERATION,
-                    canonical_args={"request_id": str(body.request_id), "sha256": signature},
-                )
-            ],
+            plan=plan,
             budget_limits={"tokens": "0", "tool_calls": "0", "replans": "0"},
-            execution_config={"action_registry_version": _OPERATION},
+            execution_config={"action_registry_version": plan[-1].operation},
             existing_request=existing,
             precondition=pin,
             on_create=save,
@@ -256,7 +425,7 @@ class AnnualQuestionRuns:
 
     async def _owned(self, db: AsyncSession, principal: str, run_id: UUID) -> AnnualQuestionRequest:
         binding = await self._binding(db, principal, run_id)
-        await self._source(db, principal, SourceIdentity.model_validate(binding.source), lock=True)
+        await self._require_sources(db, principal, binding, lock=True)
         return binding
 
     async def get(self, principal: str, run_id: UUID) -> QuestionRunView:
@@ -266,20 +435,29 @@ class AnnualQuestionRuns:
 
     async def _view(self, db: AsyncSession, run_id: UUID) -> QuestionRunView:
         # Read status and result in one statement so a concurrent publish cannot mix revisions.
-        run, step, paused, version = (
+        error = (
+            select(RunStep.error)
+            .where(RunStep.run_id == Run.run_id, RunStep.status == StepStatus.FAILED)
+            .order_by(RunStep.step_seq)
+            .limit(1)
+            .correlate(Run)
+            .scalar_subquery()
+        )
+        run, result, paused, version, reason = (
             await db.execute(
                 select(
                     Run,
-                    RunStep,
+                    RunStep.result,
                     AnnualQuestionRequest.paused,
                     AnnualQuestionRequest.control_version,
+                    error,
                 )
                 .join(RunStep, RunStep.run_id == Run.run_id)
                 .join(AnnualQuestionRequest, AnnualQuestionRequest.run_id == Run.run_id)
                 .where(
                     Run.run_id == run_id,
                     Run.kind == QUESTION_RUN_KIND,
-                    RunStep.operation == _OPERATION,
+                    RunStep.operation.in_((_OPERATION, _TREND_ANSWER)),
                 )
             )
         ).one()
@@ -290,8 +468,8 @@ class AnnualQuestionRuns:
             paused=paused,
             cancel_requested=run.cancel_requested_at is not None,
             control_version=version,
-            answer=step.result if run.status is RunStatus.SUCCEEDED else None,
-            reason=step.error if run.status is RunStatus.FAILED else None,
+            answer=result if run.status is RunStatus.SUCCEEDED else None,
+            reason=reason if run.status is RunStatus.FAILED else None,
         )
 
     async def _lock_owned_run(self, db: AsyncSession, principal: str, run_id: UUID) -> Run:
@@ -324,10 +502,11 @@ class AnnualQuestionRuns:
             and session.scope_revision != expected_scope_revision
         ):
             raise RunStateConflictError("会话材料范围已变化")
-        source = SourceIdentity.model_validate(binding.source)
-        if source.doc_id not in session.selected_doc_ids:
+        if not {source.doc_id for source in _bound_sources(binding)} <= set(
+            session.selected_doc_ids
+        ):
             raise ForbiddenError("原任务年报不在当前会话材料范围")
-        await self._source(db, principal, source, lock=True)
+        await self._require_sources(db, principal, binding, lock=True)
         return session.scope_revision
 
     async def link_conversation(
@@ -535,9 +714,7 @@ class AnnualQuestionRuns:
                     {"conversation_id": str(session_id), "scope_revision": revision}
                 )
             else:
-                await self._source(
-                    db, principal, SourceIdentity.model_validate(binding.source), lock=True
-                )
+                await self._require_sources(db, principal, binding, lock=True)
                 if action != "pause" and binding.conversation_id is not None:
                     raise RunStateConflictError("已关联的任务需要在原会话确认操作")
             request_id = str(body.request_id)
@@ -649,23 +826,33 @@ class AnnualQuestionRuns:
                 continue
         return processed
 
+    async def serve(self, poll_s: float) -> None:
+        worker = f"annual-question-{uuid4()}"
+        while True:
+            try:
+                processed = await self.scan_once(worker=worker)
+            except Exception:
+                _logger.exception("annual_question_scan_failed")
+                processed = 0
+            if processed == 0:
+                await asyncio.sleep(poll_s)
+
     async def run_once(self, run_id: UUID, *, worker: str) -> bool:
         lease = await repository.claim_run(
             self.factory,
             run_id,
             worker_instance=worker,
-            lease_ttl_s=45,
+            lease_ttl_s=_LEASE_TTL_S,
             question_runs_only=True,
         )
         if lease is None:
             return False
         owner: repository.LeaseOwner = {"worker_instance": worker, "fencing_token": lease[0]}
         async with self.factory() as db:
-            binding, step, cancel_requested = (
+            binding, cancel_requested = (
                 await db.execute(
-                    select(AnnualQuestionRequest, RunStep, Run.cancel_requested_at)
+                    select(AnnualQuestionRequest, Run.cancel_requested_at)
                     .join(Run, Run.run_id == AnnualQuestionRequest.run_id)
-                    .join(RunStep, RunStep.run_id == Run.run_id)
                     .where(Run.run_id == run_id)
                 )
             ).one()
@@ -677,7 +864,7 @@ class AnnualQuestionRuns:
                 # P4 retains unknown steps and open reservations for reconciliation.
                 return False
             return True
-        source = SourceIdentity.model_validate(binding.source)
+        sources = {source.doc_id: source for source in _bound_sources(binding)}
         parsed = _PARSED.validate_python(binding.parsed)
         principal = binding.principal_id
 
@@ -685,7 +872,7 @@ class AnnualQuestionRuns:
             # The caller already holds the Run row lock, as do concurrent link/resume writes.
             current = await self._binding(db, principal, run_id)
             if current.conversation_id is None:
-                await self._source(db, principal, source, lock=lock)
+                await self._require_sources(db, principal, current, lock=lock)
                 return
             try:
                 await self._conversation_source(db, principal, current.conversation_id, current)
@@ -701,57 +888,109 @@ class AnnualQuestionRuns:
             if datetime.now(UTC) >= binding.deadline:
                 raise TimeoutError
 
-        try:
-            if step.operation != _OPERATION or parsed.constraints.allowed_doc_ids != {
-                source.doc_id
-            }:
-                raise ValidationError("问题任务与冻结计划不一致")
-            async with self.factory() as db:
-                await recheck(db)
-            remaining = (binding.deadline - datetime.now(UTC)).total_seconds()
-            if remaining <= 0:
-                raise TimeoutError
-            await reconcile_orphaned_steps(self.factory, run_id, **owner)
+        await reconcile_orphaned_steps(self.factory, run_id, **owner)
+        steps = await repository.list_steps(self.factory, run_id)
+        plan = _plan(
+            parsed, binding.request_id, binding.request_sha256, self.profile.policy_version
+        )
+        plan_matches = parsed.constraints.allowed_doc_ids == set(sources) and [
+            (saved.logical_step_id, saved.operation, saved.canonical_args) for saved in steps
+        ] == [
+            (expected.logical_step_id, expected.operation, expected.canonical_args)
+            for expected in plan
+        ]
+        deps = RetrievalDeps(
+            self.factory,
+            None,
+            None,
+            original_source=partial(load_original_source, self.factory),
+            authorize_read=recheck,
+        )
+        for _ in plan:
             pending = await repository.get_next_step(self.factory, run_id, **owner)
             if pending is None:
                 return False
-            # A local fact lookup has no dispatch or provider reservation, so W1 recovery is safe.
-            await repository.start_step(self.factory, run_id, pending.step_id, **owner)
-            cutoff = asyncio.get_running_loop().time() + min(10, remaining)
-            async with asyncio.timeout_at(cutoff):
-                parsed = constrain_query(self.profile, parsed)
-                bundle = bundle_to_model(
-                    await run_evidence_retrieval(
-                        RetrievalDeps(self.factory, None, None, authorize_read=recheck),
-                        body=RetrieveRequest(query=parsed.query, allowed_doc_ids=[source.doc_id]),
-                        deadline=cutoff,
-                        structured_only=True,
-                        parsed=parsed,
+            try:
+                if not plan_matches:
+                    raise ValidationError("问题任务与冻结计划不一致")
+                if not await repository.heartbeat(
+                    self.factory, run_id, lease_ttl_s=_LEASE_TTL_S, **owner
+                ):
+                    return False
+                remaining = (binding.deadline - datetime.now(UTC)).total_seconds()
+                if remaining <= 0:
+                    raise TimeoutError
+                cutoff = asyncio.get_running_loop().time() + min(10, remaining)
+                async with asyncio.timeout_at(cutoff):
+                    async with self.factory() as db:
+                        await recheck(db)
+                    # Local steps have no provider dispatch or reservation.
+                    await repository.start_step(self.factory, run_id, pending.step_id, **owner)
+                    result = await self._execute_step(
+                        deps, constrain_query(self.profile, parsed), pending, sources, cutoff
                     )
+                await repository.mark_step_succeeded(
+                    self.factory,
+                    run_id,
+                    pending.step_id,
+                    result=result,
+                    precondition=publish,
+                    **owner,
                 )
-                for item in bundle.items:
-                    for fragment in item.source_fragments:
-                        identity = SourceIdentity.model_validate(
-                            fragment.model_dump(include=set(SourceIdentity.model_fields))
-                        )
-                        if identity != source:
-                            raise ForbiddenError("答案证据与冻结原件不一致")
-                answer = render_answer(bundle, [item.evidence_id for item in bundle.items[:3]])
-            await repository.mark_step_succeeded(
-                self.factory, run_id, pending.step_id, result=answer, precondition=publish, **owner
-            )
-        except repository.LeaseLostError:
-            raise
-        except ForbiddenError:
-            await repository.fail_step(
-                self.factory, run_id, step.step_id, error="source_unavailable", **owner
-            )
-        except TimeoutError:
-            await repository.fail_step(
-                self.factory, run_id, step.step_id, error="question_deadline", **owner
-            )
-        except AppError:
-            await repository.fail_step(
-                self.factory, run_id, step.step_id, error="fact_execution_failed", **owner
-            )
+                if pending.operation != _TREND_REPORT:
+                    return True
+            except repository.LeaseLostError:
+                raise
+            except ForbiddenError:
+                reason = "source_unavailable"
+            except TimeoutError:
+                reason = "question_deadline"
+            except (AppError, ModelValidationError):
+                reason = "fact_execution_failed"
+            else:
+                continue
+            await repository.fail_step(self.factory, run_id, pending.step_id, error=reason, **owner)
+            return True
         return True
+
+    async def _execute_step(
+        self,
+        deps: RetrievalDeps,
+        parsed: ParsedQuery,
+        step: RunStep,
+        sources: dict[UUID, SourceIdentity],
+        cutoff: float,
+    ) -> dict[str, Any]:
+        if step.operation == _TREND_REPORT:
+            source = sources[UUID(step.canonical_args["doc_id"])]
+            _, hydration = await collect_annual_trend_evidence(
+                deps,
+                parsed,
+                deadline=cutoff,
+                parser_version=source.parser_version,
+                report_id=source.doc_id,
+            )
+            return dict(
+                _HYDRATION.dump_python(hydration or StructuredHydration((), (), 0), mode="json")
+            )
+        if step.operation == _TREND_ANSWER:
+            steps = await repository.list_steps(self.factory, step.run_id)
+            bundle = _trend_bundle(parsed, steps[: step.step_seq], sources)
+        else:
+            (doc_id,) = sources
+            bundle = await run_evidence_retrieval(
+                # Keep the original single-report operation and renderer semantics for old Runs.
+                replace(deps, original_source=None),
+                body=RetrieveRequest(query=parsed.query, allowed_doc_ids=[doc_id]),
+                deadline=cutoff,
+                structured_only=True,
+                parsed=parsed,
+            )
+        model = bundle_to_model(bundle)
+        for item in model.items:
+            for fragment in item.source_fragments:
+                pinned_source = sources.get(UUID(fragment.doc_id))
+                if pinned_source is None:
+                    raise ForbiddenError("答案证据与冻结原件不一致")
+                _require_fragment_source(fragment, pinned_source)
+        return render_answer(model, [item.evidence_id for item in model.items[:3]])

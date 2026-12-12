@@ -122,6 +122,12 @@ class TestPdfPageBlocks:
             "lines": [{"spans": [{"text": text, "size": size, "flags": flags}]}],
         }
 
+    def test_pdf_nul_keeps_an_explicit_boundary_between_digits(self):
+        block = self._text_block((20, 100, 360, 115), "说明\x00金额 12\x0034")
+        (paragraph,) = pdf_page_blocks(self._dict([block]), [], page_no=2, page_height=800)
+        assert paragraph.text == "说明\ufffd金额 12\ufffd34"
+        assert paragraph.page_no == 2
+
     def test_classification_by_zone_size_and_tables(self):
         # 表格区域 y 200~300；页高 800：页眉区 <64，页脚区 >736
         page_dict = self._dict(

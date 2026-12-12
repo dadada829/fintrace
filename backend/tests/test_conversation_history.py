@@ -6,7 +6,13 @@ from uuid import UUID
 
 import pytest
 
-from app.conversations.history import HistorySnapshot, TurnMemory, history_reference, record_focus
+from app.conversations.history import (
+    HistorySnapshot,
+    TurnMemory,
+    UnansweredTopic,
+    history_reference,
+    record_focus,
+)
 from app.conversations.resolver import (
     AmbiguousQuestion,
     ResolvedQuestion,
@@ -50,9 +56,13 @@ def published(question, seq, doc, *, previous=None, epoch=EPOCH):
     return record
 
 
-def snapshot(*records, epoch=EPOCH, order_known=True, documents=(DOC_A, DOC_B)):
+def snapshot(*records, epoch=EPOCH, order_known=True, documents=(DOC_A, DOC_B), unanswered=()):
     return HistorySnapshot(
-        epoch=epoch, order_known=order_known, focuses=records, documents=documents
+        epoch=epoch,
+        order_known=order_known,
+        focuses=records,
+        documents=documents,
+        unanswered=unanswered,
     )
 
 
@@ -207,6 +217,43 @@ async def interpret(question, history, *, context=None, row=None, documents=None
         reply=reply,
     )
     return result, oracle, turns
+
+
+async def test_unanswered_company_keeps_ordinal_without_inheriting_another_subject(history):
+    attempt = resolve("京东方A2024年合并营业收入")
+    unanswered = UnansweredTopic(1, ALPHA, attempt.parsed, frozenset({DOC_A.source}))
+    docs = (DOC_A, CALENDAR_DOC_B)
+    view = snapshot(history[1], documents=docs, unanswered=(unanswered,))
+    ignored, _, _ = await interpret("回到第一家公司，2025年合并营业收入", view)
+    assert isinstance(ignored, AmbiguousQuestion)
+    assert ignored.gap.reason == "history_reference_unavailable"
+    resolved, _, _ = await interpret("回到第二家公司，2025年合并营业收入", view)
+    assert isinstance(resolved, ResolvedQuestion)
+    assert resolved.parsed.constraints.entity_id == BETA
+
+
+@pytest.mark.parametrize(
+    "attempt_metric,expected",
+    [("营业收入", None), ("经营现金流", "choose_history_topic")],
+)
+async def test_unanswered_topic_blocks_only_an_unqualified_reference(
+    history,
+    attempt_metric,
+    expected,
+):
+    attempt = resolve(f"京东方A2024年合并{attempt_metric}")
+    unanswered = UnansweredTopic(3, ALPHA, attempt.parsed, frozenset({DOC_A.source}))
+    docs = (DOC_A, CALENDAR_DOC_B)
+    view = snapshot(*history[:2], documents=docs, unanswered=(unanswered,))
+    result, _, _ = await interpret("回到第一家公司", view)
+    if expected is None:
+        assert isinstance(result, ResolvedQuestion)
+    else:
+        assert isinstance(result, AmbiguousQuestion) and result.gap.reason == expected
+        assert not result.gap.answer_options
+    explicit, _, _ = await interpret("回到第一家公司，2025年合并营业收入", view)
+    assert isinstance(explicit, ResolvedQuestion)
+    assert explicit.parsed.constraints.entity_id == ALPHA
 
 
 @pytest.mark.asyncio

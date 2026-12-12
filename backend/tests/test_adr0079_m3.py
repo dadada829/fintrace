@@ -45,7 +45,7 @@ from tests.test_conversation_repository import conversation_factory  # noqa: F40
 
 pytestmark = pytest.mark.integration
 _PREVIOUS = "Upload Test Inc. 2024年合并营业收入是多少"
-_EARLIER = "上回聊过的营收，接着讲报告期更早的那次"
+_EARLIER = "上回聊过的营收，我想找报告期更早的那次"
 _LATER = "回顾之前讨论过的营业收入，我想继续看报告期靠后的那次"
 _OPTION_FIELDS = {
     "id",
@@ -140,6 +140,47 @@ async def test_paired_complex_references(two_periods, question, value, enabled):
         assert result.answer is None
     _, _, _, questions, model_calls = await _stored(flow, writes, seq=3)
     assert questions == 3 and model_calls == 0
+
+
+async def test_choose_an_annual_duration_from_verified_history(two_periods):
+    flow, writes, execute, *_ = two_periods
+    turn = _m3(two_periods, "前面问过的合并营业收入")
+    result = await turn.submit(execute=execute, budget_seconds=15)
+    assert result.clarification.field == "period"
+    assert result.clarification.answer_options == ("2024年", "2025年")
+    body = SubmitTurn.model_validate(
+        {
+            **intent("2024年", version=result.context_version),
+            "clarification": {"clarification_of_turn_id": result.turn_id, "answer": "2024年"},
+        }
+    )
+    reply = await EpisodeIntentTurn(flow, writes.session_id, body).submit(
+        execute=execute,
+        budget_seconds=15,
+    )
+    assert reply.sufficiency == "sufficient"
+    assert reply.answer["evidence"]["answer_slots"][0]["value"] == "90"
+
+
+@pytest.mark.parametrize(
+    ("question", "value"),
+    [
+        ("上回聊过的营收，接着讲报告期更早的那次。", "90"),
+        ("把上回聊过的营收找出来，按报告期选更晚的那次。", "100"),
+    ],
+)
+async def test_explicit_history_order_uses_verified_periods_without_parser(
+    two_periods, question, value
+):
+    _, _, execute, *_ = two_periods
+
+    async def no_parser(*_args):
+        pytest.fail("Explicit date ordering is deterministic")
+
+    turn = _m3(two_periods, question, no_parser)
+    result = await turn.submit(execute=execute, budget_seconds=15)
+    assert result.sufficiency == "sufficient"
+    assert result.answer["evidence"]["answer_slots"][0]["value"] == value
 
 
 @pytest.mark.parametrize(

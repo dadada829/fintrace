@@ -115,10 +115,11 @@ _UNIT_DECLARATION_LOOKBACK = 24
 _CN_STATEMENT_SECTION_UNIT = re.compile(
     r"财务附注中报表的单位为[:：]\s*(?P<unit>亿元|万元|千元|元)[。]?"
 )
+CN_INDEXED_NOTE_REFERENCE = re.compile(r"附注[一二三四五六七八九十百]+、[0-9]+")
 CN_ANNUAL_REPORT_PERIOD = re.compile(
-    r"报告期(?:内)?(?:、(?:本期|本年))*\s*指\s*"
-    r"(?P<year>(?:19|20)\d{2})\s*年\s*0?1\s*月\s*0?1\s*日\s*(?:至|到)\s*"
-    r"(?P=year)\s*年\s*12\s*月\s*31\s*日"
+    r"报告期(?:内)?(?:[、,，](?:本报告期|本期|本年))*\s*指\s*"
+    r"(?P<year>(?:19|20)\d{2})\s*年\s*0?1\s*月\s*0?1\s*日\s*(?:至|到|-{1,2}|[—–]{1,2})\s*"
+    r"(?:(?P=year)\s*年\s*)?12\s*月\s*31\s*日"
 )
 CN_ACCOUNTING_YEAR = re.compile(
     r"^\s*(?:本集团|本公司及本集团)会计年度(?:采用|为)公历年度\s*[，,]\s*即每年(?:自)?\s*"
@@ -161,8 +162,9 @@ _CN_PRESENTATION_CURRENCY_RE = re.compile(
 )
 _CN_GLOSSARY_CURRENCY_RE = re.compile(
     r"(?<!\w)元(?:[、，,]\s*(?:单位\s*[:：]\s*)?(?:万元|亿元)){0,2}[、，,]?\s*指\s*"
+    r"(?:除特别注明币种外[，,]\s*指\s*)?"
     r"(?:单位\s*[:：]\s*)?(?P<currency>人民币)元"
-    r"(?:[、，,]\s*(?:单位\s*[:：]\s*)?人民币(?:万元|亿元)){0,2}(?!\s*[、，,])"
+    r"(?:[、，,]\s*(?:单位\s*[:：]\s*)?人民币(?:万元|亿元)){0,2}(?!\s*[、，,/])"
 )
 _REPORTING_CURRENCY_RE = re.compile(
     r"\bour\s+reporting\s+currency(?:\s+is\s+|,\s*)(?:the\s+)?"
@@ -386,7 +388,13 @@ def detect_explicit_currency(text: str | None) -> str | None:
     return None
 
 
-CNY_AMOUNT_UNITS_BY_SCALE = {1: "元", 1_000: "千元", 10_000: "万元", 100_000_000: "亿元"}
+CNY_AMOUNT_UNITS_BY_SCALE = {
+    1: "元",
+    1_000: "千元",
+    10_000: "万元",
+    1_000_000: "百万元",
+    100_000_000: "亿元",
+}
 _CHINESE_AMOUNT_SCALES = {unit: scale for scale, unit in CNY_AMOUNT_UNITS_BY_SCALE.items()}
 
 
@@ -398,10 +406,11 @@ def chinese_amount_declaration(text: str) -> tuple[frozenset[str], frozenset[int
     if compact.startswith("金额单位"):
         compact = compact.removeprefix("金额")
     name = r"(?:人民币|RMB|CNY|美元|USD|港元|港币|HKD|欧元|EUR)"
-    unit = rf"(?:(?:{name})?(?:亿元|万元|千元|元)|(?:千|万|亿)?{name})"
+    amount = r"(?:亿元|百万元|万元|千元|元)"
+    unit = rf"(?:(?:{name})?{amount}|(?:千|万|亿)?{name})"
     if not re.fullmatch(
         rf"(?:单位[:：]{unit}|币种[:：]{name})(?:[、，,;；]?(?:单位[:：]{unit}|币种[:：]{name}))?"
-        rf"|{name}(?:亿元|万元|千元|元)",
+        rf"|{name}{amount}",
         compact,
         re.I,
     ):
@@ -416,7 +425,7 @@ def chinese_amount_declaration(text: str) -> tuple[frozenset[str], frozenset[int
     )
     scales = {
         _CHINESE_AMOUNT_SCALES[match[1]]
-        for match in re.finditer(r"(亿?元|万元|千元)(?=$|[、，,;；]|币种|单位)", compact)
+        for match in re.finditer(rf"({amount})(?=$|[、，,;；]|币种|单位)", compact)
     }
     return currencies, frozenset(scales)
 

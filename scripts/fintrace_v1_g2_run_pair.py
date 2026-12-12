@@ -82,7 +82,9 @@ def candidate_files(candidate: dict) -> dict[str, str]:
     return {path: expected[path] for path in sorted(files)}
 
 
-def read_cases(manifest, grants, reports, directory: Path) -> list[PlannedCase]:
+def read_cases(
+    manifest, grants, reports, directory: Path, *, provisional=False
+) -> list[PlannedCase]:
     seen: set[str] = set()
     groups: Counter[str] = Counter()
     cases = []
@@ -105,7 +107,9 @@ def read_cases(manifest, grants, reports, directory: Path) -> list[PlannedCase]:
         groups[group] += 1
         seen.add(key.casefold())
         cases.append(PlannedCase(key, group, grant, raw, order))
-    if groups["natural_gap"] < 12 or not groups["direct_control"]:
+    if provisional and not (groups["natural_gap"] or groups["direct_control"]):
+        raise ValueError("G2 qualification needs at least one Fact check")
+    if not provisional and (groups["natural_gap"] < 12 or not groups["direct_control"]):
         raise ValueError("G2 needs at least 12 frozen natural gaps and direct controls")
     if {case.key for case in cases} != grants.keys():
         raise ValueError("authorization must cover exactly the frozen roster")
@@ -126,6 +130,8 @@ def validate_admission(args, candidate, manifest, manifest_sha, reports):
         return {"mode": "engineering"}
 
     verified = verify_intake(args.handoff, args.signoff)
+    signed_manifest_sha = verified["run_manifest_sha256"]
+    provisional = args.qualify_only and signed_manifest_sha is None
     report_hashes = {
         f"{report.ticker}-{report.fiscal_year}": report.sha256 for report in reports.values()
     }
@@ -133,11 +139,13 @@ def validate_admission(args, candidate, manifest, manifest_sha, reports):
     if (
         verified["candidate_engineering_manifest_sha256"] != identity["candidate_sha256"]
         or verified["gold_sha256"] != identity["gold_sha256"]
-        or verified["run_manifest_sha256"] != manifest_sha
+        or (not provisional and signed_manifest_sha != manifest_sha)
         or len(report_hashes) != len(reports)
         or report_hashes != verified["signed_report_sha256"]
     ):
         raise ValueError("independent signoff must bind the candidate, roster, Gold and report set")
+    if provisional:
+        return verified | {"mode": "independent_qualification"}
     if not any(
         case["group"] == "negative"
         and case.get("negative_kind") == "same_value_distinct_cells"
@@ -381,7 +389,10 @@ async def run(args) -> None:
     profiles = [AShareReport.model_validate(row) for row in authorization["reports"]]
     reports = {report.doc_id: report for report in profiles}
     admission = validate_admission(args, candidate, manifest, manifest_sha, reports)
-    cases = read_cases(manifest, authorization["grants"], reports, args.requests)
+    provisional = admission["mode"] == "independent_qualification"
+    cases = read_cases(
+        manifest, authorization["grants"], reports, args.requests, provisional=provisional
+    )
 
     config = ConfigFile.model_validate(candidate["fixed_configuration"])
     profile = config.answer_synthesis.a_share_profile
@@ -436,7 +447,7 @@ async def run(args) -> None:
                 **qualification,
             },
         )
-        if qualification["blockers"]:
+        if qualification["blockers"] and not provisional:
             raise ValueError("G2 roster failed read-only Fact qualification")
         if args.qualify_only:
             return

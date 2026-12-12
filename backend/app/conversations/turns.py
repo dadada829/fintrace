@@ -8,11 +8,13 @@ import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal, DecimalException
 from typing import Any, Literal, Protocol, cast
 from uuid import UUID, uuid4
 
 from pydantic import TypeAdapter
 from pydantic import ValidationError as InvalidPayload
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.answer.composite import bind_composite_number
@@ -40,6 +42,7 @@ from app.conversations.schemas import (
     TurnView,
 )
 from app.db.models.conversations import ConversationSession, ConversationTurn
+from app.db.models.facts import Entity
 from app.embed.jobs import Factory, digest
 from app.errors import (
     AppError,
@@ -50,7 +53,8 @@ from app.errors import (
     ValidationError,
 )
 from app.facts.models import Scope
-from app.rag.models import ANNUAL_YOY_FORMULA, ParsedQuery, PeriodWindow
+from app.rag.cell_locator import pdf_cell_key
+from app.rag.models import ANNUAL_YOY_FORMULA, ParsedQuery, PeriodWindow, annual_comparison_value
 
 Authorizer = Callable[[AsyncSession], Awaitable[set[UUID]]]
 AdmissionGuard = Callable[[AsyncSession], Awaitable[None]]
@@ -119,7 +123,12 @@ def _view(
             if turn.evidence_snapshot is not None:
                 answer["evidence"] = turn.evidence_snapshot
         if turn.resolution_status == "ambiguous" and turn.parsed_question is not None:
-            clarification = turn.parsed_question.get("gap")
+            gap = turn.parsed_question.get("gap")
+            if gap is not None:
+                clarification = {
+                    **gap,
+                    "entity_choices": turn.parsed_question.get("entity_choices", []),
+                }
     return TurnView.model_validate(
         {
             "turn_id": turn.turn_id,
@@ -145,6 +154,72 @@ def _view(
     )
 
 
+def _native_comparison_pair(
+    bundle: EvidenceBundleModel,
+    output: EvidenceItemModel,
+    metric: str,
+    formula: str,
+) -> tuple[EvidenceItemModel, EvidenceItemModel] | None:
+    by_id = {candidate.evidence_id: candidate for candidate in bundle.items}
+    ids = output.input_evidence_ids
+    if (
+        output.source_type != "calc"
+        or output.calc_formula != formula
+        or output.input_fact_ids
+        or len(ids) != 2
+        or len(set(ids)) != 2
+        or not set(ids) <= by_id.keys()
+        or len(by_id) != len(bundle.items)
+        or output.value is None
+    ):
+        return None
+    current, prior = (by_id[key] for key in ids)
+    for one in (current, prior):
+        if (
+            one.source_type != "table"
+            or one.value_source_tier != "table_cell"
+            or one.fact_id
+            or one.value is None
+            or one.metric_code != metric
+            or one.currency != "CNY"
+            or len(one.source_fragments) < 2
+            or len(one.source_fragments[0].locators) != 1
+        ):
+            return None
+        (location,) = one.source_fragments[0].locators
+        if (
+            location.page_no is None
+            or location.bbox is None
+            or len(location.bbox) != 4
+            or pdf_cell_key(location.page_no, tuple(location.bbox)) != one.numeric_cell_locator
+        ):
+            return None
+    if (
+        current.source_fragments[1:] != prior.source_fragments[1:]
+        or current.numeric_cell_locator == prior.numeric_cell_locator
+        or (current.entity_id, current.scope, current.period_type, current.scale, current.unit)
+        != (prior.entity_id, prior.scope, prior.period_type, prior.scale, prior.unit)
+        or output.source_fragments != [*current.source_fragments, *prior.source_fragments]
+    ):
+        return None
+    delta = formula == "current - base"
+    if (output.unit, output.scale, output.currency) != (
+        (current.unit, current.scale, current.currency) if delta else ("ratio", 1, None)
+    ):
+        return None
+    try:
+        value = annual_comparison_value(
+            Decimal(current.value or ""),
+            Decimal(prior.value or ""),
+            delta=delta,
+        )
+        if value is None or value != Decimal(output.value):
+            return None
+    except DecimalException:
+        return None
+    return current, prior
+
+
 def _evidence(
     answer: dict[str, Any],
     resolution: ResolvedQuestion,
@@ -162,7 +237,11 @@ def _evidence(
         for item in bundle.items
         for fragment in item.source_fragments
     )
-    if not refs <= selected:
+    constraints = resolution.parsed.constraints
+    query_sources = frozenset(
+        source for source in selected if source.doc_id in constraints.allowed_doc_ids
+    )
+    if not refs <= query_sources:
         raise ForbiddenError("证据来源已变化")
     if answer["sufficiency"] != "sufficient":
         return bundle, None
@@ -192,25 +271,31 @@ def _evidence(
         raise ValidationError("答案槽未绑定唯一证据")
     item = items[0]
     metric_code = item.metric_code
-    constraints = resolution.parsed.constraints
     comparison = resolution.parsed.comparison
     if comparison is not None:
         annual_yoy = resolution.parsed.a_share_annual_yoy
         annual_metric = constraints.metric_code if annual_yoy else None
-        pair = bind_composite_number(bundle, annual_metric=annual_metric)
         if comparison.output == "delta":
             formula = "current - base"
         else:
             formula = ANNUAL_YOY_FORMULA if annual_yoy else "current / base - 1"
+        if item.input_evidence_ids and annual_metric:
+            inputs = _native_comparison_pair(bundle, item, annual_metric, formula)
+        else:
+            pair = bind_composite_number(bundle, annual_metric=annual_metric)
+            inputs = (
+                (pair.current, pair.facts[1])
+                if pair is not None and pair.formula == formula
+                else None
+            )
         if (
-            pair is None
-            or pair.formula != formula
+            inputs is None
             or (annual_yoy and len(refs) != 1)
             or comparison.base_period is None
-            or not _matches_window(pair.facts[1], comparison.base_period)
+            or not _matches_window(inputs[1], comparison.base_period)
         ):
             raise ValidationError("比较答案缺少可确认的基期证据")
-        item = pair.current
+        item = inputs[0]
         metric_code = annual_metric or item.metric_code
     elif item.source_type == "calc":
         # Formula outputs may have no direct entity/period carrier. Their numeric
@@ -278,6 +363,7 @@ class ConversationTurns:
         body: SubmitTurn,
         *,
         budget_seconds: float,
+        allow_reduced_scope: bool = False,
     ) -> Admission | UUID | None:
         fingerprint = digest(body.model_dump(mode="json", exclude={"client_request_id"}))
         async with self.factory() as db, db.begin():
@@ -319,7 +405,9 @@ class ConversationTurns:
                 raise ValidationError("澄清后的问题超过输入容量上界")
             doc_ids = set(row.selected_doc_ids)
             sources = await self._visible(db, doc_ids)
-            if {source.doc_id for source in sources} != doc_ids:
+            if {source.doc_id for source in sources} != doc_ids and (
+                not allow_reduced_scope or not sources or body.clarification is not None
+            ):
                 raise ForbiddenError("所选文档不在当前授权范围")
             documents = await load_selected(db, sources)
             turn_id, question_id = uuid4(), uuid4()
@@ -423,7 +511,29 @@ class ConversationTurns:
         sufficiency = None
         if answer is not None and isinstance(resolution, ResolvedQuestion):
             capacity = self.config.conversations.max_snapshot_bytes
-            if len(json.dumps(answer, ensure_ascii=False).encode()) > capacity:
+            bundle, proof = _evidence(answer, resolution, admitted.sources)
+            size = len(json.dumps(answer, ensure_ascii=False).encode())
+            if (
+                size > capacity
+                and answer["sufficiency"] != "sufficient"
+                and not bundle.answer_slots
+                and not answer.get("citations")
+                and not answer.get("sources")
+                and not answer.get("analysis")
+                and not any(segment.get("source_refs") for segment in answer.get("segments", ()))
+            ):
+                # Preserve the decision and diagnostics without the unused candidate text.
+                bundle = bundle.model_copy(update={"items": [], "ranking": None})
+                answer = {
+                    **answer,
+                    "evidence": bundle.model_dump(mode="json"),
+                    "warnings": [
+                        *answer.get("warnings", ()),
+                        "候选原文超过会话快照容量，已保留诊断。",
+                    ],
+                }
+                size = len(json.dumps(answer, ensure_ascii=False).encode())
+            if size > capacity:
                 raise PayloadTooLargeError(
                     "答案超过会话快照容量", details={"reason": "snapshot_too_large"}
                 )
@@ -434,7 +544,6 @@ class ConversationTurns:
                     and len(json.dumps(projected, ensure_ascii=False).encode()) <= capacity
                 ):
                     answer = projected
-            bundle, proof = _evidence(answer, resolution, admitted.sources)
             result_status = answer["sufficiency"]
             if result_status not in {"sufficient", "insufficient", "conflicting", "ambiguous"}:
                 raise ValueError("unexpected answer sufficiency")
@@ -478,6 +587,32 @@ class ConversationTurns:
             turn.source_dependencies = turn.frozen_scope["sources"]
             if isinstance(resolution, ResolvedQuestion):
                 parsed = resolution.parsed
+                if self._memory_writes is not None and proof is not None:
+                    focus = context.focus
+                    dependencies = {
+                        source
+                        for slot in (
+                            focus.entity,
+                            focus.metric,
+                            focus.period,
+                            focus.scope,
+                            focus.currency,
+                            focus.comparison,
+                            focus.disclosure_topic,
+                        )
+                        if slot is not None
+                        for source in slot.dependencies
+                    }
+                    dependencies.update(
+                        doc.source
+                        for doc in admitted.documents
+                        if doc.entity_id == parsed.constraints.entity_id
+                        or doc.source.doc_id in parsed.constraints.allowed_doc_ids
+                    )
+                    turn.source_dependencies = _SOURCES.dump_python(
+                        sorted(dependencies, key=lambda source: source.doc_id),
+                        mode="json",
+                    )
                 if preference_used:
                     parsed = replace(parsed, constraints=replace(parsed.constraints, scope=None))
                 turn.parsed_question = {"query": _PARSED.dump_python(parsed, mode="json")}
@@ -495,7 +630,26 @@ class ConversationTurns:
                         "query": _PARSED.dump_python(requirement.numeric_query, mode="json"),
                     }
             elif isinstance(resolution, AmbiguousQuestion):
-                turn.parsed_question = {"gap": resolution.gap.model_dump(mode="json")}
+                clarification: dict[str, Any] = {"gap": resolution.gap.model_dump(mode="json")}
+                if resolution.history_entity_bindings:
+                    clarification["history_entity_bindings"] = [
+                        binding.model_dump(mode="json")
+                        for binding in resolution.history_entity_bindings
+                    ]
+                entity_ids = set(resolution.gap.entity_options).intersection(
+                    doc.entity_id for doc in admitted.documents
+                )
+                if entity_ids:
+                    choices = await db.execute(
+                        select(Entity.entity_id, Entity.name)
+                        .where(Entity.entity_id.in_(entity_ids))
+                        .order_by(Entity.name, Entity.entity_id)
+                    )
+                    clarification["entity_choices"] = [
+                        {"entity_id": str(entity_id), "name": name}
+                        for entity_id, name in choices.tuples()
+                    ]
+                turn.parsed_question = clarification
             else:
                 turn.error_code = resolution.reason
             if answer is not None and bundle is not None:
@@ -532,8 +686,14 @@ class ConversationTurns:
         execute: Executor,
         prepare: PrepareResolution | None = None,
         publication_check: PublicationCheck | None = None,
+        allow_reduced_scope: bool = False,
     ) -> TurnView:
-        admitted = await self._admit(session_id, body, budget_seconds=budget_seconds)
+        admitted = await self._admit(
+            session_id,
+            body,
+            budget_seconds=budget_seconds,
+            allow_reduced_scope=allow_reduced_scope,
+        )
         if admitted is None:
             raise RunStateConflictError("上轮已收尾，请刷新会话版本")
         if isinstance(admitted, UUID):

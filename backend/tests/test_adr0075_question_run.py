@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import sys
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from os import getenv
 from pathlib import Path
@@ -36,10 +37,12 @@ from app.db.models.runs import (
     StepStatus,
 )
 from app.embed.jobs import digest
+from app.rag.models import ProbeReason, RouteChannel, StructuredOutcome
 from app.runs import repository
 from tests.adr0079_question_worker import AFTER_COMMIT
 from tests.p6_support import P6_TOKEN
 from tests.test_adr0079_m2_report_probe import _ORIGINAL_SHA256, _ingest_report
+from tests.test_answer_a_share import _scope
 from tests.test_conversation_api_integration import ALICE, BOB, build_app
 from tests.test_p4_runs_api_integration import factory  # noqa: F401
 from tests.test_p7_read_model_integration import _headers, p7  # noqa: F401
@@ -47,6 +50,91 @@ from tests.test_p7_read_model_integration import _headers, p7  # noqa: F401
 _BACKEND = Path(__file__).resolve().parents[1]
 _PATH = "/api/v1/question-runs"
 _QUESTION = "天地科技2025年合并营业收入是多少"
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("revoke", [False, True])
+async def test_trend_takeover_keeps_completed_report(factory, monkeypatch, revoke):  # noqa: F811
+    profile, template = _scope(hybrid=False)
+    docs = {
+        template.source.doc_id: template,
+        **{
+            doc_id: replace(template, source=template.source.model_copy(update={"doc_id": doc_id}))
+            for doc_id in (uuid4(), uuid4())
+        },
+    }
+    reports = tuple(
+        profile.reports[0].model_copy(update={"doc_id": doc_id, "fiscal_year": year})
+        for year, doc_id in zip((2024, 2023, 2022), docs, strict=True)
+    )
+    profile = profile.model_copy(update={"reports": reports, "annual_trend_enabled": True})
+    granted = set(docs)
+    fetched = []
+
+    async def authorize(_db, _principal, ids, _lock):
+        return ids & granted
+
+    async def sources(_db, ids, **_kwargs):
+        return frozenset(docs[doc_id].source for doc_id in ids)
+
+    async def materialize(_db, current):
+        return tuple(docs[source.doc_id] for source in current)
+
+    async def admit(_db, _profile, documents):
+        return documents
+
+    async def fetch(deps, _parsed, *, report_id, **_kwargs):
+        async with factory() as db:
+            await deps.authorize_read(db)
+        fetched.append(report_id)
+        return StructuredOutcome(RouteChannel.FACTS, ProbeReason.UNIQUE_FACT), None
+
+    monkeypatch.setattr(runtime, "current_sources", sources)
+    monkeypatch.setattr(runtime, "load_selected", materialize)
+    monkeypatch.setattr(runtime, "admit_reports", admit)
+    monkeypatch.setattr(runtime, "collect_annual_trend_evidence", fetch)
+    service = AnnualQuestionRuns(factory, profile, authorize)
+    submitted = await service.submit(
+        "alice",
+        SubmitAnnualQuestion(
+            request_id=uuid4(), question="2022年至2024年某制造合并总资产的逐年金额和趋势是什么？"
+        ),
+    )
+    run_id = submitted.run_id
+    publish = repository.mark_step_succeeded
+
+    async def interrupt_after_commit(*args, **kwargs):
+        await publish(*args, **kwargs)
+        raise RuntimeError("worker stopped after committing the report")
+
+    with monkeypatch.context() as interrupted:
+        interrupted.setattr(repository, "mark_step_succeeded", interrupt_after_commit)
+        with pytest.raises(RuntimeError, match="worker stopped"):
+            await service.run_once(run_id, worker="first-worker")
+
+    steps = await repository.list_steps(factory, run_id)
+    assert steps[0].status is StepStatus.SUCCEEDED
+    assert not await service.run_once(run_id, worker="competing-worker")
+    assert (await service.get("alice", run_id)).answer is None
+    async with factory.begin() as db:
+        await db.execute(
+            update(Run).where(Run.run_id == run_id).values(lease_expires_at=datetime.now(UTC))
+        )
+    if revoke:
+        granted.remove(reports[0].doc_id)
+    assert await service.run_once(run_id, worker="takeover-worker")
+
+    final = await repository.list_steps(factory, run_id)
+    assert final[0].attempt == 1 and final[0].result == steps[0].result
+    assert final[-1].canonical_args["inputs"] == [step.logical_step_id for step in final[:-1]]
+    if revoke:
+        assert final[1].error == "source_unavailable"
+        assert final[-1].result is None and fetched == [reports[-1].doc_id]
+    else:
+        assert fetched == [report.doc_id for report in reversed(reports)]
+        answer = (await service.get("alice", run_id)).answer
+        assert answer["sufficiency"] == "insufficient"
+        assert not answer["evidence"]["answer_slots"]
 
 
 @pytest.mark.parametrize(

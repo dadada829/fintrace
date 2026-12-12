@@ -19,7 +19,7 @@ from __future__ import annotations
 import time
 import uuid
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from decimal import Decimal
 
@@ -670,9 +670,21 @@ def _decide_compute_route(
                         else "同一身份多个互斥数值（结构化冲突，交 P5 数据质量核查）"
                     ),
                 )
+            if parsed.a_share_annual_yoy and prior_reason in (
+                ProbeReason.AMBIGUOUS_IDENTITY,
+                ProbeReason.CONFLICTING_VALUES,
+            ):
+                return StructuredOutcome(
+                    RouteChannel.CLARIFY,
+                    prior_reason,
+                    facts=tuple(prior_facts),
+                    candidates=prior_labels,
+                    reason_detail="目标年报的比较列存在歧义或冲突",
+                )
             return StructuredOutcome(
                 RouteChannel.CALCULATION,
                 ProbeReason.FACT_ABSENT,
+                facts=tuple(prior_facts) if parsed.a_share_annual_yoy else (),
                 reason_detail="缺少目标年报的本期列 Fact"
                 if parsed.a_share_annual_yoy
                 else "本期事实缺席，跨期算子无输入（可走 §五 Table fallback）",
@@ -977,12 +989,42 @@ async def _run_compute(
             )
         # 两期窗口都下推完整约束后，唯一性判定与计算在纯函数层做（F-04：
         # 不在装载层预先取 [0]）；输出目标（比率/增长额）随 comparison 传递（F-06）。
-        return decide_route(
+        comparison_outcome = decide_route(
             parsed,
             current,
             prior_facts=prior,
             comparison_output=comparison.output,
         )
+        if (
+            parsed.a_share_annual_yoy
+            and base is not None
+            and comparison_outcome.reason
+            in {
+                ProbeReason.FACT_ABSENT,
+                ProbeReason.MISSING_PRIOR,
+            }
+        ):
+            known = await query_facts_scoped(
+                session,
+                allowed_doc_ids=constraints.allowed_doc_ids,
+                entity_id=entity_id,
+                metric_code=metric_code,
+                period_type=constraints.period.period_type.value
+                if constraints.period.period_type
+                else None,
+                scope=constraints.scope.value if constraints.scope else None,
+                currency=constraints.currency,
+                historical_revisions=constraints.historical_fact_revisions,
+                deadline_monotonic=deadline_monotonic,
+            )
+            windows = {
+                (window.period_start, window.period_end) for window in (base, constraints.period)
+            }
+            comparable = tuple(
+                fact for fact in known if (fact.period_start, fact.period_end) in windows
+            )
+            return replace(comparison_outcome, facts=(*comparison_outcome.facts, *comparable))
+        return comparison_outcome
 
     if metric is None or not metric.is_computed:
         return decide_route(parsed, ())

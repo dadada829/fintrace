@@ -112,6 +112,7 @@ class EvidenceItemModel(BaseModel):
     fact_id: str | None = None
     calc_formula: str | None = None
     input_fact_ids: list[str] = Field(default_factory=list)
+    input_evidence_ids: list[str] = Field(default_factory=list)
     numeric_cell_locator: str | None = None
     table_kind: str | None = None
     entity_id: str | None = None
@@ -269,6 +270,7 @@ def item_model(item: EvidenceItem) -> EvidenceItemModel:
         fact_id=str(item.fact_id) if item.fact_id else None,
         calc_formula=item.calc_formula,
         input_fact_ids=[str(one) for one in item.input_fact_ids],
+        input_evidence_ids=[str(one) for one in item.input_evidence_ids],
         numeric_cell_locator=item.numeric_cell_locator,
         table_kind=item.table_kind,
         entity_id=str(item.entity_id) if item.entity_id else None,
