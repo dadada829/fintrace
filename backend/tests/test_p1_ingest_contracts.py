@@ -5,15 +5,24 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import httpx
+import pymupdf
 import pytest
 
 from app.config.models import IngestSection
 from app.embed.client import EmbeddingClient
 from app.ingest.header import header_path_levels
 from app.ingest.jobs import IngestRuntime
-from app.ingest.models import BBox, Extractor, StatementKind, TableData
-from app.ingest.ocr import _engine, recognize_page
-from app.ingest.parser import parse_html_filing
+from app.ingest.models import (
+    BBox,
+    BlockData,
+    BlockKind,
+    Extractor,
+    SourceKind,
+    StatementKind,
+    TableData,
+)
+from app.ingest.ocr import OcrPage, _engine, recognize_page
+from app.ingest.parser import parse_html_filing, parse_pdf
 from app.ingest.pdf_quality import source_word_fragments
 from app.ingest.quality import compute_quality
 from app.main import create_app
@@ -151,6 +160,40 @@ def fake_page():
             width=1200, height=1600, tobytes=lambda _: b"raster"
         ),
     )
+
+
+def test_pdf_with_raster_body_and_native_page_number_still_uses_ocr(monkeypatch):
+    quote = "公司在履行履约义务时确认收入。"
+    calls = []
+
+    def fake_recognize(page, *, page_no, start_order):
+        calls.append(page_no)
+        block = BlockData(
+            BlockKind.PARA,
+            start_order,
+            bbox=BBox(20, 100, 250, 115),
+            text=quote,
+            page_no=page_no,
+        )
+        return OcrPage([block], 0)
+
+    with pymupdf.open() as doc:
+        pixel = pymupdf.Pixmap(pymupdf.csGRAY, pymupdf.IRect(0, 0, 2, 2), 0)
+        pixel.clear_with(220)
+        for index in range(2):
+            page = doc.new_page()
+            page.insert_image(page.rect, pixmap=pixel)
+            page.insert_text((280, 810), str(index + 1))
+            if index:
+                page.insert_text((60, 250), "Native paragraph retained")
+        data = doc.tobytes()
+    monkeypatch.setattr("app.ingest.pdf_tables.recognize_page", fake_recognize)
+    parsed = parse_pdf(data, ocr_enabled=True)
+    assert parsed.source_kind is SourceKind.SCANNED_PDF
+    assert calls == [1]
+    assert not parsed.pages[0].text_layer_ok and parsed.pages[0].blocks[0].text == quote
+    assert parsed.pages[1].text_layer_ok and "Native paragraph retained" in parsed.pages[1].text
+    assert not parsed.tables
 
 
 def test_ocr_confidence_and_coordinates_are_explicit(monkeypatch):

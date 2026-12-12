@@ -13,10 +13,10 @@ from fastapi import Depends, Query, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.answer.a_share import (
-    admit_reports,
     check_expression,
     constrain_query,
     resolve_profile_question,
+    validate_reports,
 )
 from app.answer.composite import bind_composite_number
 from app.answer.execution import (
@@ -37,8 +37,8 @@ from app.api.schemas.retrieve import EvidenceBundleModel, RetrieveRequest
 from app.conversations.admission import check_admission
 from app.conversations.episode_intent import EpisodeIntentTurn
 from app.conversations.episode_parser import MeteredEpisodeParser
+from app.conversations.episodes import allows_reduced_episode_scope
 from app.conversations.focus_history import FocusHistoryTurn
-from app.conversations.history import history_reference
 from app.conversations.memory_writes import ConversationMemoryWrites
 from app.conversations.repository import ConversationRepository
 from app.conversations.resolver import (
@@ -216,6 +216,20 @@ async def _run_turn(
             await guard(session, "profile_read")
 
         deps = retrieve.a_share_retrieval_deps(deps, profile, selected, authorize_read)
+        if parsed.intent is Intent.FACT_QUERY and parsed.constraints.period is not None:
+            year = parsed.constraints.period.period_end.year
+            report = next(
+                (
+                    report
+                    for report in profile.reports
+                    if report.doc_id in selected
+                    and report.fiscal_year == year
+                    and report.entity_id == parsed.constraints.entity_id
+                ),
+                None,
+            )
+            if report is not None and profile.native_statement_fallback_enabled:
+                deps = replace(deps, native_statement_audit_report=report)
     if resolution.r06:
 
         async def fetch_fact(fact_query: ParsedQuery) -> EvidenceBundleModel:
@@ -326,6 +340,8 @@ async def _run_turn(
                 parsed=parsed,
                 deadline=deadline,
                 structured_only=facts_only or growth is not None,
+                allow_native_fallback=facts_only and growth is None,
+                prefer_current_report=growth is None,
             ),
             choose_quotes=lambda bundle: select_quotes(
                 manager,
@@ -408,7 +424,7 @@ async def submit_turn(
             return admitted
         async with turns.factory() as session:
             await guard(session, "profile_admission")
-            docs = await admit_reports(session, profile, admitted.documents)
+            docs = await validate_reports(session, profile, admitted.documents)
         return replace(admitted, documents=docs)
 
     async def prepare(admitted: Admission, deadline: float, guard: DispatchGuard) -> Resolution:
@@ -459,6 +475,7 @@ async def submit_turn(
                 ),
                 request_budget,
                 clarification_reply=body.clarification is not None,
+                allow_annual_delta=True,
             )
         except ValidationError as exc:
             return UnsupportedQuestion(exc.details.get("reason", "unsupported_profile"))
@@ -500,7 +517,10 @@ async def submit_turn(
         ):
             return None
         try:
-            return replace(resolution, parsed=constrain_query(profile, resolution.parsed))
+            return replace(
+                resolution,
+                parsed=constrain_query(profile, resolution.parsed, allow_annual_delta=True),
+            )
         except ValidationError:
             return None
 
@@ -508,7 +528,7 @@ async def submit_turn(
         admitted: Admission, deadline: float, guard: DispatchGuard
     ) -> Resolution:
         nonlocal memory_turn, request_budget
-        reference = history_reference(body.question) if body.clarification is None else None
+        reference = FocusHistoryTurn.reference_for(body, admitted.context)
         if reference is None and not EpisodeIntentTurn.handles(body, admitted.context):
             if profile is not None:
                 return await prepare(admitted, deadline, guard)
@@ -527,7 +547,10 @@ async def submit_turn(
             except ValidationError as exc:
                 return rejected_admission(exc)
         if reference is not None:
-            focus_turn = FocusHistoryTurn(turns, session_id, body, reference)
+            focus_turn = FocusHistoryTurn(
+                turns, session_id, body, reference, candidate_policy=eligible
+            )
+            memory_turn = focus_turn
             resolution = await focus_turn.prepare(admitted, guard)
             if not isinstance(resolution, ResolvedQuestion):
                 return resolution
@@ -540,7 +563,6 @@ async def submit_turn(
                 return UnsupportedQuestion("unsupported_history_intent")
             if (checked := eligible(resolution)) is None:
                 return UnsupportedQuestion("unsupported_profile")
-            memory_turn = focus_turn
             return checked
         metered = history is not None and history.model_parsing
         request_budget = RequestModelBudget(
@@ -585,6 +607,11 @@ async def submit_turn(
         execute=execute_history if history is not None else execute,
         prepare=prepare_turn,
         publication_check=check_history_publication if history is not None else None,
+        allow_reduced_scope=(
+            history is not None
+            and body.clarification is None
+            and allows_reduced_episode_scope(body.question)
+        ),
     )
     if saved.execution_status in {"pending", "running"}:
         response.status_code = 202

@@ -17,6 +17,7 @@ from app.conversations.schemas import (
     ConversationContext,
     Focus,
     FocusField,
+    HistoryEntityBinding,
     SourceIdentity,
 )
 from app.errors import RunStateConflictError
@@ -50,11 +51,14 @@ _PERIOD = re.compile(
 )
 _ANNUAL = re.compile(rf"(?:FY\s*)?({_YEAR})(?:年度|年全年|年)?", re.IGNORECASE)
 _YEAR_END = re.compile(rf"({_YEAR})年(?:年)?(?:末|底)")
+_AS_OF_DATE = re.compile(rf"(?:截至|截止至)\s*({_DATE})")
+_SECURITY_CODE = re.compile(r"^[（(]\s*([0-9]{6})\s*[）)]")
+_CHANGE_ENTITY = re.compile(r"^换(?:一?家|个)公司(?=$|[，,：:])")
 _SCOPE = re.compile(r"(合并|母公司|单体)(?:口径|报表)?")
 _CURRENCY = re.compile(r"(人民币|美元|港元|欧元)(?:计价|口径)")
 _CURRENCIES = {"人民币": "CNY", "美元": "USD", "港元": "HKD", "欧元": "EUR"}
 _COMPARISON = re.compile(
-    r"(同比|环比)(?:增长了|下降了|增长|下降|增幅|降幅|变化)?(增长额|增量|差额|额|率|幅度)?$"
+    r"(同比|环比)(?:增长了|下降了|增长|下降|增幅|降幅|变化)?(增减额|增长额|增量|差额|额|率|幅度)?$"
 )
 _VALUE_SUFFIX = re.compile(r"(是多少|有多少|多少|是什么)$")
 _GROWTH = {"为什么增长": "increase", "为何增长": "increase", "为什么下降": "decrease"}
@@ -78,6 +82,7 @@ class SelectedDocument:
     aliases: tuple[str, ...] = ()
     calendar_year_end: bool | None = None
     annual_periods: tuple[AnnualPeriod, ...] = ()
+    reviewed_fiscal_year: int | None = None
 
 
 @dataclass(frozen=True)
@@ -103,6 +108,7 @@ class AmbiguousQuestion:
     question: str
     gap: Clarification
     status: Literal["ambiguous"] = "ambiguous"
+    history_entity_bindings: tuple[HistoryEntityBinding, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -184,6 +190,10 @@ def _reply_entity(answer: str, documents: tuple[SelectedDocument, ...]) -> UUID 
     return entities[0] if length == len(answer) and len(entities) == 1 else None
 
 
+def _after_slot(text: str) -> str:
+    return text.lstrip().removeprefix("的").lstrip().lstrip("，,、：:").lstrip()
+
+
 def _parse(
     question: str,
     documents: tuple[SelectedDocument, ...],
@@ -195,20 +205,22 @@ def _parse(
     text = text.removeprefix("请问").strip()
     follow_up = text.endswith("呢") or text.startswith(("那", "换成"))
     text = re.sub(r"^(?:那|换成)\s*", "", text).removesuffix("呢").strip()
-    if text in ("换家公司", "换一家公司", "换个公司"):
-        return _QuestionParts(follow_up=True, change_entity=True)
+    change = _CHANGE_ENTITY.match(text)
+    if change is not None:
+        text, follow_up = _after_slot(text[change.end() :]), True
     if text in _GROWTH:
         direction: Literal["increase", "decrease"] = (
             "decrease" if _GROWTH[text] == "decrease" else "increase"
         )
         return _QuestionParts(follow_up=True, growth=direction)
 
-    parts = _QuestionParts(follow_up=follow_up)
+    parts = _QuestionParts(follow_up=follow_up, change_entity=change is not None)
     while text:
-        if (match := _PERIOD.match(text)) is not None:
+        as_of = _AS_OF_DATE.match(text)
+        if (match := as_of or _PERIOD.match(text)) is not None:
             if parts.period is not None:
                 return AmbiguousQuestion(question, Clarification(reason="conflicting_period"))
-            parts = replace(parts, period=match[0])
+            parts = replace(parts, period=as_of[1] if as_of is not None else match[0])
         elif (match := _SCOPE.match(text)) is not None:
             scope = Scope.CONSOLIDATED if match[1] == "合并" else Scope.PARENT
             if parts.scope is not None and parts.scope != scope:
@@ -223,6 +235,13 @@ def _parse(
             length, entities = _entity_prefix(text, documents)
             if not entities:
                 break
+            remainder = text[length:].lstrip()
+            if code := _SECURITY_CODE.match(remainder):
+                coded = _reply_entity(code[1], documents)
+                if coded is None or coded not in entities:
+                    return AmbiguousQuestion(question, Clarification(reason="conflicting_entity"))
+                entities = (coded,)
+                remainder = remainder[code.end() :]
             selected = _reply_entity(clarification.answer, documents) if clarification else None
             if len(entities) > 1 and selected not in entities:
                 return AmbiguousQuestion(
@@ -235,9 +254,9 @@ def _parse(
             if parts.entity is not None and parts.entity != entity:
                 return AmbiguousQuestion(question, Clarification(reason="conflicting_entity"))
             parts = replace(parts, entity=entity)
-            text = text[length:].removeprefix("的").strip()
+            text = _after_slot(remainder)
             continue
-        text = text[match.end() :].removeprefix("的").strip()
+        text = _after_slot(text[match.end() :])
 
     if match_r06_question(text, whole=True):
         return replace(parts, metric="total_revenue", r06=True)
@@ -247,11 +266,10 @@ def _parse(
     text = stripped
     if operation := _COMPARISON.search(text):
         kind = ComparisonKind.YOY if operation[1] == "同比" else ComparisonKind.SEQUENTIAL
-        parts = replace(
-            parts,
-            comparison=kind,
-            output="delta" if operation[2] in {"增长额", "增量", "差额", "额"} else "rate",
+        output: Literal["rate", "delta"] = (
+            "delta" if operation[2] in {"增减额", "增长额", "增量", "差额", "额"} else "rate"
         )
+        parts = replace(parts, comparison=kind, output=output)
         text = text[: operation.start()].strip()
     if text:
         metric = _metric(text, metric_aliases)
@@ -259,9 +277,22 @@ def _parse(
             # Never discard an unrecognized metric, negation, unit or qualifier.
             return UnsupportedQuestion("unsupported_expression")
         parts = replace(parts, metric=metric)
+    elif parts.comparison is not None and parts.entity is None:
+        # A bare operator still refers to the previous measure, even with a value suffix.
+        parts = replace(parts, follow_up=True)
     if parts == _QuestionParts(follow_up=follow_up):
         return UnsupportedQuestion("unsupported_expression")
     return parts
+
+
+def is_subjectless_metric_question(text: str) -> bool:
+    """Recognize a complete metric expression with no issuer tokens."""
+    parts = _parse(text, (), None, metric_aliases=_HISTORY_METRIC_ALIASES)
+    return (
+        isinstance(parts, _QuestionParts)
+        and parts.metric is not None
+        and not (parts.change_entity or parts.r06 or parts.growth)
+    )
 
 
 def _current(
@@ -461,7 +492,7 @@ def resolve_question(
         if reply is None:
             parsed = replace(parsed, follow_up=False)
 
-    resolved = _resolve_parts(question, parsed, turn_id, context.focus, documents, document_ids)
+    resolved = _resolve_parts(question, parsed, turn_id, context.focus, documents)
     if (
         isinstance(resolved, AmbiguousQuestion)
         and gap is not None
@@ -482,6 +513,8 @@ async def resolve_with_history(
     load_history: Callable[[], Awaitable[HistorySnapshot]],
     load_turn: Callable[[int], Awaitable[TurnMemory | None]],
     reply: ClarificationReply | None = None,
+    offer_topics: Callable[[tuple[tuple[int, ResolvedQuestion], ...]], AmbiguousQuestion]
+    | None = None,
 ) -> Resolution:
     """Resolve an already admitted turn using owner-scoped history loaders."""
     reference = history_reference(question) if reply is None else None
@@ -530,7 +563,25 @@ async def resolve_with_history(
         else:
             current = _current(context.focus.entity, frozenset(doc.source for doc in documents))
             subject = history.previous_company(current.value if current else None)
+        if subject is not None and subject.unanswered_topic and not reference.tail:
+            return _clarify(question, "choose_history_topic")
         if subject is not None and subject.needs_topic and not reference.tail:
+            if offer_topics is not None:
+                choices = []
+                for topic in subject.topics:
+                    if topic.focus.disclosure_topic is not None or topic.focus.metric is None:
+                        continue
+                    candidate = _resolve_parts(
+                        question,
+                        parts,
+                        turn_id,
+                        topic.focus,
+                        documents,
+                        reuse_comparison=True,
+                    )
+                    if isinstance(candidate, ResolvedQuestion):
+                        choices.append((topic.last_seq, candidate))
+                return offer_topics(tuple(choices))
             return _clarify(question, "choose_history_topic")
         focus = subject.focus if subject is not None else None
 
@@ -546,7 +597,6 @@ async def resolve_with_history(
         turn_id,
         focus,
         documents,
-        document_ids,
         reuse_comparison=not reference.tail,
     )
     if isinstance(result, AmbiguousQuestion):
@@ -562,7 +612,6 @@ def _resolve_parts(
     turn_id: UUID,
     previous: Focus,
     documents: tuple[SelectedDocument, ...],
-    document_ids: frozenset[UUID],
     *,
     reuse_comparison: bool = False,
 ) -> Resolution:
@@ -615,19 +664,46 @@ def _resolve_parts(
         period = _current(previous.period, sources) if inherit else None
         if period is not None and period.value.period_type != definition.period_type:
             window = _for_metric_period(period.value, definition.period_type)
+            dependencies = period.dependencies
+            end = period.value.period_end
+            if (
+                window is None
+                and definition.period_type == PeriodType.DURATION
+                and period.value.period_type == PeriodType.POINT_IN_TIME
+                and (end.month, end.day) == (12, 31)
+            ):
+                annual, annual_sources = _period_for(
+                    f"{end.year}年",
+                    metric.value,
+                    definition.period_type,
+                    entity_docs,
+                )
+                if annual is not None and annual.period_end == end:
+                    window = annual
+                    dependencies = tuple(dict.fromkeys((*dependencies, *annual_sources)))
             period = (
                 ContextValue(
                     value=window,
                     origin="derived",
                     source_turn_id=turn_id,
                     confirmation="verified",
-                    dependencies=period.dependencies,
+                    dependencies=dependencies,
                 )
                 if window is not None
                 else None
             )
     if period is None:
-        return _clarify(question, "choose_period", "period")
+        years = sorted(
+            {
+                doc.reviewed_fiscal_year
+                for doc in entity_docs
+                if doc.reviewed_fiscal_year is not None
+            }
+        )
+        suffix = "年末" if definition.period_type is PeriodType.POINT_IN_TIME else "年"
+        return _clarify(
+            question, "choose_period", "period", answers=tuple(f"{year}{suffix}" for year in years)
+        )
 
     scope = (
         _explicit(parts.scope, turn_id)
@@ -667,7 +743,7 @@ def _resolve_parts(
         return _clarify(question, "choose_comparable_period")
 
     constraints = QueryConstraints(
-        allowed_doc_ids=document_ids,
+        allowed_doc_ids=frozenset(doc.source.doc_id for doc in entity_docs),
         entity_id=entity.value,
         metric_code=metric.value,
         period=period.value,

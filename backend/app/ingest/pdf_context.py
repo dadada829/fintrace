@@ -64,6 +64,32 @@ _A_SHARE_QUARTER_REPORT = re.compile(
     r"(?<!\d)((?:19|20)\d{2})\s*年\s*第?\s*([一二三四1-4])\s*季度\s*报告"
 )
 _QUARTER_NUMBER = {"一": 1, "二": 2, "三": 3, "四": 4, "1": 1, "2": 2, "3": 3, "4": 4}
+_UNIT_SEPARATOR = r"[、，,/；;]"
+PDF_GLOSSARY_UNIT_LABEL = rf"元{_UNIT_SEPARATOR}万元(?:{_UNIT_SEPARATOR}亿元)?"
+_UNIT_GLOSSARY = re.compile(
+    rf"(?P<units>{PDF_GLOSSARY_UNIT_LABEL}|元[（(]万元[）)])指(?P<definition>.+)"
+)
+_NOTE_NUMBER = r"(?:(?:\([0-9一二三四五六七八九十]+\)|[0-9一二三四五六七八九十]+[.、]))?"
+_FUNCTIONAL_HEADING = re.compile(rf"{_NOTE_NUMBER}记账本位币")
+_TRANSLATION_HEADING = re.compile(rf"{_NOTE_NUMBER}外币财务报表的折算")
+_FUNCTIONAL_NOTE = re.compile(
+    r"(?P<subject>本公司|本集团)?(?:以|采用)"
+    r"(?P<currency>[\u3400-\u9fff]{1,8}?)(?:作为|为)记账本位币[。.]?"
+)
+_FUNCTIONAL_NOTE_POSTPOSED = re.compile(
+    r"(?P<subject>本公司|本集团)的?记账本位币(?:为|是)(?P<currency>[\u3400-\u9fff]{1,8})"
+    r"(?:[,，]境外(?:\(分\))?子公司(?:按|以)(?:其)?经营所处的主要经济环境中的货币"
+    r"(?:为|作为)记账本位币)?[。.]?"
+)
+_SUBSIDIARY_TRANSLATION = re.compile(
+    r"境外子公司以其经营所处的主要经济环境中的货币为记账本位币[,，]"
+    r"编制财务报表时折算为(?P<currency>[\u3400-\u9fff]{1,8})[。.]"
+)
+_TRANSLATION_NOTE = re.compile(
+    r"(?P<subject>本公司|本集团)在编制合并财务报表时将境外经营的财务报表"
+    r"折算为(?P<currency>[\u3400-\u9fff]{1,8})(?:[,，]其中[:：]|[。.]|$)"
+)
+_NOTE_CURRENCIES = {"人民币": "CNY", "美元": "USD", "港元": "HKD", "港币": "HKD", "欧元": "EUR"}
 
 
 def _quarter_report_period_end(texts: list[str]) -> date | None:
@@ -88,6 +114,199 @@ def text_lines(page_dict: dict[str, Any]) -> list[tuple[str, BBox]]:
             if text and "bbox" in line:
                 result.append((text, BBox(*line["bbox"])))
     return result
+
+
+def pdf_unit_glossary(
+    page: Any,
+) -> list[tuple[tuple[float, float, float, float], str, bool]]:
+    """Locate complete, ordered unit definitions below a glossary heading."""
+    import pymupdf
+
+    headings = [
+        box
+        for text, box in text_lines(page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT))
+        if "".join(text.split()) == "释义"
+    ]
+    if len(headings) > 1:
+        return []
+    entries = []
+    for x0, y0, x1, y1, quote, _, kind in page.get_text("blocks"):
+        if kind != 0 or (headings and y0 < headings[0].y1):
+            continue
+        match = _UNIT_GLOSSARY.fullmatch("".join(normalize_text(quote).split()))
+        if match is None:
+            continue
+        if not headings and not _continued_glossary(page, y0, y1):
+            continue
+        if re.sub(r"^[如若]无特别说明[,，]", "", match["definition"]) == "均以人民币为度量货币":
+            continue  # The prose convention still needs the ruled glossary check.
+        cny = pdf_glossary_defines_cny(match["units"], match["definition"])
+        entries.append(((x0, y0, x1, y1), quote.strip(), cny))
+    return entries
+
+
+def _continued_glossary(page: Any, top: float, bottom: float) -> bool:
+    """Require the previous glossary's 指 column to continue across the page break."""
+    if page.number < 1:
+        return False
+    previous = page.parent[page.number - 1]
+    header = "".join(previous.get_text().split())
+    if header.count("释义释义项指释义内容") != 1:
+        return False
+    centers = [
+        (x0 + x1) / 2
+        for x0, y0, x1, y1, word, *_ in page.get_text("words")
+        if word == "指" and top <= (y0 + y1) / 2 <= bottom
+    ]
+    if len(centers) != 1:
+        return False
+    for sheet, lower, upper in (
+        (previous, previous.rect.height * 0.75, previous.rect.height),
+        (page, 0, bottom),
+    ):
+        words = sheet.get_text("words")
+        if any(
+            lower <= w[1] < upper and re.match(r"第[一二三四五六七八九十\d]+节", w[4])
+            for w in words
+        ):
+            return False
+        if not any(
+            w[4] == "指" and lower <= w[1] < upper and abs((w[0] + w[2]) / 2 - centers[0]) <= 3
+            for w in words
+        ):
+            return False
+    return True
+
+
+def pdf_glossary_defines_cny(units_text: str, definition: str) -> bool:
+    """Check that the definition assigns RMB to the printed units in order."""
+    if re.fullmatch(r"元[（(]万元[）)]", units_text):
+        return bool(re.fullmatch(r"人民币元[（(](?:人民币)?万元[）)]", definition))
+    units = re.split(_UNIT_SEPARATOR, units_text)
+    definition = re.sub(r"^[如若]无特别(?:说明|约定)[,，](?:指|为)?", "", definition)
+    definition = re.sub(
+        r"[,，](?:特别注明的除外|中华人民共和国法定货币单位)[。.]?$",
+        "",
+        definition,
+    ).rstrip("。.")
+    stated = re.split(_UNIT_SEPARATOR, definition)
+    return stated in [["人民币" + units[0], *units[1:]], ["人民币" + unit for unit in units]]
+
+
+@dataclass(frozen=True)
+class CurrencyNote:
+    page_no: int
+    bbox: BBox
+    text: str
+    subject: str
+    currency: str
+    translation: bool
+
+
+def pdf_currency_notes(page: Any, raw_text: str) -> tuple[CurrencyNote, ...]:
+    """Find native accounting-currency and consolidation statements under their headings."""
+    if not (
+        "记账本位币" in raw_text
+        or ("合并财务报表" in raw_text and "外币财务报表的折算" in raw_text)
+    ):
+        return ()
+    lines = [
+        (text, "".join(text.split()).replace("（", "(").replace("）", ")"), box)
+        for text, box in text_lines(page.get_text("dict"))
+    ]
+    lines.sort(key=lambda line: (line[2].y0, line[2].x0))
+    notes = []
+    for heading, declaration, translation in (
+        (_FUNCTIONAL_HEADING, _FUNCTIONAL_NOTE, False),
+        (_TRANSLATION_HEADING, _TRANSLATION_NOTE, True),
+    ):
+        anchors = [box for _, compact, box in lines if heading.fullmatch(compact)]
+        if len(anchors) != 1:
+            continue
+        for i, (text, compact, box) in enumerate(lines):
+            if not 0 <= box.y0 - anchors[0].y1 <= 80:
+                continue
+            if not translation and "。境外子公司" in compact:
+                first, tail = compact.split("。", 1)
+                functional = _FUNCTIONAL_NOTE.fullmatch(first)
+                if functional is None or functional["subject"] is None:
+                    continue
+                proof = _SUBSIDIARY_TRANSLATION.fullmatch(tail)
+                proof_text, proof_box = text, box
+                if proof is None and i + 1 < len(lines):
+                    next_text, next_line, next_box = lines[i + 1]
+                    if 0 <= next_box.y0 - box.y1 <= 15 and 0 <= box.x0 - next_box.x0 <= 30:
+                        proof = _SUBSIDIARY_TRANSLATION.fullmatch(tail + next_line)
+                        proof_text = f"{text}\n{next_text}"
+                        proof_box = BBox(
+                            min(box.x0, next_box.x0), box.y0, max(box.x1, next_box.x1), next_box.y1
+                        )
+                if proof is not None:
+                    # Both clauses may share a physical line, so keep its full original text.
+                    notes.append(
+                        CurrencyNote(
+                            page.number + 1,
+                            box,
+                            text,
+                            functional["subject"],
+                            _NOTE_CURRENCIES.get(functional["currency"], "unknown"),
+                            False,
+                        )
+                    )
+                    notes.append(
+                        CurrencyNote(
+                            page.number + 1,
+                            proof_box,
+                            proof_text,
+                            functional["subject"],
+                            _NOTE_CURRENCIES.get(proof["currency"], "unknown"),
+                            True,
+                        )
+                    )
+                continue
+            match = (
+                declaration.match(compact)
+                if translation
+                else declaration.fullmatch(compact) or _FUNCTIONAL_NOTE_POSTPOSED.fullmatch(compact)
+            )
+            if match is not None:
+                currency = _NOTE_CURRENCIES.get(match["currency"], "unknown")
+                notes.append(
+                    CurrencyNote(
+                        page.number + 1,
+                        box,
+                        text,
+                        match["subject"] or "本公司",
+                        currency,
+                        translation,
+                    )
+                )
+    return tuple(notes)
+
+
+def paired_pdf_currencies(
+    notes: Sequence[CurrencyNote],
+) -> dict[str, tuple[CurrencyNote, CurrencyNote]]:
+    """A functional currency is evidence only together with the consolidation note."""
+    currencies: dict[str, tuple[CurrencyNote, CurrencyNote]] = {}
+    for translation in (note for note in notes if note.translation):
+        for functional in notes:
+            if (
+                functional.translation
+                or functional.subject != translation.subject
+                or not 0 <= translation.page_no - functional.page_no <= 3
+                or (
+                    functional.page_no == translation.page_no
+                    and functional.bbox.y1 > translation.bbox.y0
+                    and not translation.text.startswith(functional.text + "\n")
+                    and translation.text != functional.text
+                )
+            ):
+                continue
+            pair = translation, functional
+            currencies.setdefault(translation.currency, pair)
+            currencies.setdefault(functional.currency, pair)
+    return currencies
 
 
 def _joined_year_end_columns(
@@ -466,6 +685,99 @@ def bind_detached_cash_flow_heading(
             table.unit_source = "inherited"
 
 
+def bind_detached_income_header(
+    tables: Sequence[TableData],
+    previous: list[tuple[str, BBox]],
+    previous_height: float,
+    lines: list[tuple[str, BBox]],
+    page_height: float,
+) -> None:
+    """Bind a complete footer header only to a matching ruled opening on the next page."""
+    titles = [
+        (title, box)
+        for text, box in previous
+        if box.y0 >= previous_height * 0.75 and (title := chinese_scoped_statement_title(text))
+    ]
+    if len(titles) != 1 or titles[0][0] not in {"合并利润表", "合并损益表"}:
+        return
+    title, heading = titles[0]
+    tail = sorted(
+        (
+            ("".join(text.split()), box)
+            for text, box in previous
+            if box.y0 >= heading.y1 and not re.fullmatch(r"\d+(?:\s*/\s*\d+)?", text)
+        ),
+        key=lambda pair: (pair[1].y0, pair[1].x0),
+    )
+    if len(tail) != 4:
+        return
+    (declaration, unit_box), *header = tail
+    header.sort(key=lambda pair: pair[1].x0)
+    if (
+        header[0][0] != "项目"
+        or any(box.y0 < unit_box.y1 or abs(box.y0 - header[0][1].y0) > 3 for _, box in header)
+        or not all(re.fullmatch(r"(?:19|20)\d{2}年度", label) for label, _ in header[1:])
+        or int(header[1][0][:4]) != int(header[2][0][:4]) + 1
+    ):
+        return
+    parsed = chinese_amount_declaration(declaration)
+    unit, scale = detect_unit_scale(declaration)
+    if not parsed or parsed[0] - {"CNY"} or not unit or not scale or parsed[1] != {scale}:
+        return
+    candidates = [
+        t
+        for t in tables
+        if t.extractor is Extractor.PDF_LINES
+        and t.table_bbox
+        and t.table_bbox.y0 < page_height * 0.2
+        and t.grid
+    ]
+    if len(candidates) != 1:
+        return
+    table = candidates[0]
+    box = table.table_bbox
+    if (
+        box is None
+        or table.title
+        or table.context_error
+        or table.period_labels
+        or not table.page_no
+        or table.page_no < 2
+        or table.currency not in {None, "CNY"}
+        or (table.unit and (table.unit, table.scale) != (unit, scale))
+        or any(
+            bounds.y1 <= box.y0
+            and not re.fullmatch(
+                r"(?:\d+(?:/\d+)?|.*\d{4}年年度报告(?:全文)?)", "".join(text.split())
+            )
+            for text, bounds in lines
+        )
+    ):
+        return
+    first = table.grid[0]
+    if table.label_column >= len(first) or not re.fullmatch(
+        r"(?:一[、.])?营业(?:总)?收入", "".join((first[table.label_column] or "").split())
+    ):
+        return
+    columns = [i for i, value in enumerate(first) if value]
+    if len(columns) != 3 or columns[0] != table.label_column:
+        return
+    for col, (_, label_box) in zip(columns, header, strict=True):
+        cell = table.cell_bboxes.get((0, col))
+        if cell is None or not cell.x0 < label_box.x0 < label_box.x1 < cell.x1:
+            return
+        if col != table.label_column and parse_number(first[col]) is None:
+            return
+    table.title = title
+    table.preceding_statement_page = table.page_no - 1
+    table.unit, table.scale, table.unit_source = unit, scale, "inherited"
+    if parsed[0] == {"CNY"}:
+        table.currency = "CNY"
+    table.period_labels = {
+        col: label for col, (label, _) in zip(columns[1:], header[1:], strict=True)
+    }
+
+
 def _native_statement_header(
     table: TableData,
     bbox: BBox,
@@ -496,7 +808,25 @@ def _native_statement_header(
     mapped = {}
     for label, box in dates:
         col = min(edges, key=lambda key: abs(edges[key] - box.x1))
-        if col <= table.label_column or col in mapped or abs(edges[col] - box.x1) > 50:
+        if abs(edges[col] - box.x1) > 50:
+            # Centred headings in wide ruled columns can be far from the
+            # right-aligned values. Require the entire heading to fit inside
+            # the same numeric column, without crossing a grid boundary.
+            if table.extractor is not Extractor.PDF_LINES or len(edges) != 2:
+                return {}
+            aligned = {
+                column
+                for (row, column), bounds in table.cell_bboxes.items()
+                if column in edges
+                and bounds.y0 >= box.y1
+                and bounds.x0 <= box.x0
+                and box.x1 <= bounds.x1
+                and parse_number(table.grid[row][column]) is not None
+            }
+            if len(aligned) != 1:
+                return {}
+            col = aligned.pop()
+        if col <= table.label_column or col in mapped:
             return {}
         mapped[col] = label
     first = min(mapped)
@@ -632,7 +962,7 @@ def annotate_pdf_context(
         for row in table.grid:
             if sum(parse_number(cell) is not None for cell in row) < 2:
                 continue
-            label = next(
+            label_column = next(
                 (
                     col
                     for col, cell in enumerate(row)
@@ -640,8 +970,8 @@ def annotate_pdf_context(
                 ),
                 None,
             )
-            if label is not None:
-                amount_row_labels[label] += 1
+            if label_column is not None:
+                amount_row_labels[label_column] += 1
         counts = amount_row_labels or counts
     if counts:
         table.label_column = counts.most_common(1)[0][0]

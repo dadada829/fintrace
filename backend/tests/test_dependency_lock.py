@@ -49,7 +49,7 @@ def test_install_stops_before_sync_on_lock_failure(monkeypatch):
     assert calls == [("lock", "--check", "--offline")]
 
 
-def test_install_uses_frozen_dev_sync_after_lock_check(monkeypatch):
+def test_install_uses_frozen_dev_and_ocr_sync_after_lock_check(monkeypatch):
     calls = []
 
     def successful_uv(*args):
@@ -60,7 +60,7 @@ def test_install_uses_frozen_dev_sync_after_lock_check(monkeypatch):
     assert dev.install() == 0
     assert calls == [
         ("lock", "--check", "--offline"),
-        ("sync", "--frozen", "--extra", "dev"),
+        ("sync", "--frozen", "--extra", "dev", "--extra", "ocr"),
     ]
 
 

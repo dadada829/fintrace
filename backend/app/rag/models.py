@@ -91,6 +91,13 @@ class ComparisonKind(StrEnum):
 ANNUAL_YOY_FORMULA = "(current - base) / base"
 
 
+def annual_comparison_value(current: Decimal, base: Decimal, *, delta: bool) -> Decimal | None:
+    if base <= 0:
+        return None
+    difference = current - base
+    return difference if delta else difference / base
+
+
 class NumericCarrier(StrEnum):
     """答案数值的合法载体（方案 §五 数值载体不变量）。"""
 

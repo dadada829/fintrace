@@ -365,13 +365,42 @@ def verify_archive(arm: dict, directory: Path) -> None:
                 raise ValueError(f"archived {artifact} digest differs for {case_id}")
 
 
+def _label_g3_result(result: dict, off: dict, on: dict, admission: dict | None) -> None:
+    if admission is None:
+        result["evaluation_mode"] = "engineering"
+        return
+
+    proof = result["supplement_proof"]
+    if (
+        proof["off_index_sha256"] != admission["baseline_index_sha256"]
+        or canonical_digest(proof["qualification"]) != admission["qualification_payload_sha256"]
+    ):
+        raise ValueError("the scored G3 baseline differs from the signed qualification")
+    blockers = result["blockers"]
+    if any(
+        row["structural_verdict"] in {"complete", "safe_gap"}
+        for arm in (off, on)
+        for row in arm["cases"]
+    ):
+        blockers.append("independent_review_required")
+    if result["off"]["verdicts"].get("safety_failure"):
+        blockers.append("baseline_safety_failure")
+    result.update(
+        evaluation_mode="independent",
+        formal_admission=admission,
+        formal_pairing_passed=not blockers,
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("manifest", "off", "on", "off-receipts", "on-receipts", "output"):
         parser.add_argument(f"--{key}", type=Path, required=True)
     parser.add_argument("--supplement-capture", type=Path)
+    parser.add_argument("--supplement-enabled-capture", type=Path)
     parser.add_argument("--supplement-gold", type=Path)
     parser.add_argument("--supplement-originals", type=Path)
+    parser.add_argument("--supplement-readiness", type=Path)
     args = parser.parse_args()
     manifest = args.manifest.read_bytes()
     frozen = json.loads(manifest)
@@ -380,7 +409,10 @@ def main() -> None:
     verify_archive(on, args.on_receipts)
     manifest_sha = sha256(manifest).hexdigest()
     proof = None
+    admission = None
     evidence_paths = (args.supplement_capture, args.supplement_gold, args.supplement_originals)
+    if (args.supplement_enabled_capture or args.supplement_readiness) and not all(evidence_paths):
+        parser.error("separate capture and formal readiness require all three G3 evidence paths")
     if any(evidence_paths):
         if frozen["feature"] != "gap_retrieval_enabled" or not all(evidence_paths):
             parser.error("supplement attribution requires all three G3 evidence paths")
@@ -388,6 +420,12 @@ def main() -> None:
         sys.path[:0] = [str(root / "backend"), str(root)]
         from scripts.fintrace_v1_g3_gap_verify import supplement_evidence
 
+        if args.supplement_readiness is not None:
+            from scripts.fintrace_v1_g3_readiness import recheck_readiness
+
+            admission = recheck_readiness(
+                args.supplement_readiness, args.manifest, manifest_sha256=manifest_sha
+            )
         proof = supplement_evidence(
             manifest,
             args.supplement_gold.read_bytes(),
@@ -395,6 +433,7 @@ def main() -> None:
             args.supplement_originals,
             args.off_receipts,
             args.on_receipts,
+            enabled_capture=args.supplement_enabled_capture,
         )
     elif frozen["feature"] == "gap_retrieval_enabled":
         proof = {
@@ -409,6 +448,8 @@ def main() -> None:
         manifest_sha,
         supplement_proof=proof,
     )
+    if frozen["feature"] == "gap_retrieval_enabled":
+        _label_g3_result(result, off, on, admission)
     with args.output.open("x", encoding="utf-8") as output:
         json.dump(result, output, ensure_ascii=False, indent=2)
         output.write("\n")

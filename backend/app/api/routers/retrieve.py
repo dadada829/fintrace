@@ -113,6 +113,7 @@ from app.rag.models import (
     StructuredOutcome,
 )
 from app.rag.native_statement_probe import observe_native_statement
+from app.rag.original_pdf import OriginalPdfPageCache
 from app.rag.query_analysis import (
     ExplicitConstraints,
     a_share_lexical_query,
@@ -201,6 +202,24 @@ def a_share_retrieval_deps(
     )
 
 
+async def load_original_source(
+    sessions: async_sessionmaker[AsyncSession], doc_id: uuid.UUID, file_hash: str
+) -> bytes | None:
+    # 与本次已解析 documents 身份精确连接；不按文件名或任意路径回读。
+    async with sessions() as session:
+        return await session.scalar(
+            select(IngestJob.source_data)
+            .where(
+                IngestJob.doc_id == doc_id,
+                IngestJob.file_hash == file_hash,
+                IngestJob.status == JobStatus.SUCCEEDED,
+                IngestJob.source_data.is_not(None),
+            )
+            .order_by(IngestJob.finished_at.desc(), IngestJob.job_id)
+            .limit(1)
+        )
+
+
 def _deps(request: Request) -> RetrievalDeps:
     resources = getattr(request.app.state, "resources", None)
     engine = getattr(resources, "engine", None) if resources is not None else None
@@ -215,19 +234,7 @@ def _deps(request: Request) -> RetrievalDeps:
     sessions = async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
 
     async def original_source(doc_id: uuid.UUID, file_hash: str) -> bytes | None:
-        # 与本次已解析 documents 身份精确连接；不按文件名或任意路径回读。
-        async with sessions() as session:
-            return await session.scalar(
-                select(IngestJob.source_data)
-                .where(
-                    IngestJob.doc_id == doc_id,
-                    IngestJob.file_hash == file_hash,
-                    IngestJob.status == JobStatus.SUCCEEDED,
-                    IngestJob.source_data.is_not(None),
-                )
-                .order_by(IngestJob.finished_at.desc(), IngestJob.job_id)
-                .limit(1)
-            )
+        return await load_original_source(sessions, doc_id, file_hash)
 
     calibrations = getattr(request.app.state, "calibrations", None)
     return RetrievalDeps(
@@ -596,6 +603,7 @@ async def _hydrate_structured(
     outcome: StructuredOutcome,
     *,
     parser_version: str,
+    pdf_pages: OriginalPdfPageCache | None = None,
 ) -> StructuredHydration | None:
     """Facts / Calc 全部输入的 hydration（确定性输入不进 Top-8 预算）。"""
     facts = tuple(outcome.input_facts) or tuple(outcome.facts)
@@ -618,12 +626,34 @@ async def _hydrate_structured(
             or bool(parsed.annual_trend_reports)
             or parsed.a_share_report_column_fact
         ),
+        pdf_pages=pdf_pages,
     )
     context = HydrationContext(
         allowed_doc_ids=parsed.constraints.allowed_doc_ids,
         parser_version=parser_version,
     )
     return hydrate_structured_facts(snapshot, facts, context)
+
+
+async def collect_annual_trend_evidence(
+    deps: RetrievalDeps,
+    parsed: ParsedQuery,
+    *,
+    deadline: float,
+    parser_version: str,
+    report_id: uuid.UUID | None = None,
+) -> tuple[StructuredOutcome, StructuredHydration | None]:
+    async with deps.session_factory() as session:
+        facts = await read_annual_trend_facts(
+            session, parsed, deadline=deadline, report_id=report_id
+        )
+    outcome = StructuredOutcome(RouteChannel.FACTS, ProbeReason.UNIQUE_FACT, facts=facts)
+    if report_id is not None:
+        parsed = replace(
+            parsed, constraints=replace(parsed.constraints, allowed_doc_ids=frozenset({report_id}))
+        )
+    hydration = await _hydrate_structured(deps, parsed, outcome, parser_version=parser_version)
+    return outcome, hydration
 
 
 def _resolve_parser_version(body: RetrieveRequest) -> tuple[str, bool, list[str]]:
@@ -653,6 +683,8 @@ async def run_evidence_retrieval(
     body: RetrieveRequest,
     deadline: float,
     structured_only: bool = False,
+    allow_native_fallback: bool = False,
+    prefer_current_report: bool = False,
     parsed: ParsedQuery | None = None,
 ) -> EvidenceBundle:
     """全链编排（与 HTTP 层解耦；测试直接喂假 deps 与假时钟）。"""
@@ -682,10 +714,9 @@ async def run_evidence_retrieval(
 
     parser_version, pinned, version_warnings = _resolve_parser_version(body)
     if parsed.annual_trend_reports:
-        async with deps.session_factory() as session:
-            facts = await read_annual_trend_facts(session, parsed, deadline=deadline)
-        outcome = StructuredOutcome(RouteChannel.FACTS, ProbeReason.UNIQUE_FACT, facts=facts)
-        hydration = await _hydrate_structured(deps, parsed, outcome, parser_version=parser_version)
+        outcome, hydration = await collect_annual_trend_evidence(
+            deps, parsed, deadline=deadline, parser_version=parser_version
+        )
         return evaluate_annual_trend(
             EvaluationInput(
                 parsed=parsed,
@@ -719,19 +750,42 @@ async def run_evidence_retrieval(
         and outcome.channel is RouteChannel.TABLE_FALLBACK
         and parsed.intent is Intent.FACT_QUERY
         and len(parsed.constraints.allowed_doc_ids) != 1
+        and deps.native_statement_audit_report is None
     ):
         outcome = StructuredOutcome(
             RouteChannel.CLARIFY,
             ProbeReason.AMBIGUOUS_IDENTITY,
             reason_detail="原表回退需要指定一份已审核的报告",
         )
+    numeric = outcome.numeric
+    preferred_report = deps.native_statement_audit_report
+    prefer_current_column = (
+        prefer_current_report
+        and deps.native_statement_fallback
+        and preferred_report is not None
+        and outcome.channel is RouteChannel.FACTS
+        and numeric is not None
+        and numeric.doc_id != preferred_report.doc_id
+    )
+    native_comparison = (
+        parsed.a_share_annual_yoy
+        and prefer_current_report
+        and outcome.channel is RouteChannel.CALCULATION
+        and outcome.reason in {ProbeReason.FACT_ABSENT, ProbeReason.MISSING_PRIOR}
+    )
     audit_report = (
         deps.native_statement_audit_report
-        if not structured_only
-        and body.as_of is None
+        if body.as_of is None
         and deps.authorize_read is not None
-        and outcome.channel is RouteChannel.TABLE_FALLBACK
-        and outcome.reason is ProbeReason.FACT_ABSENT
+        and (
+            prefer_current_column
+            or native_comparison
+            or (
+                (not structured_only or allow_native_fallback)
+                and outcome.channel is RouteChannel.TABLE_FALLBACK
+                and outcome.reason is ProbeReason.FACT_ABSENT
+            )
+        )
         else None
     )
     source_loader = deps.original_source
@@ -764,7 +818,17 @@ async def run_evidence_retrieval(
     )
     native_audit = (
         await observe_native_statement(
-            audit_report, parsed, deps.original_source, deadline=deadline, for_publication=True
+            audit_report,
+            replace(
+                parsed,
+                constraints=replace(
+                    parsed.constraints, allowed_doc_ids=frozenset({audit_report.doc_id})
+                ),
+            ),
+            deps.original_source,
+            deadline=deadline,
+            for_publication=True,
+            comparison_facts=outcome.facts if native_comparison else None,
         )
         if deps.native_statement_fallback and audit_report is not None and not esef_conflicts
         else None
@@ -780,8 +844,9 @@ async def run_evidence_retrieval(
             deps, parsed, deadline=deadline, parser_version=parser_version, route=outcome.channel
         )
 
+    pdf_pages = OriginalPdfPageCache() if deps.original_source is not None else None
     structured_hydration = await _hydrate_structured(
-        deps, parsed, outcome, parser_version=parser_version
+        deps, parsed, outcome, parser_version=parser_version, pdf_pages=pdf_pages
     )
     statement_recheck = await recheck_statement_rows(
         deps.session_factory,
@@ -792,6 +857,7 @@ async def run_evidence_retrieval(
         deadline=deadline,
         original_source=deps.original_source,
         official_references=deps.official_references,
+        pdf_pages=pdf_pages,
     )
 
     manifest_ref: dict[str, object] = {
@@ -803,8 +869,23 @@ async def run_evidence_retrieval(
         manifest_ref["native_statement_audit"] = {
             **native_audit.receipt,
             "status": native_audit.status,
-            "mode": "deterministic_fallback",
+            "mode": (
+                "current_report_citation" if prefer_current_column else "deterministic_fallback"
+            ),
         }
+        if prefer_current_column:
+            # An annual comparison column can supply the numeric Fact. Cite the
+            # fiscal-year original only when its independently proven cell agrees.
+            item = native_audit.item
+            if (
+                item is None
+                or numeric is None
+                or item.value is None
+                or item.scale is None
+                or item.currency != numeric.currency
+                or item.value * item.scale != numeric.value * numeric.scale
+            ):
+                native_audit = None
     if cutoff is not None and body.as_of is not None:
         manifest_ref["report_cutoff"] = {
             "as_of": body.as_of.isoformat(),
@@ -823,6 +904,7 @@ async def run_evidence_retrieval(
             "document_ids": [str(doc) for doc in statement_recheck.document_ids],
             "examined_rows": statement_recheck.examined_rows,
             "qualified_rows": statement_recheck.qualified_rows,
+            "clipped_rows": statement_recheck.clipped_rows,
             "incomplete_reason": statement_recheck.incomplete_reason,
         }
     if deps.official_references is not None:
@@ -898,6 +980,13 @@ async def run_evidence_retrieval(
             + (structured_hydration.context_warnings if structured_hydration else ()),
         )
     )
+    if (
+        prefer_current_column
+        and native_audit is not None
+        and native_audit.item is not None
+        and any(slot.evidence_id == native_audit.item.evidence_id for slot in bundle.answer_slots)
+    ):
+        bundle = replace(bundle, route=RouteChannel.TABLE_FALLBACK)
     if not deps.native_statement_fallback and audit_report is not None and not esef_conflicts:
         audit = await observe_native_statement(
             audit_report, parsed, deps.original_source, deadline=deadline

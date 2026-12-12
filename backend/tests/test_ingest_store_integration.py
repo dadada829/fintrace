@@ -342,15 +342,18 @@ class TestChunks:
         outcome = await store_document(session, data=data, result=result, filename="aapl-10k.htm")
 
         chunk_rows = (
-            (await session.execute(select(Chunk.chunk_type).where(Chunk.doc_id == outcome.doc_id)))
-            .scalars()
-            .all()
-        )
-        by_type = Counter(str(c) for c in chunk_rows)
+            await session.execute(
+                select(Chunk.chunk_type, Table.ordinal)
+                .outerjoin(Table, Table.table_id == Chunk.table_id)
+                .where(Chunk.doc_id == outcome.doc_id)
+            )
+        ).all()
         assert outcome.n_chunks == len(chunk_rows)
-        assert by_type[ChunkType.INTRO.value] == tables_with_numeric_rows_of(result)
-        assert by_type[ChunkType.ROW.value] > 0
-        assert by_type[ChunkType.TEXT.value] > 0  # aapl 有正文段落 → 有 text 片
+        # 这份 10-K 还包含证券登记、两段审计说明、附件清单和签名五张纯文字表。
+        expected = tables_with_numeric_rows_of(result) | {7, 53, 54, 59, 61}
+        assert {n for kind, n in chunk_rows if kind == ChunkType.ROW} == expected
+        assert Counter(n for kind, n in chunk_rows if kind == ChunkType.INTRO) == Counter(expected)
+        assert any(kind == ChunkType.TEXT for kind, _ in chunk_rows)
 
     async def test_text_chunks_carry_block_span(self, session):
         """text 片的块跨度落库后可查（2026-09-21 审查 R-15）。
@@ -414,16 +417,16 @@ class TestChunks:
 
 
 def tables_with_numeric_rows_of(result):
-    """intro 片只发给"产出了至少一个行片"的表——纯文字/布局表没有可概括的内容。"""
-    return sum(
-        1
+    """返回正文行包含独立数值单元格的表序号。"""
+    return {
+        table.ordinal
         for table in result.tables
         if any(
             cell is not None and parse_number(cell) is not None
             for row in table.grid[table.header_rows :]
             for cell in row
         )
-    )
+    }
 
 
 class TestPdfPages:

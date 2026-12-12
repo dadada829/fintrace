@@ -10,8 +10,8 @@ from dataclasses import dataclass, replace
 from typing import Any, Literal, Protocol
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, ValidationError
-from sqlalchemy import text
+from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.product_budget import DispatchGuard
@@ -30,20 +30,24 @@ from app.conversations.schemas import (
     Clarification,
     ConversationContext,
     Focus,
+    HistoryEntityBinding,
     PendingClarification,
     SourceIdentity,
     SubmitTurn,
     TurnView,
 )
 from app.conversations.turns import Admission, ConversationTurns, Executor, PrepareResolution
+from app.db.models.conversations import ConversationTurn
 from app.errors import ForbiddenError, RunStateConflictError
+from app.facts.models import PeriodType
 from app.rag.models import Intent, ResolutionSource
 from app.rag.query_analysis import ExplicitConstraints, analyze, match_query_metrics
 
 _MAX_INPUT_TOKENS = 4096
 _MAX_CANDIDATES = 5
 _SEARCH_LIMIT = 20
-_YEAR_END_OPTION = re.compile(r"(\d{4})年末")
+_ANNUAL_OPTION = re.compile(r"(\d{4})年(?:末)?")
+_ENTITY_BINDINGS = TypeAdapter(tuple[HistoryEntityBinding, ...])
 _CURRENCIES = {"人民币": "CNY", "美元": "USD", "港元": "HKD", "欧元": "EUR"}
 _UNBOUND_SUBJECT = re.compile(r"股份有限公司|有限责任公司|证券代码|股票代码|(?<!\d)\d{6}(?!\d)")
 _SOURCE_TURN = text("""
@@ -93,6 +97,46 @@ class _Decision(BaseModel):
 class _BoundEpisode:
     episode: EpisodeCandidate
     resolution: ResolvedQuestion
+
+
+def _deterministic_history_choice(
+    candidates: list[_BoundEpisode], order: Literal["earlier", "later"] | None
+) -> _BoundEpisode | None:
+    """Resolve a date ordering or repeated equivalent fact topic over a complete set."""
+    if not candidates:
+        return None
+    identity = set()
+    periods = set()
+    for bound in candidates:
+        parsed = bound.resolution.parsed
+        if parsed.intent != Intent.FACT_QUERY:
+            return None
+        constraints = parsed.constraints
+        identity.add(
+            (
+                bound.episode.entity_id,
+                bound.episode.metric_code,
+                constraints.scope,
+                constraints.currency,
+            )
+        )
+        periods.add(bound.episode.period)
+    if len(identity) != 1:
+        return None
+    if order is None:
+        return (
+            max(candidates, key=lambda bound: bound.episode.source_seq)
+            if len(periods) == 1
+            else None
+        )
+    by_end = {period.period_end for period in periods}
+    if len(periods) < 2 or len(by_end) != len(periods):
+        return None
+    target = min(by_end) if order == "earlier" else max(by_end)
+    return max(
+        (bound for bound in candidates if bound.episode.period.period_end == target),
+        key=lambda bound: bound.episode.source_seq,
+    )
 
 
 def _explicit_entities(question: str, admission: Admission) -> set[UUID] | None:
@@ -159,21 +203,28 @@ def _compatible(question: str, result: ResolvedQuestion) -> bool:
     )
 
 
-def _year_end_option(episode: EpisodeCandidate) -> str | None:
+def _annual_option(episode: EpisodeCandidate) -> str | None:
     period = episode.period
     end = period.period_end
-    if period.period_start is None and (end.month, end.day) == (12, 31):
+    if (end.month, end.day) != (12, 31):
+        return None
+    if period.period_type == PeriodType.POINT_IN_TIME and period.period_start is None:
         return f"{end.year}年末"
+    if period.period_type == PeriodType.DURATION and period.period_start == end.replace(
+        month=1,
+        day=1,
+    ):
+        return f"{end.year}年"
     return None
 
 
-def _period_pending(body: SubmitTurn, context: ConversationContext) -> PendingClarification | None:
+def _episode_pending(body: SubmitTurn, context: ConversationContext) -> PendingClarification | None:
     pending = context.pending
     if (
         body.clarification is not None
         and pending is not None
-        and pending.gap.reason == "choose_history_topic"
-        and pending.gap.field == "period"
+        and (pending.gap.reason, pending.gap.field)
+        in {("choose_history_topic", "period"), ("choose_history_entity", "entity")}
     ):
         return pending
     return None
@@ -220,13 +271,45 @@ class EpisodeIntentTurn:
     @staticmethod
     def handles(body: SubmitTurn, context: ConversationContext) -> bool:
         if body.clarification is not None:
-            return _period_pending(body, context) is not None
+            return _episode_pending(body, context) is not None
         return history_reference(body.question) is None and episode_query(body.question) is not None
 
     def _clarify(self, reason: str) -> AmbiguousQuestion:
         return AmbiguousQuestion(self.body.question, Clarification(reason=reason))
 
-    def _offer_year_ends(
+    def _offer_entities(self, candidates: list[_BoundEpisode]) -> AmbiguousQuestion | None:
+        # A company choice can resolve this request only when the remaining facts agree in kind.
+        identities = set()
+        latest: dict[UUID, EpisodeCandidate] = {}
+        for bound in candidates:
+            episode, parsed = bound.episode, bound.resolution.parsed
+            if parsed.intent != Intent.FACT_QUERY:
+                return None
+            constraints = parsed.constraints
+            identities.add(
+                (episode.metric_code, episode.period, constraints.scope, constraints.currency)
+            )
+            previous = latest.get(episode.entity_id)
+            if previous is None or previous.source_seq < episode.source_seq:
+                latest[episode.entity_id] = episode
+        if len(identities) != 1 or len(latest) < 2:
+            return None
+        entities = tuple(sorted(latest))
+        self._clarification_sources = tuple(latest[entity] for entity in entities)
+        return AmbiguousQuestion(
+            self.body.question,
+            Clarification(reason="choose_history_entity", field="entity", entity_options=entities),
+            history_entity_bindings=tuple(
+                HistoryEntityBinding(
+                    entity_id=episode.entity_id,
+                    episode_id=episode.episode_id,
+                    revision=episode.revision,
+                )
+                for episode in self._clarification_sources
+            ),
+        )
+
+    def _offer_annual_periods(
         self, candidates: list[_BoundEpisode], generic: AmbiguousQuestion
     ) -> AmbiguousQuestion:
         # Show an exact period choice only when that is the sole differing dimension.
@@ -234,12 +317,18 @@ class EpisodeIntentTurn:
         options = {}
         for bound in candidates:
             episode, parsed = bound.episode, bound.resolution.parsed
-            label = _year_end_option(episode)
+            label = _annual_option(episode)
             if label is None or label in options or parsed.intent != Intent.FACT_QUERY:
                 return generic
             constraints = parsed.constraints
             identities.add(
-                (episode.entity_id, episode.metric_code, constraints.scope, constraints.currency)
+                (
+                    episode.entity_id,
+                    episode.metric_code,
+                    constraints.scope,
+                    constraints.currency,
+                    episode.period.period_type,
+                )
             )
             options[label] = episode
         if len(identities) != 1 or len(options) < 2:
@@ -268,7 +357,7 @@ class EpisodeIntentTurn:
         if self._admission is not None:
             raise RunStateConflictError("历史解析已执行")
         self._admission = admitted
-        pending = _period_pending(self.body, admitted.context)
+        pending = _episode_pending(self.body, admitted.context)
         question = pending.question if pending is not None else self.body.question
         ordinal = history_reference(question)
         reply_option: str | None = None
@@ -279,7 +368,9 @@ class EpisodeIntentTurn:
                 or pending.scope_revision != admitted.scope_revision
             ):
                 raise RunStateConflictError("澄清项已过期")
-            year = _YEAR_END_OPTION.fullmatch(reply.answer)
+            if pending.gap.field == "entity":
+                return await self._resume_entity(pending, reply.answer, admitted, guard)
+            year = _ANNUAL_OPTION.fullmatch(reply.answer)
             if year is None or reply.answer not in pending.gap.answer_options:
                 return UnsupportedQuestion("invalid_history_period_choice")
             reply_option = reply.answer
@@ -330,7 +421,7 @@ class EpisodeIntentTurn:
             rows = await store.search(query, admitted.documents, entity_id=entity)
             candidates = []
             for row in rows:
-                if reply_option is not None and _year_end_option(row) != reply_option:
+                if reply_option is not None and _annual_option(row) != reply_option:
                     continue
                 bound = await self._bind(db, admitted, row, question)
                 if bound is not None:
@@ -339,23 +430,71 @@ class EpisodeIntentTurn:
                     break
         if not candidates:
             return self._clarify("history_reference_unavailable")
-        if len(candidates) == 1 and len(rows) < _SEARCH_LIMIT:
+        if query.period_order is not None:
+            if len(rows) >= _SEARCH_LIMIT or len(candidates) >= _MAX_CANDIDATES:
+                return self._clarify("choose_history_topic")
+            chosen = _deterministic_history_choice(candidates, query.period_order)
+            if chosen is None:
+                return self._clarify("choose_history_topic")
+        elif len(candidates) == 1 and len(rows) < _SEARCH_LIMIT:
             chosen = candidates[0]
         elif reply_option is not None:
             # A period reply never widens the search or sends another model request.
             return self._clarify("history_reference_unavailable")
         else:
+            complete = len(rows) < _SEARCH_LIMIT and len(candidates) < _MAX_CANDIDATES
+            if (
+                complete
+                and (repeated := _deterministic_history_choice(candidates, None)) is not None
+            ):
+                return await self._consume(repeated, admitted, guard)
+            if complete and (entity_choice := self._offer_entities(candidates)) is not None:
+                return entity_choice
             decision = await self._interpret(candidates, admitted, deadline, guard)
             if isinstance(decision, AmbiguousQuestion):
-                if (
-                    decision.gap.reason == "choose_history_topic"
-                    and len(rows) < _SEARCH_LIMIT
-                    and len(candidates) < _MAX_CANDIDATES
-                ):
-                    return self._offer_year_ends(candidates, decision)
+                if decision.gap.reason == "choose_history_topic" and complete:
+                    return self._offer_annual_periods(candidates, decision)
                 return decision
             chosen = decision
 
+        return await self._consume(chosen, admitted, guard)
+
+    async def _resume_entity(
+        self, pending: PendingClarification, answer: str, admitted: Admission, guard: DispatchGuard
+    ) -> Resolution:
+        entity_id = next(
+            (option for option in pending.gap.entity_options if str(option) == answer), None
+        )
+        if entity_id is None:
+            return UnsupportedQuestion("invalid_history_entity_choice")
+        async with self.flow.factory.begin() as db:
+            await guard(db, "episode_entity_choice")
+            saved = await db.scalar(
+                select(ConversationTurn.parsed_question).where(
+                    ConversationTurn.session_id == self.session_id,
+                    ConversationTurn.turn_id == pending.turn_id,
+                )
+            )
+            bindings = _ENTITY_BINDINGS.validate_python(
+                (saved or {}).get("history_entity_bindings", ())
+            )
+            binding = next((item for item in bindings if item.entity_id == entity_id), None)
+            if binding is None:
+                return self._clarify("history_reference_unavailable")
+            store = EpisodeStore(db, self.flow.principal, self.session_id)
+            episode = await store.load_revision(
+                binding.episode_id, binding.revision, admitted.documents
+            )
+            if episode is None or episode.entity_id != entity_id:
+                return self._clarify("history_reference_unavailable")
+            chosen = await self._bind(db, admitted, episode, pending.question)
+        if chosen is None:
+            return self._clarify("history_reference_unavailable")
+        return await self._consume(chosen, admitted, guard)
+
+    async def _consume(
+        self, chosen: _BoundEpisode, admitted: Admission, guard: DispatchGuard
+    ) -> ResolvedQuestion:
         self._selected = chosen.episode
         async with self.flow.factory.begin() as db:
             await guard(db, "episode_consume")

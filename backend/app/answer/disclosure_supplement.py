@@ -7,12 +7,19 @@ import re
 from collections import defaultdict
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from itertools import pairwise
+from itertools import groupby, pairwise
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from anyio import BrokenWorkerProcess, CapacityLimiter, to_process
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.answer.disclosure_conditions import ConditionListScope, condition_lists
+from app.answer.disclosure_policy_cues import (
+    SECTION_HEADING_ANCHOR,
+    disclosure_policy_cues,
+    named_disclosure_facets,
+    scoped_facet_clauses,
+)
 from app.answer.planner import (
     DisclosureAspect,
     DisclosureRequirement,
@@ -74,11 +81,12 @@ def _initial_measurement(question: str, category: str) -> re.Pattern[str] | None
 
 def _adjacent_lines(first: OriginalPdfRegion, second: OriginalPdfRegion) -> bool:
     height = first.bbox[3] - first.bbox[1]
+    line_height = max(height, second.bbox[3] - second.bbox[1])
     return (
         first.page_no == second.page_no
         and first.text_block != second.text_block
         and 0 <= second.bbox[1] - first.bbox[3] <= 1.5 * height
-        and abs(second.bbox[0] - first.bbox[0]) <= 2 * height
+        and abs(second.bbox[0] - first.bbox[0]) <= 2.5 * line_height
     )
 
 
@@ -99,13 +107,15 @@ class _SupplementCandidate:
     compact: str
     lines: list[OriginalPdfRegion]
     aspects: frozenset[DisclosureAspect]
+    condition_list: bool = False
 
     def priority(
         self, anchor: int, remaining: set[DisclosureAspect]
-    ) -> tuple[int, int, int, int, int, str]:
+    ) -> tuple[int, int, int, int, int, int, str]:
         return (
             -len(self.aspects & remaining),
             -len(self.aspects),
+            -self.condition_list,
             abs(self.page - anchor),
             self.page,
             self.block_index,
@@ -139,23 +149,55 @@ async def retrieve_disclosure_supplement(
 ) -> DisclosureSupplement:
     options = coverage_quote_options(bundle, disclosure_only=True)
     classification = _classification_condition(question)
-    focused_cues = {}
+    policy = disclosure_policy_cues(question)
+    focused_cues = dict(policy.aspects) if policy else {}
+    named_facets = named_disclosure_facets(question)
     if classification:
         category, condition = classification
         focused_cues[DisclosureAspect.APPLICABILITY] = condition
         if measurement := _initial_measurement(question, category):
             focused_cues[DisclosureAspect.MEASUREMENT_METHOD] = measurement
 
-    def supports_candidate(aspect: DisclosureAspect, quote: str) -> bool:
+    scope = ConditionListScope.from_question(
+        question, classification[0] if classification else None
+    )
+    narrative_ids = {item.evidence_id for item in bundle.items if item.source_type == "narrative"}
+    policy_options = [
+        option
+        for option in options
+        if option.evidence_id in narrative_ids
+        and scope is not None
+        and scope.has_introduction(option.fragment.quote)
+        and len({loc.page_no for loc in option.fragment.locators}) == 1
+        and any(loc.page_no is not None and loc.bbox for loc in option.fragment.locators)
+    ]
+    if scope is not None and not scope.classification and not policy_options:
+        scope = None
+
+    def supports_candidate(
+        aspect: DisclosureAspect, quote: str, *, within_section: bool = False
+    ) -> bool:
         if cue := focused_cues.get(aspect):
-            return cue.search("".join(quote.split())) is not None
+            compact = "".join(quote.split())
+            if policy is not None and policy.aspects.get(aspect) is cue:
+                return policy.matches(aspect, compact, within_section=within_section)
+            return cue.search(compact) is not None
+        subject = named_facets.get(aspect)
+        if subject or aspect is DisclosureAspect.APPLICABILITY:
+            return any(
+                has_disclosure_aspect_cue(aspect, clause)
+                for clause in scoped_facet_clauses(aspect, quote, subject)
+            )
         return has_disclosure_aspect_cue(aspect, quote)
 
     gaps = {
         ref: aspect
         for ref, aspect in zip(requirement.aspect_refs, requirement.aspects, strict=True)
         if aspect in _SUPPORTED_GAPS
-        and not any(supports_candidate(aspect, option.fragment.quote) for option in options)
+        and (
+            (aspect is DisclosureAspect.APPLICABILITY and policy_options)
+            or not any(supports_candidate(aspect, option.fragment.quote) for option in options)
+        )
     }
     if not gaps:
         return DisclosureSupplement("no_actionable_gap")
@@ -163,24 +205,64 @@ async def retrieve_disclosure_supplement(
     capacity = min(_MAX_SUPPLEMENTAL_ITEMS, QUOTE_ITEM_LIMIT - len(bundle.items))
     if capacity <= 0 or budget is None or authorize_read is None or original_source is None:
         return DisclosureSupplement("supplement_unavailable", refs)
-    focused_gaps = focused_cues.keys() & set(gaps.values())
+    focused_gaps = (focused_cues.keys() | named_facets.keys()) & set(gaps.values())
     anchor_options = options
-    if classification and focused_gaps:
+    if not classification and policy_options and DisclosureAspect.APPLICABILITY in gaps.values():
+        anchor_options = policy_options
+    elif classification and focused_gaps:
         category = classification[0]
-        narrative_ids = {
-            item.evidence_id for item in bundle.items if item.source_type == "narrative"
-        }
         anchor_options = [
             option
             for option in options
             if option.evidence_id in narrative_ids
             and category in "".join(option.fragment.quote.split())
         ]
+    use_policy_anchor = (
+        not classification
+        and not policy_options
+        and policy is not None
+        and bool(policy.aspects.keys() & focused_gaps)
+    )
+    if use_policy_anchor and policy is not None:
+        # Prefer a grounded policy passage over a high-ranked value or a
+        # narrative from another accounting policy that uses the same words.
+        ranked = []
+        for option in options:
+            if option.evidence_id not in narrative_ids:
+                continue
+            quote = "".join(option.fragment.quote.split())
+            if strength := policy.anchor_strength(quote):
+                pages = {
+                    loc.page_no
+                    for loc in option.fragment.locators
+                    if loc.page_no is not None and loc.bbox
+                }
+                if pages:
+                    # A reference can precede the actual section across a page break.
+                    # A direct heading remains stronger and keeps the existing rank.
+                    reference_page = max(pages) if strength < SECTION_HEADING_ANCHOR else 0
+                    ranked.append((strength, reference_page, len(pages) == 1, option))
+        ranked.sort(key=lambda row: row[:3], reverse=True)
+        anchor_options = [option for _, _, _, option in ranked]
+    elif not classification and not policy_options and named_facets.keys() & focused_gaps:
+        subjects = {named_facets[aspect] for aspect in named_facets.keys() & focused_gaps}
+        topical = [
+            option
+            for option in options
+            if option.evidence_id in narrative_ids
+            and any(subject in "".join(option.fragment.quote.split()) for subject in subjects)
+        ]
+        if topical:
+            anchor_options = topical
     anchor = next(
         (
             (option.fragment, loc.page_no)
             for option in anchor_options
-            for loc in option.fragment.locators
+            for loc in (
+                sorted(option.fragment.locators, key=lambda value: value.page_no or 0, reverse=True)
+                if use_policy_anchor
+                else option.fragment.locators
+            )
             if loc.page_no is not None and loc.bbox
         ),
         None,
@@ -227,26 +309,64 @@ async def retrieve_disclosure_supplement(
     seen = ["".join(option.fragment.quote_normalized.split()) for option in options]
     candidates: list[_SupplementCandidate] = []
     remaining = set(gaps.values())
-    groups = list(blocks.items())
+    scoped_lines = policy.section_lines(lines) if policy else frozenset()
+    groups = [(key, group, False) for key, group in blocks.items()]
     if focused_gaps:
         # A single sentence may be split across separate PDF text blocks.
         for first, second in pairwise(lines):
             if first.text_block is None or not _adjacent_lines(first, second):
                 continue
             quote = first.quote + " " + second.quote
-            if any(supports_candidate(aspect, quote) for aspect in focused_gaps):
-                groups.append(((first.page_no, first.text_block), [first, second]))
-    for (number, block_index), group in groups:
+            within_section = first in scoped_lines and second in scoped_lines
+            if any(
+                supports_candidate(aspect, quote, within_section=within_section)
+                for aspect in focused_gaps
+            ):
+                groups.append(((first.page_no, first.text_block), [first, second], False))
+    if scope is not None and DisclosureAspect.APPLICABILITY in remaining:
+        for clauses in condition_lists(regions, scope):
+            # Combine intact clauses on each page, and keep a clause that wraps
+            # across the page break together with its two distinct locators.
+            for (first_page, _), adjacent in groupby(
+                clauses, key=lambda clause: (clause[0].page_no, clause[-1].page_no)
+            ):
+                page_clauses = list(adjacent)
+                clause_quotes = (
+                    "".join(normalize_quote("\n".join(line.quote for line in clause)).split())
+                    for clause in page_clauses
+                )
+                if all(any(quote in prior for prior in seen) for quote in clause_quotes):
+                    continue
+                group = [line for clause in page_clauses for line in clause]
+                block_index = group[0].text_block
+                if block_index is not None:
+                    groups.append(((first_page, block_index), group, True))
+
+    for (number, block_index), group, condition_list in groups:
         quote = "\n".join(line.quote for line in group)
         if len(quote.encode()) > _MAX_BLOCK_BYTES:
             continue
-        matches = frozenset(aspect for aspect in remaining if supports_candidate(aspect, quote))
+        if (
+            scope is not None
+            and not scope.classification
+            and not condition_list
+            and not scope.mentions_subject("".join(quote.split()))
+        ):
+            continue
+        within_section = all(line in scoped_lines for line in group)
+        matches = frozenset(
+            aspect
+            for aspect in remaining
+            if supports_candidate(aspect, quote, within_section=within_section)
+        )
+        if condition_list:
+            matches |= {DisclosureAspect.APPLICABILITY}
         normalized = normalize_quote(quote)
         compact = "".join(normalized.split())
         if matches and not any(compact in prior for prior in seen):
             candidates.append(
                 _SupplementCandidate(
-                    number, block_index, quote, normalized, compact, group, matches
+                    number, block_index, quote, normalized, compact, group, matches, condition_list
                 )
             )
 
@@ -262,21 +382,24 @@ async def retrieve_disclosure_supplement(
         seen.append(candidate.compact)
         # Use cues to spend the two slots on different missing aspects when possible.
         remaining.difference_update(candidate.aspects)
-        group = candidate.lines
         number = candidate.page
-        bbox = [
-            min(line.bbox[0] for line in group),
-            min(line.bbox[1] for line in group),
-            max(line.bbox[2] for line in group),
-            max(line.bbox[3] for line in group),
-        ]
+        locators = []
+        for page_no, page_lines in groupby(candidate.lines, key=lambda line: line.page_no):
+            group = list(page_lines)
+            bbox = [
+                min(line.bbox[0] for line in group),
+                min(line.bbox[1] for line in group),
+                max(line.bbox[2] for line in group),
+                max(line.bbox[3] for line in group),
+            ]
+            locators.append(SourceLocatorModel(page_no=page_no, bbox=bbox))
         digest = quote_hash(candidate.normalized)
         original = fragment.model_copy(
             update={
                 "quote": candidate.quote,
                 "quote_normalized": candidate.normalized,
                 "quote_hash": digest,
-                "locators": [SourceLocatorModel(page_no=number, bbox=bbox)],
+                "locators": locators,
             }
         )
         evidence_id = uuid5(

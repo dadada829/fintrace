@@ -748,6 +748,38 @@ async def test_oversized_snapshot_is_never_published(product):
         assert row.answer_snapshot is None and row.evidence_snapshot is None
 
 
+async def test_oversized_unanswered_turn_retains_diagnostics(product, monkeypatch):
+    client, _, path, _, _, app = product
+    run_turn = conversations._run_turn
+
+    async def unanswered(*args, **kwargs):
+        answer = await run_turn(*args, **kwargs)
+        bundle = answer["evidence"]
+        bundle["items"] *= 15
+        bundle["answer_slots"] = []
+        bundle["sufficiency"] = "insufficient"
+        bundle["gaps"] = ["原格不足"]
+        answer["sufficiency"] = "insufficient"
+        answer["answer"] = "证据不足"
+        answer["citations"] = []
+        answer["sources"] = []
+        answer["segments"] = []
+        app.state.config.file.conversations.max_snapshot_bytes = 8192
+        assert len(dumps(answer, ensure_ascii=False).encode()) > 8192
+        return answer
+
+    monkeypatch.setattr(conversations, "_run_turn", unanswered)
+    response = await client.post(
+        f"{path}/turns", json=intent("Upload Test Inc. 2025年合并营业收入是多少")
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()["data"]
+    assert result["execution_status"] == "completed" and result["sufficiency"] == "insufficient"
+    bundle = result["answer"]["evidence"]
+    assert bundle["items"] == bundle["answer_slots"] == []
+    assert bundle["gaps"] == ["原格不足"]
+
+
 async def test_optional_answer_view_yields_to_snapshot_capacity(product, monkeypatch):
     client, _, path, _, _, app = product
     app.state.config.file.answer_presentation.v2_enabled = True

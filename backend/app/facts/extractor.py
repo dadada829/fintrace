@@ -872,10 +872,10 @@ def _annual_comparison_facts(
         or table.title not in {"合并资产负债表", "合并利润表", "合并损益表", "合并现金流量表"}
         or table.currency != "CNY"
         or table_authority(table) != "statement"
-        or len(periods) != 2
+        or len(set(periods.values())) != 2
     ):
         return []
-    prior, current = sorted(periods.values(), key=lambda period: period.period_end)
+    prior, current = sorted(set(periods.values()), key=lambda period: period.period_end)
     if current.period_end != date(prior.period_end.year + 1, 12, 31):
         return []
     for period in (prior, current):
@@ -904,12 +904,29 @@ def _annual_comparison_facts(
             pairs.setdefault((fact.metric_code, fact.source_cell[0]), []).append(fact)
 
     supported: list[FactCandidate] = []
-    for (metric, _), pair in pairs.items():
+    for (metric, row), pair in pairs.items():
         if len(pair) != 2 or {fact.period_end for fact in pair} != {
             prior.period_end,
             current.period_end,
         }:
             continue
+        if len(periods) > 2:
+            # A ruled amount may span several header fragments. Every extra
+            # physical column must be covered by the same year's amount cell.
+            covered: set[int] = set()
+            for fact in pair:
+                if fact.source_cell is None:
+                    continue
+                col = fact.source_cell[1]
+                _, width = table.spans.get(fact.source_cell, (1, 1))
+                covered.update(
+                    index
+                    for index in range(col, min(col + width, len(table.grid[row])))
+                    if periods.get(index) == periods.get(col)
+                    and (index == col or table.grid[row][index] is None)
+                )
+            if covered != periods.keys():
+                continue
         latest, earlier = pair
         if earlier.period_end == current.period_end:
             latest, earlier = earlier, latest

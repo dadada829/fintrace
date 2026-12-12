@@ -57,7 +57,12 @@ def disclosure_classification_target(query: str) -> str | None:
 
 _ASPECTS = {
     DisclosureAspect.RECOGNITION_TIMING: r"确认(?:时点|时间|时机)|何时确认|什么时候确认",
-    DisclosureAspect.MEASUREMENT_METHOD: r"计量(?:方法|方式|口径)|(?:如何|怎么)(?:初始)?计量",
+    DisclosureAspect.MEASUREMENT_METHOD: (
+        r"计量(?:方法|方式|口径)|(?:如何|怎么|怎样)(?:初始)?计量"
+        r"|(?:如何|怎么|怎样)(?:确定|估计)交易价格"
+        r"|交易价格(?:是|应)?(?:如何|怎么|怎样)(?:确定|估计)"
+        r"|(?:计入|纳入)交易价格[^。！？；，]{0,12}(?:什么|哪些|何种)(?:限制|约束|条件)"
+    ),
     DisclosureAspect.APPLICABILITY: r"适用(?:条件|范围|[\u3400-\u9fff]{2,12}的条件)|在什么条件下",
     DisclosureAspect.ITEMIZED_DETAIL: r"逐(?:项|笔|个|合同)|各项明细",
     DisclosureAspect.ATTRIBUTED_REASON: r"为什么|为何|(?:增长|下降|变动|变化)(?:的)?原因",

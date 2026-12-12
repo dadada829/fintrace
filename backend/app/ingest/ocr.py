@@ -20,6 +20,28 @@ class OcrPage:
     rejected_lines: int
 
 
+def is_scan_page(page: Any, native_text: str) -> bool:
+    """Detect an image page even when the native text layer contains a running margin."""
+    import pymupdf
+
+    if not native_text.strip():
+        return bool(page.get_image_info())
+    frame = page.rect
+    height = frame.height
+    native = [
+        pymupdf.Rect(block[:4]) * page.rotation_matrix
+        for block in page.get_text("blocks", flags=pymupdf.TEXTFLAGS_TEXT)
+        if block[6] == 0 and block[4].strip()
+    ]
+    if any(rect.y1 > height * 0.10 and rect.y0 < height * 0.90 for rect in native):
+        return False
+    return any(
+        (frame & (pymupdf.Rect(image["bbox"]) * page.rotation_matrix)).get_area()
+        >= frame.get_area() * 0.85
+        for image in page.get_image_info()
+    )
+
+
 @lru_cache(maxsize=1)
 def _engine() -> Any:
     try:
@@ -29,8 +51,10 @@ def _engine() -> Any:
     return factory(params={"EngineConfig.onnxruntime.intra_op_num_threads": 1})
 
 
-def recognize_page(page: Any, *, page_no: int, start_order: int) -> OcrPage:
-    """只对无文本且有图像的页面调用；限制栅格尺寸，bbox 回映到 PDF 点坐标。"""
+def recognize_page(
+    page: Any, *, page_no: int, start_order: int, minimum_confidence: float = 0.5
+) -> OcrPage:
+    """限制栅格尺寸，把识别框回映到查看器的原页点坐标。"""
     import pymupdf
 
     # max(..., 1.0) 防除零：退化页（宽或高为 0）会先被压成 1pt 再走后续流程，
@@ -57,7 +81,7 @@ def recognize_page(page: Any, *, page_no: int, start_order: int) -> OcrPage:
     y_scale = float(page.rect.height) / pixmap.height
     for box, text, score in zip(boxes, texts, scores, strict=True):
         text = normalize_text(str(text))
-        if float(score) < 0.5 or not text.strip():
+        if not float(score) >= minimum_confidence or not text.strip():
             rejected += 1
             continue
         xs = [float(point[0]) * x_scale for point in box]

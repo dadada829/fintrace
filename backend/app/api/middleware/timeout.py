@@ -27,6 +27,7 @@ HttpSection、写在 config.yaml、还进了动态覆盖白名单，但全仓没
 from __future__ import annotations
 
 import asyncio
+import re
 
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -68,12 +69,19 @@ class RequestTimeoutMiddleware:
         http_cfg = self._config.file.http
         timeout_s = http_cfg.request_timeout_s
         # P1 自带的持久事件流随 api_prefix 变化；普通 job/status/resume 仍有超时。
-        stream_prefix = self._config.file.app.api_prefix.rstrip("/") + "/ingest-events"
+        api_prefix = self._config.file.app.api_prefix.rstrip("/")
+        stream_prefix = api_prefix + "/ingest-events"
         path = str(scope.get("path", ""))
+        question_stream = (
+            self._config.file.runs.annual_question_enabled
+            and scope.get("method") == "GET"
+            and re.fullmatch(re.escape(api_prefix) + r"/question-runs/[^/]+/events", path)
+        )
         if (
             timeout_s <= 0
             or path == stream_prefix
             or path.startswith(stream_prefix + "/")
+            or question_stream
             or matches_path_prefix(path, http_cfg.request_timeout_skip_paths)
         ):
             await self.app(scope, receive, send)

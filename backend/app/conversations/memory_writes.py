@@ -154,7 +154,7 @@ class ConversationMemoryWrites:
         epoch = await db.scalar(_PUBLICATION_EPOCH, params)
         if epoch is None:
             raise RunStateConflictError("轮次记忆代次已失效")
-        dependencies = _SOURCES.validate_python(turn.frozen_scope["sources"])
+        dependencies = _SOURCES.validate_python(turn.source_dependencies or [])
         record = record_focus(
             context, epoch=epoch, seq=turn.seq, dependencies=frozenset(dependencies)
         )

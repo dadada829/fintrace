@@ -43,6 +43,13 @@ from app.ingest.normalize import (
     normalize_text,
     parse_number,
 )
+from app.ingest.ocr import is_scan_page, recognize_page
+from app.ingest.pdf_context import (
+    CurrencyNote,
+    paired_pdf_currencies,
+    pdf_currency_notes,
+    pdf_unit_glossary,
+)
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.ingest")
@@ -106,7 +113,7 @@ def _table_from_pymupdf(
                     row_span, col_span = spans[(row_idx, anchor_col)]
                     spans[(row_idx, anchor_col)] = (row_span, col_span + 1)
             else:
-                raw_cell = str(raw_row[col_idx] or "")
+                raw_cell = str(raw_row[col_idx] or "").replace("\x00", "\ufffd")
                 text = normalize_text(raw_cell)
                 row.append(text)
                 if raw_cell != text:
@@ -172,6 +179,8 @@ def extract_pages(
     pymupdf = _import_pymupdf()
     result = ParseResult(source_kind=SourceKind.NATIVE_PDF, extractor=Extractor.PDF_LINES)
     report_currencies: set[str] = set()
+    glossary_cny: set[bool] = set()
+    currency_notes: list[CurrencyNote] = []
     report_periods: dict[str, dict[str, str | int]] = {}
     accounting_years: dict[tuple[int, ...], dict[str, str | int]] = {}
     current_authority = "unknown"
@@ -191,7 +200,10 @@ def extract_pages(
             # from the front matter. Only plain text is read on skipped pages.
             raw_text = page.get_text()
             report_currencies.update(detect_report_currencies(raw_text))
+            currency_notes.extend(pdf_currency_notes(page, raw_text))
             if page_index < 10:
+                if "万元" in raw_text and "指" in raw_text:
+                    glossary_cny.update(cny for _, _, cny in pdf_unit_glossary(page))
                 for match in CN_ANNUAL_REPORT_PERIOD.finditer(raw_text):
                     year = match["year"]
                     report_periods[year] = {
@@ -215,9 +227,12 @@ def extract_pages(
                         current_authority = authority
                 continue
             page_no = page_index + 1
-            if not raw_text.strip() and page.get_images() and ocr_enabled:
-                from app.ingest.ocr import recognize_page
-
+            if "\x00" in raw_text:
+                result.warnings.append(
+                    f"PDF 第 {page_no} 页含 {raw_text.count(chr(0))} 个空字符，已用 U+FFFD 标记"
+                )
+                raw_text = raw_text.replace("\x00", "\ufffd")
+            if ocr_enabled and is_scan_page(page, raw_text):
                 recognized = recognize_page(page, page_no=page_no, start_order=len(result.blocks))
                 if recognized.blocks:
                     result.pages.append(
@@ -262,6 +277,7 @@ def extract_pages(
                 bind_cash_flow_header_stub,
                 bind_detached_balance_heading,
                 bind_detached_cash_flow_heading,
+                bind_detached_income_header,
                 detached_balance_heading,
                 detached_cash_flow_heading,
                 text_lines,
@@ -291,6 +307,26 @@ def extract_pages(
                         table_bboxes.append(restored.table_bbox)
             if previous_balance_heading is not None:
                 bind_detached_balance_heading(tables, previous_balance_heading, page_data.height)
+            if (
+                page_index
+                and "营业" in raw_text
+                and "收入" in raw_text
+                and any(
+                    t.extractor is Extractor.PDF_LINES
+                    and not t.title
+                    and t.grid
+                    and "营业" in "".join(v or "" for v in t.grid[0])
+                    for t in tables
+                )
+            ):
+                previous = doc[page_index - 1]
+                bind_detached_income_header(
+                    tables,
+                    text_lines(previous.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)),
+                    float(previous.rect.height),
+                    text_lines(page_dict),
+                    page_data.height,
+                )
             if previous_cash_flow_heading is not None or "现金流量表" in raw_text:
                 lines = text_lines(page_dict)
                 if previous_cash_flow_heading is not None:
@@ -331,7 +367,13 @@ def extract_pages(
         for table in result.tables:
             table.quality.extraction_parameters.update(annual_context)
 
-    if len(report_currencies) == 1:
+    report_currencies.update(paired_pdf_currencies(currency_notes))
+    if glossary_cny == {True}:
+        report_currencies.add("CNY")
+    conflicting_currency = (
+        len(report_currencies) > 1 or "unknown" in report_currencies or False in glossary_cny
+    )
+    if report_currencies and not conflicting_currency:
         report_currency = next(iter(report_currencies))
         for table in result.tables:
             explicit = {
@@ -355,7 +397,7 @@ def extract_pages(
         result.warnings.append(
             f"PDF 报告级币种声明明确为 {report_currency}；已用于无明确表内币种的表"
         )
-    elif len(report_currencies) > 1:
+    elif conflicting_currency:
         result.warnings.append("PDF 报告级币种声明冲突；未为缺币种表补充报告币种")
 
     if not result.tables:
@@ -517,7 +559,7 @@ def _annual_statement_word_grid(
             columns[col].append(word)
         else:
             raw = [" ".join(w[4] for w in column) for column in columns]
-            row = [normalize_text(value) for value in raw]
+            row: list[str | None] = [normalize_text(value) for value in raw]
             values = [parse_number(value) for value in row[1:] if value]
             if (
                 not row[0]
@@ -581,9 +623,9 @@ def _clipped_label_view(
         return None
     left = original.table_bbox.x0
     proofs: list[dict[str, Any]] = []
-    for row_index, row in enumerate(original.grid):
+    for row_index, original_row in enumerate(original.grid):
         box = original.cell_bboxes.get((row_index, 0))
-        fragment = normalize_text(row[0] or "") if row else ""
+        fragment = normalize_text(original_row[0] or "") if original_row else ""
         if box is None or box.x0 != left or not fragment or parse_number(fragment) is not None:
             continue
         matching = [

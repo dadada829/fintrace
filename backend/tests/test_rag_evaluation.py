@@ -82,10 +82,11 @@ from app.rag.models import (
     RouteChannel,
     StructuredOutcome,
 )
+from app.rag.original_pdf import OriginalPdfRegion
 from app.rag.query_analysis import ExplicitConstraints, analyze
 from app.rag.rerank_stage import RERANK_TOP_N, RankingChain, build_ranking_chain
 from app.rag.rrf import RankedCandidate, RrfResult, fuse_channels
-from app.rag.statement_recheck import recheck_statement_rows
+from app.rag.statement_recheck import _clipped_copy_of_fact, recheck_statement_rows
 from app.rag.vector import SHORTFALL_ANN_SCAN, SHORTFALL_CORPUS_EXHAUSTED
 
 
@@ -2121,7 +2122,7 @@ async def test_direct_fact_checks_authorized_statement_rows(
         loaded_original = True
         return b"%PDF-fixture" if source == "pdf" else None
 
-    async def attach(snapshot, loader, doc_ids):
+    async def attach(snapshot, loader, doc_ids, *, pdf_pages=None):
         assert not session_open and doc_ids == frozenset({DOC})
         if await loader(DOC, HASH) is None:
             snapshot.context_warnings = ("original_pdf_context_source_missing",)
@@ -2165,6 +2166,42 @@ async def test_direct_fact_checks_authorized_statement_rows(
     assert bool(result.answer_slots) is (expected is Sufficiency.SUFFICIENT)
     if expected is Sufficiency.CONFLICTING:
         assert len(result.items) == 2 and "structured_conflict" in result.reason_codes
+
+
+@pytest.mark.parametrize(
+    "variant",
+    ["clipped", "separate_amount", "not_same_fact_cell", "other_version", "missing_original"],
+)
+def test_statement_recheck_requires_proof_of_same_physical_amount(variant):
+    row = _table_row_hydrated(value=Decimal("161"))
+    locator = replace(row.numeric_cells[0].locator, page_no=3, bbox=[31, 10, 50, 22])
+    row = replace(row, numeric_cells=(replace(row.numeric_cells[0], locator=locator),))
+    if variant == "other_version":
+        row = replace(row, fragment=replace(row.fragment, source_version=2))
+    dependency = replace(
+        _hydrated_fact(metric_code="total_revenue"),
+        fragment=_fragment(
+            quote="416,161",
+            quote_normalized="416,161",
+            locators=(
+                SourceLocator(
+                    page_no=3,
+                    bbox=[1, 40, 50, 53] if variant == "not_same_fact_cell" else [1, 9, 50, 24],
+                ),
+            ),
+        ),
+    )
+    word = (
+        OriginalPdfRegion(3, (31, 10, 50, 22), "161", "word")
+        if variant == "separate_amount"
+        else OriginalPdfRegion(3, (12, 10, 50, 22), "416,161", "word")
+    )
+    snapshot = SimpleNamespace(
+        original_pages={} if variant == "missing_original" else {(DOC, 3): (word,)}
+    )
+    answer, _ = qualify_table_item(row, _parsed(metric_code="total_revenue"), verify_statement=True)
+    assert answer.value == Decimal("161")
+    assert _clipped_copy_of_fact(row, answer, dependency, snapshot) is (variant == "clipped")
 
 
 def _register_rerank_calibration(monkeypatch) -> None:

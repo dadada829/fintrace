@@ -34,6 +34,8 @@ from app.conversations.turns import _evidence
 from app.errors import ValidationError
 from app.facts.metric_dict import ANNUAL_COMPARISON_CODES
 from app.facts.models import PeriodPrecision, PeriodType, Scope
+from app.ingest.models import BBox, BlockData, BlockKind, SourceKind
+from app.ingest.ocr import OcrPage
 from app.rag.calibration import COMPOSITE_COVERAGE_POLICY, COVERAGE_POLICY
 from app.rag.evaluation import CalibrationRegistry, ScoreCalibration
 from app.rag.hydration import normalize_quote, quote_hash
@@ -66,8 +68,8 @@ _DISCLOSURE = "公司如何确认收入？"
         ("委员会核 准后确认。", "委员会核准后确认。", True),
         ("第 14 号 -- 收入", "第14号——收入", True),
         (
-            '相关资产 (简称“合同成本” )采用相同基础。',
-            '相关资产 (简称“合同成本”)采用相同基础。',
+            "相关资产 (简称“合同成本” )采用相同基础。",
+            "相关资产 (简称“合同成本”)采用相同基础。",
             True,
         ),
         ('产品标签("ABC" DEF)', '产品标签("ABC"DEF)', False),
@@ -128,6 +130,75 @@ def test_native_amount_uses_cell_word_centers_when_a_neighbour_touches_its_box()
     assert not check_pdf_citations(data, digest, [citation("8,901.23", area)])
     both = [area[0], prior[1] - 1, area[2], area[3]]
     assert not check_pdf_citations(data, digest, [citation("1,234.58", both)])
+
+
+def test_native_financial_context_keeps_words_at_their_original_row():
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        page.insert_text((60, 40), "2024 annual")
+        page.insert_text((60, 53), "2025 annual")
+        prior, _, target, last = page.get_text("words")
+        area = [target[0] - 2, prior[3] - 0.1, last[2] + 2, target[3] + 1]
+        assert page.get_textbox(pymupdf.Rect(area)).splitlines() == ["2024 annual", "2025 annual"]
+        data = pdf.tobytes()
+    digest = sha256(data).hexdigest()
+
+    def citation(quote, bbox):
+        return {
+            "quote": quote,
+            "quote_normalized": quote,
+            "quote_hash": quote_hash(quote),
+            "locators": [{"page_no": 1, "bbox": bbox}],
+        }
+
+    context = {"metric_code": "total_revenue", "period_end": "2025-12-31"}
+    assert check_pdf_citations(data, digest, [citation("2025 annual", area) | context])
+    assert not check_pdf_citations(data, digest, [citation("2025 annual", area)])
+    assert not check_pdf_citations(data, digest, [citation("2024 annual", area) | context])
+    both = [area[0], prior[1] - 1, area[2], area[3]]
+    assert not check_pdf_citations(data, digest, [citation("2025 annual", both) | context])
+
+
+def test_scanned_disclosure_is_recovered_only_at_the_claimed_box(monkeypatch):
+    quote = "公司在履行履约义务时确认收入。"
+    position = (60, 220, 210, 236)
+    with pymupdf.open() as pdf:
+        page = pdf.new_page()
+        pixmap = pymupdf.Pixmap(pymupdf.csGRAY, pymupdf.IRect(0, 0, 2, 2), 0)
+        pixmap.clear_with(200)
+        page.insert_image(page.rect, pixmap=pixmap)
+        data = pdf.tobytes()
+
+    def fake_ocr(page, *, page_no, start_order, minimum_confidence):
+        assert minimum_confidence > 0.5
+        block = BlockData(
+            BlockKind.PARA,
+            start_order,
+            text=quote,
+            bbox=BBox(*position),
+            page_no=page_no,
+        )
+        return OcrPage([block], 0)
+
+    monkeypatch.setattr("app.ingest.ocr.recognize_page", fake_ocr)
+    digest = sha256(data).hexdigest()
+    locator = {"page_no": 1, "bbox": position}
+    citation = {
+        "quote": quote,
+        "quote_normalized": quote,
+        "quote_hash": quote_hash(quote),
+        "locators": [locator],
+    }
+    assert check_pdf_citations(data, digest, [citation], allow_ocr=True)
+    assert not check_pdf_citations(data, digest, [citation])
+    assert not check_pdf_citations(data, "0" * 64, [citation], allow_ocr=True)
+    for different in (locator | {"bbox": (60, 241, 210, 257)}, locator | {"col_idx": 1}):
+        assert not check_pdf_citations(
+            data,
+            digest,
+            [citation | {"locators": [different]}],
+            allow_ocr=True,
+        )
 
 
 def _numeric_case(*, formula=None):
@@ -201,9 +272,7 @@ def test_conversation_publishes_same_report_annual_comparison(defect):
     prior.source_fragments = [prior_source]
     calc.source_fragments = [*current.source_fragments, prior_source]
     sources = frozenset(
-        SourceIdentity.model_validate(
-            fragment.model_dump(include=set(SourceIdentity.model_fields))
-        )
+        SourceIdentity.model_validate(fragment.model_dump(include=set(SourceIdentity.model_fields)))
         for fragment in calc.source_fragments
     )
     period = PeriodWindow(
@@ -257,7 +326,13 @@ def _case_request(
     text.ranking.config_ref = {"coverage_policy": COMPOSITE_COVERAGE_POLICY}
     doc_id = UUID(anchor.doc_id)
     rows = {
-        (UUID(fragment.doc_id), fragment.document_hash, fragment.source_version, "报告.pdf")
+        (
+            UUID(fragment.doc_id),
+            fragment.document_hash,
+            fragment.source_version,
+            "报告.pdf",
+            SourceKind.NATIVE_PDF,
+        )
         for item in numeric.items
         for fragment in item.source_fragments
     }
@@ -487,6 +562,24 @@ def test_joint_question_keeps_full_disclosure_and_parts(separator):
     )
     assert split_joint_question(question + "另外给出另外两家公司的收入") is None
     assert split_joint_question(question.replace("同一份年报", "另一份年报")) is None
+
+
+@pytest.mark.parametrize(
+    ("pricing_clause", "expected"),
+    [
+        ("合同包含重大融资成分时，如何确定交易价格", True),
+        ("可变对价计入交易价格时受什么限制", True),
+        ("交易价格应怎样估计", True),
+        ("纳入交易价格需要满足哪些约束", True),
+        ("按年报披露的交易价格核对收入确认时点", False),
+    ],
+)
+def test_joint_question_recognizes_transaction_price_measurement(pricing_clause, expected):
+    question = f"2025年合并营业收入是多少？同一份年报中，收入何时确认，{pricing_clause}？"
+    result = split_joint_question(question)
+    assert result is not None
+    assert DisclosureAspect.RECOGNITION_TIMING in result.disclosure.aspects
+    assert (DisclosureAspect.MEASUREMENT_METHOD in result.disclosure.aspects) is expected
 
 
 async def test_profile_answers_split_question_before_retrieval(monkeypatch):
