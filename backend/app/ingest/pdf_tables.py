@@ -49,7 +49,9 @@ from app.ingest.pdf_context import (
     paired_pdf_currencies,
     pdf_currency_notes,
     pdf_unit_glossary,
+    wrapped_pdf_presentations,
 )
+from app.ingest.pdf_income_currency import IncomeCurrency
 from app.observability.logging import get_logger
 
 _logger = get_logger("fintrace.ingest")
@@ -181,6 +183,7 @@ def extract_pages(
     report_currencies: set[str] = set()
     glossary_cny: set[bool] = set()
     currency_notes: list[CurrencyNote] = []
+    income = IncomeCurrency()
     report_periods: dict[str, dict[str, str | int]] = {}
     accounting_years: dict[tuple[int, ...], dict[str, str | int]] = {}
     current_authority = "unknown"
@@ -200,6 +203,8 @@ def extract_pages(
             # from the front matter. Only plain text is read on skipped pages.
             raw_text = page.get_text()
             report_currencies.update(detect_report_currencies(raw_text))
+            report_currencies.update(c for c, _, _ in wrapped_pdf_presentations(page, raw_text))
+            income.observe(page, raw_text)
             currency_notes.extend(pdf_currency_notes(page, raw_text))
             if page_index < 10:
                 if "万元" in raw_text and "指" in raw_text:
@@ -275,11 +280,12 @@ def extract_pages(
                 annotate_pdf_authority,
                 annotate_pdf_context,
                 bind_cash_flow_header_stub,
+                bind_detached_annual_header,
                 bind_detached_balance_heading,
                 bind_detached_cash_flow_heading,
-                bind_detached_income_header,
                 detached_balance_heading,
                 detached_cash_flow_heading,
+                needs_previous_annual_header,
                 text_lines,
             )
             from app.ingest.pdf_numbers import (
@@ -307,20 +313,9 @@ def extract_pages(
                         table_bboxes.append(restored.table_bbox)
             if previous_balance_heading is not None:
                 bind_detached_balance_heading(tables, previous_balance_heading, page_data.height)
-            if (
-                page_index
-                and "营业" in raw_text
-                and "收入" in raw_text
-                and any(
-                    t.extractor is Extractor.PDF_LINES
-                    and not t.title
-                    and t.grid
-                    and "营业" in "".join(v or "" for v in t.grid[0])
-                    for t in tables
-                )
-            ):
+            if page_index and any(needs_previous_annual_header(t) for t in tables):
                 previous = doc[page_index - 1]
-                bind_detached_income_header(
+                bind_detached_annual_header(
                     tables,
                     text_lines(previous.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)),
                     float(previous.rect.height),
@@ -399,6 +394,32 @@ def extract_pages(
         )
     elif conflicting_currency:
         result.warnings.append("PDF 报告级币种声明冲突；未为缺币种表补充报告币种")
+    elif (proof := income.resolve(currency_notes)) is not None:
+        for table in result.tables:
+            if (
+                (
+                    (table.page_no == proof.page and table.title == "合并利润表")
+                    or (
+                        proof.cash_sources
+                        and table.title == "合并现金流量表"
+                        and (table.preceding_statement_page or table.page_no)
+                        == proof.cash_sources[0].page
+                    )
+                )
+                and table.unit == "元"
+                and table.scale == 1
+                and table.currency is None
+                and [table.period_labels[k] for k in sorted(table.period_labels)]
+                == [f"{proof.year}年度", f"{proof.year - 1}年度"]
+                and not table.context_error
+                and not any(
+                    detect_explicit_currency(cell) for row in table.grid for cell in row if cell
+                )
+            ):
+                table.currency = "CNY"
+                result.warnings.append(
+                    f"{table.title}人民币币种由记账本位币和原件交叉核对，仅用于该表"
+                )
 
     if not result.tables:
         result.warnings.append("PDF 中未抽取到任何表格（可能是扫描件或无表格文档）")

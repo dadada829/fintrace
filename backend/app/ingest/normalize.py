@@ -115,7 +115,9 @@ _UNIT_DECLARATION_LOOKBACK = 24
 _CN_STATEMENT_SECTION_UNIT = re.compile(
     r"财务附注中报表的单位为[:：]\s*(?P<unit>亿元|万元|千元|元)[。]?"
 )
-CN_INDEXED_NOTE_REFERENCE = re.compile(r"附注[一二三四五六七八九十百]+、[0-9]+")
+CN_INDEXED_NOTE_REFERENCE = re.compile(
+    r"(?:附注[一二三四五六七八九十百]+、[0-9]+|注释[1-9][0-9]{0,2})"
+)
 CN_ANNUAL_REPORT_PERIOD = re.compile(
     r"报告期(?:内)?(?:[、,，](?:本报告期|本期|本年))*\s*指\s*"
     r"(?P<year>(?:19|20)\d{2})\s*年\s*0?1\s*月\s*0?1\s*日\s*(?:至|到|-{1,2}|[—–]{1,2})\s*"

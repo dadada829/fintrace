@@ -34,6 +34,9 @@ _CN_NUMBERED_NOTE_SUBITEM = re.compile(
 )
 _CN_NOTE_NUMBER = re.compile(r"\d{1,3}[、.]")
 _CN_DOTTED_NOTE = re.compile(r"[一二三四五六七八九十百]+[.．]\d{1,3}")
+_CN_NESTED_NOTE = re.compile(
+    r"[一二三四五六七八九十百]+(?:（[一二三四五六七八九十百]+）|\([一二三四五六七八九十百]+\))"
+)
 _PER_SHARE_UNIT = re.compile(r"[（(]\s*(?:人民币)?元\s*/\s*(?:股|每股)\s*[）)]$")
 _ALLOWANCE_AMOUNT = r"\$(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
 _RECEIVABLE_NET_ALLOWANCES = re.compile(
@@ -200,6 +203,7 @@ def pdf_row_error(
                 for pattern in (
                     _CN_NOTE_NUMBER,
                     _CN_DOTTED_NOTE,
+                    _CN_NESTED_NOTE,
                     _CN_NOTE_PARENTHESIZED,
                     _CN_NUMBERED_NOTE_SUBITEM,
                     CN_INDEXED_NOTE_REFERENCE,

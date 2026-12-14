@@ -316,9 +316,11 @@ def test_strict_lines_recovers_original_income_cells_and_coordinates():
     assert len(current) == 1
     assert str(current[0].value) == "147159277.43"
     assert (str(current[0].period_start), current[0].currency) == ("2024-01-01", "CNY")
-    # The fragmented lines view remains a visible failure, rather than having
-    # its threshold lowered to admit the damaged grid.
-    assert any("numeric_ratio_below_0.15" in warning for warning in result.warnings)
+    # The wider grid now survives the density check. Its fragmented words
+    # must still be flagged independently of the clean strict-lines view.
+    fragmented = [t for t in result.tables if t.title == table.title and t.n_cols > table.n_cols]
+    assert len(fragmented) == 1
+    assert "source_word_fragment" in fragmented[0].quality.rejection_reasons
 
 
 @pytest.mark.parametrize("case", ["missing", "different_year", "interim", "unqualified_title"])
@@ -330,18 +332,22 @@ def test_bare_year_needs_the_matching_full_report_period_and_primary_statement(c
     raw = (
         Path(__file__).parent / "fixtures/acquisition/832885-income-pages5-70-71.pdf"
     ).read_bytes()
-    table = parse_pdf(raw).tables[0]
-    if case == "missing":
-        table.quality.extraction_parameters.clear()
-    elif case == "different_year":
-        table.quality.extraction_parameters.update(
-            report_period_start="2025-01-01", report_period_end="2025-12-31"
-        )
-    elif case == "interim":
-        table.grid[0][0] = "项目 第一季度"
-    else:
-        table.title = "利润分析"
-    assert detect_period_columns(table)[2].period_start is None
+    tables = [t for t in parse_pdf(raw).tables if t.title == "合并利润表"]
+    assert {tuple(sorted(t.period_labels)) for t in tables} == {(2, 3), (6, 9)}
+    for table in tables:
+        current = next(col for col, label in table.period_labels.items() if label == "2024年")
+        assert str(detect_period_columns(table)[current].period_start) == "2024-01-01"
+        if case == "missing":
+            table.quality.extraction_parameters.clear()
+        elif case == "different_year":
+            table.quality.extraction_parameters.update(
+                report_period_start="2025-01-01", report_period_end="2025-12-31"
+            )
+        elif case == "interim":
+            table.grid[0][table.grid[0].index("项目")] = "项目 第一季度"
+        else:
+            table.title = "利润分析"
+        assert detect_period_columns(table)[current].period_start is None
 
 
 def test_strict_lines_is_supplementary_and_keeps_quality_gate():

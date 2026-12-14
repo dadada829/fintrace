@@ -220,13 +220,19 @@ def compute_quality(table: TableData, *, anchor_hits: tuple[str, ...] = ()) -> E
         and len(table.period_labels) >= 2
         and not table.context_error
     )
-    for row in table.grid:
+    for row_idx, row in enumerate(table.grid):
         # A native statement can contain inserted spacer rows between every
         # printed line. Keep their locators without treating them as data cells.
         if native_statement_layout and all(cell is None or is_blank(cell) for cell in row):
             continue
+        # 续页投影到较宽的表头时，未映射的位置是合并器填充的空串，
+        # 不是 PDF 中的空单元格。保留网格、原格坐标和真实空格的权重。
+        origin = table.row_origins[row_idx] if row_idx < len(table.row_origins) else {}
+        columns = origin.get("columns")
         for col, cell in enumerate(row):
             if col not in content_columns or cell is None:
+                continue
+            if cell == "" and isinstance(columns, dict) and columns and str(col) not in columns:
                 continue
             total += 1
             if not is_blank(cell) and parse_number(cell) is not None:

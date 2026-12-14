@@ -32,6 +32,8 @@ from app.ingest.pdf_context import (
     pdf_currency_notes,
     pdf_glossary_defines_cny,
 )
+from app.ingest.pdf_income_currency import AUDIT_SCOPE, fx_conversion_reconciles
+from app.ingest.pdf_income_currency import MONEY as _MONEY
 from app.ingest.pdf_labels import is_split_equity_total_start, split_equity_total_label
 from app.ingest.statements import chinese_scoped_statement_title, chinese_statement_continuation
 from app.rag.original_pdf import (
@@ -184,26 +186,14 @@ _FX_CLOSING_RATE = re.compile(
 _FX_STATEMENTS = re.compile(r"(?:\(\d+\)|\d+[.、])外币(?:财务)?报表(?:的)?折算(?:方法)?")
 _FX_NOTE = re.compile(rf"{_NOTES_NUMBERING}外币货币性项目")
 _FX_TABLE = ("项目", "期末外币余额", "折算汇率", "期末折算人民币余额")
-_FX_RATE = re.compile(r"[0-9]+\.[0-9]{3,8}")
 _FUNCTIONAL_CURRENCY_HEADING = re.compile(rf"{_NOTES_NUMBERING}记账本位币")
 _EXPLICIT_PRESENTATION_CURRENCY = re.compile(
     r"(?:本)?(?:公司|集团)以(?P<functional>[\u3400-\u9fff]{1,8})为记账本位币[,，]"
     r"编制(?:合并)?财务报表采用的货币为(?P<reported>[\u3400-\u9fff]{1,8})[。.]"
 )
-_AUDIT_SCOPE = re.compile(
-    r"我们审计了(?P<issuer>[\u3400-\u9fff]{3,40}有限公司)"
-    r"(?:\(以下简称(?P<quote>\"?)(?P<alias>[\u3400-\u9fff]{2,20})(?P=quote)\))?(?:的)?"
-    r"财务报表[,，]包括(?P<year>(?:19|20)\d{2})年12月31日的合并及(?:母)?公司资产负债表[,，]"
-    r"(?P=year)年度的(?:合并及母公司利润表、合并及母公司现金流量表、"
-    r"合并及母公司(?:所有者|股东)权益变动表|合并及公司利润表、股东权益变动表和现金流量表)"
-    r"[,，]?以及相关财务报表附注[。.]"
-)
 _AUDIT_REVENUE = re.compile(
     r"(?P<year>(?:19|20)\d{2})年度[,，](?P<issuer>[\u3400-\u9fff]{2,40})的主营业务收入为"
     r"(?P<currency>人民币|美元|港元|港币|欧元)(?P<amount>[0-9,]+\.\d{2})元[。.]"
-)
-_MONEY = re.compile(
-    r"[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\)"
 )
 _SPLIT_PROFIT_TOTAL = re.compile(rf"(?:{_NOTES_NUMBERING})?利润总额\(亏损总额以[“\"][－-][”\"]")
 _MAX_PDF_PAGES = 600
@@ -2170,7 +2160,7 @@ def _report_fx_currency_witnesses(
                 if not isinstance(grid, Grid) or grid.rows[0].texts != _FX_TABLE:
                     continue
                 for row in grid.rows[1:]:
-                    if row.texts[0] and _fx_conversion_reconciles(*row.texts[1:]):
+                    if row.texts[0] and fx_conversion_reconciles(*row.texts[1:]):
                         header = _row_region(page, grid.rows[0], "currency")
                         proof = _row_region(page, row, "currency")
                         if header is not None and proof is not None:
@@ -2220,25 +2210,6 @@ def _report_fx_currency_witnesses(
     )
 
 
-def _fx_conversion_reconciles(amount_text: str, rate_text: str, converted_text: str) -> bool:
-    if (
-        not _MONEY.fullmatch(amount_text)
-        or not _MONEY.fullmatch(converted_text)
-        or not amount_text[:-2].endswith(".")
-        or not converted_text[:-2].endswith(".")
-        or not _FX_RATE.fullmatch(rate_text)
-    ):
-        return False
-    amount, rate, converted = (parse_number(t) for t in (amount_text, rate_text, converted_text))
-    if amount is None or rate is None or converted is None or min(amount, rate, converted) <= 0:
-        return False
-    # Each printed amount can differ from its unrounded value by half a cent.
-    half_cent = Decimal("0.005")
-    return (amount - half_cent) * rate <= converted + half_cent and (
-        (amount + half_cent) * rate >= converted - half_cent
-    )
-
-
 def _row_region(page: pymupdf.Page, row: GridRow, kind: str) -> OriginalPdfRegion | None:
     boxes = [pymupdf.Rect(box) for box in row.boxes if box is not None]
     if len(boxes) != len(row.boxes):
@@ -2257,7 +2228,7 @@ def _audit_scopes(
         ):
             for size in range(1, 5):
                 parts = lines[i : i + size]
-                match = _AUDIT_SCOPE.fullmatch("".join(_compact(r.quote) for r in parts))
+                match = AUDIT_SCOPE.fullmatch("".join(_compact(r.quote) for r in parts))
                 if match is not None:
                     scopes.append((match, parts))
                     break

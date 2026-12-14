@@ -23,7 +23,9 @@ from app.ingest.pdf_context import (
     paired_pdf_currencies,
     pdf_currency_notes,
     pdf_unit_glossary,
+    wrapped_pdf_presentations,
 )
+from app.ingest.pdf_income_currency import IncomeCurrency, Witness
 from app.rag.original_source import require_source_digest
 
 _DOLLAR = r"(?:U\.?S\.?\s+dollars?|United States dollars?|USD)"
@@ -69,6 +71,8 @@ class ASharePresentation:
     calendar: OriginalPdfRegion | None
     glossary_currency: OriginalPdfRegion | None = None
     currency_support: tuple[OriginalPdfRegion, ...] = ()
+    income_currency: tuple[OriginalPdfRegion, ...] = ()
+    cash_currency: tuple[OriginalPdfRegion, ...] = ()
 
 
 def read_pdf_boxes(
@@ -286,6 +290,7 @@ def read_a_share_presentation(
     proof = None
     glossary = None
     currency_notes: list[CurrencyNote] = []
+    income = IncomeCurrency()
     currency_support: tuple[OriginalPdfRegion, ...] = ()
     scales: dict[int, OriginalPdfRegion] = {}
     periods: dict[str, OriginalPdfRegion] = {}
@@ -293,7 +298,17 @@ def read_a_share_presentation(
     for page, blocks in pages:
         page_no = page.number + 1
         text = "\n".join(block[4] for block in blocks if block[6] == 0)
+        income.observe(page, text)
         currency_notes.extend(pdf_currency_notes(page, text))
+        for currency, first, second in wrapped_pdf_presentations(page, text):
+            if currency != "CNY":
+                return None
+            if proof is None:
+                proof, support = (
+                    OriginalPdfRegion(page_no, (box.x0, box.y0, box.x1, box.y1), quote, "currency")
+                    for quote, box in (first, second)
+                )
+                currency_support = (support,)
         if page_no <= 10 and "万元" in text and "指" in text:
             for box, quote, cny in pdf_unit_glossary(page):
                 if not cny:
@@ -338,7 +353,17 @@ def read_a_share_presentation(
             for note in paired["CNY"]
         )
         proof, currency_support = declaration, (functional,)
+    income_proof = income.resolve(currency_notes) if proof is None and glossary is None else None
+
+    def regions(sources: tuple[Witness, ...]) -> tuple[OriginalPdfRegion, ...]:
+        return tuple(
+            OriginalPdfRegion(w.page, (w.box.x0, w.box.y0, w.box.x1, w.box.y1), w.text, "currency")
+            for w in sources
+        )
+
     return ASharePresentation(
+        income_currency=regions(income_proof.sources) if income_proof else (),
+        cash_currency=regions(income_proof.cash_sources) if income_proof else (),
         currency=proof,
         scale=next(iter(scales.items())) if len(scales) == 1 else None,
         report_period=next(iter(periods.items())) if len(periods) == 1 else None,

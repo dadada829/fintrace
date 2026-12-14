@@ -7,14 +7,17 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
+from itertools import pairwise
 from statistics import median
 from typing import Any
 
 from app.ingest.html_authority import section_authority
 from app.ingest.models import BBox, Extractor, StatementKind, TableData
 from app.ingest.normalize import (
+    CN_INDEXED_NOTE_REFERENCE,
     chinese_amount_declaration,
     detect_explicit_currency,
+    detect_report_currencies,
     detect_unit_scale,
     normalize_text,
     parse_number,
@@ -45,6 +48,11 @@ _STATEMENT_YEAR_END = re.compile(rf"({_YEAR_TOKEN.pattern})年(\d{{1,2}})月(\d{
 _CALENDAR_END_PAIR = re.compile(rf"({_CALENDAR_END})({_CALENDAR_END})")
 _CN_COLUMN_DATE = re.compile(rf"{_YEAR_TOKEN.pattern}年(?:\d{{1,2}}月\d{{1,2}}日|度)")
 _CASH_FLOW_TITLES = {"合并现金流量表", "母公司现金流量表"}
+_CASH_FLOW_OPENING = re.compile(r"(?:一[、.])?经营活动(?:产生的)?现金流量[:：]?")
+_PAGE_FOOTER = re.compile(r"(?:\d+(?:/\d+)?|第\d+页共\d+页)")
+_GLOSSARY_HEADER = "释义释义项指释义内容"
+_SECTION_HEADING = re.compile(r"第[一二三四五六七八九十\d]+节")
+_GLOSSARY_TITLE = re.compile(rf"(?:{_SECTION_HEADING.pattern})?释义")
 _CALENDAR_YEAR_CAPTION = re.compile(rf"({_YEAR_TOKEN.pattern})年1[-—–至]12月")
 _ANNUAL_HEADING = re.compile(
     r"(?:for\s+the\s+)?(?:fiscal\s+)?years?\s+ended\s+[a-z]+\.?\s+\d{1,2},?",
@@ -73,7 +81,7 @@ _NOTE_NUMBER = r"(?:(?:\([0-9一二三四五六七八九十]+\)|[0-9一二三四
 _FUNCTIONAL_HEADING = re.compile(rf"{_NOTE_NUMBER}记账本位币")
 _TRANSLATION_HEADING = re.compile(rf"{_NOTE_NUMBER}外币财务报表的折算")
 _FUNCTIONAL_NOTE = re.compile(
-    r"(?P<subject>本公司|本集团)?(?:以|采用)"
+    r"(?:(?P<subject>本公司|本集团)(?:及境内子公司)?)?(?:以|采用)"
     r"(?P<currency>[\u3400-\u9fff]{1,8}?)(?:作为|为)记账本位币[。.]?"
 )
 _FUNCTIONAL_NOTE_POSTPOSED = re.compile(
@@ -82,8 +90,15 @@ _FUNCTIONAL_NOTE_POSTPOSED = re.compile(
     r"(?:为|作为)记账本位币)?[。.]?"
 )
 _SUBSIDIARY_TRANSLATION = re.compile(
-    r"境外子公司以其经营所处的主要经济环境中的货币为记账本位币[,，]"
+    r"(?:本公司(?:之)?)?境外子公司(?:以其经营所处的主要经济环境中的货币为"
+    r"|根据其经营所处的主要经济环境中的货币确定其)记账本位币[,，]"
     r"编制财务报表时折算为(?P<currency>[\u3400-\u9fff]{1,8})[。.]"
+    r"(?:本公司主要境外子公司记账本位币如下表[:：])?"
+)
+_GROUP_REPORTING_NOTE = re.compile(
+    r"本集团下属子公司[\u3400-\u9fff]{2,40}有限公司[,，]根据其经营所处的主要经济环境"
+    r"自行决定其记账本位币[,，]本集团在编制财务报表时按照[一二三四五六七八九十]+、\d+"
+    r"所述方法折算为(?P<currency>[\u3400-\u9fff]{1,8})[。.]"
 )
 _TRANSLATION_NOTE = re.compile(
     r"(?P<subject>本公司|本集团)在编制合并财务报表时将境外经营的财务报表"
@@ -122,11 +137,8 @@ def pdf_unit_glossary(
     """Locate complete, ordered unit definitions below a glossary heading."""
     import pymupdf
 
-    headings = [
-        box
-        for text, box in text_lines(page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT))
-        if "".join(text.split()) == "释义"
-    ]
+    lines = text_lines(page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT))
+    headings = [box for text, box in lines if _GLOSSARY_TITLE.fullmatch("".join(text.split()))]
     if len(headings) > 1:
         return []
     entries = []
@@ -135,6 +147,11 @@ def pdf_unit_glossary(
             continue
         match = _UNIT_GLOSSARY.fullmatch("".join(normalize_text(quote).split()))
         if match is None:
+            continue
+        if headings and any(
+            headings[0].y1 <= box.y0 < y0 and _SECTION_HEADING.match("".join(text.split()))
+            for text, box in lines
+        ):
             continue
         if not headings and not _continued_glossary(page, y0, y1):
             continue
@@ -149,33 +166,36 @@ def _continued_glossary(page: Any, top: float, bottom: float) -> bool:
     """Require the previous glossary's 指 column to continue across the page break."""
     if page.number < 1:
         return False
-    previous = page.parent[page.number - 1]
-    header = "".join(previous.get_text().split())
-    if header.count("释义释义项指释义内容") != 1:
-        return False
+    words = page.get_text("words")
     centers = [
         (x0 + x1) / 2
-        for x0, y0, x1, y1, word, *_ in page.get_text("words")
+        for x0, y0, x1, y1, word, *_ in words
         if word == "指" and top <= (y0 + y1) / 2 <= bottom
     ]
-    if len(centers) != 1:
+    prefix = "".join(w[4] for w in words if w[1] < bottom)
+    if len(centers) != 1 or _SECTION_HEADING.search(prefix):
         return False
-    for sheet, lower, upper in (
-        (previous, previous.rect.height * 0.75, previous.rect.height),
-        (page, 0, bottom),
-    ):
+    # A long glossary may span several pages. Never skip a page to find a heading.
+    for index in range(page.number - 1, -1, -1):
+        sheet = page.parent[index]
         words = sheet.get_text("words")
-        if any(
-            lower <= w[1] < upper and re.match(r"第[一二三四五六七八九十\d]+节", w[4])
-            for w in words
-        ):
-            return False
+        markers = [w for w in words if w[4] == "指"]
+        height = sheet.rect.height
         if not any(
-            w[4] == "指" and lower <= w[1] < upper and abs((w[0] + w[2]) / 2 - centers[0]) <= 3
-            for w in words
+            w[1] >= height * 0.75 and abs((w[0] + w[2]) / 2 - centers[0]) <= 3 for w in markers
         ):
             return False
-    return True
+        header = "".join(sheet.get_text().split())
+        if header.count(_GLOSSARY_HEADER) == 1:
+            return not _SECTION_HEADING.search(header.partition(_GLOSSARY_HEADER)[2])
+        if (
+            "释义项" in header
+            or _SECTION_HEADING.search(header)
+            or not any(w[1] < height * 0.25 for w in markers)
+            or any(abs((w[0] + w[2]) / 2 - centers[0]) > 3 for w in markers)
+        ):
+            return False
+    return False
 
 
 def pdf_glossary_defines_cny(units_text: str, definition: str) -> bool:
@@ -190,7 +210,11 @@ def pdf_glossary_defines_cny(units_text: str, definition: str) -> bool:
         definition,
     ).rstrip("。.")
     stated = re.split(_UNIT_SEPARATOR, definition)
-    return stated in [["人民币" + units[0], *units[1:]], ["人民币" + unit for unit in units]]
+    return stated in [
+        ["人民币" + units[0], *units[1:]],
+        ["人民币" + unit for unit in units],
+        [unit + "人民币" for unit in units],
+    ]
 
 
 @dataclass(frozen=True)
@@ -201,6 +225,46 @@ class CurrencyNote:
     subject: str
     currency: str
     translation: bool
+    group_reporting: bool = False
+
+
+_PRESENTATION_SENTENCE = re.compile(
+    r"(?:^|[。.])(?P<sentence>本(?:合并)?财务报表以[\u3400-\u9fffA-Za-z]{2,5}列[示报]"
+    r"|本(?:公司|集团)编制(?:本|合并)?财务报表时所采用的货币为[\u3400-\u9fffA-Za-z]{2,5})(?:[。.]|$)"
+)
+
+
+def wrapped_pdf_presentations(
+    page: Any, raw_text: str
+) -> list[tuple[str, tuple[str, BBox], tuple[str, BBox]]]:
+    """只拼接同一段相邻的两行，保留两处原文供原表回查。"""
+    if "财" not in raw_text or ("列" not in raw_text and "货币" not in raw_text):
+        return []
+    if not _PRESENTATION_SENTENCE.search("".join(raw_text.split())):
+        return []
+    import pymupdf
+
+    lines = sorted(
+        text_lines(page.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)),
+        key=lambda item: (item[1].y0, item[1].x0),
+    )
+    result = []
+    for first, second in pairwise(lines):
+        left, a = first
+        right, b = second
+        if (
+            not -1 <= b.y0 - a.y1 <= 15
+            or not -2 <= a.x0 - b.x0 <= 30
+            or a.x1 - a.x0 < page.rect.width * 0.65
+        ):
+            continue
+        prefix = "".join(left.split())
+        joined = prefix + "".join(right.split())
+        for match in _PRESENTATION_SENTENCE.finditer(joined):
+            if match.start("sentence") < len(prefix) < match.end("sentence"):
+                currencies = detect_report_currencies(match["sentence"])
+                result.append((next(iter(currencies), "unknown"), first, second))
+    return result
 
 
 def pdf_currency_notes(page: Any, raw_text: str) -> tuple[CurrencyNote, ...]:
@@ -221,12 +285,39 @@ def pdf_currency_notes(page: Any, raw_text: str) -> tuple[CurrencyNote, ...]:
         (_TRANSLATION_HEADING, _TRANSLATION_NOTE, True),
     ):
         anchors = [box for _, compact, box in lines if heading.fullmatch(compact)]
+        if (
+            len(anchors) > 1
+            and not translation
+            and "主要境外子公司记账本位币如下表" in "".join(raw_text.split())
+        ):
+            anchors = [
+                box
+                for _, compact, box in lines
+                if heading.fullmatch(compact) and compact[0].isdigit()
+            ]
         if len(anchors) != 1:
             continue
         for i, (text, compact, box) in enumerate(lines):
             if not 0 <= box.y0 - anchors[0].y1 <= 80:
                 continue
-            if not translation and "。境外子公司" in compact:
+            # 集团编报声明与合并报表折算说明相互印证，不借用母公司的本位币。
+            if not translation and compact.startswith("本集团下属子公司") and i + 1 < len(lines):
+                right, rest, bounds = lines[i + 1]
+                group = _GROUP_REPORTING_NOTE.fullmatch(compact + rest)
+                if group and 0 <= bounds.y0 - box.y1 <= 15 and 0 <= box.x0 - bounds.x0 <= 30:
+                    notes.append(
+                        CurrencyNote(
+                            page.number + 1,
+                            BBox(bounds.x0, box.y0, max(box.x1, bounds.x1), bounds.y1),
+                            f"{text}\n{right}",
+                            "本集团",
+                            _NOTE_CURRENCIES.get(group["currency"], "unknown"),
+                            translation=True,
+                            group_reporting=True,
+                        )
+                    )
+                continue
+            if not translation and re.search(r"。(?:本公司(?:之)?)?境外子公司", compact):
                 first, tail = compact.split("。", 1)
                 functional = _FUNCTIONAL_NOTE.fullmatch(first)
                 if functional is None or functional["subject"] is None:
@@ -289,10 +380,10 @@ def paired_pdf_currencies(
 ) -> dict[str, tuple[CurrencyNote, CurrencyNote]]:
     """A functional currency is evidence only together with the consolidation note."""
     currencies: dict[str, tuple[CurrencyNote, CurrencyNote]] = {}
-    for translation in (note for note in notes if note.translation):
+    for translation in (note for note in notes if note.translation and not note.group_reporting):
         for functional in notes:
             if (
-                functional.translation
+                (functional.translation and not functional.group_reporting)
                 or functional.subject != translation.subject
                 or not 0 <= translation.page_no - functional.page_no <= 3
                 or (
@@ -585,9 +676,7 @@ def _cash_flow_opening_columns(table: TableData, year: int) -> dict[int, str]:
         return {}
     header = ["".join((value or "").split()) for value in table.grid[0]]
     opening = "".join((table.grid[1][table.label_column] or "").split())
-    if header[table.label_column] != "项目" or not re.fullmatch(
-        r"(?:一[、.])?经营活动(?:产生的)?现金流量[:：]?", opening
-    ):
+    if header[table.label_column] != "项目" or not _CASH_FLOW_OPENING.fullmatch(opening):
         return {}
     labels = (f"{year}年度", f"{year - 1}年度")
     if any(header.count(label) != 1 for label in labels):
@@ -685,45 +774,73 @@ def bind_detached_cash_flow_heading(
             table.unit_source = "inherited"
 
 
-def bind_detached_income_header(
+def _join_amount_fields(fields: list[tuple[str, BBox]]) -> list[tuple[str, BBox]]:
+    """同一行的单位与币种有时被 PDF 分成两个文本块。"""
+    if len(fields) != 2:
+        return fields
+    (left, a), (right, b) = sorted(fields, key=lambda item: item[1].x0)
+    if (
+        a.x1 > b.x0
+        or abs(a.y0 - b.y0) > 3
+        or abs(a.y1 - b.y1) > 3
+        or {text.replace("：", ":").partition(":")[0] for text in (left, right)} != {"单位", "币种"}
+    ):
+        return fields
+    return [(left + right, BBox(a.x0, min(a.y0, b.y0), b.x1, max(a.y1, b.y1)))]
+
+
+def needs_previous_annual_header(table: TableData) -> bool:
+    """表头与正文可能使用不同的合并格，按首个非空格判断是否需要回看上一页。"""
+    if table.extractor is not Extractor.PDF_LINES or table.title or not table.grid:
+        return False
+    first = next(("".join(v.split()) for v in table.grid[0] if v and v.strip()), "")
+    if first == "项目":
+        return len(table.period_labels) == 2 and all(
+            label.endswith("年度") for label in table.period_labels.values()
+        )
+    return bool(re.search(r"营业|经营活动", first))
+
+
+def _strip_page_field(tail: list[tuple[str, BBox]], height: float) -> None:
+    """Word 页码域偶尔被逐字竖排输出，只排除页底完整且对齐的域。"""
+    size = 5 if tail and tail[-1][0] == "\\" else 4
+    field = tail[-size:]
+    if [text for text, _ in field[:4]] != list("PAGE") or field[0][1].y0 < height * 0.88:
+        return
+    for i, ((_, a), (_, b)) in enumerate(pairwise(field)):
+        if abs(a.x0 - b.x0) > 3 or not 0 <= b.y0 - a.y1 <= (45 if i == 3 else 8):
+            return
+    del tail[-size:]
+
+
+def bind_detached_annual_header(
     tables: Sequence[TableData],
     previous: list[tuple[str, BBox]],
     previous_height: float,
     lines: list[tuple[str, BBox]],
     page_height: float,
 ) -> None:
-    """Bind a complete footer header only to a matching ruled opening on the next page."""
+    """Bind a footer title only when the unit and annual columns survive the page break."""
     titles = [
         (title, box)
         for text, box in previous
         if box.y0 >= previous_height * 0.75 and (title := chinese_scoped_statement_title(text))
     ]
-    if len(titles) != 1 or titles[0][0] not in {"合并利润表", "合并损益表"}:
+    if len(titles) != 1 or titles[0][0] not in {"合并利润表", "合并损益表", "合并现金流量表"}:
         return
     title, heading = titles[0]
     tail = sorted(
         (
             ("".join(text.split()), box)
             for text, box in previous
-            if box.y0 >= heading.y1 and not re.fullmatch(r"\d+(?:\s*/\s*\d+)?", text)
+            if box.y0 >= heading.y1 and not _PAGE_FOOTER.fullmatch("".join(text.split()))
         ),
         key=lambda pair: (pair[1].y0, pair[1].x0),
     )
-    if len(tail) != 4:
-        return
-    (declaration, unit_box), *header = tail
-    header.sort(key=lambda pair: pair[1].x0)
-    if (
-        header[0][0] != "项目"
-        or any(box.y0 < unit_box.y1 or abs(box.y0 - header[0][1].y0) > 3 for _, box in header)
-        or not all(re.fullmatch(r"(?:19|20)\d{2}年度", label) for label, _ in header[1:])
-        or int(header[1][0][:4]) != int(header[2][0][:4]) + 1
-    ):
-        return
-    parsed = chinese_amount_declaration(declaration)
-    unit, scale = detect_unit_scale(declaration)
-    if not parsed or parsed[0] - {"CNY"} or not unit or not scale or parsed[1] != {scale}:
-        return
+    _strip_page_field(tail, previous_height)
+    caption = _CALENDAR_YEAR_CAPTION.fullmatch(tail[0][0]) if tail else None
+    if caption:
+        tail.pop(0)
     candidates = [
         t
         for t in tables
@@ -740,42 +857,148 @@ def bind_detached_income_header(
         box is None
         or table.title
         or table.context_error
-        or table.period_labels
         or not table.page_no
         or table.page_no < 2
         or table.currency not in {None, "CNY"}
+    ):
+        return
+    preamble = []
+    report_years: set[str] = set()
+    for text, bounds in lines:
+        compact = "".join(text.split())
+        if bounds.y1 > box.y0 or _PAGE_FOOTER.fullmatch(compact):
+            continue
+        if report := re.fullmatch(r".*(\d{4})年年度报告(?:全文)?", compact):
+            report_years.add(report[1])
+            continue
+        preamble.append((compact, bounds))
+    # 单位跟随下一页年度列时，上页必须印有完整年度期间，
+    # 下页表格前除页眉页码外只能有一条单位声明。
+    local_unit = not tail
+    if local_unit:
+        preamble = _join_amount_fields(preamble)
+        if not caption or len(preamble) != 1:
+            return
+    else:
+        tail = _join_amount_fields(tail)
+        if preamble or len(tail) not in {1, 4, 5}:
+            return
+    (declaration, unit_box), *header = preamble if local_unit else tail
+    parsed = chinese_amount_declaration(declaration)
+    unit, scale = detect_unit_scale(declaration)
+    if (
+        not parsed
+        or parsed[0] - {"CNY"}
+        or not unit
+        or not scale
+        or parsed[1] != {scale}
         or (table.unit and (table.unit, table.scale) != (unit, scale))
-        or any(
-            bounds.y1 <= box.y0
-            and not re.fullmatch(
-                r"(?:\d+(?:/\d+)?|.*\d{4}年年度报告(?:全文)?)", "".join(text.split())
-            )
+    ):
+        return
+    # 年度列可以和标题同页，也可以在下一页表格首行。后一种情况还需
+    # 核对解析器已有的期间映射，不能用标题年份覆盖原表列。
+    local_header = not header
+    row = int(local_header)
+    if local_header:
+        labels = ["".join(v.split()) for v in table.grid[0] if v]
+        if len(labels) == 4 and is_note_reference_heading(labels[1]):
+            labels.pop(1)
+        if len(labels) != 3 or len(table.grid) < 2:
+            return
+        header = [
+            (label, bounds)
             for text, bounds in lines
-        )
+            if box.y0 - 1 <= bounds.y0 <= box.y0 + 24 and (label := "".join(text.split())) in labels
+        ]
+    elif table.period_labels or any(bounds.y0 < unit_box.y1 for _, bounds in header):
+        return
+    header.sort(key=lambda pair: pair[1].x0)
+    note_box = None
+    if not local_header and len(header) == 4:
+        note, note_box = header.pop(1)
+        if (
+            not is_note_reference_heading(note)
+            or abs(note_box.y0 - header[0][1].y0) > 3
+            or not header[0][1].x1 < note_box.x0 < note_box.x1 < header[1][1].x0
+        ):
+            return
+    if (
+        (local_header and [name for name, _ in header] != labels)
+        or header[0][0] != "项目"
+        or any(abs(bounds.y0 - header[0][1].y0) > 3 for _, bounds in header)
+        or not all(re.fullmatch(r"(?:19|20)\d{2}年度", label) for label, _ in header[1:])
+        or int(header[1][0][:4]) != int(header[2][0][:4]) + 1
+        or (caption and caption[1] != header[1][0][:4])
+        or report_years - {header[1][0][:4]}
     ):
         return
-    first = table.grid[0]
-    if table.label_column >= len(first) or not re.fullmatch(
-        r"(?:一[、.])?营业(?:总)?收入", "".join((first[table.label_column] or "").split())
+    opening = r"(?:一[、.])?营业(?:总)?收入"
+    if title == "合并现金流量表":
+        # The section heading has no amounts and can have different cell spans.
+        if len(table.grid) < row + 2:
+            return
+        section = [(col, value) for col, value in enumerate(table.grid[row]) if value]
+        if len(section) != 1:
+            return
+        [(start, label)] = section
+        _, width = table.spans.get((row, start), (1, 1))
+        if not start <= table.label_column < start + width or not _CASH_FLOW_OPENING.fullmatch(
+            "".join(label.split())
+        ):
+            return
+        row += 1
+        opening = r"销售商品[、，,]提供劳务收到的现金"
+    first = table.grid[row]
+    note_col = None
+    if note_box is not None:
+        # 附注首格可以为空。必须由原格边界唯一确认位置，不能靠非空格数猜列。
+        matches = [
+            col
+            for col in range(len(first))
+            if (cell := table.cell_bboxes.get((row, col)))
+            and cell.x0 < note_box.x0 < note_box.x1 < cell.x1
+        ]
+        if len(matches) != 1:
+            return
+        note_col = matches[0]
+        reference = "".join((first[note_col] or "").split())
+        if reference and not (
+            CN_INDEXED_NOTE_REFERENCE.fullmatch(reference)
+            or re.fullmatch(r"(?:[一二三四五六七八九十百]+、)?[0-9]{1,3}", reference)
+        ):
+            return
+    columns = [i for i, value in enumerate(first) if value and i != note_col]
+    if len(columns) != 3:
+        return
+    if note_col is not None and (
+        not table.label_column < note_col < columns[1] or table.note_reference_columns - {note_col}
     ):
         return
-    columns = [i for i, value in enumerate(first) if value]
-    if len(columns) != 3 or columns[0] != table.label_column:
+    label_col = columns[0]
+    # 部分线框把“项目”切成多列，正文的标签格必须实际覆盖表头标签列。
+    _, span = table.spans.get((row, label_col), (1, 1))
+    if not label_col <= table.label_column < label_col + span or not re.fullmatch(
+        opening, "".join((first[label_col] or "").split())
+    ):
         return
     for col, (_, label_box) in zip(columns, header, strict=True):
-        cell = table.cell_bboxes.get((0, col))
+        cell = table.cell_bboxes.get((row, col))
         if cell is None or not cell.x0 < label_box.x0 < label_box.x1 < cell.x1:
             return
-        if col != table.label_column and parse_number(first[col]) is None:
+        if col != label_col and parse_number(first[col]) is None:
             return
+    periods = {col: label for col, (label, _) in zip(columns[1:], header[1:], strict=True)}
+    if local_header and table.period_labels != periods:
+        return
+    if note_col is not None:
+        table.note_reference_columns.add(note_col)
     table.title = title
     table.preceding_statement_page = table.page_no - 1
-    table.unit, table.scale, table.unit_source = unit, scale, "inherited"
+    table.unit, table.scale = unit, scale
+    table.unit_source = "table" if local_unit else "inherited"
     if parsed[0] == {"CNY"}:
         table.currency = "CNY"
-    table.period_labels = {
-        col: label for col, (label, _) in zip(columns[1:], header[1:], strict=True)
-    }
+    table.period_labels = periods
 
 
 def _native_statement_header(

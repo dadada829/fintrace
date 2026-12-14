@@ -1244,6 +1244,18 @@ def _a_share_amount_proof(
             if _CNY_UNITS.get(next(iter(scales))) not in units:
                 return None
             sources.append(glossary)
+        elif report is None and presentation and scales == {1}:
+            witnesses = {
+                "合并利润表": presentation.income_currency,
+                "合并现金流量表": presentation.cash_currency,
+            }.get(title)
+            if (
+                not witnesses
+                or witnesses[0].page_no != page
+                or abs(witnesses[0].bbox[1] - anchor.bbox[1]) > 2
+            ):
+                return None
+            sources.extend(witnesses)
         else:
             return None
     scale = scales.pop()
