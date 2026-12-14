@@ -46,9 +46,12 @@ async def _source_db(*rows):
 
 async def test_scan_label_only_applies_to_the_cited_ocr_page():
     doc_id = uuid.uuid4()
-    execute = AsyncMock(side_effect=[
-        [(doc_id, "a" * 64, 1, "年报.pdf", "scanned_pdf")], [(doc_id, 2)],
-    ])
+    execute = AsyncMock(
+        side_effect=[
+            [(doc_id, "a" * 64, 1, "年报.pdf", "scanned_pdf")],
+            [(doc_id, 2)],
+        ]
+    )
 
     @asynccontextmanager
     async def factory():
@@ -57,12 +60,13 @@ async def test_scan_label_only_applies_to_the_cited_ocr_page():
     data = evidence()["source_fragments"][0]
     text = normalize_quote(data["quote"])
     base = data | {
-        "doc_id": str(doc_id), "evidence_id": "e1",
-        "quote_normalized": text, "quote_hash": quote_hash(text),
+        "doc_id": str(doc_id),
+        "evidence_id": "e1",
+        "quote_normalized": text,
+        "quote_hash": quote_hash(text),
     }
     citations = [
-        base | {"locators": [{"page_no": page, "bbox": [20, 40, 200, 55]}]}
-        for page in (1, 2)
+        base | {"locators": [{"page_no": page, "bbox": [20, 40, 200, 55]}]} for page in (1, 2)
     ]
     result = await _resolve_sources(factory, citations, {doc_id})
     assert [source["label"] for source in result] == ["年报.pdf", "年报.pdf（OCR 识别）"]

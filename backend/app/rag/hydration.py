@@ -1226,10 +1226,29 @@ def _a_share_amount_proof(
         currencies.add("CNY")  # scale witness explicitly states CNY
     if not currencies:
         report = snapshot.original_pdf_currencies.get(document.doc_id)
-        if report is None or detect_report_currencies(report.quote) != {"CNY"}:
+        presentation = snapshot.original_a_share_presentation.get(document.doc_id)
+        if (
+            presentation
+            and report is not None
+            and report == presentation.currency
+            and presentation.currency_support
+        ):
+            sources.extend((report, *presentation.currency_support))
+        elif report is not None and detect_report_currencies(report.quote) == {"CNY"}:
+            sources.append(report)
+        elif report is None and presentation and presentation.glossary_currency:
+            glossary = presentation.glossary_currency
+            units = re.split(
+                r"[、，,/；;（()）]", "".join(glossary.quote.split()).partition("指")[0]
+            )
+            if _CNY_UNITS.get(next(iter(scales))) not in units:
+                return None
+            sources.append(glossary)
+        else:
             return None
-        sources.append(report)
     scale = scales.pop()
+    if scale not in _CNY_UNITS:
+        return None
     return (
         _CNY_UNITS[scale],
         scale,

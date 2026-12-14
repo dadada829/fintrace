@@ -1415,6 +1415,19 @@ def test_report_currency_requires_a_ruled_glossary_and_local_cells(variant):
     assert result.quote == f"元、万元、亿元\n指\n{definition}"
 
 
+def test_report_glossary_without_unit_glyphs_in_continuation_skips_grid_detection(monkeypatch):
+    def unexpected_grid(*args):
+        pytest.fail("No candidate glossary page can contain a supported unit label")
+
+    monkeypatch.setattr(native_statement, "_grid", unexpected_grid)
+    with pymupdf.open() as document:
+        first = document.new_page()
+        put(first, 60, 70, "释义项 指 释义内容")
+        for text in ("外币：美元", "数量：万股", "报告期", "元、万元、亿元"):
+            put(document.new_page(), 60, 85, text)
+        assert _ruled_glossary_currency(document, 6) is None
+
+
 @pytest.mark.parametrize(
     ("definition", "proved"),
     [

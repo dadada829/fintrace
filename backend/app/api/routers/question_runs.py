@@ -1,4 +1,4 @@
-"""Explicitly mounted product entry point for the ADR-0075 fact-only slice."""
+"""Explicit product entry point for durable annual-report analyses."""
 
 import asyncio
 from collections.abc import AsyncIterator

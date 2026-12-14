@@ -92,6 +92,7 @@ _NOTE_REFERENCE = re.compile(
     r"|[一二三四五六七八九十百]+、[0-9]+"
 )
 _GLOSSARY_HEADER = ("释义项", "指", "释义内容")
+_GLOSSARY_CONTINUATION_PAGES = 3
 _CURRENCY_UNITS = re.compile(PDF_GLOSSARY_UNIT_LABEL)
 _CURRENCY_DEFAULT = re.compile(r"若无特别说明[,，]均以人民币为度量货币[。.]?")
 _REPORT_SECTION = re.compile(r"第[一二三四五六七八九十\d]+节")
@@ -2408,31 +2409,46 @@ def _group_revenue_witness(
 
 
 def _ruled_glossary_currency(
-    doc: pymupdf.Document, before: int
+    doc: pymupdf.Document, before: int, *, report_text: Sequence[_PageText] | None = None
 ) -> OriginalPdfRegion | ScanFailure | None:
     """Bind a printed currency declaration to a three-column report glossary."""
     limit = min(10, before - 1)
+    text = (
+        [page.plain for page in report_text[:limit]]
+        if report_text is not None
+        else [doc[index].get_text() for index in range(limit)]
+    )
+    possible_anchors = [
+        index for index, plain in enumerate(text) if "释义项" in plain and "释义内容" in plain
+    ]
+    # Every supported unit label needs both glyphs on its own page. Check only
+    # for their presence, so spacing, wrapping and reading order stay immaterial.
+    if not any(
+        "元" in plain and "万" in plain
+        for anchor in possible_anchors
+        for plain in text[anchor : anchor + _GLOSSARY_CONTINUATION_PAGES + 1]
+    ):
+        return None
     anchors = []
-    for index in range(limit):
+    for index in possible_anchors:
         page = doc[index]
-        native_text = page.get_text()
-        if "释义项" in native_text and "释义内容" in native_text:
-            grid = _grid(page, 0, page.rect.height)
-            if isinstance(grid, Grid) and grid.rows[0].texts == _GLOSSARY_HEADER:
-                anchors.append(grid)
+        grid = _grid(page, 0, page.rect.height)
+        if isinstance(grid, Grid) and grid.rows[0].texts == _GLOSSARY_HEADER:
+            anchors.append(grid)
     if len(anchors) != 1:
         return None
     (anchor,) = anchors
     columns = _glossary_columns(anchor.rows[0])
     grids = [anchor]
-    for index in range(anchor.page, min(anchor.page + 3, limit)):
+    for index in range(anchor.page, min(anchor.page + _GLOSSARY_CONTINUATION_PAGES, limit)):
         previous = grids[-1]
         if previous.bbox[3] < doc[index - 1].rect.height * 0.78:
             break
         page = doc[index]
         # A report section can start below the final glossary fragment on this page.
+        lines = report_text[index].lines if report_text is not None else _lines(page)
         next_section = min(
-            (r.bbox[1] for r in _lines(page) if _REPORT_SECTION.match(_compact(r.quote))),
+            (r.bbox[1] for r in lines if _REPORT_SECTION.match(_compact(r.quote))),
             default=page.rect.height,
         )
         grid = _grid(page, 0, next_section)
@@ -4925,7 +4941,7 @@ def _seal_statement(
             glossary_proof = (
                 glossary
                 if glossary and glossary.page_no < head.page_no
-                else _ruled_glossary_currency(doc, head.page_no)
+                else _ruled_glossary_currency(doc, head.page_no, report_text=report_text)
             )
             if isinstance(glossary_proof, ScanFailure):
                 return glossary_proof

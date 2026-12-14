@@ -406,8 +406,10 @@ async def main(
     data = load(source / "ingestion.json")
     admitted = {key: value for key, value in data["reports"].items() if "doc_id" in value}
     reports = {r["id"]: r for r in data_manifest["reports"] if r["id"] in admitted}
-    assert reports and reports.keys() == admitted.keys() and all(
-        sha(ROOT / r["path"]) == r["sha256"] for r in reports.values()
+    assert (
+        reports
+        and reports.keys() == admitted.keys()
+        and all(sha(ROOT / r["path"]) == r["sha256"] for r in reports.values())
     )
     cases = load(questions) if questions else build_questions(reports)
     url = f"postgresql+asyncpg://postgres@127.0.0.1:{database_port}/{database}"

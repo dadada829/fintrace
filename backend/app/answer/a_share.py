@@ -268,7 +268,7 @@ def annual_trend_expression(question: str) -> re.Match[str] | None:
     return _ANNUAL_TREND.fullmatch(question.strip())
 
 
-def _resolve_annual_trend(
+def resolve_annual_trend(
     question: str,
     expression: re.Match[str],
     profile: AShareProfile,
@@ -406,7 +406,7 @@ async def resolve_profile_question(
             return conflict
         raise
     if (trend := annual_trend_expression(question)) is not None:
-        return _resolve_annual_trend(question, trend, profile, resolve)
+        return resolve_annual_trend(question, trend, profile, resolve)
     citation_request = (
         _SAME_REPORT_YOY_CITATION.fullmatch(question.strip())
         if profile.annual_yoy_same_report_enabled

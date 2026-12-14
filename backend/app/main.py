@@ -29,8 +29,9 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
+from uuid import UUID
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -38,11 +39,17 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app import __version__
 from app.acquisition.runtime import assemble_acquisition
+from app.answer.question_runs import AnnualQuestionRuns
 from app.api.middleware.errors import register_exception_handlers
 from app.api.middleware.no_store import NoStoreAuthenticatedJsonMiddleware
 from app.api.middleware.timeout import RequestTimeoutMiddleware
 from app.api.middleware.trace import TraceIdMiddleware
-from app.api.product_access import AccessRegistry, ProductAccessMiddleware
+from app.api.product_access import (
+    AccessRegistry,
+    ProductAccessMiddleware,
+    allowed_documents,
+    lock_allowed_documents,
+)
 from app.api.routers import (
     acquisition,
     conversations,
@@ -53,6 +60,7 @@ from app.api.routers import (
     meta,
     preparations,
     product_sources,
+    question_runs,
     retrieve,
     run_views,
     runs,
@@ -179,6 +187,8 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = _init_database(manager)
+        if manager.file.runs.annual_question_enabled and engine is None:
+            raise ConfigError("问题任务需要 PostgreSQL 数据库")
         if history_runtime is not None:
             if engine is None:
                 raise ConfigError("会话记忆 V2 需要可用的 PostgreSQL 数据库")
@@ -344,6 +354,8 @@ def create_app(
         app.state.acquisition = None
         app.state.preparation = None
         app.state.runs = None
+        app.state.annual_question_runs = None
+        question_worker: asyncio.Task[None] | None = None
         try:
             if engine is not None:
                 app.state.acquisition = await assemble_acquisition(
@@ -383,6 +395,30 @@ def create_app(
             app.state.conversation_history = history_runtime
             profile = manager.file.answer_synthesis.a_share_profile
             if (
+                manager.file.runs.annual_question_enabled
+                and access_registry is not None
+                and profile is not None
+                and app.state.runs is not None
+            ):
+                sessions = app.state.runs.factory
+                entries = {entry.principal: entry for entry in access_registry.entries}
+
+                async def authorize_question(
+                    db: AsyncSession, principal: str, ids: set[UUID], lock: bool
+                ) -> set[UUID]:
+                    entry = entries.get(principal)
+                    if entry is None:
+                        return set()
+                    if lock:
+                        return await lock_allowed_documents(db, entry, ids)
+                    return ids & await allowed_documents(sessions, entry, db=db)
+
+                service = AnnualQuestionRuns(sessions, profile, authorize_question)
+                app.state.annual_question_runs = service
+                question_worker = asyncio.create_task(
+                    service.serve(manager.file.runs.scanner_poll_s), name="annual-question-worker"
+                )
+            if (
                 engine is not None
                 and profile is not None
                 and (
@@ -395,6 +431,11 @@ def create_app(
             yield
         finally:
             app.state.conversation_history = None
+            app.state.annual_question_runs = None
+            if question_worker is not None:
+                question_worker.cancel()
+                with suppress(asyncio.CancelledError):
+                    await question_worker
             if app.state.preparation is not None:
                 await app.state.preparation.close()
             # 先让执行中的步骤收尾，再关闭它们依赖的 MCP、下载和 P1 客户端。
@@ -435,12 +476,14 @@ def create_app(
 
     _register_middleware(app, manager, settings)
     access = manager.file.ingest
+    access_registry = None
     if access.product_access_file and access.product_access_sha256:
+        access_registry = AccessRegistry.load(
+            resolve_backend_path(access.product_access_file), access.product_access_sha256
+        )
         app.add_middleware(
             ProductAccessMiddleware,
-            registry=AccessRegistry.load(
-                resolve_backend_path(access.product_access_file), access.product_access_sha256
-            ),
+            registry=access_registry,
             prefix=manager.file.app.api_prefix,
         )
     register_exception_handlers(app)
@@ -449,6 +492,8 @@ def create_app(
     if access.product_access_file and access.product_access_sha256:
         app.include_router(conversations.router, prefix=manager.file.app.api_prefix)
         app.include_router(product_sources.router, prefix=manager.file.app.api_prefix)
+        if manager.file.runs.annual_question_enabled:
+            app.include_router(question_runs.router, prefix=manager.file.app.api_prefix)
     app.include_router(upload_product.page_router)
 
     return app

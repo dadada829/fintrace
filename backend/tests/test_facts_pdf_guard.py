@@ -37,7 +37,9 @@ def test_complete_chinese_note_reference_is_not_a_label_fragment(note, accepted)
     assert table.grid[1][1] == note
 
 
-@pytest.mark.parametrize("note", ["36、", "( 五) 44", "附注七、61", "附注七、1061"])
+@pytest.mark.parametrize(
+    "note", ["36、", "( 五) 44", "附注七、61", "附注七、1061", "八.27", "九．12"]
+)
 @pytest.mark.parametrize("heading,accepted", [("附注 七", True), ("项目说明", False)])
 def test_numbered_note_needs_a_proven_note_column(note, heading, accepted):
     table = TableData(

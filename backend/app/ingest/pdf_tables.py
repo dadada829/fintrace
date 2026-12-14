@@ -113,7 +113,7 @@ def _table_from_pymupdf(
                     row_span, col_span = spans[(row_idx, anchor_col)]
                     spans[(row_idx, anchor_col)] = (row_span, col_span + 1)
             else:
-                raw_cell = str(raw_row[col_idx] or "")
+                raw_cell = str(raw_row[col_idx] or "").replace("\x00", "\ufffd")
                 text = normalize_text(raw_cell)
                 row.append(text)
                 if raw_cell != text:
@@ -202,7 +202,7 @@ def extract_pages(
             report_currencies.update(detect_report_currencies(raw_text))
             currency_notes.extend(pdf_currency_notes(page, raw_text))
             if page_index < 10:
-                if "释义" in raw_text and "万元" in raw_text:
+                if "万元" in raw_text and "指" in raw_text:
                     glossary_cny.update(cny for _, _, cny in pdf_unit_glossary(page))
                 for match in CN_ANNUAL_REPORT_PERIOD.finditer(raw_text):
                     year = match["year"]
@@ -227,8 +227,12 @@ def extract_pages(
                         current_authority = authority
                 continue
             page_no = page_index + 1
+            if "\x00" in raw_text:
+                result.warnings.append(
+                    f"PDF 第 {page_no} 页含 {raw_text.count(chr(0))} 个空字符，已用 U+FFFD 标记"
+                )
+                raw_text = raw_text.replace("\x00", "\ufffd")
             if ocr_enabled and is_scan_page(page, raw_text):
-
                 recognized = recognize_page(page, page_no=page_no, start_order=len(result.blocks))
                 if recognized.blocks:
                     result.pages.append(
@@ -273,6 +277,7 @@ def extract_pages(
                 bind_cash_flow_header_stub,
                 bind_detached_balance_heading,
                 bind_detached_cash_flow_heading,
+                bind_detached_income_header,
                 detached_balance_heading,
                 detached_cash_flow_heading,
                 text_lines,
@@ -302,6 +307,26 @@ def extract_pages(
                         table_bboxes.append(restored.table_bbox)
             if previous_balance_heading is not None:
                 bind_detached_balance_heading(tables, previous_balance_heading, page_data.height)
+            if (
+                page_index
+                and "营业" in raw_text
+                and "收入" in raw_text
+                and any(
+                    t.extractor is Extractor.PDF_LINES
+                    and not t.title
+                    and t.grid
+                    and "营业" in "".join(v or "" for v in t.grid[0])
+                    for t in tables
+                )
+            ):
+                previous = doc[page_index - 1]
+                bind_detached_income_header(
+                    tables,
+                    text_lines(previous.get_text("dict", flags=pymupdf.TEXTFLAGS_TEXT)),
+                    float(previous.rect.height),
+                    text_lines(page_dict),
+                    page_data.height,
+                )
             if previous_cash_flow_heading is not None or "现金流量表" in raw_text:
                 lines = text_lines(page_dict)
                 if previous_cash_flow_heading is not None:
@@ -534,7 +559,7 @@ def _annual_statement_word_grid(
             columns[col].append(word)
         else:
             raw = [" ".join(w[4] for w in column) for column in columns]
-            row = [normalize_text(value) for value in raw]
+            row: list[str | None] = [normalize_text(value) for value in raw]
             values = [parse_number(value) for value in row[1:] if value]
             if (
                 not row[0]
@@ -598,9 +623,9 @@ def _clipped_label_view(
         return None
     left = original.table_bbox.x0
     proofs: list[dict[str, Any]] = []
-    for row_index, row in enumerate(original.grid):
+    for row_index, original_row in enumerate(original.grid):
         box = original.cell_bboxes.get((row_index, 0))
-        fragment = normalize_text(row[0] or "") if row else ""
+        fragment = normalize_text(original_row[0] or "") if original_row else ""
         if box is None or box.x0 != left or not fragment or parse_number(fragment) is not None:
             continue
         matching = [

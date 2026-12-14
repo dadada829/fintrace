@@ -389,7 +389,11 @@ def detect_explicit_currency(text: str | None) -> str | None:
 
 
 CNY_AMOUNT_UNITS_BY_SCALE = {
-    1: "元", 1_000: "千元", 10_000: "万元", 1_000_000: "百万元", 100_000_000: "亿元",
+    1: "元",
+    1_000: "千元",
+    10_000: "万元",
+    1_000_000: "百万元",
+    100_000_000: "亿元",
 }
 _CHINESE_AMOUNT_SCALES = {unit: scale for scale, unit in CNY_AMOUNT_UNITS_BY_SCALE.items()}
 

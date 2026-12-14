@@ -312,6 +312,7 @@ class RunsSection(_Section):
     retrieval_manifest_path: str | None = None
     # P4-B 仅供受控开发环境；两阶段验收完成前禁止生产启用。
     workflow_enabled: bool = False
+    annual_question_enabled: bool = False
     diligence_enabled: bool = False
     diligence_attribution_enabled: bool = False
     diligence_namespace: str = Field(default="local", min_length=1, max_length=200)
@@ -605,6 +606,12 @@ class ConfigFile(BaseModel):
             self.ingest.product_access_file and self.ingest.product_access_sha256
         ):
             raise ValueError("acquisition.enabled 需要产品访问清单及摘要")
+        if self.runs.annual_question_enabled and not (
+            self.answer_synthesis.a_share_profile is not None
+            and self.ingest.product_access_file
+            and self.ingest.product_access_sha256
+        ):
+            raise ValueError("runs.annual_question_enabled 需要 A 股审核清单和产品访问清单")
         if self.conversations.memory_v2_enabled and not (
             self.ingest.product_access_file and self.ingest.product_access_sha256
         ):

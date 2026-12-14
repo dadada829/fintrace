@@ -83,9 +83,17 @@ def test_real_sina_duration_rows_are_year_to_date(ticker: str, statement: str) -
     )
 
     assert diagnostics == []
-    assert {item.period_end for item in observations} == PERIOD_ENDS
-    assert all(item.period_start == date(item.period_end.year, 1, 1) for item in observations)
-    assert all(item.period_type == PeriodType.DURATION for item in observations)
+    flows = [item for item in observations if item.metric_code != "cash_at_end_of_period"]
+    closing = [item for item in observations if item.metric_code == "cash_at_end_of_period"]
+    assert {item.period_end for item in flows} == PERIOD_ENDS
+    assert all(item.period_start == date(item.period_end.year, 1, 1) for item in flows)
+    assert all(item.period_type == PeriodType.DURATION for item in flows)
+    # 现金流量表中的期末余额是时点值，不能随发生额一起累计。
+    assert {item.period_end for item in closing} == (
+        PERIOD_ENDS if statement == "现金流量表" else set()
+    )
+    assert all(item.period_start is None for item in closing)
+    assert all(item.period_type == PeriodType.POINT_IN_TIME for item in closing)
     assert all(item.scope == Scope.CONSOLIDATED and item.currency == "CNY" for item in observations)
 
 

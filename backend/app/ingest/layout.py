@@ -266,7 +266,9 @@ def pdf_page_blocks(
             figures.append((bbox.y0, bbox.x0, bbox))
             continue
         spans = [s for line in block.get("lines", []) for s in line.get("spans", [])]
-        text = normalize_text(" ".join(s["text"] for s in spans))
+        # PostgreSQL text cannot represent a PDF NUL glyph. Keep a visible
+        # unknown character so adjacent digits never become a different amount.
+        text = normalize_text(" ".join(s["text"] for s in spans).replace("\x00", "\ufffd"))
         if not text:
             continue
         max_size = max((s["size"] for s in spans), default=0.0)

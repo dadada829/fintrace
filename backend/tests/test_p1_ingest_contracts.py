@@ -169,8 +169,11 @@ def test_pdf_with_raster_body_and_native_page_number_still_uses_ocr(monkeypatch)
     def fake_recognize(page, *, page_no, start_order):
         calls.append(page_no)
         block = BlockData(
-            BlockKind.PARA, start_order, bbox=BBox(20, 100, 250, 115),
-            text=quote, page_no=page_no,
+            BlockKind.PARA,
+            start_order,
+            bbox=BBox(20, 100, 250, 115),
+            text=quote,
+            page_no=page_no,
         )
         return OcrPage([block], 0)
 

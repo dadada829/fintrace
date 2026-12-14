@@ -202,6 +202,24 @@ def a_share_retrieval_deps(
     )
 
 
+async def load_original_source(
+    sessions: async_sessionmaker[AsyncSession], doc_id: uuid.UUID, file_hash: str
+) -> bytes | None:
+    # 与本次已解析 documents 身份精确连接；不按文件名或任意路径回读。
+    async with sessions() as session:
+        return await session.scalar(
+            select(IngestJob.source_data)
+            .where(
+                IngestJob.doc_id == doc_id,
+                IngestJob.file_hash == file_hash,
+                IngestJob.status == JobStatus.SUCCEEDED,
+                IngestJob.source_data.is_not(None),
+            )
+            .order_by(IngestJob.finished_at.desc(), IngestJob.job_id)
+            .limit(1)
+        )
+
+
 def _deps(request: Request) -> RetrievalDeps:
     resources = getattr(request.app.state, "resources", None)
     engine = getattr(resources, "engine", None) if resources is not None else None
@@ -216,19 +234,7 @@ def _deps(request: Request) -> RetrievalDeps:
     sessions = async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
 
     async def original_source(doc_id: uuid.UUID, file_hash: str) -> bytes | None:
-        # 与本次已解析 documents 身份精确连接；不按文件名或任意路径回读。
-        async with sessions() as session:
-            return await session.scalar(
-                select(IngestJob.source_data)
-                .where(
-                    IngestJob.doc_id == doc_id,
-                    IngestJob.file_hash == file_hash,
-                    IngestJob.status == JobStatus.SUCCEEDED,
-                    IngestJob.source_data.is_not(None),
-                )
-                .order_by(IngestJob.finished_at.desc(), IngestJob.job_id)
-                .limit(1)
-            )
+        return await load_original_source(sessions, doc_id, file_hash)
 
     calibrations = getattr(request.app.state, "calibrations", None)
     return RetrievalDeps(
@@ -629,6 +635,27 @@ async def _hydrate_structured(
     return hydrate_structured_facts(snapshot, facts, context)
 
 
+async def collect_annual_trend_evidence(
+    deps: RetrievalDeps,
+    parsed: ParsedQuery,
+    *,
+    deadline: float,
+    parser_version: str,
+    report_id: uuid.UUID | None = None,
+) -> tuple[StructuredOutcome, StructuredHydration | None]:
+    async with deps.session_factory() as session:
+        facts = await read_annual_trend_facts(
+            session, parsed, deadline=deadline, report_id=report_id
+        )
+    outcome = StructuredOutcome(RouteChannel.FACTS, ProbeReason.UNIQUE_FACT, facts=facts)
+    if report_id is not None:
+        parsed = replace(
+            parsed, constraints=replace(parsed.constraints, allowed_doc_ids=frozenset({report_id}))
+        )
+    hydration = await _hydrate_structured(deps, parsed, outcome, parser_version=parser_version)
+    return outcome, hydration
+
+
 def _resolve_parser_version(body: RetrieveRequest) -> tuple[str, bool, list[str]]:
     """hydration 解析版本 + 是否显式钉死 + 未显式时的告警。
 
@@ -687,10 +714,9 @@ async def run_evidence_retrieval(
 
     parser_version, pinned, version_warnings = _resolve_parser_version(body)
     if parsed.annual_trend_reports:
-        async with deps.session_factory() as session:
-            facts = await read_annual_trend_facts(session, parsed, deadline=deadline)
-        outcome = StructuredOutcome(RouteChannel.FACTS, ProbeReason.UNIQUE_FACT, facts=facts)
-        hydration = await _hydrate_structured(deps, parsed, outcome, parser_version=parser_version)
+        outcome, hydration = await collect_annual_trend_evidence(
+            deps, parsed, deadline=deadline, parser_version=parser_version
+        )
         return evaluate_annual_trend(
             EvaluationInput(
                 parsed=parsed,

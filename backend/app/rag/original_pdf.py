@@ -294,7 +294,7 @@ def read_a_share_presentation(
         page_no = page.number + 1
         text = "\n".join(block[4] for block in blocks if block[6] == 0)
         currency_notes.extend(pdf_currency_notes(page, text))
-        if page_no <= 10 and "释义" in text and "万元" in text:
+        if page_no <= 10 and "万元" in text and "指" in text:
             for box, quote, cny in pdf_unit_glossary(page):
                 if not cny:
                     return None
